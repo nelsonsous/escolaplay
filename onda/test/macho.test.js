@@ -275,7 +275,7 @@ test('macho: Gq faz o produto matriz-vetor de 4 bits (Q4_0) na GPU, com o padrao
     '  = r 8 = c 128 = wm A 100 = i 0 W < i * r 9 {\n' +
     '    ? == % i 9 8 { ! + wm i | | | 0x3F80 << 0x3F80 16 << 0x3F80 32 << 0x3F80 48 } { ! + wm i 0xA9A9A9A9A9A9A9A9 } = i + i 1 }\n' +
     '  = xm A 40 = i 0 W < i 16 { ! + xm i 0x0303030303030303 = i + i 1 }\n' +
-    '  = i 16 W < i 18 { ! + xm i | 0x3F800000 << 0x3F800000 32 = i + i 1 }\n' +
+    '  = i 16 W < i 20 { ! + xm i 0x3FF0000000000000 = i + i 1 }\n' +
     '  = yv A 10 = p A 8 ! p wm ! + p 1 xm ! + p 2 yv ! + p 3 r ! + p 4 c Gq gs p\n' +
     '  = e 0 = i 0 W < i r { ? != & >> @ + yv / i 2 * 32 % i 2 4294967295 1141899264 { = e + e 1 } 0 = i + i 1 }\n' +
     '  ? == e 0 "ok\\n" "falha\\n" 0 }\n';

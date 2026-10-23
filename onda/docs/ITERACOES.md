@@ -2391,3 +2391,13 @@ Op novo `Gq gs p`: o produto matriz x vetor de 4 bits na GPU (Metal), o mesmo es
 **Correcao importante:** o prologo das rotinas da GPU (`agva`/`agmv`/`agq`) guardava o x30 em [sp+64], por cima do `stp x23,x24` — no epilogo o x23 do chamador saia corrompido (o valor do x30), partindo o codigo logo a seguir a chamada (so acontecia quando o chamador tinha uma variavel viva em x23, dai so se ver agora). Passou para [sp+112], livre.
 
 **A seguir:** usar a memoria unificada (newBufferWithBytesNoCopy sobre o mmap dos pesos) para nao copiar GB a cada token, e ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU — a IA a correr na GPU.
+
+## Iteração 139: GPU: o matvec de 4 bits bate o Qe do CPU ao bit (escalas float64)
+
+O `Gq` (it.138) so batia o CPU em dados uniformes. Dois erros corrigidos no kernel/rotina `agq`: (1) as escalas da entrada sao float64 (um `!f` por palavra, 8 bytes), nao float32 — o kernel passou a le-las como 2 uint32 e a converter para float (a GPU nao tem double); (2) o buffer da entrada tinha `c + c/8` bytes (assumindo escalas float32) quando sao `c + c/4` (float64), por isso os blocos da segunda metade liam escalas fora do buffer. Agora o `Gq` bate o `Qe` do CPU em dados variados (verificado linha a linha com `Qe` e com uma referencia independente em Onda).
+
+**Como se depurou:** sonda de um peso nao-nulo mostrou o emparelhamento nibble->x correto; um bloco isolado deu `Qe==ref==Gq`; o diagnostico por bloco mostrou que o `acc` estava certo em todos mas a *contribuicao* (com escala) duplicava na segunda metade dos blocos -> tamanho do buffer da entrada errado.
+
+**Tambem medido (benchmark 4096x4096):** o `Gq` que COPIA a matriz a cada chamada e ~17x mais lento que o CPU (dominado pela copia de ~9 MB). Conclusao para a integracao: criar o buffer dos pesos UMA vez sobre o mmap (memoria unificada, bytesNoCopy) e reutiliza-lo; so a entrada (pequena) se copia por token.
+
+**A seguir:** bytesNoCopy sobre o mmap + ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda, com recurso ao CPU; medir tok/s.
