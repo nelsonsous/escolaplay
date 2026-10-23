@@ -266,3 +266,20 @@ test('macho: Gm faz o produto matriz-vetor na GPU (int32) e da o mesmo que o CPU
   const out = execFileSync(path.join(t, 'x')).toString();
   assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
 });
+
+test('macho: Gq faz o produto matriz-vetor de 4 bits (Q4_0) na GPU, com o padrao conhecido da 576', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-gq-'));
+  // c=128, r=8; nibbles todos 0xA9 (lo=9->1, hi=10->2), escalas bf16=1.0; x int8=3, escalas=1.0 => y[r]=4*16*9=576
+  const src = ': main >i { = gs A 256 = d Gd gs ? ~ d { "sem-gpu\\n" X 0 } 0\n' +
+    '  = r 8 = c 128 = wm A 100 = i 0 W < i * r 9 {\n' +
+    '    ? == % i 9 8 { ! + wm i | | | 0x3F80 << 0x3F80 16 << 0x3F80 32 << 0x3F80 48 } { ! + wm i 0xA9A9A9A9A9A9A9A9 } = i + i 1 }\n' +
+    '  = xm A 40 = i 0 W < i 16 { ! + xm i 0x0303030303030303 = i + i 1 }\n' +
+    '  = i 16 W < i 18 { ! + xm i | 0x3F800000 << 0x3F800000 32 = i + i 1 }\n' +
+    '  = yv A 10 = p A 8 ! p wm ! + p 1 xm ! + p 2 yv ! + p 3 r ! + p 4 c Gq gs p\n' +
+    '  = e 0 = i 0 W < i r { ? != & >> @ + yv / i 2 * 32 % i 2 4294967295 1141899264 { = e + e 1 } 0 = i + i 1 }\n' +
+    '  ? == e 0 "ok\\n" "falha\\n" 0 }\n';
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: Buffer.from(src) }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString();
+  assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
+});

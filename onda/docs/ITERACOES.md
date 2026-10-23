@@ -2381,3 +2381,13 @@ Op novo `Gm gs p`: o produto matriz x vetor na GPU (Metal), a partir da Onda. AB
 **Correcoes pelo caminho:** um op novo que e uma chamada precisa de entrar em TRES sitios alem do despacho: a cadeia `||` do `acall` (src/9arm64.onda), a tabela de registos `xreg` (src/8xreg.onda, t[70]=27 como o `Gv`) e o `cfun` (src/2expr.onda, campo -9 -> agmv). Sem qualquer um deles o `agmv` nem chega a ser emitido (a GPU devolve zeros). O quadro cresceu para 320 bytes (mais um buffer e a dimensao).
 
 **A seguir:** a versao de 4 bits (pesos Q4_0 + entrada de 8 bits, como o `Qe`/`Qd` do CPU) e usar a memoria unificada (bytesNoCopy sobre o mmap) para nao copiar GB; integrar em `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU.
+
+## Iteração 138: GPU: produto matriz-vetor de 4 bits (Q4_0) a partir da Onda
+
+Op novo `Gq gs p`: o produto matriz x vetor de 4 bits na GPU (Metal), o mesmo esquema que o `Qe`/`Qd` do CPU. ABI: M[p]=pesos quantizados (por linha: nibbles Q4_0 + escalas bf16), M[p+1]=entrada quantizada 8 bits (int8 por blocos de 32 + escalas float), M[p+2]=saida y (float32, r), M[p+3]=r, M[p+4]=c. A rotina `agq` (campo 12 = -10) compila um kernel MSL que, por linha, soma por blocos de 32 `escala_w * escala_x * produto(nibble-8, int8)`, igual ao CPU.
+
+**Testado:** 4-bit com padrao conhecido (y=576) e com dados variados contra uma referencia independente em Onda, zero erros; matvec int32 (`Gm`) pequeno e grande na GPU; soma de vetores (`Gv`). Compilador em ponto-fixo nos tres backends.
+
+**Correcao importante:** o prologo das rotinas da GPU (`agva`/`agmv`/`agq`) guardava o x30 em [sp+64], por cima do `stp x23,x24` — no epilogo o x23 do chamador saia corrompido (o valor do x30), partindo o codigo logo a seguir a chamada (so acontecia quando o chamador tinha uma variavel viva em x23, dai so se ver agora). Passou para [sp+112], livre.
+
+**A seguir:** usar a memoria unificada (newBufferWithBytesNoCopy sobre o mmap dos pesos) para nao copiar GB a cada token, e ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU — a IA a correr na GPU.
