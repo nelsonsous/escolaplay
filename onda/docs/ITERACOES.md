@@ -2371,3 +2371,13 @@ Ganho modesto (~5-10%) porque a geracao esta limitada pela largura de banda da m
 **Correcoes pelo caminho:** a cadeia `||` do `acall` tinha de incluir o op novo (senao partia o emissor e o compilador nao se auto-compilava); o contador da copia de volta incrementava 0; um bloco de dados dentro de uma funcao alinha-se ao inicio da funcao.
 
 **A seguir:** o kernel do produto matriz-vetor de 4 bits do LLM, para a IA correr na GPU.
+
+## Iteração 137: GPU: produto matriz-vetor a partir da Onda (base do LLM na GPU)
+
+Op novo `Gm gs p`: o produto matriz x vetor na GPU (Metal), a partir da Onda. ABI (como o `Gv`): M[p]=matriz W (int32, r*c), M[p+1]=vetor x (int32, c), M[p+2]=saida y (int32, r), M[p+3]=r, M[p+4]=c. A rotina `agmv` (campo 12 = -9, em src/9arm64.onda, espelhada do `agva`) compila o kernel MSL, cria 4 buffers (W, x, y e a dimensao c como `constant uint&`), despacha uma grelha de r fios (um por linha) e copia y de volta.
+
+**Testado:** matvec 4x4 e 512x256 na GPU, bit a bit igual ao CPU, zero erros. Compilador em ponto-fixo nos tres backends (WASM, arm64, C).
+
+**Correcoes pelo caminho:** um op novo que e uma chamada precisa de entrar em TRES sitios alem do despacho: a cadeia `||` do `acall` (src/9arm64.onda), a tabela de registos `xreg` (src/8xreg.onda, t[70]=27 como o `Gv`) e o `cfun` (src/2expr.onda, campo -9 -> agmv). Sem qualquer um deles o `agmv` nem chega a ser emitido (a GPU devolve zeros). O quadro cresceu para 320 bytes (mais um buffer e a dimensao).
+
+**A seguir:** a versao de 4 bits (pesos Q4_0 + entrada de 8 bits, como o `Qe`/`Qd` do CPU) e usar a memoria unificada (bytesNoCopy sobre o mmap) para nao copiar GB; integrar em `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU.

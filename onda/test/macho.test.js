@@ -249,3 +249,20 @@ test('macho: Gv soma vetores na GPU (compila o kernel, cria buffers, despacha) e
   const out = execFileSync(path.join(t, 'x')).toString();
   assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
 });
+
+test('macho: Gm faz o produto matriz-vetor na GPU (int32) e da o mesmo que o CPU', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-gm-'));
+  const src = ': pk iii>i b i v { = w + b / i 2 = cur @ w ? == % i 2 0 { ! w | & cur << 4294967295 32 & v 4294967295 } { ! w | & cur 4294967295 << & v 4294967295 32 } }\n' +
+    ': rd ii>i b i & >> @ + b / i 2 * 32 % i 2 4294967295\n' +
+    ': main >i { = gs A 256 = d Gd gs ? ~ d { "sem-gpu\\n" X 0 } 0\n' +
+    '  = r 512 = c 256 = mm A 70000 = xv A 200 = yv A 300\n' +
+    '  = i 0 W < i * r c { pk mm i % * + i 7 3 97 50 = i + i 1 }\n' +
+    '  = j 0 W < j c { pk xv j % + * j 5 1 40 = j + j 1 }\n' +
+    '  = p A 8 ! p mm ! + p 1 xv ! + p 2 yv ! + p 3 r ! + p 4 c Gm gs p\n' +
+    '  = e 0 = i 0 W < i r { = s 0 = j 0 W < j c { = s + s * rd mm + * i c j rd xv j = j + j 1 } ? != rd yv i s { = e + e 1 } 0 = i + i 1 }\n' +
+    '  ? == e 0 "ok\\n" "falha\\n" 0 }\n';
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: Buffer.from(src) }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString();
+  assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
+});
