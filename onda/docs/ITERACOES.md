@@ -2401,3 +2401,11 @@ O `Gq` (it.138) so batia o CPU em dados uniformes. Dois erros corrigidos no kern
 **Tambem medido (benchmark 4096x4096):** o `Gq` que COPIA a matriz a cada chamada e ~17x mais lento que o CPU (dominado pela copia de ~9 MB). Conclusao para a integracao: criar o buffer dos pesos UMA vez sobre o mmap (memoria unificada, bytesNoCopy) e reutiliza-lo; so a entrada (pequena) se copia por token.
 
 **A seguir:** bytesNoCopy sobre o mmap + ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda, com recurso ao CPU; medir tok/s.
+
+## Iteração 140: ponte para o C do sistema (H): a Onda chama qualquer biblioteca do macOS
+
+Oito operações novas, so no `-mx/-mfx` (o executavel do Mac ja importa `dlopen`/`dlsym`; a importacao passa a ligar-se tambem com qualquer op `H`): `Hd p` (dlopen), `Hs h p` (dlsym; `h = -2` procura em tudo), `Hc f p n` (chama f com M[p..p+n-1] em x0..x7), `Hv f p n` (variadica com 2 fixos: os outros vao na pilha, como manda o ABI arm64 da Apple), `Ha p` (endereco real de M[p]), `Hb`/`Hw` (le byte/palavra num endereco real) e `Hp x v` (escreve um byte). Os textos sao os da Onda (um byte por palavra, ate ao 0). Rotinas `_hd _hs _hc _hv` (campo 12 = -11..-14); Ha/Hb/Hw/Hp em linha (x9/x10). As rotinas so guardam fp/lr: a Onda so guarda o que atravessa chamadas em x19..x27 e d10..d15, que o C preserva. Tabela de chamadas externas de 64 para 256 entradas.
+
+**Testado:** `ex/ponte.onda` chama `strlen`, `asprintf` (variadica: "2+3=5", com o ponteiro devolvido lido por Hb) e carrega a `libcurl` do macOS (`curl_version`). Pontos fixos WASM e arm64; o motor `ia/qwen.onda` sai igual ao byte; nenhuma regressao nos testes (as 36 falhas ja existiam: precisam de x86/cc).
+
+**A seguir:** rede em Onda por cima da ponte (libcurl: HTTPS, redirecoes), pesquisa e leitura de paginas, ferramentas dentro do motor e a app local.

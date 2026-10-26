@@ -283,3 +283,16 @@ test('macho: Gq faz o produto matriz-vetor de 4 bits (Q4_0) na GPU, com o padrao
   const out = execFileSync(path.join(t, 'x')).toString();
   assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
 });
+
+test('macho: H (ponte para o C): dlsym, chamada normal e variadica, dlopen da libcurl do sistema', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-h-'));
+  // strlen (Hc), asprintf (Hv: 2 fixos + 3 na pilha, ABI da Apple), o ponteiro devolvido lido com Hb, e curl_version
+  // da libcurl carregada com Hd -- tudo a partir do codigo-maquina da Onda, sem clang nem linker.
+  const src = fs.readFileSync(path.join(__dirname, '../ex/ponte.onda'));
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: src }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString().split('\n');
+  assert.equal(out[0], '10');
+  assert.equal(out[1], '5 2+3=5');
+  assert.match(out[2], /^libcurl\/\d/);
+});

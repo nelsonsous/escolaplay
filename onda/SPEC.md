@@ -47,6 +47,9 @@ Exemplo: `: fib i>i n ? < n 2 n + fib - n 1 fib - n 2`
 | `T` | 0 | relógio em microssegundos |
 | **`K n`** | 1 | armazém: endereço-base de n palavras que sobrevivem entre execuções (o ficheiro de `ONDA_ARM`, mapeado em memória); sem `ONDA_ARM` é memória volátil |
 | `Kc` | 0 | confirma o armazém de forma atómica (também à saída); vale o número de páginas escritas |
+| `Hd p` / `Hs h p` | 1/2 | ponte para o C (só `-mx`): dlopen do texto em M[p..] / dlsym (h = -2: tudo o que está carregado) |
+| `Hc f p n` / `Hv f p n` | 3 | chama a função f com os inteiros M[p..p+n-1] e vale o que ela devolve; `Hv`: variádica com 2 fixos (o resto na pilha, ABI da Apple) |
+| `Ha p` `Hb x` `Hw x` `Hp x v` | 1/1/1/2 | endereço real de M[p]; lê um byte / uma palavra no endereço real x; escreve o byte v em x |
 | **`E d n f a..`** | campo | M[d+i] = f(i, a..) para todo o i<n, em paralelo; vale d |
 | **`S n f a..`** | campo | Σ f(i, a..) para i<n, redução paralela |
 | **`D w h f a..`** | campo | imagem w×h com o píxel f(x, y, a..) = 0xRRGGBB (PPM no stdout) |
