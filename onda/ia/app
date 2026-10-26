@@ -1,0 +1,73 @@
+#!/bin/sh
+# app: instala a "IA Livre" no Mac, uma app que se abre como outra qualquer (Launchpad, Spotlight, Dock) e abre uma
+# janela do Terminal a conversar com o modelo livre (ia/ia livre: Qwen3.5 4B sem censura, a correr no motor em Onda).
+#   ia/app [pasta]          (por omissao ~/Applications)
+# O icone e desenhado pela Onda (ia/icone.onda). Na conversa: /ajuda mostra os comandos (/nova, /pensa, """ ...).
+# O pensamento comeca desligado (respostas muito mais rapidas); /pensa liga-o. ONDA_IA_PENSA e ONDA_IA_MODELO
+# (livre, livre9, 3b, ...) mudam o arranque; os modelos ficam em ONDA_IA (ou onda/.ia-modelos, se existir).
+set -e
+D=$(cd "$(dirname "$0")" && pwd)
+O=$(cd "$D/.." && pwd)
+OC="$O/build/ondac"
+[ -x "$OC" ] || { echo "app: falta o compilador (corre ./build.sh na pasta onda)" >&2; exit 1; }
+DEST="${1:-$HOME/Applications}"
+A="$DEST/IA Livre.app"
+M="${ONDA_IA:-}"
+[ -z "$M" ] && [ -d "$O/.ia-modelos" ] && M="$O/.ia-modelos"
+mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+
+# o icone: Onda -> TGA -> PNG -> .icns
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+"$OC" -mx < "$D/icone.onda" > "$T/icone" && chmod +x "$T/icone"
+"$T/icone" > "$T/icone.tga"
+sips -s format png "$T/icone.tga" --out "$T/icone.png" >/dev/null
+mkdir "$T/icone.iconset"
+for s in 16 32 128 256 512; do
+  sips -z $s $s "$T/icone.png" --out "$T/icone.iconset/icon_${s}x${s}.png" >/dev/null
+  d=$((s * 2))
+  sips -z $d $d "$T/icone.png" --out "$T/icone.iconset/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$T/icone.iconset" -o "$A/Contents/Resources/icone.icns"
+
+# a conversa: o Terminal corre este .command (titulo da janela, modelo, pensamento desligado por omissao)
+LM=""; [ -n "$M" ] && LM="export ONDA_IA='$M'"
+cat > "$A/Contents/Resources/conversa.command" <<EOF
+#!/bin/sh
+printf '\033]0;IA Livre\007'
+clear
+$LM
+export ONDA_IA_PENSA="\${ONDA_IA_PENSA:-0}"
+echo "IA Livre - \${ONDA_IA_MODELO:-livre}, no motor em Onda, no proprio Mac (sem internet nem servidor)"
+"$D/ia" "\${ONDA_IA_MODELO:-livre}"
+echo
+echo "(conversa terminada: podes fechar esta janela)"
+EOF
+chmod +x "$A/Contents/Resources/conversa.command"
+
+# o executavel da app so pede ao Terminal que abra a conversa
+cat > "$A/Contents/MacOS/ia-livre" <<'EOF'
+#!/bin/sh
+exec open -a Terminal "$(dirname "$0")/../Resources/conversa.command"
+EOF
+chmod +x "$A/Contents/MacOS/ia-livre"
+
+cat > "$A/Contents/Info.plist" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>IA Livre</string>
+  <key>CFBundleDisplayName</key><string>IA Livre</string>
+  <key>CFBundleIdentifier</key><string>pt.onda.ia-livre</string>
+  <key>CFBundleExecutable</key><string>ia-livre</string>
+  <key>CFBundleIconFile</key><string>icone</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+</dict>
+</plist>
+EOF
+touch "$A"
+echo "instalada: $A"
+echo "abre-a pelo Launchpad/Spotlight (\"IA Livre\") ou arrasta-a para a Dock."

@@ -8,6 +8,15 @@ import json, struct, sys, os, re
 
 d = sys.argv[1]
 cfg = json.load(open(os.path.join(d, 'config.json')))
+# Qwen3.5 (modelo com visao): a configuracao do texto vem em text_config; camadas de atencao linear (Gated DeltaNet)
+# e, de 4 em 4, de atencao completa com porta
+if 'text_config' in cfg: cfg = dict(cfg, **cfg['text_config'])
+q35 = cfg.get('model_type') == 'qwen3_5_text'
+if q35:
+    rp = cfg['rope_parameters']; cfg['rope_theta'] = rp['rope_theta']
+    iv = cfg['full_attention_interval']
+    assert cfg['layer_types'] == [('full_attention' if (i + 1) % iv == 0 else 'linear_attention') for i in range(cfg['num_hidden_layers'])]
+    assert rp.get('rope_type', 'default') == 'default'
 tok = json.load(open(os.path.join(d, 'tokenizer.json'), encoding='utf-8'))
 import glob
 shards = sorted(glob.glob(os.path.join(d, 'model*.safetensors')))
@@ -26,6 +35,12 @@ esp = {a['content']: a['id'] for a in tok.get('added_tokens', [])}
 tc = {}
 try: tc = json.load(open(os.path.join(d, 'tokenizer_config.json')))
 except Exception: pass
+# tokens especiais que so vem no tokenizer_config.json (no Qwen3.5: <think> 248068, </think> 248069, ...): juntam-se
+# aos do tokenizer.json, como faz o transformers
+for i, a in (tc.get('added_tokens_decoder') or {}).items():
+    if a['content'] not in esp:
+        esp[a['content']] = int(i)
+        tok.setdefault('added_tokens', []).append({'id': int(i), 'content': a['content'], 'special': True})
 ct = tc.get('chat_template', '')
 if isinstance(ct, list): ct = ' '.join(x.get('template', '') for x in ct)
 bos = esp.get(tc.get('bos_token') or '', 0) if 'bos_token' in ct else 0
@@ -33,12 +48,26 @@ eos2 = esp.get('<|endoftext|>', esp.get('<|eot_id|>', esp.get('<|end_of_text|>',
 w('%d %d %d %d %d %d %d %d %d %d %d' % (round(cfg.get('rms_norm_eps', 1e-6) * 1e9), l3, round(rs.get('factor', 1) * 1000),
   round(rs.get('low_freq_factor', 1) * 1000), round(rs.get('high_freq_factor', 4) * 1000),
   rs.get('original_max_position_embeddings', 8192), esp['<|im_start|>'], esp['<|im_end|>'], eos2, bos,
-  1 if cfg.get('model_type') == 'qwen2' else 0))
+  2 if q35 else 1 if cfg.get('model_type') == 'qwen2' else 0))
+# Qwen3.5: mais uma linha (quantos numeros e depois eles): dimensao da cabeca, cabecas k e v da atencao linear, dimensoes
+# de k e v, tamanho da convolucao, intervalo das camadas de atencao completa, dimensoes rodadas pelo RoPE, <think>, </think>
+if q35:
+    ex = [cfg['head_dim'], cfg['linear_num_key_heads'], cfg['linear_num_value_heads'], cfg['linear_key_head_dim'],
+          cfg['linear_value_head_dim'], cfg['linear_conv_kernel_dim'], cfg['full_attention_interval'],
+          int(cfg['head_dim'] * rp.get('partial_rotary_factor', 1.0)), esp['<think>'], esp['</think>']]
+    w('%d ' % len(ex) + ' '.join('%d' % x for x in ex))
 # tensores: tipo, camada, inicio (bytes, a partir do inicio dos dados), linhas, colunas
 kinds = {'input_layernorm.weight': 0, 'self_attn.q_proj.weight': 1, 'self_attn.q_proj.bias': 2,
          'self_attn.k_proj.weight': 3, 'self_attn.k_proj.bias': 4, 'self_attn.v_proj.weight': 5,
          'self_attn.v_proj.bias': 6, 'self_attn.o_proj.weight': 7, 'post_attention_layernorm.weight': 8,
          'mlp.gate_proj.weight': 9, 'mlp.up_proj.weight': 10, 'mlp.down_proj.weight': 11}
+# Qwen3.5 (16 por camada): nas camadas completas 2/4 sao as normas de q/k; nas lineares os sitios livres levam a
+# atencao linear (o motor sabe o tipo de cada camada pelo intervalo)
+if q35:
+    kinds.update({'self_attn.q_norm.weight': 2, 'self_attn.k_norm.weight': 4,
+                  'linear_attn.in_proj_qkv.weight': 1, 'linear_attn.norm.weight': 2, 'linear_attn.in_proj_z.weight': 3,
+                  'linear_attn.conv1d.weight': 4, 'linear_attn.out_proj.weight': 5, 'linear_attn.A_log': 6,
+                  'linear_attn.dt_bias': 7, 'linear_attn.in_proj_b.weight': 12, 'linear_attn.in_proj_a.weight': 13})
 w('%d' % len(shards))
 for sf in shards:
     f = open(sf, 'rb')
@@ -47,8 +76,14 @@ for sf in shards:
     ts = []
     for name, t in hdr.items():
         if name == '__metadata__': continue
+        if q35:
+            # a torre de visao e a previsao de varios tokens (mtp) nao se usam
+            if name.startswith('model.visual.') or name.startswith('mtp.'): continue
+            name = name.replace('model.language_model.', 'model.', 1)
         assert t['dtype'] == 'BF16', (name, t['dtype'])
         sh = t['shape']; r = sh[0]; c = sh[1] if len(sh) > 1 else 1
+        # a convolucao [canais, 1, k] vai como um vetor (canal a canal, k pesos seguidos)
+        if name.endswith('linear_attn.conv1d.weight'): r = sh[0] * sh[1] * sh[2]; c = 1
         s, e = t['data_offsets']
         m = re.match(r'model\.layers\.(\d+)\.(.*)', name)
         if m: k, l = kinds[m.group(2)], int(m.group(1))

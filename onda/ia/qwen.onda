@@ -1,5 +1,7 @@
-# qwen: motor de um modelo de linguagem aberto (Qwen2 / Qwen2.5, Hugging Face) escrito em Onda, para conversar em
-# portugues, ingles, chines e outras linguas. Corre no Mac M1 com os nucleos todos.
+# qwen: motor de um modelo de linguagem aberto (Qwen2 / Qwen2.5 / Llama 3 / Qwen3.5, Hugging Face) escrito em Onda,
+# para conversar em portugues, ingles, chines e outras linguas. Corre no Mac M1 com os nucleos todos.
+# O Qwen3.5 mistura atencao linear (Gated DeltaNet: um estado 128x128 por cabeca, atualizado pela regra delta com
+# decaimento) com, de 4 em 4 camadas, atencao completa com porta; ver att35 e lin35.
 #   cat modelo/qwen.prep modelo/model.safetensors - | ./qwen ["instrucoes de sistema"]
 # Le do stdin: o ficheiro do ia/prep.py (configuracao, tensores, vocabulario, fusoes do BPE), o safetensors (os pesos
 # em bf16, que passam a 8 bits por linha ao carregar: ~1 byte por parametro) e depois as mensagens, uma por linha.
@@ -11,6 +13,12 @@
 #   24/25 caches k e v 26 posicoes maximas 27 logits 28 pontuacoes da atencao 29 posicao 30 cos 31 sin
 #   32 camada atual 33 n de posicoes 35 token atual 40/41 matriz e vetor do mv 42..44 quantizacao
 #   36 matriz de saida 48 vetor quantizado 47 gerador aleatorio 50.. tokenizador
+# Os slots acima de 63 nao se podem usar: no arm64 os textos do programa ficam em M[64..]. Os novos (so da execucao,
+# fora da cache) ficam em 600000..: 0 dim. de q (cabecas x dim.) 1 metade das dim. rodadas pelo RoPE
+#   40..42 penalizacao de presenca (marcas, lista, quantos)
+#   10..31 Qwen3.5: 10 q+porta 11 porta 12 qkv 13 z 14 b 15 a 16 q normado 17 k normado 18 decaimento 19 S k | S q
+#   20 delta 21 saida da atencao linear 22 estado livre 23 estados (por camada) 24 estados da convolucao 25 beta
+#   26 k . q 27 estado atual 28..31 cabecas k/v e dim. k/v
 #
 # --- numeros do ficheiro de preparacao ---
 : num >i { = c R W && >= c 0 || < c '0 > c '9 { = c R } = v 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = c R } v }
@@ -100,12 +108,18 @@
   ! 40 m
   ? == pp 1 { E y rr mvb 0 } { E @ 39 * rr pp mvb ! 43 rr E y * pp rr ftrb 0 } }
 : mvm iii>i m x y { qxv x @ + m 1 mvmq m y }
-: tens ii>i l k @ + @ 10 + * l 12 k
+: tens ii>i l k @ + @ 10 + * l tstr k
 # configuracao de cada modelo (@62; as caches antigas do Qwen nao a tem: valores do Qwen): 0 epsilon x 1e9
 # 1 RoPE do Llama 3 2 fator 3 baixa 4 alta (x 1000) 5 contexto original 6 <|im_start|> 7 <|im_end|> 8 outro fim
 # 9 inicio do texto 10 e um Qwen
 : cfg ii>i k d ? @ 62 @ + @ 62 k d
 : eps >f / F cfg 0 1000 1000000000.0
+# Qwen3.5 (cfg 10 = 2): 11 dim. da cabeca 12/13 cabecas k/v da atencao linear 14/15 dim. de k/v 16 convolucao
+# 17 intervalo das camadas de atencao completa 18 dim. rodadas pelo RoPE 19/20 tokens <think> e </think>.
+# 16 tensores por camada (12 nos outros)
+: q35 >i == cfg 10 1 2
+: tstr >i ? q35 16 12
+: cheia i>i l == % + l 1 cfg 17 4 0
 # vies (b, n por token) somado a cada token; residuo; RMSNorm de cada token
 : soma iii>i y b n { ? == b 0 0 { = t 0 W < t @ 37 { = yt + y * t n = j 0 W < j n { !f + yt j + @f + yt j @f + b j = j + j 1 } = t + t 1 } 0 } }
 : acum iii>i y x n { = j 0 W < j * @ 37 n { !f + y j + @f + y j @f + x j = j + j 1 } 0 }
@@ -118,9 +132,10 @@
     = j 0 W < j n { !f + yt j * * @f + xt j r @f + w j = j + j 1 }
     = t + t 1 }
   0 }
-# RoPE (metades, como no Qwen2): pares (i, i+hd/2) de cada cabeca; cos/sin da posicao de cada token em @30/@31
+# RoPE (metades, como no Qwen2): pares (i, i+h2) de cada cabeca, h2 = hd/2 (no Qwen3.5 so as primeiras 64 dimensoes
+# rodam: h2 = 32); cos/sin da posicao de cada token em @30/@31
 : rope iii>i v nh n {
-  = hd @ 7 = h2 / hd 2 = t 0
+  = hd @ 7 = h2 @ 600001 = t 0
   W < t @ 37 {
     = h 0
     W < h nh {
@@ -136,7 +151,7 @@
 # atencao causal: pontuacao[t, h, j] = q_t,h . k_j / sqrt(hd) para j <= pos0 + t (as outras ficam de fora);
 # logsumexp de cada (t, h) e a soma pesada dos v com exp(pontuacao - lse)
 : fsco i>f i {
-  = np @ 33 = nh @ 3 = hd @ 7 = kvd @ 8 = hh @ 1
+  = np @ 33 = nh @ 3 = hd @ 7 = kvd @ 8 = hh @ 600000
   = t / i * nh np = h % / i np nh = j % i np
   ? > j + @ 38 t -1000000000.0 {
     = g / h / nh @ 4
@@ -151,7 +166,7 @@
   + mx Lg s }
 : fpro i>f i { = np @ 33 = r / i np = j % i np = t / r @ 3 ? > j + @ 38 t 0.0 Ex - @f + @ 28 i @f + @ 29 r }
 : fatt i>f i {
-  = np @ 33 = hd @ 7 = kvd @ 8 = hh @ 1 = nh @ 3
+  = np @ 33 = hd @ 7 = kvd @ 8 = hh @ 600000 = nh @ 3
   = t / i hh = e % i hh = h / e hd = d % e hd
   = g / h / nh @ 4
   = p + @ 45 * + * t nh h np
@@ -171,9 +186,162 @@
     * F q bfd & >> sw * 16 % b 4 65535 }
   { = w @ + + @ + m 3 * t / c 8 / k 8
     * @f + @ + m 2 t F >> << w - 56 * 8 % k 8 56 } }
+# ===================== Qwen3.5 =====================
+: sigm f>f x / 1.0 + 1.0 Ex - 0.0 x
+: mais1 ii>i v n { = j 0 W < j n { !f + v j + @f + v j 1.0 = j + j 1 } 0 }
+# RMSNorm de n cabecas seguidas de hd (as normas de q e k), peso w (ja com o +1 do Qwen3.5)
+: rmsh iii>i v n w {
+  = hd @ 7 = h 0
+  W < h n {
+    = b + v * h hd
+    = s 0.0 = j 0 W < j hd { = x @f + b j = s + s * x x = j + j 1 }
+    = r / 1.0 Sq + / s F hd eps
+    = j 0 W < j hd { !f + b j * * @f + b j r @f + w j = j + j 1 }
+    = h + h 1 }
+  0 }
+# camada de atencao completa: q_proj da [q | porta] por cabeca; normas de q e k por cabeca; RoPE parcial; atencao
+# causal (GQA) com a cache desta camada (so as camadas completas tem cache); saida * sigmoide(porta); o_proj
+: att35 iii>i l pp pos0 {
+  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = qd @ 600000 = cl / l cfg 17 4
+  rms @ 14 @ 13 tens l 0
+  qxv @ 14 hh
+  mvmq tens l 1 @ 600010
+  mvmq tens l 3 @ 16
+  mvmq tens l 5 @ 17
+  = t 0
+  W < t pp {
+    = h 0
+    W < h nh {
+      = s + @ 600010 * + * t nh h * 2 hd = dq + @ 15 * + * t nh h hd = dg + @ 600011 * + * t nh h hd
+      = d 0 W < d hd { !f + dq d @f + s d !f + dg d @f + s + hd d = d + d 1 }
+      = h + h 1 }
+    = t + t 1 }
+  rmsh @ 15 * pp nh tens l 2
+  rmsh @ 16 * pp @ 4 tens l 4
+  rope @ 15 nh qd
+  rope @ 16 @ 4 kvd
+  = kc + @ 24 * + * cl @ 26 pos0 kvd = vc + @ 25 * + * cl @ 26 pos0 kvd
+  = i 0 W < i * pp kvd { !f + kc i @f + @ 16 i !f + vc i @f + @ 17 i = i + i 1 }
+  ! 32 cl
+  = np + pos0 pp
+  E @ 28 * * pp nh np fsco
+  E @ 29 * pp nh flse
+  E @ 45 * * pp nh np fpro
+  E @ 18 * pp qd fatt
+  = i 0 W < i * pp qd { !f + @ 18 i * @f + @ 18 i sigm @f + @ 600011 i = i + i 1 }
+  ! 32 l
+  mvm tens l 7 @ 18 @ 19
+  acum @ 13 @ 19 hh }
+# S k e S q de cada (cabeca de v, coluna v) do estado atual (@600027, S[h][v][k]): i < vd com k, senao com q
+: fsk i>f i {
+  = vd * @ 600029 @ 600031 = dk @ 600030
+  = e % i vd = j / / e @ 600031 / @ 600029 @ 600028
+  dotf + @ 600027 * e dk + ? < i vd @ 600017 @ 600016 * j dk dk }
+# estado novo, elemento i = (h, v, k): decaimento * S + k delta
+: fsup i>f i {
+  = dk @ 600030 = e / i dk = k % i dk = h / e @ 600031 = j / h / @ 600029 @ 600028
+  + * @f + @ 600018 h @f + @ 600027 i * @f + @ 600017 + * j dk k @f + @ 600020 e }
+# o mesmo com deslocamentos (dk, dv e nv/nk potencias de 2, como no Qwen3.5: 128, 128, 2): sem as 5 divisoes inteiras
+# por elemento, que eram o mais caro da atualizacao. @600032..34 = log2 de dk, dv, nv/nk; @600036 = dk - 1
+: fsupb i>f i {
+  = e >> i @ 600032 = h >> e @ 600033 = j >> h @ 600034
+  + * @f + @ 600018 h @f + @ 600027 i * @f + @ 600017 + << j @ 600032 & i @ 600036 @f + @ 600020 e }
+# log2 de n se for potencia de 2, senao -1
+: lg2 i>i n { = k 0 W < << 1 k n = k + k 1 ? == << 1 k n k -1 }
+# camada de atencao linear (Gated DeltaNet), token a token: convolucao causal (k = 4, o estado guarda as 3 entradas
+# anteriores de cada canal) + SiLU sobre [q k v]; q e k normados (L2; q tambem / sqrt(dk)); por cabeca de v (a de k
+# e h / 2): beta = sigmoide(b), decaimento exp(-exp(A_log) softplus(a + dt_bias)); estado S <- dec S + k delta,
+# delta = beta (v - dec S k); saida = S q = dec S q + delta (k . q). Depois RMSNorm por cabeca (peso simples, sem o
+# +1) vezes silu(z), e out_proj.
+: lin35 ii>i l pp {
+  = hh @ 1 = nk @ 600028 = nv @ 600029 = dk @ 600030 = dv @ 600031 = ck cfg 16 4
+  = kd * nk dk = vd * nv dv = cd + * 2 kd vd = rp / nv nk
+  rms @ 14 @ 13 tens l 0
+  qxv @ 14 hh
+  mvmq tens l 1 @ 600012
+  mvmq tens l 3 @ 600013
+  mvmq tens l 12 @ 600014
+  mvmq tens l 13 @ 600015
+  = cw tens l 4 = al tens l 6 = db tens l 7 = cs @ + @ 600024 l
+  = t 0
+  W < t pp {
+    = x + @ 600012 * t cd
+    = c 0
+    W < c cd {
+      = st + cs * c - ck 1 = w + cw * c ck = v @f + x c
+      = s * @f + w - ck 1 v
+      = j 0 W < j - ck 1 { = s + s * @f + w j @f + st j = j + j 1 }
+      = j 0 W < j - ck 2 { !f + st j @f + st + j 1 = j + j 1 }
+      !f + st - ck 2 v
+      !f + x c * s sigm s
+      = c + c 1 }
+    = j 0
+    W < j nk {
+      = qa + x * j dk = ka + + x kd * j dk
+      = sq 0.0 = sk 0.0 = d 0 W < d dk { = a @f + qa d = b @f + ka d = sq + sq * a a = sk + sk * b b = d + d 1 }
+      = rq / / 1.0 Sq + sq 0.000001 Sq F dk = rk / 1.0 Sq + sk 0.000001
+      = kq 0.0
+      = d 0 W < d dk { = a * @f + qa d rq = b * @f + ka d rk !f + @ 600016 + * j dk d a !f + @ 600017 + * j dk d b = kq + kq * a b = d + d 1 }
+      !f + @ 600026 j kq
+      = j + j 1 }
+    = h 0
+    W < h nv {
+      = aa + @f + @ 600015 + * t nv h @f + db h
+      = sp ? > aa 20.0 aa Lg + 1.0 Ex aa
+      !f + @ 600025 h sigm @f + @ 600014 + * t nv h
+      !f + @ 600018 h Ex * - 0.0 Ex @f + al h sp
+      = h + h 1 }
+    ! 600027 @ + @ 600023 l
+    E @ 600019 * 2 vd fsk
+    = o + @ 600021 * t vd
+    = i 0
+    W < i vd {
+      = h / i dv = g @f + @ 600018 h
+      = de * @f + @ 600025 h - @f + + x * 2 kd i * g @f + @ 600019 i
+      !f + @ 600020 i de
+      !f + o i + * g @f + @ 600019 + vd i * de @f + @ 600026 / h rp
+      = i + i 1 }
+    ? @ 600035 { E @ 600022 * vd dk fsupb 0 } { E @ 600022 * vd dk fsup 0 }
+    = sn @ 600022 ! 600022 @ + @ 600023 l ! + @ 600023 l sn
+    = t + t 1 }
+  = nw tens l 2
+  = t 0
+  W < t * pp nv {
+    = ob + @ 600021 * t dv = zp + @ 600013 * t dv
+    = s 0.0 = d 0 W < d dv { = a @f + ob d = s + s * a a = d + d 1 }
+    = r / 1.0 Sq + / s F dv eps
+    = d 0 W < d dv { = zz @f + zp d !f + ob d * * * @f + ob d r @f + nw d * zz sigm zz = d + d 1 }
+    = t + t 1 }
+  mvm tens l 5 @ 600021 @ 19
+  acum @ 13 @ 19 hh }
+# Qwen3.5: penalizacao de presenca (como a Qwen recomenda, contra os ciclos sem fim do pensamento): cada token que ja
+# apareceu nesta resposta perde p nos logits. @600040 marcas (uma por token), @600041 lista dos marcados, @600042 quantos
+: pena f>i p { = r @ 27 = j 0 W < j @ 600042 { = t @ + @ 600041 j !f + r t - @f + r t p = j + j 1 } 0 }
+: marca i>i t { ? == @ + @ 600040 t 0 { ! + @ 600040 t 1 ! + @ 600041 @ 600042 t ! 600042 + @ 600042 1 0 } 0 }
+: desmarca >i { = j 0 W < j @ 600042 { ! + @ 600040 @ + @ 600041 j 0 = j + j 1 } ! 600042 0 0 }
+# diagnostico (2.o argumento --ids ou --idl): le do stdin n e n tokens; --ids passa-os um a um e mostra os 5 maiores
+# logits de cada posicao; --idl passa-os num lote so e mostra os do ultimo (para comparar com uma referencia)
+: usado iii>i ch k j { = u 0 = q 0 W < q k { ? == @ + ch q j = u 1 0 = q + q 1 } u }
+: top5 >i {
+  = vv @ 6 = r @ 27 = ch A 5 = k 0
+  W < k 5 {
+    = bi -1 = bv -1000000000.0 = j 0
+    W < j vv { = v @f + r j ? && > v bv ~ usado ch k j { = bv v = bi j 0 } 0 = j + j 1 }
+    ! + ch k bi " " N bi ":" G bv
+    = k + k 1 }
+  "\n" 0 }
+: diag i>i lote {
+  = n num = pos 0
+  ? lote {
+    W < pos n { ! + @ 35 pos num = pos + pos 1 }
+    = t0 T passa n 0 "lote " N n " (" N / - T t0 1000 " ms):" top5
+    # com mais um argumento: depois de "CRU\n", os logits todos (reais de 8 bytes)
+    ? > Ac 3 { "CRU\n" sai Pb @ 27 * @ 6 8 0 } 0 }
+    { W < pos n { ! @ 35 num = t0 T passa 1 pos "pos " N pos " (" N / - T t0 1000 " ms):" top5 = pos + pos 1 } 0 }
+  X 0 }
 # um lote: os P tokens em @35 nas posicoes pos0..; deixa os logits do ultimo token em @27
 : passa ii>i pp pos0 {
-  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = ff @ 5 = h2 / hd 2
+  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = ff @ 5 = h2 @ 600001
   ! 37 pp ! 38 pos0
   E @ 13 * pp hh fem
   # cos/sin das posicoes do lote
@@ -183,6 +351,7 @@
   = l 0
   W < l @ 2 {
     ! 32 l
+    ? q35 { ? cheia l att35 l pp pos0 lin35 l pp } {
     rms @ 14 @ 13 tens l 0
     qxv @ 14 hh
     mvmq tens l 1 @ 15 lfw l 1 @ 14 @ 15 soma @ 15 tens l 2 hh
@@ -198,7 +367,7 @@
     E @ 45 * * pp nh np fpro
     E @ 18 * pp hh fatt
     mvm tens l 7 @ 18 @ 19 lfw l 7 @ 18 @ 19
-    acum @ 13 @ 19 hh
+    acum @ 13 @ 19 hh }
     # MLP (SwiGLU)
     rms @ 14 @ 13 tens l 8
     qxv @ 14 hh
@@ -664,13 +833,39 @@
   ? < c 0 0 c }
 # despeja ja o que esta no buffer de saida (num terminal, cada palavra aparece logo): o Pb esvazia-o antes de escrever
 : sai >i Pb 1040000 0
+# --- a conversa ---
+# conversa nova: o historico volta as instrucoes de sistema (os primeiros ns tokens, que se voltam a processar) e, no
+# Qwen3.5, os estados das camadas lineares voltam a zero (as caches das camadas completas reescrevem-se por posicao)
+: recomeca i>i ns {
+  ! 57 ns
+  ? q35 {
+    = vd * @ 600029 @ 600031 = cd + * 2 * @ 600028 @ 600030 vd
+    = l 0 W < l @ 2 { ? cheia l 0 { zera @ + @ 600023 l * vd @ 600030 zera @ + @ 600024 l * cd - cfg 16 0 1 } = l + l 1 }
+    0 } 0
+  0 }
+# tres aspas seguidas em b[i..]
+: aspas3 ii>i b i && && == @ + b i 34 == @ + b + i 1 34 == @ + b + i 2 34
+# b[i..n) empacotado (ate 8 bytes) e as palavras dos comandos
+: cpk iii>i b i n { = v 0 = j i W && < j n < - j i 8 { = v + << v 8 @ + b j = j + j 1 } v }
+: k4 iiii>i a b c d + << + << + << a 8 b 8 c 8 d
+: k5 iiiii>i a b c d e + << k4 a b c d 8 e
+: ajuda >i {
+  "  /nova    esquece a conversa e comeca outra\n"
+  "  /pensa   liga ou desliga o pensamento antes da resposta (Qwen3.5; desligado responde muito mais depressa)\n"
+  "  \"\"\"     numa linha sozinha: comeca (e acaba) uma mensagem de varias linhas, para colar texto\n"
+  "  /sair    sai (ou ctrl-D)\n" }
 : numa i>i a { = v 0 = j 0 = c Av a 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = j + j 1 = c Av a j } v }
 : numc i>i c { W && >= c 0 || < c '0 > c '9 { = c R } = v 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = c R } v }
+# Qwen3.5 a 4 bits: a down_proj do MLP fica a 8 bits (medido contra uma referencia em float64, numa frase de 35
+# tokens: a divergencia KL dos logits cai de 0,040 para 0,008 por +330 MB; o resto do MLP a 8 bits quase nao ajuda)
+: a8 i>i k && q35 == k 11
 # carrega o modelo a partir do ficheiro do prep.py e dos safetensors (o 1.o byte ja lido em c0)
 : carregaprep i>i c0 {
   = hh numc c0 = nl num = nh num = nkv num = ff num = vo num = th num = tie num
   ! 1 hh ! 2 nl ! 3 nh ! 4 nkv ! 5 ff ! 6 vo ! 7 / hh nh ! 8 * nkv / hh nh ! 9 th
-  ! 62 A 16 = j 0 W < j 11 { ! + @ 62 j num = j + j 1 }
+  ! 62 A 32 = j 0 W < j 11 { ! + @ 62 j num = j + j 1 }
+  # Qwen3.5: a configuracao extra (cfg 11..) e a dimensao da cabeca, que nao e H / cabecas
+  ? q35 { = ne num = j 0 W < j ne { ! + @ 62 + 11 j num = j + j 1 } ! 7 cfg 11 0 ! 8 * nkv @ 7 } 0
   # tensores de cada ficheiro (um ou varios safetensors): tipo, camada, inicio, linhas, colunas
   = nsh num
   = fh A nsh = fn A nsh = ntt 0
@@ -696,7 +891,7 @@
   # para um sitio fixo no alto da memoria (fora do heap, para a cache guardar so o modelo)
   = big 0 = j 0 W < j ntt { = big Mx big * @ + tr j @ + tc j = j + j 1 }
   = cru - - 2147483648 65536 + / * big 2 8 1
-  ! 10 A * nl 12
+  ! 10 A * nl tstr
   ! 36 0
   = g 0 = f 0
   W < f nsh {
@@ -707,10 +902,15 @@
       = o + hdr @ + to g
       salta - o pos
       = r @ + tr g = c @ + tc g
+      = b59 @ 59
+      ? && == b59 4 a8 @ + tk g { ! 59 8 } 0
       = m carrega r c cru
+      ! 59 b59
       = pos + o * * r c 2
       = k @ + tk g
-      ? < k 20 ! + @ 10 + * @ + tl g 12 k m { ? == k 20 ! 11 m ? == k 21 ! 12 m ! 36 m }
+      # Qwen3.5: as RMSNorm multiplicam por (1 + peso): as das camadas, a final e as de q e k (nas camadas completas)
+      ? && q35 || || == k 21 || == k 0 == k 8 && cheia @ + tl g || == k 2 == k 4 { mais1 m r } 0
+      ? < k 20 ! + @ 10 + * @ + tl g tstr k m { ? == k 20 ! 11 m ? == k 21 ! 12 m ! 36 m }
       = g + g 1 = j + j 1 }
     = f + f 1 }
   # a saida: o lm_head, ou os proprios embeddings quando estao atados
@@ -772,20 +972,42 @@
     ? gm { guardamap X 0 } 0 }
   ? tm 0 { "pronto (" N / - T t0 1000 " ms)\n" sai 0 }
   = hh @ 1 = nl @ 2 = nh @ 3 = ff @ 5 = th @ 9
+  ? && tm q35 { "o treino (--treina) ainda nao existe para o Qwen3.5\n" X 1 } 0
   ! 63 A 64
   # vetores do passo, caches, frequencias do RoPE
   = hd @ 7 = kvd @ 8 = pm ? tm 256 64 ! 46 pm
-  ! 13 A * pm hh ! 14 A * pm hh ! 15 A * pm hh ! 16 A * pm kvd ! 17 A * pm kvd ! 18 A * pm hh ! 19 A * pm hh
+  # dimensao de q (no Qwen3.5 nao e H) e metade das dimensoes rodadas pelo RoPE
+  = qd * nh hd = hq Mx hh qd
+  ! 600000 qd ! 600001 ? q35 / cfg 18 0 2 / hd 2
+  ! 13 A * pm hh ! 14 A * pm hh ! 15 A * pm hq ! 16 A * pm kvd ! 17 A * pm kvd ! 18 A * pm hq ! 19 A * pm hh
   ! 20 A * pm ff ! 21 A * pm ff ! 22 A * pm ff ! 23 A * pm hh
-  = mt ? > * nl kvd 16384 2048 4096 ! 26 mt
-  ! 24 A * * nl mt kvd ! 25 A * * nl mt kvd
+  # cache k/v: no Qwen3.5 so as camadas completas (1 em 4) a tem, e cabe uma conversa maior (o pensamento e longo)
+  = nf ? q35 / nl cfg 17 4 nl
+  = mt ? q35 8192 ? > * nl kvd 16384 2048 4096 ! 26 mt
+  ! 24 A * * nf mt kvd ! 25 A * * nf mt kvd
   ! 27 A @ 6 ! 28 A * * pm nh mt ! 45 A * * pm nh mt ! 29 A * pm nh ! 30 A * pm hd ! 31 A * pm hd ! 34 A hd
+  = nk cfg 12 0 = nv cfg 13 0 = dk cfg 14 0 = dv cfg 15 0 = ck cfg 16 0
+  = kd * nk dk = vd * nv dv = cd + * 2 kd vd
   = mxr ? tm Mx @ 6 Mx ff hh Mx ff hh
+  = mxr Mx mxr Mx hq vd
+  = lin ? q35 Mx * 2 qd cd 0
   ! 49 + + / mxr 8 / mxr 32 1 ! 48 A * pm @ 49
-  ! 39 A Mx * pm Mx ff hh ? tm * 32 @ 6 0 ! 35 A pm
+  ! 39 A Mx * pm Mx Mx ff hh lin ? tm * 32 @ 6 0 ! 35 A pm
+  # Qwen3.5: buffers do lote e, por camada linear, o estado S (cabecas v x dv x dk) e o da convolucao
+  ? q35 {
+    ! 600028 nk ! 600029 nv ! 600030 dk ! 600031 dv
+    ! 600032 lg2 dk ! 600033 lg2 dv ! 600034 lg2 ? > nk 0 / nv nk 0 ! 600036 - dk 1
+    ! 600035 && && >= @ 600032 0 >= @ 600033 0 && >= @ 600034 0 == % nv Mx nk 1 0
+    ! 600010 A * pm * 2 qd ! 600011 A * pm qd
+    ! 600012 A * pm cd ! 600013 A * pm vd ! 600014 A * pm nv ! 600015 A * pm nv
+    ! 600016 A kd ! 600017 A kd ! 600018 A nv ! 600019 A * 2 vd ! 600020 A vd ! 600021 A * pm vd
+    ! 600022 A * vd dk ! 600023 A nl ! 600024 A nl ! 600025 A nv ! 600026 A nk
+    ! 600040 A @ 6 ! 600041 A 8000 ! 600042 0
+    = l 0 W < l nl { ? cheia l 0 { ! + @ 600023 l A * vd dk ! + @ 600024 l A * cd - ck 1 0 } = l + l 1 }
+    0 } 0
   = i 0
-  W < i / hd 2 {
-    = f / 1.0 Pw F th / * 2.0 F i F hd
+  W < i @ 600001 {
+    = f / 1.0 Pw F th / * 2.0 F i F * 2 @ 600001
     # RoPE do Llama 3: as frequencias baixas sao divididas pelo fator, com uma transicao suave
     ? cfg 1 0 {
       = fa / F cfg 2 1000 1000.0 = lo / F cfg 3 1000 1000.0 = hi / F cfg 4 4000 1000.0 = oc F cfg 5 8192
@@ -794,6 +1016,12 @@
     !f + @ 34 i f
     = i + i 1 }
   ! 47 + T 12345
+  ? && && mp > Ac 2 && == Av 2 0 '- == Av 2 3 'd diag == Av 2 4 'l 0
+  # diagnostico --tok: os tokens de cada linha do stdin
+  ? && && mp > Ac 2 && == Av 2 0 '- == Av 2 2 't {
+    = tb A 100000 = tt A 100000 = c R
+    W >= c 0 { ! 58 0 W && >= c 0 != c 10 { poe tb c = c R } ! 57 0 codifica tb @ 58 tt = j 0 W < j @ 57 { N @ + tt j " " = j + j 1 } "\n" = c R }
+    X 0 } 0
   # conversa: instrucoes de sistema (1.o argumento) e depois uma mensagem por linha do stdin
   = buf A 200000 = toks A 100000
   ! 58 0
@@ -801,31 +1029,68 @@
   = ia cfg 6 151644 = fim cfg 7 151645 = fim2 cfg 8 151643
   # prefixo de sistema: "system\n" + instrucoes (na conversa o 1.o argumento, no treino o 3.o; senao as do Qwen)
   = sa ? tm 3 ? mp 2 1
+  # instrucoes dadas (um argumento nao vazio)? No Qwen3.5 sem instrucoes nao ha bloco de sistema (como no modelo
+  # original). O argumento seguinte "0" desliga o pensamento do Qwen3.5 (<think> vazio).
+  = dadas && > Ac sa != Av sa 0 0
+  = sis || dadas ~ q35
+  # o seguinte: 0 desliga o pensamento; 1 liga-o (ate 1500 tokens); outro numero e o limite do pensamento (ate 4000)
+  = orc 1500 = pensa 1
+  ? > Ac + sa 1 {
+    = v 0 = j 0
+    W && >= Av + sa 1 j '0 <= Av + sa 1 j '9 { = v + * v 10 - Av + sa 1 j '0 = j + j 1 }
+    ? == j 0 0 { = pensa > v 0 ? > v 1 = orc Mn v 4000 0 0 } } 0
   = cb A 100000
   ! 58 0 poe + cb 1 's poe + cb 1 'y poe + cb 1 's poe + cb 1 't poe + cb 1 'e poe + cb 1 'm poe + cb 1 10
   = j 0 = c Av sa 0
-  ? > Ac sa { W > c 0 { poe + cb 1 c = j + j 1 = c Av sa j } 0 }
+  ? dadas { W > c 0 { poe + cb 1 c = j + j 1 = c Av sa j } 0 }
     { ! 59 + + cb 1 @ 58 O 59 ? cfg 10 1 { "You are Qwen, created by Alibaba Cloud. You are a helpful assistant." 0 } { "You are a helpful assistant." 0 } O 0 ! 58 - @ 59 + cb 1 0 }
   ! cb @ 58
   ? tm { treino ? > Ac 2 Mx 1 numa 2 3 pm cb X 0 } 0
   ! 57 0
   ? cfg 9 0 { ! + toks @ 57 cfg 9 0 ! 57 + @ 57 1 0 } 0
-  ! + toks @ 57 ia ! 57 + @ 57 1
-  codifica + cb 1 @ cb toks
-  ! + toks @ 57 fim ! 57 + @ 57 1
-  ! 58 0 poe buf 10 codifica buf @ 58 toks
+  ? sis {
+    ! + toks @ 57 ia ! 57 + @ 57 1
+    codifica + cb 1 @ cb toks
+    ! + toks @ 57 fim ! 57 + @ 57 1
+    ! 58 0 poe buf 10 codifica buf @ 58 toks } 0
+  # os primeiros ns tokens sao as instrucoes de sistema: uma conversa nova volta a eles
+  = ns @ 57
   = vez 0
-  "\n> " sai
+  = gmax ? q35 7000 1000
+  P 27 "[2m(/ajuda mostra os comandos)" P 27 "[0m\n> " sai
   = c R
   ? == c 1 { lelora pm "(com o que aprendeu)\n> " sai = c R 0 } 0
   W >= c 0 {
-    # uma mensagem
+    # uma mensagem (o byte 31 vale uma mudanca de linha: assim um programa manda varias linhas numa so)
     ! 58 0
-    W && >= c 0 != c 10 { poe buf c = c R }
+    W && >= c 0 != c 10 { poe buf ? == c 31 10 c = c R }
+    # """ sozinho numa linha: mensagem de varias linhas, ate outra linha so com """
+    ? && == @ 58 3 aspas3 buf 0 {
+      ! 58 0 = fm 0
+      W && >= c 0 ~ fm {
+        "... " sai = c R = ini @ 58
+        W && >= c 0 != c 10 { poe buf c = c R }
+        ? && == - @ 58 ini 3 aspas3 buf ini { ! 58 ? > ini 0 - ini 1 0 = fm 1 } { poe buf 10 } }
+      0 } 0
+    # comandos: /nova /pensa /sair /ajuda
+    = cmd ? && && > @ 58 1 <= @ 58 9 == @ buf '/ cpk buf 1 @ 58 0
+    ? cmd {
+      ? == cmd k4 'n 'o 'v 'a { recomeca ns = pos 0 "(conversa nova)\n" 0 }
+      ? == cmd k5 'p 'e 'n 's 'a { ? q35 { = pensa ~ pensa ? pensa "(pensamento ligado)\n" "(pensamento desligado: respostas mais rapidas)\n" } "(este modelo nao pensa antes de responder)\n" }
+      ? == cmd k4 's 'a 'i 'r X 0
+      ? == cmd k5 'a 'j 'u 'd 'a { ajuda 0 }
+      { "(comando desconhecido: /ajuda mostra os que ha)\n" 0 }
+      ! 58 0 "> " sai 0 } 0
     ? > @ 58 0 {
+      # a memoria da conversa (mt posicoes) tem de levar a mensagem (ate 1 token por byte) e a resposta (o pensamento
+      # e uma reserva): se nao leva, recomeca a conversa; uma mensagem maior do que tudo o que cabe e cortada
+      = res + ? && q35 pensa orc 0 1200
+      = cabe Mx 0 - - - mt ns res 64
+      ? > @ 58 cabe ! 58 cabe 0
+      ? > + + + @ 57 @ 58 res 64 mt { recomeca ns = pos 0 P 27 "[2m(a conversa encheu a memoria do modelo: comecei uma nova)" P 27 "[0m\n" sai 0 } 0
       = n0 @ 57
       ! + toks @ 57 ia ! 57 + @ 57 1
-      = b2 A + @ 58 8 = q @ 58 ! 58 0
+      = b2 A + @ 58 64 = q @ 58 ! 58 0
       poe b2 'u poe b2 's poe b2 'e poe b2 'r poe b2 10
       = j 0 W < j q { poe b2 @ + buf j = j + j 1 }
       codifica b2 @ 58 toks
@@ -833,7 +1098,12 @@
       ! 58 0 poe b2 10 codifica b2 @ 58 toks
       ! + toks @ 57 ia ! 57 + @ 57 1
       ! 58 0 poe b2 'a poe b2 's poe b2 's poe b2 'i poe b2 's poe b2 't poe b2 'a poe b2 'n poe b2 't poe b2 10
+      # Qwen3.5: a resposta comeca a pensar ("<think>\n"); sem pensamento, "<think>\n\n</think>\n\n"
       codifica b2 @ 58 toks
+      ? q35 {
+        ! + toks @ 57 cfg 19 0 ! 57 + @ 57 1
+        ! 58 0 poe b2 10 ? pensa 0 { poe b2 10 codifica b2 @ 58 toks ! + toks @ 57 cfg 20 0 ! 57 + @ 57 1 ! 58 0 poe b2 10 poe b2 10 }
+        codifica b2 @ 58 toks } 0
       # le o que falta do historico e responde
       = t1 T = np0 - - @ 57 1 pos
       W < pos - @ 57 1 {
@@ -842,15 +1112,25 @@
         passa pp pos = pos + pos pp }
       = t2 T
       = ger 0 = tk2 @ + toks pos
-      W && != tk2 fim && != tk2 fim2 && < ger 1000 < + pos 2 mt {
+      = cinza && q35 pensa = pensando cinza
+      ? cinza { P 27 P '[ P '2 P 'm 0 } 0
+      ? q35 desmarca 0
+      W && != tk2 fim && != tk2 fim2 && < ger gmax < + pos 2 mt {
         ! @ 35 tk2 passa 1 pos = pos + pos 1
-        = tk2 escolhe 0.7
+        ? q35 pena 1.5 0
+        = tk2 escolhe ? q35 0.6 0.7
+        ? q35 marca tk2 0
+        # o pensamento tem um limite (1500 tokens): depois fecha-se e o modelo responde
+        ? && pensando >= ger orc = tk2 cfg 20 0 0
+        ? && pensando == tk2 cfg 20 0 = pensando 0 0
         ! + toks @ 57 tk2 ! 57 + @ 57 1
-        ? && != tk2 fim != tk2 fim2 { diz tk2 sai } 0
+        # o fim do pensamento (</think>) nao se mostra: volta a cor normal
+        ? && cinza == tk2 cfg 20 0 { P 27 P '[ P '0 P 'm P 10 sai } { ? && != tk2 fim != tk2 fim2 { diz tk2 sai } 0 }
         = ger + ger 1 }
+      ? cinza { P 27 P '[ P '0 P 'm 0 } 0
       ? != tk2 fim { ! + toks @ 57 fim ! 57 + @ 57 1 } 0
       ! 58 0 poe b2 10 codifica b2 @ 58 toks
       = t3 T
-      "\n[pergunta: " N np0 " tokens em " N / - t2 t1 1000 " ms; resposta: " N ger " tokens, " G / F * ger 1000 F Mx 1 / - t3 t2 1000 " por segundo]\n> " sai 0 } 0
+      "\n" P 27 "[2m[pergunta: " N np0 " tokens em " N / - t2 t1 1000 " ms; resposta: " N ger " tokens, " G / F * ger 1000 F Mx 1 / - t3 t2 1000 " por segundo; memoria " N / * 100 + pos 1 mt "%]" P 27 "[0m\n> " sai 0 } 0
     = c R }
   0 }

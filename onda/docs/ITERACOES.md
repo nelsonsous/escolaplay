@@ -2409,3 +2409,11 @@ Oito operações novas, so no `-mx/-mfx` (o executavel do Mac ja importa `dlopen
 **Testado:** `ex/ponte.onda` chama `strlen`, `asprintf` (variadica: "2+3=5", com o ponteiro devolvido lido por Hb) e carrega a `libcurl` do macOS (`curl_version`). Pontos fixos WASM e arm64; o motor `ia/qwen.onda` sai igual ao byte; nenhuma regressao nos testes (as 36 falhas ja existiam: precisam de x86/cc).
 
 **A seguir:** rede em Onda por cima da ponte (libcurl: HTTPS, redirecoes), pesquisa e leitura de paginas, ferramentas dentro do motor e a app local.
+
+## Iteração 141: conversa melhor, atualização do estado sem divisões (+10%) e a app IA Livre no Mac
+
+**Conversa (ia/qwen.onda):** comandos `/nova` (esquece a conversa: o historico volta as instrucoes de sistema e os estados das camadas lineares do Qwen3.5 voltam a zero), `/pensa` (liga/desliga o pensamento sem reiniciar), `/sair`, `/ajuda`; `"""` numa linha sozinha abre e fecha uma mensagem de varias linhas (colar texto); o byte 31 vale uma mudanca de linha (para programas). O 3.o argumento aceita um limite para o pensamento (`ONDA_IA_PENSA=600`). **Memoria:** antes de cada mensagem confirma que a mensagem e a resposta cabem nas 8192 posicoes; se nao, recomeca a conversa (antes passava do fim das caches). A linha final mostra a memoria ocupada, a cinzento.
+
+**Mais rapido:** medido por partes, a atualizacao do estado das camadas lineares (`fsup`, 524 mil elementos por camada e token) gastava 15% do tempo em 5 divisoes inteiras por elemento. Com dk, dv e nv/nk potencias de 2 (128, 128, 2) passa a deslocamentos (`fsupb`; a versao com divisoes fica para outros tamanhos). Logits iguais ao bit (`--ids`); a pergunta 4981 -> 4330 ms (120 tokens) e a resposta 14,5 -> 15,9 tokens/s. O que sobra e sobretudo o MLP: no lote, os pesos de 4 bits desempacotam-se outra vez para cada token (o lote so ajuda 1,75x) -- precisa de um nucleo de varios tokens ou da GPU.
+
+**A app:** `ia/app [pasta]` instala `IA Livre.app` (por omissao em ~/Applications): abre uma janela do Terminal com `ia/ia livre`, o pensamento desligado (respostas em segundos) e o titulo "IA Livre". O icone e desenhado pela Onda (`ia/icone.onda`: superelipse com degrade e tres ondas, TGA de 32 bits com transparencia -> sips -> iconutil).
