@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -707,6 +707,45 @@ export function cleanPlano(p) {
     if (!(Number.isFinite(b) && b >= 0 && b < 1e6)) return null;
     return { budget: Math.round(b * 100) / 100, ...(Number.isFinite(c) && c >= 0 && c <= 100 ? { cryptoPct: Math.round(c * 10) / 10 } : {}) };
 }
+// 1.21.0: as entradas de cada ativo, para a PWA e a app do iPhone se manterem iguais: as compras (c), os acertos com a TR
+// (ac) e os valores confirmados da poupança periódica (pl, ru, sb) numa data; cada uma com um id, a hora em que mudou (t,
+// em ms), quem a mudou (s: app ou pwa) e, se foi apagada, del. As apagadas guardam-se 120 dias.
+const LED_TP = ['c', 'ac', 'pl', 'ru', 'sb'];
+export function cleanLed(a, src) {
+    if (!Array.isArray(a)) return [];
+    const s = src === 'app' ? 'app' : 'pwa', out = [], ids = new Set();
+    for (const x of a.slice(0, 600)) {
+        if (!x || typeof x !== 'object') continue;
+        const id = String(x.id || '').slice(0, 48), t = Math.round(+x.t || 0);
+        if (!/^[\w|:.-]{2,48}$/.test(id) || ids.has(id) || !(t > 0 && t < 4e12)) continue;
+        if (x.del) { ids.add(id); out.push({ id, t, s, del: 1 }); continue; }
+        const tp = LED_TP.includes(x.tp) ? x.tp : '', e = +x.e, q = x.q === undefined || x.q === null || x.q === '' ? null : +x.q;
+        if (!tp || !JDATE.test(x.d || '') || !Number.isFinite(e) || Math.abs(e) > 1e7 || (q !== null && (!Number.isFinite(q) || Math.abs(q) > 1e12))) continue;
+        if ((tp === 'c' || tp === 'ac') && q === null) continue;
+        ids.add(id);
+        out.push({ id, t, s, tp, d: x.d, e: Math.round(e * 100) / 100, ...(q !== null ? { q: Math.round(q * 1e8) / 1e8 } : {}) });
+    }
+    return out;
+}
+// a que fica de duas versões da mesma entrada: entre apagar e mudar, a mais recente; entre duas mudanças, a mais detalhada
+// (com as unidades), depois a mais recente e, no empate, a da app
+export function ledWins(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    if (!!a.del !== !!b.del) return b.t >= a.t ? b : a;
+    if (!a.del) {
+        const da = a.q !== undefined ? 2 : 1, db = b.q !== undefined ? 2 : 1;
+        if (da !== db) return db > da ? b : a;
+    }
+    if (a.t !== b.t) return b.t > a.t ? b : a;
+    return a.s === 'app' ? a : b;
+}
+export function mergeLed(old, inc, now = Date.now()) {
+    const m = new Map();
+    for (const x of Array.isArray(old) ? old : []) if (x && x.id) m.set(x.id, x);
+    for (const x of Array.isArray(inc) ? inc : []) m.set(x.id, ledWins(m.get(x.id), x));
+    return [...m.values()].filter((x) => !x.del || now - x.t < 120 * 864e5).sort((a, b) => (a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : a.id < b.id ? -1 : 1).slice(-800);
+}
 export function cleanLots(l) {
     if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
     const out = {};
@@ -767,6 +806,18 @@ async function journal(request, url, env) {
     if (daApp) doc.fonte = 'app'; else if (b.fonte === 'pwa') delete doc.fonte;
     const lotsOk = lots && aceita ? lots : null;
     if (lotsOk) doc.lots = lotsOk;
+    // 1.21.0: as entradas juntam-se sempre, venham da PWA ou da app (mesmo quando a carteira que fica é a da app)
+    if (doc.lots && (b.lots || old)) {
+        // (cópias: doc.lots pode ser o mesmo objeto que old.lots, e a comparação mais abaixo tem de ver a mudança)
+        const lotsN = {};
+        for (const k of Object.keys(doc.lots)) {
+            const inc = b.lots && b.lots[k] ? cleanLed(b.lots[k].led, b.fonte === 'app' ? 'app' : 'pwa') : [];
+            const led = mergeLed(old && old.lots && old.lots[k] && old.lots[k].led, inc);
+            const { led: _x, ...resto } = doc.lots[k];
+            lotsN[k] = led.length ? { ...resto, led } : resto;
+        }
+        doc.lots = lotsN;
+    }
     if (plano && aceita) doc.plano = plano;
     if (Array.isArray(b.saveDays) && aceita) doc.saveDays = b.saveDays.map(Number).filter((d) => [2, 9, 16, 23].includes(d)).slice(0, 4);
     if (hasClaude) { if (b.claude) doc.claude = true; else delete doc.claude; }

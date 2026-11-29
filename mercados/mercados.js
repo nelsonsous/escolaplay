@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.76.0';
+    const VERSION = '4.77.0';
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -967,8 +967,8 @@
         if (cfg.proxy && cfg.jid && st.yahooAt && cfg.jLast === day) {
             let cmpV = '';
             try { cmpV = localStorage.getItem('mk:cmpV') || ''; } catch { /* sem armazenamento: vai no dia seguinte */ }
-            if (cmpV !== '2') {
-                try { localStorage.setItem('mk:cmpV', '2'); } catch { /* idem */ }
+            if (cmpV !== '3') {
+                try { localStorage.setItem('mk:cmpV', '3'); } catch { /* idem */ }
                 pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => { try { localStorage.removeItem('mk:cmpV'); } catch { /* idem */ } });
             }
         }
@@ -1000,6 +1000,7 @@
         lotsT = setTimeout(() => { if (cfg.proxy && cfg.jid) pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => {}); }, 4000);
     }
     function setLots(k, L) {
+        L = carimbar(cfg.lots[k], comIds(L)); // 4.77: a hora de cada entrada que mudou (para a app do iPhone)
         if (!L.plan && !(L.buys || []).length && !(+L.pm > 0) && !(+L.qty > 0) && !(+L.cost > 0) && !(+L.avg > 0) && !L.qd && !L.hz) delete cfg.lots[k]; else cfg.lots[k] = L;
         saveCfg();
         postLotsSoon();
@@ -1929,8 +1930,90 @@
     const cmpEnvio = (k) => {
         const l = comprasDe(k), L = lotOf(k), pmP = pmOf(k);
         return { ...(l.length > 1 ? { cmp: l.slice(0, 150).map((x) => ({ d: x.d, tp: x.tp, e: x.e, q: Math.round(x.q * 1e8) / 1e8 })) } : {}),
-            ...(ISO_D.test(L.at || '') ? { at: L.at } : {}), ...(fin(pmP) && pmP >= 0 ? { pmP: Math.round(pmP * 100) / 100 } : {}) };
+            ...(ISO_D.test(L.at || '') ? { at: L.at } : {}), ...(fin(pmP) && pmP >= 0 ? { pmP: Math.round(pmP * 100) / 100 } : {}), led: ledEnvio(k) };
     };
+    // ---------- 4.77: a carteira igual aqui e na app do iPhone (pelo conector) ----------
+    // Cada entrada tem um id (as da poupança periódica: «ru|2026-11-23»; as compras e os acertos: c.id), a hora em que mudou
+    // (L.lt) e, se foi apagada, a hora (L.ld). O conector junta as das duas apps: entre apagar e mudar, a mais recente; entre
+    // duas mudanças, a mais detalhada (com as unidades), depois a mais recente e, no empate, a da app. As agendadas ficam só aqui.
+    const PP_TP = { pa: 'pl', ra: 'ru', sa: 'sb' }, TP_PP = { pl: 'pa', ru: 'ra', sb: 'sa' };
+    const novoId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function ledDe(L) {
+        const m = {};
+        for (const [mp, tp] of Object.entries(PP_TP)) for (const [d, v] of Object.entries((L && L[mp]) || {})) if (ISO_D.test(d) && v !== null && v !== '' && fin(+v)) m[tp + '|' + d] = { tp, d, e: Math.round(+v * 100) / 100 };
+        for (const c of (L && L.compras) || []) if (c && c.id && !c.ag && ISO_D.test(c.d || '') && fin(+c.q)) m[c.id] = { tp: c.cb ? 'ac' : 'c', d: c.d, e: Math.round((+c.e || 0) * 100) / 100, q: +c.q };
+        return m;
+    }
+    const assin = (x) => (x ? `${x.tp}|${x.d}|${x.e}|${x.q ?? ''}` : '');
+    // as compras sem id ganham um (e fica guardado)
+    const comIds = (L) => ((L.compras || []).some((c) => c && !c.id) ? { ...L, compras: L.compras.map((c) => (c && !c.id ? { ...c, id: novoId() } : c)) } : L);
+    // a hora de cada entrada que mudou de antes para depois, e a das apagadas
+    function carimbar(antes, L) {
+        const a = ledDe(antes), n = ledDe(L), t = Date.now(), lt = { ...(L.lt || {}) }, ld = { ...(L.ld || {}) };
+        for (const [id, x] of Object.entries(n)) if (assin(x) !== assin(a[id])) { lt[id] = t; delete ld[id]; }
+        for (const id of Object.keys(a)) if (!n[id]) { ld[id] = t; delete lt[id]; }
+        for (const [id, x] of Object.entries(ld)) if (t - x > 120 * 864e5) delete ld[id];
+        return { ...L, lt, ld };
+    }
+    function ledEnvio(k) {
+        const L = lotOf(k), m = ledDe(L), lt = L.lt || {}, out = [];
+        for (const [id, x] of Object.entries(m)) out.push({ id, ...x, t: lt[id] || 1 });
+        for (const [id, t] of Object.entries(L.ld || {})) if (!m[id]) out.push({ id, del: 1, t });
+        return out.sort((a, b) => a.t - b.t).slice(-300);
+    }
+    // a mesma regra do conector
+    function ledWins(a, b) {
+        if (!a) return b;
+        if (!b) return a;
+        if (!!a.del !== !!b.del) return b.t >= a.t ? b : a;
+        if (!a.del) { const da = a.q !== undefined ? 2 : 1, db = b.q !== undefined ? 2 : 1; if (da !== db) return db > da ? b : a; }
+        if (a.t !== b.t) return b.t > a.t ? b : a;
+        return a.s === 'app' ? a : b;
+    }
+    // aplica as entradas que vêm do conector (da app do iPhone) que ganham às daqui; não carimba (fica a hora de lá)
+    function aplicarLed(k, led) {
+        const L0 = lotOf(k);
+        if (!Array.isArray(led) || !led.length || !temHoje(L0)) return false;
+        const L = comIds({ ...L0, lt: { ...(L0.lt || {}) }, ld: { ...(L0.ld || {}) } }), loc = ledDe(L);
+        let mudou = false;
+        for (const r of led) {
+            if (!r || !r.id) continue;
+            const lx = loc[r.id], aqui = lx ? { ...lx, id: r.id, t: L.lt[r.id] || 1, s: 'pwa' } : L.ld[r.id] ? { id: r.id, del: 1, t: L.ld[r.id], s: 'pwa' } : null;
+            if (ledWins(aqui, r) !== r) continue;
+            if (r.del ? !lx : lx && assin(lx) === assin(r)) { if (r.del) L.ld[r.id] = r.t; else L.lt[r.id] = r.t; continue; }
+            const per = TP_PP[r.tp] || (r.id.includes('|') ? TP_PP[r.id.split('|')[0]] : '');
+            if (r.del) {
+                if (per) { const d = r.id.split('|')[1]; L[per] = { ...(L[per] || {}) }; delete L[per][d]; } else L.compras = (L.compras || []).filter((c) => c.id !== r.id);
+                L.ld[r.id] = r.t; delete L.lt[r.id];
+            } else if (per) {
+                L[per] = { ...(L[per] || {}), [r.d]: r.e }; L.lt[r.id] = r.t; delete L.ld[r.id];
+            } else {
+                const c = { id: r.id, d: r.d, e: r.e, q: r.q, ...(r.tp === 'ac' ? { cb: 1 } : {}) }, cs = [...(L.compras || [])], i = cs.findIndex((x) => x.id === r.id);
+                if (i >= 0) cs[i] = c; else cs.push(c);
+                L.compras = cs; L.lt[r.id] = r.t; delete L.ld[r.id];
+            }
+            mudou = true;
+        }
+        if (mudou) cfg.lots[k] = L;
+        return mudou;
+    }
+    // de 5 em 5 minutos e ao voltar à app: o que mudou na app do iPhone; e manda o que só está aqui
+    let ledAt = 0;
+    async function puxarLed(force) {
+        if (!cfg.proxy || !cfg.jid || (!force && Date.now() - ledAt < 5 * 60e3)) return;
+        ledAt = Date.now();
+        let j;
+        try { j = await px(`/journal?id=${encodeURIComponent(cfg.jid)}`); } catch { return; }
+        const lots = (j && j.lots) || {};
+        let mudou = false;
+        for (const [k, l] of Object.entries(lots)) if (cfg.lots[k] && aplicarLed(k, l && l.led)) mudou = true;
+        if (mudou) { saveCfg(); scheduleRender(); }
+        const falta = Object.keys(cfg.lots).some((k) => {
+            const srv = new Map(((lots[k] && lots[k].led) || []).map((x) => [x.id, x]));
+            return temHoje(lotOf(k)) && ledEnvio(k).some((x) => { const s = srv.get(x.id); return !s || s.t < x.t; });
+        });
+        if (falta) postLotsSoon();
+    }
     // o plano dos Ajustes: quanto investe por mês e a parte da cripto (o Claude parte daqui, não de um valor fixo)
     // (4.42: com o round up e o saveback habituais, a contar para o plano do Claude; em cêntimos só quando os há)
     const planoEnvio = () => { const b = poupMes(); return { budget: b === budgetOf() ? b : Math.round(b * 100) / 100, cryptoPct: etfCrypto() ? +cfg.cryptoPct || 0 : 0 }; };
@@ -3801,8 +3884,10 @@
         yTimer = setInterval(() => { if (!document.hidden) { pollYahoo(); if (!cfg.proxy) checkAlerts(); } }, 30000);
     }
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { pollYahoo(true); if (!ws) startWS(); renderStatus(); }
+        if (!document.hidden) { pollYahoo(true); if (!ws) startWS(); renderStatus(); puxarLed(); }
     });
+    setInterval(() => { if (!document.hidden) puxarLed(); }, 5 * 60000);
+    setTimeout(() => puxarLed(true), 4000);
     setInterval(renderStatus, 5000);
     setInterval(() => { if (!document.hidden) { analyseAll(); if (cfg.tab === 'analise') scheduleRender(); } }, 60000);
     setInterval(() => { if (!document.hidden) loadCryptoSeries(); }, 5 * 60000);
@@ -3900,6 +3985,8 @@
         applyTheme();
         colors();
         migraSbRu();
+        // 4.77: as compras sem id ganham um (as entradas sincronizam-se com a app do iPhone pelo id)
+        { let mudou = false; for (const k of Object.keys(cfg.lots || {})) { const L = comIds(cfg.lots[k]); if (L !== cfg.lots[k]) { cfg.lots[k] = L; mudou = true; } } if (mudou) saveCfg(); }
         render();
         // o aviso das cores que ficou de antes de a app se reabrir (a mudar a barra das horas)
         try { const a = sessionStorage.getItem('mk:aviso'); if (a) { sessionStorage.removeItem('mk:aviso'); setTimeout(() => toast(a), 400); } } catch { /* nada */ }
