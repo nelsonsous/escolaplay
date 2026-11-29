@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.19.0';
+const VERSION = '1.20.0';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -690,6 +690,9 @@ export function upsertJournal(doc, date, items) {
     if (doc && doc.saveDays) out.saveDays = doc.saveDays;
     if (doc && doc.claude) out.claude = true;
     if (doc && doc.my) out.my = doc.my;
+    // 1.20.0: o plano e a fonte da carteira ficam (a PWA, com a carteira na app, não os volta a mandar)
+    if (doc && doc.plano) out.plano = doc.plano;
+    if (doc && doc.fonte) out.fonte = doc.fonte;
     return out;
 }
 // símbolos da app (Yahoo ou c:BTC): só letras maiúsculas, números e . - = ^ (nada de texto livre)
@@ -724,7 +727,10 @@ export function cleanLots(l) {
         const cmp = qty && cost && Array.isArray(l[k].cmp) ? l[k].cmp.slice(0, 150)
             .filter((x) => x && JDATE.test(x.d || '') && +x.e > 0 && +x.e < 1e7 && +x.q > 0 && +x.q < 1e12)
             .map((x) => ({ d: x.d, tp: String(x.tp || 'compra').slice(0, 40), e: Math.round(+x.e * 100) / 100, q: Math.round(+x.q * 1e8) / 1e8 })) : [];
-        if (buys.length || plan || (qty && cost) || pm || hz) out[k] = { plan, buys, ...(qty && cost ? { qty, cost, ...(qd ? { qd } : {}) } : {}), ...(pm ? { pm } : {}), ...(hz ? { hz } : {}), ...(cmp.length > 1 ? { cmp } : {}) };
+        // 1.20.0: o dia em que se copiou da TR (o início da poupança periódica) e o plano por mês sem o round up e o saveback
+        const at = qty && cost && JDATE.test(l[k].at || '') ? l[k].at : '';
+        const pmP = qty && cost && l[k].pmP !== undefined && l[k].pmP !== null && l[k].pmP !== '' && +l[k].pmP >= 0 && +l[k].pmP < 1e6 ? Math.round(+l[k].pmP * 100) / 100 : null;
+        if (buys.length || plan || (qty && cost) || pm || hz) out[k] = { plan, buys, ...(qty && cost ? { qty, cost, ...(qd ? { qd } : {}) } : {}), ...(pm ? { pm } : {}), ...(hz ? { hz } : {}), ...(cmp.length > 1 ? { cmp } : {}), ...(at ? { at } : {}), ...(pmP !== null ? { pmP } : {}) };
     }
     return out;
 }
@@ -755,9 +761,14 @@ async function journal(request, url, env) {
     if (!b || !JID.test(b.id || '') || (!hasItems && !lots && !hasClaude && !plano)) return { status: 400, body: { error: 'dados inválidos' } };
     const old = await env.JOURNAL.get('j:' + b.id, 'json');
     const doc = upsertJournal(old, hasItems ? b.date : null, hasItems ? items : null);
-    if (lots) doc.lots = lots;
-    if (plano) doc.plano = plano;
-    if (Array.isArray(b.saveDays)) doc.saveDays = b.saveDays.map(Number).filter((d) => [2, 9, 16, 23].includes(d)).slice(0, 4);
+    // 1.20.0: com a carteira registada na app do iPhone (fonte: 'app'), o que a PWA manda da carteira deixa de a substituir;
+    // a app volta a deixar a PWA com fonte: 'pwa'
+    const daApp = b.fonte === 'app', aceita = daApp || b.fonte === 'pwa' || doc.fonte !== 'app';
+    if (daApp) doc.fonte = 'app'; else if (b.fonte === 'pwa') delete doc.fonte;
+    const lotsOk = lots && aceita ? lots : null;
+    if (lotsOk) doc.lots = lotsOk;
+    if (plano && aceita) doc.plano = plano;
+    if (Array.isArray(b.saveDays) && aceita) doc.saveDays = b.saveDays.map(Number).filter((d) => [2, 9, 16, 23].includes(d)).slice(0, 4);
     if (hasClaude) { if (b.claude) doc.claude = true; else delete doc.claude; }
     const my = cleanSyms(b.my);
     if (my) doc.my = my;
@@ -770,11 +781,11 @@ async function journal(request, url, env) {
     // o histórico (D1), só da app do dono (1.11.1: as sugestões das outras saem das mesmas regras e preços, e o teste no
     // passado regenera-as): as sugestões do dia e a fotografia da Carteira (sem os preços do registo de hoje, os do
     // diário desse dia). Se falhar, o diário já está gravado.
-    if (env.HIST && (hasItems || lots) && (await isOwner(env, b.id))) {
+    if (env.HIST && (hasItems || lotsOk) && (await isOwner(env, b.id))) {
         try {
             const day = JDATE.test(b.date || '') ? b.date : lisbonDay();
             const stmts = hasItems ? journalRows(b.id, b.date, items) : [];
-            if (lots) stmts.push(...walletRows(day, lots, { items: hasItems ? items : doc.days[day] || null, carteira: cleanCarteira(b.carteira) }));
+            if (lotsOk) stmts.push(...walletRows(day, lotsOk, { items: hasItems ? items : doc.days[day] || null, carteira: cleanCarteira(b.carteira) }));
             await runD1(env.HIST, stmts);
         } catch (e) { console.error('histórico', e); }
     }

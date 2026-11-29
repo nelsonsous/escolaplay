@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.75.0';
+    const VERSION = '4.76.0';
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -967,8 +967,8 @@
         if (cfg.proxy && cfg.jid && st.yahooAt && cfg.jLast === day) {
             let cmpV = '';
             try { cmpV = localStorage.getItem('mk:cmpV') || ''; } catch { /* sem armazenamento: vai no dia seguinte */ }
-            if (cmpV !== '1') {
-                try { localStorage.setItem('mk:cmpV', '1'); } catch { /* idem */ }
+            if (cmpV !== '2') {
+                try { localStorage.setItem('mk:cmpV', '2'); } catch { /* idem */ }
                 pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => { try { localStorage.removeItem('mk:cmpV'); } catch { /* idem */ } });
             }
         }
@@ -1924,9 +1924,12 @@
     };
     // 4.75: as compras de cada ativo como a Carteira as mostra (a posição copiada da TR e o que veio depois), para a app do
     // iPhone mostrar o ganho de cada uma: o dia, o tipo, os euros e as unidades (só com mais do que a posição da TR)
+    // 4.76: e o dia em que copiaste da TR (o início da poupança periódica) e o plano por mês sem o round up e o saveback,
+    // para a app do iPhone poder passar a ser onde se regista a carteira
     const cmpEnvio = (k) => {
-        const l = comprasDe(k);
-        return l.length > 1 ? { cmp: l.slice(0, 150).map((x) => ({ d: x.d, tp: x.tp, e: x.e, q: Math.round(x.q * 1e8) / 1e8 })) } : {};
+        const l = comprasDe(k), L = lotOf(k), pmP = pmOf(k);
+        return { ...(l.length > 1 ? { cmp: l.slice(0, 150).map((x) => ({ d: x.d, tp: x.tp, e: x.e, q: Math.round(x.q * 1e8) / 1e8 })) } : {}),
+            ...(ISO_D.test(L.at || '') ? { at: L.at } : {}), ...(fin(pmP) && pmP >= 0 ? { pmP: Math.round(pmP * 100) / 100 } : {}) };
     };
     // o plano dos Ajustes: quanto investe por mês e a parte da cripto (o Claude parte daqui, não de um valor fixo)
     // (4.42: com o round up e o saveback habituais, a contar para o plano do Claude; em cêntimos só quando os há)
