@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.74.0';
+    const VERSION = '4.75.0';
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -963,6 +963,15 @@
     let JOURNAL = null, BT = null, btBusy = false;
     async function saveJournal() {
         const day = todayLocal();
+        // 4.75: uma vez, as compras de cada ativo para o conector (a app do iPhone mostra-as) sem esperar pelo dia seguinte
+        if (cfg.proxy && cfg.jid && st.yahooAt && cfg.jLast === day) {
+            let cmpV = '';
+            try { cmpV = localStorage.getItem('mk:cmpV') || ''; } catch { /* sem armazenamento: vai no dia seguinte */ }
+            if (cmpV !== '1') {
+                try { localStorage.setItem('mk:cmpV', '1'); } catch { /* idem */ }
+                pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => { try { localStorage.removeItem('mk:cmpV'); } catch { /* idem */ } });
+            }
+        }
         if (!cfg.proxy || !st.yahooAt || cfg.jLast === day) return;
         const keys = Object.keys(AN).filter((k) => investable(k) && AN[k].advice && fin(qv(k).price));
         if (keys.length < 5) return;
@@ -1906,12 +1915,18 @@
             if (!REG[k] || !temHoje(L)) return [k, { ...L, ...(hz ? { hz } : {}) }];
             // (4.42: o valor por mês deste ativo com o round up e o saveback habituais)
             const P = posOf(k), ex = extrasMes(k);
-            return [k, { ...L, qty: Math.round(P.q * 1e8) / 1e8, cost: Math.round(P.c * 100) / 100, ...(ex > 0 ? { pm: Math.round((pmOf(k) + ex) * 100) / 100 } : {}), ...(hz ? { hz } : {}) }];
+            return [k, { ...L, qty: Math.round(P.q * 1e8) / 1e8, cost: Math.round(P.c * 100) / 100, ...(ex > 0 ? { pm: Math.round((pmOf(k) + ex) * 100) / 100 } : {}), ...(hz ? { hz } : {}), ...cmpEnvio(k) }];
         }));
         for (const k of cfg.holdings) if (!o[k] && REG[k]) o[k] = { plan: '', buys: [], hz: hzOf(k) };
         // o que tem primeiro (o conector guarda até 60 ativos)
         const ks = Object.keys(o).sort((a, b) => (owns(b) ? 1 : 0) - (owns(a) ? 1 : 0));
         return Object.fromEntries(ks.map((k) => [k, o[k]]));
+    };
+    // 4.75: as compras de cada ativo como a Carteira as mostra (a posição copiada da TR e o que veio depois), para a app do
+    // iPhone mostrar o ganho de cada uma: o dia, o tipo, os euros e as unidades (só com mais do que a posição da TR)
+    const cmpEnvio = (k) => {
+        const l = comprasDe(k);
+        return l.length > 1 ? { cmp: l.slice(0, 150).map((x) => ({ d: x.d, tp: x.tp, e: x.e, q: Math.round(x.q * 1e8) / 1e8 })) } : {};
     };
     // o plano dos Ajustes: quanto investe por mês e a parte da cripto (o Claude parte daqui, não de um valor fixo)
     // (4.42: com o round up e o saveback habituais, a contar para o plano do Claude; em cêntimos só quando os há)
@@ -1956,7 +1971,7 @@
         if (!temHoje(L) || !ISO_D.test(L.qd || '')) return [];
         const l = [{ d: L.qd, tp: 'posição inicial (da TR)', e: +L.cost, q: +L.qty }]
             .concat(extrasOf(k).filter((x) => x.t !== 2 && x.e > 0 && x.q > 0).map((x) => ({ d: x.d, tp: TIPO_COMPRA[x.t] || 'compra', e: x.e, q: x.q })));
-        return l.reverse().map((x) => ({ l: dmy(x.d), tp: x.tp, e: Math.round(x.e * 100) / 100, q: x.q }));
+        return l.reverse().map((x) => ({ l: dmy(x.d), d: x.d, tp: x.tp, e: Math.round(x.e * 100) / 100, q: x.q }));
     }
     function realSnap() {
         const keys = cfg.holdings.filter((k) => REG[k]);

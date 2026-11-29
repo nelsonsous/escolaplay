@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.18.1';
+const VERSION = '1.19.0';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -719,7 +719,12 @@ export function cleanLots(l) {
         const qty = num(l[k].qty), cost = num(l[k].cost), qd = JDATE.test(l[k].qd || '') ? l[k].qd : '';
         // 1.9.0: o valor por mês do plano deste ativo e o prazo em que ele o tem (curto, médio ou longo)
         const pm = +l[k].pm > 0 && +l[k].pm < 1e6 ? Math.round(+l[k].pm * 100) / 100 : 0, hz = HZS.includes(l[k].hz) ? l[k].hz : '';
-        if (buys.length || plan || (qty && cost) || pm || hz) out[k] = { plan, buys, ...(qty && cost ? { qty, cost, ...(qd ? { qd } : {}) } : {}), ...(pm ? { pm } : {}), ...(hz ? { hz } : {}) };
+        // 1.19.0: as compras como a Carteira da app as mostra (a posição da TR e o que veio depois: o dia, o tipo, os euros e
+        // as unidades), para a app do iPhone mostrar o ganho de cada uma; até 150 por ativo
+        const cmp = qty && cost && Array.isArray(l[k].cmp) ? l[k].cmp.slice(0, 150)
+            .filter((x) => x && JDATE.test(x.d || '') && +x.e > 0 && +x.e < 1e7 && +x.q > 0 && +x.q < 1e12)
+            .map((x) => ({ d: x.d, tp: String(x.tp || 'compra').slice(0, 40), e: Math.round(+x.e * 100) / 100, q: Math.round(+x.q * 1e8) / 1e8 })) : [];
+        if (buys.length || plan || (qty && cost) || pm || hz) out[k] = { plan, buys, ...(qty && cost ? { qty, cost, ...(qd ? { qd } : {}) } : {}), ...(pm ? { pm } : {}), ...(hz ? { hz } : {}), ...(cmp.length > 1 ? { cmp } : {}) };
     }
     return out;
 }
