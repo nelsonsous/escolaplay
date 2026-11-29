@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.77.0';
+    const VERSION = '4.77.1';
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -1980,6 +1980,9 @@
             if (!r || !r.id) continue;
             const lx = loc[r.id], aqui = lx ? { ...lx, id: r.id, t: L.lt[r.id] || 1, s: 'pwa' } : L.ld[r.id] ? { id: r.id, del: 1, t: L.ld[r.id], s: 'pwa' } : null;
             if (ledWins(aqui, r) !== r) continue;
+            // 4.77.1: uma compra que veio da app e que já está aqui com outro id (a mesma, registada antes de sincronizar):
+            // não entra; a app passa a usar o id daqui
+            if (!lx && !r.del && r.s === 'app' && (r.tp === 'c' || r.tp === 'ac') && Object.entries(loc).some(([id, x]) => id !== r.id && x.tp === r.tp && x.d === r.d && Math.abs(x.e - r.e) < 0.01 && Math.abs((x.q || 0) - (r.q || 0)) < 1e-6)) continue;
             if (r.del ? !lx : lx && assin(lx) === assin(r)) { if (r.del) L.ld[r.id] = r.t; else L.lt[r.id] = r.t; continue; }
             const per = TP_PP[r.tp] || (r.id.includes('|') ? TP_PP[r.id.split('|')[0]] : '');
             if (r.del) {
