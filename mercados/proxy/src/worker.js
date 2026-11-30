@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.22.0';
+const VERSION = '1.23.0';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -695,6 +695,7 @@ export function upsertJournal(doc, date, items) {
     if (doc && doc.fonte) out.fonte = doc.fonte;
     if (doc && doc.ppr) out.ppr = doc.ppr;
     if (doc && doc.fut) out.fut = doc.fut;
+    if (doc && doc.futC) out.futC = doc.futC;
     return out;
 }
 // símbolos da app (Yahoo ou c:BTC): só letras maiúsculas, números e . - = ^ (nada de texto livre)
@@ -762,6 +763,12 @@ export function cleanFut(f) {
     const d = Math.round(+f.desde || 0);
     return { up: Math.round(+f.up * 1e4) / 1e4, desde: d >= 1992 && d <= 2100 ? d : 0, anos };
 }
+// 1.23.0: as contribuições do Fundo Viva (a tua e a da empresa, somadas), registadas na app do iPhone: [[dia, €], ...]
+export function cleanFutC(a) {
+    if (!Array.isArray(a)) return null;
+    return a.slice(0, 200).filter((x) => Array.isArray(x) && JDATE.test(x[0] || '') && +x[1] > 0 && +x[1] < 1e7)
+        .map((x) => [x[0], Math.round(+x[1] * 100) / 100]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+}
 export function cleanLots(l) {
     if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
     const out = {};
@@ -811,10 +818,10 @@ async function journal(request, url, env) {
     const items = cleanItems(b && b.items);
     const lots = cleanLots(b && b.lots);
     const plano = cleanPlano(b && b.plano);
-    const ppr = cleanPPR(b && b.ppr), fut = cleanFut(b && b.fut);
+    const ppr = cleanPPR(b && b.ppr), fut = cleanFut(b && b.fut), futC = cleanFutC(b && b.futC);
     const hasItems = items && items.length && JDATE.test((b && b.date) || '');
     const hasClaude = b && typeof b.claude === 'boolean';
-    if (!b || !JID.test(b.id || '') || (!hasItems && !lots && !hasClaude && !plano && !ppr && !fut)) return { status: 400, body: { error: 'dados inválidos' } };
+    if (!b || !JID.test(b.id || '') || (!hasItems && !lots && !hasClaude && !plano && !ppr && !fut && !futC)) return { status: 400, body: { error: 'dados inválidos' } };
     const old = await env.JOURNAL.get('j:' + b.id, 'json');
     const doc = upsertJournal(old, hasItems ? b.date : null, hasItems ? items : null);
     // 1.20.0: com a carteira registada na app do iPhone (fonte: 'app'), o que a PWA manda da carteira deixa de a substituir;
@@ -839,6 +846,8 @@ async function journal(request, url, env) {
     // o PPR e o Fundo Viva só se registam na PWA: ficam sempre
     if (ppr) doc.ppr = ppr;
     if (fut) doc.fut = fut;
+    // as contribuições do Fundo Viva só se registam na app: a lista que ela manda substitui a de cá
+    if (futC) { if (futC.length) doc.futC = futC; else delete doc.futC; }
     if (Array.isArray(b.saveDays) && aceita) doc.saveDays = b.saveDays.map(Number).filter((d) => [2, 9, 16, 23].includes(d)).slice(0, 4);
     if (hasClaude) { if (b.claude) doc.claude = true; else delete doc.claude; }
     const my = cleanSyms(b.my);
