@@ -117,6 +117,13 @@ function tabela(d) {
     }
     return { m, w: cs ? cs[1].length / 2 : 1 };
 }
+// a tabela das fontes simples: o Latin-1, com os 0x80–0x9F do Windows-1252 que importam (€, aspas, travessões)
+const WIN_ANSI = (() => {
+    const m = new Map();
+    for (let c = 32; c < 256; c++) m.set(c, String.fromCharCode(c));
+    for (const [c, u] of [[0x80, 0x20ac], [0x91, 0x2018], [0x92, 0x2019], [0x93, 0x201c], [0x94, 0x201d], [0x96, 0x2013], [0x97, 0x2014], [0xa0, 0x20]]) m.set(c, String.fromCharCode(u));
+    return { m, w: 1 };
+})();
 // o texto de todas as páginas, pela ordem do desenho (as cadeias de cada Tj/TJ seguidas, sem separadores)
 export async function pdfTexto(bytes) {
     const objs = await objetosPdf(bytes), out = [];
@@ -129,6 +136,9 @@ export async function pdfTexto(bytes) {
         for (const [, nome, ref] of fd.matchAll(/\/([\w.+-]+)\s+(\d+)\s+0\s+R/g)) {
             const f = objs.get(+ref), tu = f && deRef(f.dic, 'ToUnicode');
             if (tu && tu.dados) fontes[nome] = tabela(tu.dados);
+            // 1.21.1: as fontes simples sem tabela (TrueType/Type1 com WinAnsiEncoding: o PDF da Futuro desde nov. 2026) —
+            // um byte por letra, como no Windows-1252
+            else if (f && /\/Subtype\s*\/(TrueType|Type1)\b/.test(f.dic)) fontes[nome] = WIN_ANSI;
         }
         const cr = /\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/.exec(dic);
         const conts = cr ? [...cr[1].matchAll(/(\d+)\s+0\s+R/g)].map((x) => objs.get(+x[1])).filter((x) => x && x.dados) : [];

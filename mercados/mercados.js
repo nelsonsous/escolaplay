@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.77.1';
+    const VERSION = '4.78.0';
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -153,7 +153,8 @@
         cfg.watchVer = 3;
     }
     if ((cfg.fundsVer || 1) < 2) { for (const f of DEFAULT_FUNDS) if (!cfg.funds.includes(f)) cfg.funds.push(f); cfg.fundsVer = 2; }
-    const saveCfg = () => store.set(KEY, cfg);
+    // 4.78: e, quando mudam o PPR ou o Fundo Viva, vão para o conector (a app do iPhone mostra-os)
+    const saveCfg = () => { store.set(KEY, cfg); try { pprFutMudou(); } catch { /* ainda a arrancar */ } };
     {
         const p = new URLSearchParams(location.search).get('proxy');
         if (p && /^https:\/\//.test(p)) { cfg.proxy = p.replace(/\/+$/, ''); saveCfg(); history.replaceState(null, '', location.pathname); }
@@ -967,9 +968,9 @@
         if (cfg.proxy && cfg.jid && st.yahooAt && cfg.jLast === day) {
             let cmpV = '';
             try { cmpV = localStorage.getItem('mk:cmpV') || ''; } catch { /* sem armazenamento: vai no dia seguinte */ }
-            if (cmpV !== '3') {
-                try { localStorage.setItem('mk:cmpV', '3'); } catch { /* idem */ }
-                pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => { try { localStorage.removeItem('mk:cmpV'); } catch { /* idem */ } });
+            if (cmpV !== '4') {
+                try { localStorage.setItem('mk:cmpV', '4'); } catch { /* idem */ }
+                pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays, ...pprFutEnvio() }).catch(() => { try { localStorage.removeItem('mk:cmpV'); } catch { /* idem */ } });
             }
         }
         if (!cfg.proxy || !st.yahooAt || cfg.jLast === day) return;
@@ -979,7 +980,7 @@
         // 4.28.0: e o total da Carteira em € (o conector guarda, só da app do dono, a evolução dia a dia no histórico)
         let carteira;
         try { const ch = carteiraHoje(); if (fin(ch.v) && ch.v > 0) carteira = { v: Math.round(ch.v * 100) / 100, cp: Math.round(ch.cp * 1000) / 1000 }; } catch { /* sem o total: o diário vai na mesma */ }
-        try { await pxPost('/journal', { id: cfg.jid, date: day, items, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays, claude: !!cfg.claude, my: myList(), carteira }); cfg.jLast = day; saveCfg(); JOURNAL = null; } catch { /* tenta noutra altura */ }
+        try { await pxPost('/journal', { id: cfg.jid, date: day, items, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays, ...pprFutEnvio(), claude: !!cfg.claude, my: myList(), carteira }); cfg.jLast = day; saveCfg(); JOURNAL = null; } catch { /* tenta noutra altura */ }
     }
     // ---------- datas de compra de cripto (isenção de IRS aos 365 dias) ----------
     const lotOf = (k) => cfg.lots[k] || { plan: '', buys: [] };
@@ -997,7 +998,7 @@
     let lotsT = 0;
     function postLotsSoon() {
         clearTimeout(lotsT);
-        lotsT = setTimeout(() => { if (cfg.proxy && cfg.jid) pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays }).catch(() => {}); }, 4000);
+        lotsT = setTimeout(() => { if (cfg.proxy && cfg.jid) pxPost('/journal', { id: cfg.jid, lots: lotsEnvio(), plano: planoEnvio(), saveDays: cfg.saveDays, ...pprFutEnvio() }).catch(() => {}); }, 4000);
     }
     function setLots(k, L) {
         L = carimbar(cfg.lots[k], comIds(L)); // 4.77: a hora de cada entrada que mudou (para a app do iPhone)
@@ -1923,6 +1924,20 @@
         const ks = Object.keys(o).sort((a, b) => (owns(b) ? 1 : 0) - (owns(a) ? 1 : 0));
         return Object.fromEntries(ks.map((k) => [k, o[k]]));
     };
+    // 4.78: o PPR (desde, € por mês, % no Dinâmico, as UP de cada componente, as entregas extra) e o Fundo Viva (as UP, desde,
+    // os teus anos) vão para o conector com a carteira: a app do iPhone mostra-os (os valores das unidades são públicos)
+    function pprFutEnvio() {
+        const P = cfg.ppr || {}, F = cfg.fut || {}, o = {};
+        if (ISO_D.test(P.de || '') && +P.pm > 0) o.ppr = { de: P.de, pm: +P.pm, din: +P.din || 0, ur: +P.ur || 0, uc: +P.uc || 0, ex: Array.isArray(P.ex) ? P.ex : [] };
+        if (+F.up > 0) o.fut = { up: +F.up, desde: Math.round(+F.desde || 0), anos: futAnos() };
+        return o;
+    }
+    let pfAntes = null;
+    function pprFutMudou() {
+        const s = JSON.stringify(pprFutEnvio());
+        if (pfAntes === null) { pfAntes = s; return; }
+        if (s !== pfAntes) { pfAntes = s; postLotsSoon(); }
+    }
     // 4.75: as compras de cada ativo como a Carteira as mostra (a posição copiada da TR e o que veio depois), para a app do
     // iPhone mostrar o ganho de cada uma: o dia, o tipo, os euros e as unidades (só com mais do que a posição da TR)
     // 4.76: e o dia em que copiaste da TR (o início da poupança periódica) e o plano por mês sem o round up e o saveback,
