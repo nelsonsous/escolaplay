@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.23.0';
+const VERSION = '1.23.1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -763,11 +763,13 @@ export function cleanFut(f) {
     const d = Math.round(+f.desde || 0);
     return { up: Math.round(+f.up * 1e4) / 1e4, desde: d >= 1992 && d <= 2100 ? d : 0, anos };
 }
-// 1.23.0: as contribuições do Fundo Viva (a tua e a da empresa, somadas), registadas na app do iPhone: [[dia, €], ...]
+// 1.23.0: as contribuições do Fundo Viva (a tua e a da empresa, somadas), registadas na app do iPhone: [[dia, €], ...];
+// 1.23.1: e, se as escreveste, as UP que cada uma comprou: [dia, €, UP]
 export function cleanFutC(a) {
     if (!Array.isArray(a)) return null;
     return a.slice(0, 200).filter((x) => Array.isArray(x) && JDATE.test(x[0] || '') && +x[1] > 0 && +x[1] < 1e7)
-        .map((x) => [x[0], Math.round(+x[1] * 100) / 100]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+        .map((x) => [x[0], Math.round(+x[1] * 100) / 100, ...(+x[2] > 0 && +x[2] < 1e9 ? [Math.round(+x[2] * 1e6) / 1e6] : [])])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
 }
 export function cleanLots(l) {
     if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
