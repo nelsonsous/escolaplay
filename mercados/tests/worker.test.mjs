@@ -276,10 +276,12 @@ test('/consensus (1.8.0): revisões das estimativas, surpresas, mais fundamentos
     assert.deepEqual(r.body.items[0].rev, { up: 12, down: 2, chg: 0.08 });
     assert.deepEqual(r.body.items[1], { symbol: 'TEIMA', key: 'hold', mean: 3, n: 5, target: null, low: null, high: null, price: null, currency: null, votes: null }, 'o pedido maior falhou: fica o consenso de sempre');
     assert.equal(pedidos.filter((u) => u.includes('quoteSummary/TEIMA')).length, 2);
-    assert.deepEqual(r.body.items[2], { symbol: 'VWCE.DE', none: true, fund: { pe: 21.50538, pb: 3.225806, ter: 0.0022, top: [['NVIDIA Corp', 0.051], ['AAPL', 0.043]] } }, 'o fundo: o P/E e o P/B vêm ao contrário e invertem-se');
+    assert.deepEqual(r.body.items[2], { symbol: 'VWCE.DE', none: true, fund: { ter: 0.0022, top: [['NVIDIA Corp', 0.051], ['AAPL', 0.043]] } }, 'o fundo: o custo e as maiores posições, sem o P/E e o P/B (vinham errados)');
     assert.deepEqual(r.body.items[3], { symbol: 'NADA', none: true });
     assert.equal(parseFund({}), null);
-    assert.deepEqual(parseFund({ quoteSummary: { result: [{ topHoldings: { equityHoldings: { priceToEarnings: { raw: 18.2 } } } }] } }), { pe: 18.2, pb: null, ter: null, top: [] }, 'um P/E já direito fica como vem');
+    assert.equal(parseFund({ quoteSummary: { result: [{ topHoldings: { equityHoldings: { priceToEarnings: { raw: 18.2 } } } }] } }), null, 'só o P/E já não faz um fundo');
+    const muitas = Array.from({ length: 12 }, (_, i) => ({ holdingName: 'Empresa ' + i, holdingPercent: { raw: 0.05 - i / 1000 } }));
+    assert.equal(parseFund({ quoteSummary: { result: [{ topHoldings: { holdings: muitas } }] } }).top.length, 10, 'até 10 posições');
 });
 
 test('/quotes: uma segunda tentativa quando o Yahoo recusa por excesso de pedidos', async () => {

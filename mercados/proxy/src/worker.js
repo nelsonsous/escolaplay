@@ -6,7 +6,7 @@
 // no CDN da Cloudflare (muitos pedidos iguais = uma ida à fonte).
 //
 //   GET /health                               → { ok, version }
-//   GET /consensus?symbols=NVDA,ALV.DE,VWCE.DE → ações: consenso dos analistas, fundamentos, revisões das estimativas e surpresas dos resultados; fundos: P/E, custo e maiores posições
+//   GET /consensus?symbols=NVDA,ALV.DE,VWCE.DE → ações: consenso dos analistas, fundamentos, revisões das estimativas e surpresas dos resultados; fundos: custo e maiores posições
 //   GET /quotes?symbols=BZ=F,AAPL&range=1d    → cotações + série (até 40 símbolos)
 //   GET /news?q=Galp&lang=pt&sym=GALP.LS      → notícias (Google, Bing ou Yahoo, por esta ordem)
 //   GET /movers                               → maiores subidas/descidas/volume nos EUA (Yahoo)
@@ -38,7 +38,7 @@
 import { journalRows, walletRows, cleanCarteira, runD1, copyAdvice, readHistory } from './historico.js';
 import { pdfTexto, parseFuturo, FUT_ANOS, FUT_REND, FUT_INI } from './futuro.js';
 
-const VERSION = '1.23.1';
+const VERSION = '1.24.0';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_SYMBOLS = 40;
 const YH = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
@@ -366,8 +366,8 @@ async function calendar(url) {
 //   sur    os últimos resultados (até 4 trimestres): n, beats (acima do esperado) e avg (a surpresa média, em fração)
 //   votes3 os votos de há 3 meses, para ver para onde vão as recomendações
 // E, para os fundos (um segundo pedido, só para o que não tem analistas nem fundamentos):
-//   fund   pe e pb (os das empresas que o fundo tem), ter (o custo por ano, em fração) e top (as 5 maiores posições:
-//          [nome, peso em fração])
+//   fund   ter (o custo por ano, em fração) e top (as 10 maiores posições: [nome, peso em fração]). O P/E e o P/B
+//          saíram na 1.24.0: o Yahoo dá-os errados para os fundos
 const numY = (x) => { const v = rawTs(x); return Number.isFinite(v) ? v : null; };
 export function parseConsensus(d, symbol) {
     const r = d && d.quoteSummary && d.quoteSummary.result && d.quoteSummary.result[0];
@@ -406,17 +406,17 @@ export function parseConsensus(d, symbol) {
         ...extra,
     };
 }
-// os dados de um fundo (ETF): o Yahoo dá o P/E e o P/B das empresas do fundo ao contrário (lucros / preço), por
-// isso um valor entre 0 e 1 inverte-se
+// os dados de um fundo (ETF): o custo por ano e as maiores posições
 export function parseFund(d) {
     const r = d && d.quoteSummary && d.quoteSummary.result && d.quoteSummary.result[0];
     const th = r && r.topHoldings, fp = r && r.fundProfile, num = numY;
     if (!th && !fp) return null;
-    const eq = (th && th.equityHoldings) || {}, inv = (v) => (v == null || v <= 0 ? null : round(v < 1 ? 1 / v : v));
-    const top = th && Array.isArray(th.holdings) ? th.holdings.slice(0, 5).map((h) => [String((h && (h.holdingName || h.symbol)) || '').slice(0, 40), num(h && h.holdingPercent)]).filter((x) => x[0] && x[1] != null) : [];
+    // 1.24.0: sem o P/E e o P/B (nos fundos não batem certo: 11,8 no FTSE All-World, que anda pelos 20, e a análise do
+    // Claude citava-o) e com as 10 maiores posições (a app diz quanto de uma empresa já se tem pelo fundo)
+    const top = th && Array.isArray(th.holdings) ? th.holdings.slice(0, 10).map((h) => [String((h && (h.holdingName || h.symbol)) || '').slice(0, 40), num(h && h.holdingPercent)]).filter((x) => x[0] && x[1] != null) : [];
     const fees = fp && fp.feesExpensesInvestment;
-    const out = { pe: inv(num(eq.priceToEarnings)), pb: inv(num(eq.priceToBook)), ter: fees ? num(fees.annualReportExpenseRatio) : null, top };
-    return out.pe == null && out.pb == null && out.ter == null && !top.length ? null : out;
+    const out = { ter: fees ? num(fees.annualReportExpenseRatio) : null, top };
+    return out.ter == null && !top.length ? null : out;
 }
 
 const CONS_MOD = 'financialData,recommendationTrend,summaryDetail', CONS_MAIS = ',defaultKeyStatistics,earningsTrend,earningsHistory';
