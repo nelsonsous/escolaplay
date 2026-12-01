@@ -27,7 +27,11 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.78.0';
+    const VERSION = '4.78.1';
+    // 4.78.1: os símbolos por pedido ao conector, nas cotações e no /ext (eram 40). Com 40, o Cloudflare cortava o
+    // conector às vezes («error code: 1102», HTTP 503: passa o limite de processador do plano grátis a ler as séries,
+    // que crescem ao longo do dia); os pedidos vão em paralelo, como antes
+    const POR_PEDIDO = 10;
     // as decisões dos gestos (que gesto é, quanto segue o dedo, se se confirma) são do motor comum às apps, em Onda
     const OG = window.OndaGestos || null;
 
@@ -455,7 +459,7 @@
         const jobs = [px(`/quotes?symbols=${encodeURIComponent(['ES=F', 'NQ=F', 'NIY=F', 'EURUSD=X', ...tw].join(','))}&range=5d`, 20000).then((r) => {
             for (const q of r.quotes || []) if (!q.error && q.series && q.series.length) S5[q.symbol] = q.series;
         }).catch(() => {})];
-        for (let i = 0; i < keys.length; i += 40) jobs.push(px(`/ext?symbols=${encodeURIComponent(keys.slice(i, i + 40).join(','))}`, 30000).then((r) => {
+        for (let i = 0; i < keys.length; i += POR_PEDIDO) jobs.push(px(`/ext?symbols=${encodeURIComponent(keys.slice(i, i + POR_PEDIDO).join(','))}`, 30000).then((r) => {
             for (const it of r.items || []) {
                 const k = keys.find((x) => x.toUpperCase() === String(it.symbol).toUpperCase());
                 if (k && it.kind && fin(it.price) && fin(it.changePct)) EXT[k] = it; else if (k) delete EXT[k];
@@ -876,10 +880,11 @@
     }
 
     // ---------- Yahoo via conector ----------
+    // (POR_PEDIDO símbolos de cada vez, em paralelo: ver a 4.78.1, lá em cima)
     async function quotesBatch(keys, range, extra = '') {
         const out = [];
-        for (let i = 0; i < keys.length; i += 40) {
-            const part = keys.slice(i, i + 40);
+        for (let i = 0; i < keys.length; i += POR_PEDIDO) {
+            const part = keys.slice(i, i + POR_PEDIDO);
             out.push(px(`/quotes?symbols=${encodeURIComponent(part.join(','))}&range=${range}${extra}`, 30000));
         }
         const res = await Promise.all(out);
@@ -2487,13 +2492,13 @@
     const CONS_LBL = { strong_buy: 'Compra forte', buy: 'Comprar', hold: 'Manter', underperform: 'Abaixo do mercado', sell: 'Vender', strong_sell: 'Venda forte' };
     const CONS_FAM = { strong_buy: 1, buy: 1, hold: 0, underperform: -1, sell: -1, strong_sell: -1 };
     async function loadConsensus(k) {
-        // as ações (analistas, fundamentos, revisões) e os fundos (o P/E, o custo e as maiores posições)
+        // as ações (analistas, fundamentos, revisões) e os fundos (o custo e as maiores posições)
         if (!REG[k] || !['stock', 'fund'].includes(REG[k].kind) || !cfg.proxy || now() - (consAt[k] || 0) < 6 * 3600 * 1000) return;
         consAt[k] = now();
         try {
             // &f=2: um endereço novo a cada versão do conector que junta dados ao consenso (1.7.0: fundamentos; 1.8.0:
-            // revisões, surpresas, fundos), para não vir da cache da Cloudflare uma resposta antiga, sem eles
-            const r = await px(`/consensus?symbols=${encodeURIComponent(k)}&f=2`, 15000);
+            // revisões, surpresas, fundos; 1.24.0: fundos sem o P/E), para não vir da cache da Cloudflare uma resposta antiga
+            const r = await px(`/consensus?symbols=${encodeURIComponent(k)}&f=3`, 15000);
             CONS[k] = (r.items || []).find((x) => x.symbol === k) || null;
         } catch { CONS[k] = null; }
         if (sheetKey === k) renderSheet(true);
@@ -2604,9 +2609,9 @@
     function fundBox(k) {
         const fd = CONS[k] && !CONS[k].error ? CONS[k].fund : null;
         if (!fd) return '';
-        const n1 = (x) => NF({ maximumFractionDigits: 1 }).format(x), top = Array.isArray(fd.top) ? fd.top.filter((x) => Array.isArray(x) && fin(x[1])) : [];
+        // as 5 maiores (o conector 1.24.0 manda até 10 e já não manda o P/E nem o P/B, que vinham errados nos fundos)
+        const n1 = (x) => NF({ maximumFractionDigits: 1 }).format(x), top = Array.isArray(fd.top) ? fd.top.filter((x) => Array.isArray(x) && fin(x[1])).slice(0, 5) : [];
         return `<div class="box fund-box"><h3>O fundo por dentro <small>Yahoo Finance</small></h3>
-            ${fin(fd.pe) ? `<div class="adv-meta">As empresas do fundo valem <b>${n1(fd.pe)}</b> vezes os lucros (P/E)${fin(fd.pb) ? ` e <b>${n1(fd.pb)}</b> vezes o valor contabilístico` : ''}.</div>` : ''}
             ${fin(fd.ter) ? `<div class="adv-meta">Custo: <b>${NF({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(fd.ter * 100)} %</b> por ano.</div>` : ''}
             ${top.length ? `<div class="adv-meta">Maiores posições: ${top.map(([n, w]) => `${esc(n)} ${n1(w * 100)} %`).join(' · ')}.</div>` : ''}</div>`;
     }
