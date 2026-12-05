@@ -78,7 +78,7 @@ const EXERCISES_3_OCEANUS = [
     // MATEMÁTICA 3.º
     // ===========================================================
     { id:'3m1', s:'matematica', t:'Números até 10 000', type:'mc', diff:1, q:'🔢 Quantas centenas tem 1 000?', opts:['1','10','100'], ans:1, exp:'1 000 = 10 centenas.' },
-    { id:'3m2', s:'matematica', t:'Números até 10 000', type:'mc', diff:2, q:'🔢 Como se lê 4 305?', opts:['quatrocentos e trinta e cinco','quatro mil e trezentos e cinco','quarenta mil e trinta e cinco'], ans:1, exp:'4 305 = quatro mil e trezentos e cinco.' },
+    { id:'3m2', s:'matematica', t:'Números até 10 000', type:'mc', diff:2, q:'🔢 Como se lê 4 305?', opts:['quatrocentos e trinta e cinco','quatro mil trezentos e cinco','quarenta mil e trinta e cinco'], ans:1, exp:'4 305 = quatro mil trezentos e cinco. Depois de «mil» só se põe «e» se o resto for menor que 100 ou uma centena certa (4 300 = quatro mil e trezentos).' },
     { id:'3m3', s:'matematica', t:'Números até 10 000', type:'fill', diff:2, q:'Escreve em algarismos: três mil e doze. ___', ans:['3012','3 012'], exp:'3 000 + 12 = 3 012.' },
 
     { id:'3m4', s:'matematica', t:'Valor posicional', type:'mc', diff:2, q:'🔢 No número 5 472, qual é o valor do algarismo 4?', opts:['4','40','400','4 000'], ans:2, exp:'O 4 está nas centenas → 400.' },
@@ -1182,7 +1182,7 @@ const LESSONS_3_OCEANUS = {
     // ===== MATEMÁTICA =====
     'matematica/Números até 10 000': {
         title: 'Números até 10 000',
-        body: 'No 3.º ano os números crescem para a casa dos **milhares**. As ordens (da direita para a esquerda):\n\n• **U** — unidades (1, 2, 3, ..., 9)\n• **D** — dezenas (10, 20, ..., 90)\n• **C** — centenas (100, 200, ..., 900)\n• **M** — milhares (1 000, 2 000, ..., 9 000)\n\nEx: **4 305** = 4 milhares + 3 centenas + 0 dezenas + 5 unidades = 4000 + 300 + 0 + 5.\n\nLê-se **"quatro mil e trezentos e cinco"**.\n\n**❌ O que se costuma errar**\n• Esquecer um zero no meio: 4 035 ≠ 4 305.\n• Trocar dezenas com centenas (em 472, o 4 vale 400, não 40).\n• Não saber escrever em algarismos: "três mil e doze" → 3 012 (não 3 0012).'
+        body: 'No 3.º ano os números crescem para a casa dos **milhares**. As ordens (da direita para a esquerda):\n\n• **U** — unidades (1, 2, 3, ..., 9)\n• **D** — dezenas (10, 20, ..., 90)\n• **C** — centenas (100, 200, ..., 900)\n• **M** — milhares (1 000, 2 000, ..., 9 000)\n\nEx: **4 305** = 4 milhares + 3 centenas + 0 dezenas + 5 unidades = 4000 + 300 + 0 + 5.\n\nLê-se **"quatro mil trezentos e cinco"** (depois de «mil» só há «e» se o resto for menor que 100 ou uma centena certa: 4 300 = quatro mil e trezentos).\n\n**❌ O que se costuma errar**\n• Esquecer um zero no meio: 4 035 ≠ 4 305.\n• Trocar dezenas com centenas (em 472, o 4 vale 400, não 40).\n• Não saber escrever em algarismos: "três mil e doze" → 3 012 (não 3 0012).'
     },
     'matematica/Valor posicional': {
         title: 'Valor posicional',

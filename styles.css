@@ -1797,6 +1797,12 @@ button, input, textarea, select { font-family: inherit; }
     border-bottom: 1px solid #e5e7eb;
 }
 .ex-table-wrap tr:nth-child(even) td { background: #f9fafb; }
+/* v636: contas em coluna (quadro de ordens U, D, C, UM, DM) */
+.ex-table-wrap table.alg { width: auto; margin: 0 auto; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.ex-table-wrap table.alg th, .ex-table-wrap table.alg td { text-align: center; min-width: 2.2em; padding: 6px 8px; }
+.ex-table-wrap table.alg th { font-size: 0.78rem; }
+.ex-table-wrap table.alg td { font-weight: 800; background: #fff; }
+.ex-table-wrap table.alg tr:last-child td { border-bottom: 3px solid #1f2937; }
 .ex-svg-wrap {
     display: flex;
     justify-content: center;

@@ -585,7 +585,8 @@ const YEAR_EXTRA_FILES = {
         { src: 'content_3_m_extra.js', varName: 'EXERCISES_3_M_EXTRA' },
         { src: 'content_3_e_extra.js', varName: 'EXERCISES_3_E_EXTRA' },
         { src: 'content_3_i_extra.js', varName: 'EXERCISES_3_I_EXTRA' },
-        { src: 'content_3_orientadores_p1t2.js', varName: 'EXERCISES_3_ORIENT_P1T2' }
+        { src: 'content_3_orientadores_p1t2.js', varName: 'EXERCISES_3_ORIENT_P1T2' },
+        { src: 'content_3_orientadores_mat_natal.js', varName: 'EXERCISES_3_ORIENT_MAT_NATAL' }
     ],
     5: [
         { src: 'content_5_p_extra.js', varName: 'EXERCISES_5_P_EXTRA' },
@@ -624,7 +625,7 @@ Object.keys(YEAR_BASE_FILES).forEach(y => {
 });
 
 const _yearExtrasLoaded = {};
-const APP_VERSION = 'v635';
+const APP_VERSION = 'v636';
 // NOTA: a partir da v148, todos os ficheiros _extra*.js são carregados
 // SÍNCRONAMENTE via <script> no index.html. Eliminada a função
 // _loadExtraScript e toda a categoria de bugs "tópicos com 0 exs"
@@ -1909,13 +1910,16 @@ function renderTopicList() {
         : (focus === 'active' && active.size === 0 && allTopics.length > 0)
             ? `<div class="ep-topic-banner"><i class="fas fa-circle-info"></i> Sem tópicos ativos. Ativa abaixo o que ela está a dar agora.</div>`
             : '';
-    // v635: teste de Português de 2/12 (3.º ano) — botão para o criar com os
-    // tópicos do orientador, enquanto ainda não existir com todos eles.
+    // Testes com orientadores da professora (3.º ano): cartão «Criar» na
+    // disciplina até ao dia do teste, enquanto não existir com todos os tópicos.
     let orientBanner = '';
-    const _orientTest = (state.tests || []).find(t => t.subject === 'portugues' && t.date === ORIENT_P1T2_3ANO_DATE);
-    const _orientDone = !!_orientTest && (_orientTest.done || ORIENT_P1T2_3ANO_TOPICS.every(tp => (_orientTest.topics || []).includes(tp)));
-    if (activeProfile()?.year === 3 && key === 'portugues' && todayStr() <= ORIENT_P1T2_3ANO_DATE && !_orientDone) {
-        orientBanner = `<div style="background:linear-gradient(135deg,#ffe4e6,#fecdd3);border:1.5px solid #fda4af;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:0.82rem;color:#881337;display:flex;align-items:center;gap:10px"><span style="font-size:1.2rem">📅</span><div style="flex:1"><div style="font-weight:800">Teste de Português a 2/12</div><div style="font-size:0.72rem;margin-top:2px">Cria o teste com os 12 pontos do orientador da professora já marcados</div></div><button class="btn" style="background:#e11d48;color:#fff;border:none;padding:7px 12px;font-size:0.74rem;font-weight:800;border-radius:8px;flex-shrink:0" onclick="event.stopPropagation();setupEduardaPortuguesP1T2()">Criar</button></div>`;
+    if (activeProfile()?.year === 3) {
+        const _today = todayStr();
+        const _btnColor = SUBJECTS[key]?.color || '#2563eb';
+        orientBanner = ORIENT_TESTS_3ANO
+            .filter(o => o.subject === key && _today <= o.date && !_orientTestDone(o))
+            .map(o => `<div style="background:linear-gradient(135deg,#f8fafc,#eef2ff);border:1.5px solid #c7d2fe;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:0.82rem;color:#1e1b4b;display:flex;align-items:center;gap:10px"><span style="font-size:1.2rem">📅</span><div style="flex:1"><div style="font-weight:800">${o.title}</div><div style="font-size:0.72rem;margin-top:2px">${o.sub}</div></div><button class="btn" style="background:${_btnColor};color:#fff;border:none;padding:7px 12px;font-size:0.74rem;font-weight:800;border-radius:8px;flex-shrink:0" onclick="event.stopPropagation();setupOrientTest('${o.id}')">Criar</button></div>`)
+            .join('');
     }
     container.innerHTML = orientBanner + testBanner + banner + visibleTopics.map((t, vi) => {
         const i = origIndex.get(t) ?? vi;
@@ -3352,14 +3356,39 @@ function openAddTestModal(testId = null) {
     document.getElementById('test-modal').style.display = 'flex';
 }
 
-// 3.º ano · 1.º período · 2.º teste de Português (2/12/2026): um tópico por
-// cada ponto do orientador da professora (banco: content_3_orientadores_p1t2.js).
-const ORIENT_P1T2_3ANO_DATE = '2026-12-02';
-const ORIENT_P1T2_3ANO_TOPICS = [
-    'Texto narrativo', 'Texto poético', 'Compreensão oral', 'Translineação',
-    'Número de sílabas', 'Sílaba tónica e sílabas átonas', 'Agudas, graves e esdrúxulas',
-    'Pontuação e sinais auxiliares', 'Conectores discursivos', 'Tipos de frase',
-    'Frase afirmativa e negativa', 'Escrita de texto narrativo'
+// Testes com orientadores da professora (3.º ano). Cada um tem o seu banco
+// (content_3_orientadores_*.js) com um tópico por cada ponto do orientador,
+// e um cartão «Criar» na disciplina até ao dia do teste. `also`: cria ao
+// mesmo tempo outro teste (o reforço visual no Mat+).
+const ORIENT_TESTS_3ANO = [
+    { id: 'pt-p1t2', subject: 'portugues', date: '2026-12-02',
+      title: 'Teste de Português a 2/12',
+      sub: 'Cria o teste com os 12 pontos do orientador da professora já marcados',
+      note: '1.º período · 2.º teste — texto narrativo e poético, compreensão oral, sílabas, pontuação, conectores, frases e escrita',
+      topics: [
+        'Texto narrativo', 'Texto poético', 'Compreensão oral', 'Translineação',
+        'Número de sílabas', 'Sílaba tónica e sílabas átonas', 'Agudas, graves e esdrúxulas',
+        'Pontuação e sinais auxiliares', 'Conectores discursivos', 'Tipos de frase',
+        'Frase afirmativa e negativa', 'Escrita de texto narrativo'
+      ] },
+    { id: 'mat-natal', subject: 'matematica', date: '2026-12-10', also: 'matplus-natal',
+      title: 'Teste de Matemática a 10/12',
+      sub: 'Cria o teste com os 9 pontos do orientador já marcados (e um reforço visual no Mat+)',
+      note: '1.º período (Natal) — ordinais, numeração romana, adição e subtração, problemas, números até à dezena de milhar e dados',
+      topics: [
+        'Numerais ordinais', 'Numeração romana', 'Algoritmo da adição', 'Algoritmo da subtração',
+        'Relação entre adição e subtração', 'Interpretar e resolver problemas',
+        'Ler e escrever números (ordens e classes)', 'Compor e decompor números',
+        'Dados: frequência absoluta e moda'
+      ] },
+    { id: 'matplus-natal', subject: 'mat_plus', date: '2026-12-10',
+      title: 'Reforço Mat+ para o teste de 10/12',
+      sub: 'Cria o treino visual (MAB, colunas e problemas) para o teste de Matemática',
+      note: 'Mat+ · reforço visual do teste de Matemática de 10/12',
+      topics: [
+        'Decompor até 10 000', 'Comparar números grandes', 'Linha numérica até 10 000',
+        'Adição com transporte', 'Subtração com empréstimo', 'Modelo de barra', 'Problemas em 2 passos'
+      ] }
 ];
 
 // Agrupadores (presets) — selecionam vários tópicos de uma vez no picker
@@ -3412,14 +3441,16 @@ const TEST_TOPIC_PRESETS = {
                 'Sinal de igual','Estimativa','Formas planas','Horas no relógio'
             ]
         }
-    },
-    // 3.º ano, 1.º período — 2.º teste de Português (orientadores da professora)
-    'orientadores-p1t2-3ano': {
-        label: '🎯 Orientadores Português · teste de 2/12',
-        year: 3,
-        topicsBySubject: { portugues: ORIENT_P1T2_3ANO_TOPICS }
     }
 };
+// Um agrupador por cada teste com orientadores (3.º ano).
+ORIENT_TESTS_3ANO.forEach(o => {
+    TEST_TOPIC_PRESETS['orientadores-3ano-' + o.id] = {
+        label: '🎯 Orientadores · ' + o.title,
+        year: 3,
+        topicsBySubject: { [o.subject]: o.topics }
+    };
+});
 
 function applyTestTopicPreset(presetId) {
     const preset = TEST_TOPIC_PRESETS[presetId];
@@ -15572,43 +15603,50 @@ function setupCarolinaIngles5() {
 }
 window.setupCarolinaIngles5 = setupCarolinaIngles5;
 
-// Cria o 2.º teste de Português do 1.º período do 3.º ano (2/12) com os
-// tópicos do orientador já marcados — e ATIVA-os: o treino do teste
-// (startTestPrep) só usa tópicos ativos.
-function setupEduardaPortuguesP1T2() {
+// Testes com orientadores (ORIENT_TESTS_3ANO): já existe com todos os tópicos
+// (ou já foi feito)? Então o cartão «Criar» deixa de aparecer.
+function _orientTestDone(o) {
+    const t = (state.tests || []).find(x => x.subject === o.subject && x.date === o.date);
+    return !!t && (t.done || o.topics.every(tp => (t.topics || []).includes(tp)));
+}
+// Cria (ou completa) o teste e ATIVA os tópicos: o treino do teste
+// (startTestPrep) só usa tópicos ativos. Devolve true se já existia.
+function _createOrientTest(o) {
+    setActiveTopicsFor(o.subject, [...new Set([...activeTopicsFor(o.subject), ...o.topics])]);
+    if (!state.tests) state.tests = [];
+    const existing = state.tests.find(x => x.date === o.date && x.subject === o.subject);
+    if (existing) {
+        // Já havia um teste nesse dia (criado à mão): junta-lhe os tópicos do orientador.
+        existing.topics = [...new Set([...(existing.topics || []), ...o.topics])];
+        return true;
+    }
+    state.tests.push({
+        id: uid(), subject: o.subject, date: o.date, note: o.note, topics: o.topics.slice(),
+        done: false, targetGrade: null, actualGrade: null
+    });
+    return false;
+}
+function setupOrientTest(id) {
+    const o = ORIENT_TESTS_3ANO.find(x => x.id === id);
     const p = activeProfile();
-    if (!p) { console.warn('Sem perfil ativo'); return 0; }
+    if (!o || !p) return 0;
     if (p.year !== 3) {
         if (!confirm(`O perfil ativo (${p.name}) é do ${p.year}.º ano. Continuar mesmo assim?`)) return 0;
     }
-    const topics = ORIENT_P1T2_3ANO_TOPICS.slice();
-    setActiveTopicsFor('portugues', [...new Set([...activeTopicsFor('portugues'), ...topics])]);
-    if (!state.tests) state.tests = [];
-    const existing = state.tests.find(x => x.date === ORIENT_P1T2_3ANO_DATE && x.subject === 'portugues');
-    if (existing) {
-        // Já havia um teste nesse dia (criado à mão): junta-lhe os tópicos do orientador.
-        existing.topics = [...new Set([...(existing.topics || []), ...topics])];
-    } else {
-        state.tests.push({
-            id: uid(),
-            subject: 'portugues',
-            date: ORIENT_P1T2_3ANO_DATE,
-            note: '1.º período · 2.º teste — texto narrativo e poético, compreensão oral, sílabas, pontuação, conectores, frases e escrita',
-            topics,
-            done: false,
-            targetGrade: null,
-            actualGrade: null
-        });
-    }
+    const existed = _createOrientTest(o);
+    const extra = o.also ? ORIENT_TESTS_3ANO.find(x => x.id === o.also) : null;
+    if (extra && SUBJECTS[extra.subject]) _createOrientTest(extra);
     saveState();
     if (typeof renderTests === 'function') renderTests();
     if (typeof renderHome === 'function') renderHome();
     if (typeof updateAll === 'function') updateAll();
-    if (typeof renderTopicList === 'function' && currentSubjectView === 'portugues') renderTopicList();
-    showToast(existing ? '✅ Teste de 2/12 atualizado com os tópicos do orientador!' : '✅ Teste de Português de 2/12 criado. Bom estudo!');
+    if (typeof renderTopicList === 'function' && currentSubjectView === o.subject) renderTopicList();
+    showToast(existed
+        ? `✅ ${o.title}: juntei os tópicos do orientador ao teste.`
+        : `✅ ${o.title} — criado${extra && SUBJECTS[extra.subject] ? ' (com reforço no Mat+)' : ''}. Bom estudo!`);
     return 1;
 }
-window.setupEduardaPortuguesP1T2 = setupEduardaPortuguesP1T2;
+window.setupOrientTest = setupOrientTest;
 
 // ===== ABRIR DUELO RECEBIDO via URL =====
 function _checkIncomingDuel() {
