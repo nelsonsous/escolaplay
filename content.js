@@ -332,7 +332,13 @@ const CURRICULUM_3 = {
         'Números até 10 000', 'Valor posicional', 'Adição e subtração', 'Multiplicação',
         'Tabuadas', 'Cálculo mental', 'Divisão', 'Múltiplos e divisores',
         'Frações', 'Polígonos', 'Sólidos geométricos', 'Perímetro',
-        'Comprimento', 'Massa e capacidade', 'Tempo', 'Dinheiro', 'Tabelas e gráficos'
+        'Comprimento', 'Massa e capacidade', 'Tempo', 'Dinheiro', 'Tabelas e gráficos',
+        // P1 — orientadores do teste de Natal (10/12): content_3_orientadores_mat_natal.js
+        // (no fim da lista para não baralhar perfis com o «até ao tópico N»)
+        'Numerais ordinais', 'Numeração romana', 'Algoritmo da adição', 'Algoritmo da subtração',
+        'Relação entre adição e subtração', 'Interpretar e resolver problemas',
+        'Ler e escrever números (ordens e classes)', 'Compor e decompor números',
+        'Dados: frequência absoluta e moda'
     ],
     estudo_meio: [
         'O passado da criança', 'O corpo humano', 'Os sistemas do corpo',
@@ -384,7 +390,12 @@ const PERIODS_3 = {
         'Números até 10 000':1, 'Valor posicional':1, 'Adição e subtração':1, 'Multiplicação':1,
         'Tabuadas':2, 'Cálculo mental':2, 'Divisão':2, 'Múltiplos e divisores':2,
         'Frações':3, 'Polígonos':3, 'Sólidos geométricos':3, 'Perímetro':3,
-        'Comprimento':3, 'Massa e capacidade':3, 'Tempo':3, 'Dinheiro':3, 'Tabelas e gráficos':3
+        'Comprimento':3, 'Massa e capacidade':3, 'Tempo':3, 'Dinheiro':3, 'Tabelas e gráficos':3,
+        // Orientadores do teste de Natal (10/12)
+        'Numerais ordinais':1, 'Numeração romana':1, 'Algoritmo da adição':1, 'Algoritmo da subtração':1,
+        'Relação entre adição e subtração':1, 'Interpretar e resolver problemas':1,
+        'Ler e escrever números (ordens e classes)':1, 'Compor e decompor números':1,
+        'Dados: frequência absoluta e moda':1
     },
     estudo_meio: {
         'O passado da criança':1, 'O corpo humano':1, 'Os sistemas do corpo':1,
