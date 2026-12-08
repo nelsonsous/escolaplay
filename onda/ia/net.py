@@ -89,8 +89,10 @@ def _pelo_worker(url, tok, consulta, n):
         j = {'erro': str(e)}
     if j.get('erro'):
         return 'erro na pesquisa: %s' % j['erro']
-    res = ['- %s%s\n  %s\n  %s' % (r.get('titulo', ''), ' (%s)' % r['idade'] if r.get('idade') else '', r.get('url', ''),
-                                   _corta(r.get('resumo', ''), 400)) for r in j.get('resultados', [])[:n]]
+    # o Tavily devolve bocados da pagina com titulos em markdown e quebras de linha: uma linha so, sem os #
+    limpo = lambda t: re.sub(r'\s+', ' ', re.sub(r'(^|\s)#+\s', ' ', t or '')).strip()
+    res = ['- %s%s | %s\n  %s' % (limpo(r.get('titulo')), ' (%s)' % r['idade'] if r.get('idade') else '', r.get('url', ''),
+                                  _corta(limpo(r.get('resumo')), 400)) for r in j.get('resultados', [])[:n]]
     return _corta('\n'.join(res)) if res else 'sem resultados para: %s' % consulta
 
 
