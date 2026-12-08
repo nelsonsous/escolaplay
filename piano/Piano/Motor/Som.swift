@@ -219,15 +219,95 @@ final class Sintetizador {
     }
 }
 
+/// Os instrumentos do banco de sons da app (`Sons/Instrumentos.sf2`, feito por `ferramentas/fazer-sons.py`).
+enum Instrumentos {
+    static let lista: [(programa: Int, nome: String)] = [
+        (0, "Piano de concerto"), (1, "Piano de cauda"), (4, "Piano elétrico"), (6, "Cravo"), (11, "Vibrafone"),
+        (16, "Órgão elétrico"), (19, "Órgão de igreja"), (24, "Guitarra clássica"), (46, "Harpa"), (48, "Cordas"),
+    ]
+
+    static func nome(_ programa: Int) -> String { lista.first { $0.programa == programa }?.nome ?? "Piano" }
+}
+
+/// Toca as notas no amostrador a horas: uma fila por ordem de tempo e um temporizador numa thread de alta prioridade.
+final class AgendaNotas {
+    private struct Evento {
+        var tempo: Double
+        var ligar: Bool
+        var tom: UInt8
+        var forca: UInt8
+    }
+
+    private let fila = DispatchQueue(label: "piano.notas", qos: .userInteractive)
+    private let relogio: DispatchSourceTimer
+    private let amostrador: AVAudioUnitSampler
+    private var eventos: [Evento] = []
+    private var soando = Set<UInt8>()
+
+    init(amostrador: AVAudioUnitSampler) {
+        self.amostrador = amostrador
+        relogio = DispatchSource.makeTimerSource(flags: .strict, queue: fila)
+        relogio.setEventHandler { [weak self] in self?.disparar() }
+        relogio.schedule(deadline: .distantFuture)
+        relogio.resume()
+    }
+
+    deinit { relogio.cancel() }
+
+    /// `t` em segundos no relógio do sistema; nil = já.
+    func agendar(tom: Int, forca: Int, ligar: Bool, em t: Double?) {
+        let e = Evento(tempo: t ?? 0, ligar: ligar, tom: UInt8(clamping: tom), forca: UInt8(clamping: forca))
+        fila.async {
+            let i = self.eventos.firstIndex { $0.tempo > e.tempo } ?? self.eventos.count
+            self.eventos.insert(e, at: i)
+            self.disparar()
+        }
+    }
+
+    func limpar() {
+        fila.async {
+            self.eventos.removeAll()
+            for t in self.soando { self.amostrador.stopNote(t, onChannel: 0) }
+            self.soando.removeAll()
+            self.relogio.schedule(deadline: .distantFuture)
+        }
+    }
+
+    private func disparar() {
+        let agora = CACurrentMediaTime()
+        while let e = eventos.first, e.tempo <= agora + 0.0015 {
+            eventos.removeFirst()
+            if e.ligar {
+                amostrador.startNote(e.tom, withVelocity: e.forca, onChannel: 0)
+                soando.insert(e.tom)
+            } else {
+                amostrador.stopNote(e.tom, onChannel: 0)
+                soando.remove(e.tom)
+            }
+        }
+        if let proximo = eventos.first {
+            relogio.schedule(deadline: .now() + max(0, proximo.tempo - agora), leeway: .microseconds(500))
+        } else {
+            relogio.schedule(deadline: .distantFuture)
+        }
+    }
+}
+
 /// O som da app: demonstrações, acompanhamento, metrónomo e o teclado do ecrã.
 final class Som {
     private let motor = AVAudioEngine()
     private let sint = Sintetizador()
+    private let amostrador = AVAudioUnitSampler()
+    private let agenda: AgendaNotas
     private var configurado = false
+    /// Há banco de sons carregado (senão, as notas saem no sintetizador simples).
+    private var temBanco = false
     /// Quanto o som demora a sair (segundos).
     private(set) var latenciaSaida: Double = 0.01
+    private(set) var instrumento: Int = UserDefaults.standard.object(forKey: Chave.instrumento) as? Int ?? 0
 
     init() {
+        agenda = AgendaNotas(amostrador: amostrador)
         NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: motor, queue: .main) { [weak self] _ in
             self?.arrancarMotor()
         }
@@ -271,9 +351,42 @@ final class Som {
             }
             motor.attach(no)
             motor.connect(no, to: motor.mainMixerNode, format: formato)
+            motor.attach(amostrador)
+            motor.connect(amostrador, to: motor.mainMixerNode, format: nil)
             configurado = true
         }
         arrancarMotor()
+        if !temBanco { escolherInstrumento(instrumento) }
+    }
+
+    /// Carrega um instrumento do banco de sons (programa General MIDI).
+    func escolherInstrumento(_ programa: Int) {
+        instrumento = programa
+        UserDefaults.standard.set(programa, forKey: Chave.instrumento)
+        guard let url = Bundle.main.url(forResource: "Instrumentos", withExtension: "sf2")
+            ?? Bundle.main.url(forResource: "Instrumentos", withExtension: "sf2", subdirectory: "Sons") else {
+            print("Banco de sons: falta Instrumentos.sf2")
+            temBanco = false
+            return
+        }
+        do {
+            try amostrador.loadSoundBankInstrument(at: url, program: UInt8(clamping: programa),
+                                                   bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
+                                                   bankLSB: UInt8(kAUSampler_DefaultBankLSB))
+            temBanco = true
+        } catch {
+            print("Banco de sons: \(error)")
+            temBanco = false
+        }
+    }
+
+    /// Dó-Mi-Sol-Dó, para ouvir o instrumento.
+    func experimentar() {
+        let agora = CACurrentMediaTime() + 0.05
+        for (k, tom) in [60, 64, 67, 72].enumerated() {
+            tocar(tom: tom, velocidade: 90, em: agora + Double(k) * 0.3)
+            largar(tom: tom, em: agora + 1.6)
+        }
     }
 
     private func arrancarMotor() {
@@ -283,16 +396,27 @@ final class Som {
     }
 
     func tocar(tom: Int, velocidade: Int, em t: Double?) {
-        sint.agendar(.init(tempo: t ?? 0, tipo: 0, tom: Int32(tom), forca: Float(velocidade) / 127))
+        if temBanco {
+            agenda.agendar(tom: tom, forca: velocidade, ligar: true, em: t)
+        } else {
+            sint.agendar(.init(tempo: t ?? 0, tipo: 0, tom: Int32(tom), forca: Float(velocidade) / 127))
+        }
     }
 
     func largar(tom: Int, em t: Double?) {
-        sint.agendar(.init(tempo: t ?? 0, tipo: 1, tom: Int32(tom), forca: 0))
+        if temBanco {
+            agenda.agendar(tom: tom, forca: 0, ligar: false, em: t)
+        } else {
+            sint.agendar(.init(tempo: t ?? 0, tipo: 1, tom: Int32(tom), forca: 0))
+        }
     }
 
     func clique(forte: Bool, em t: Double?) {
         sint.agendar(.init(tempo: t ?? 0, tipo: forte ? 3 : 2, tom: 0, forca: 1))
     }
 
-    func silenciar() { sint.limpar() }
+    func silenciar() {
+        sint.limpar()
+        agenda.limpar()
+    }
 }
