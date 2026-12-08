@@ -33,7 +33,9 @@ liga)
 </dict></plist>
 EOF
   launchctl bootout "gui/$(id -u)/$ROTULO" 2>/dev/null
-  launchctl bootstrap "gui/$(id -u)" "$PL" && echo "ligado: a IA Livre fica em fundo (registo em $LOG)"
+  # o anterior ainda a sair: o bootstrap falhava com «5: Input/output error»
+  for _ in $(seq 30); do launchctl print "gui/$(id -u)/$ROTULO" >/dev/null 2>&1 || break; sleep 0.5; done
+  launchctl bootstrap "gui/$(id -u)" "$PL" && echo "ligado: a IA Livre fica em fundo, com os oculos na barra de menus (registo em $LOG)"
   ;;
 desliga)
   rm -f "$PL"
