@@ -227,7 +227,7 @@
   </div>
   <div class="rodape" id="rodape">Corre no teu Mac, no motor em Onda. Nada sai da máquina.</div>
 </footer>
-<div id="espera"><div class="roda"></div><div>A preparar o modelo…</div><div class="prog" id="prog"></div></div>
+<div id="espera"><div class="roda"></div><div>A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
 <script>
 "use strict";
 const CHAVE = new URLSearchParams(location.search).get("k") || "";
@@ -566,6 +566,15 @@ document.addEventListener("paste", (e) => {
   const f = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith("image/"));
   if (f) { e.preventDefault(); carrega(f); }
 });
+
+// enquanto o modelo carrega (o 9B sao 5,4 GB: se o Mac os tirou da memoria, le-os outra vez do disco, ~30 s), conta os segundos
+let esperaDesde = 0;
+setInterval(() => {
+  if ($("espera").classList.contains("fora")) { esperaDesde = 0; $("relogio").textContent = ""; return; }
+  esperaDesde = esperaDesde || Date.now();
+  const s = Math.round((Date.now() - esperaDesde) / 1000);
+  $("relogio").textContent = s >= 3 ? `a carregar para a memória · ${s} s` : "";
+}, 1000);
 
 vazio(); liga();
 </script>
