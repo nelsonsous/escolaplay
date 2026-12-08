@@ -99,6 +99,8 @@ PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
 PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
 ESTADO = os.path.join(PASTA, 'janela.json')
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+# um ciclo sem fim na resposta: o mesmo pedaco (1 a 40 caracteres, com uma letra) 10 vezes seguidas no fim
+CICLO = re.compile(r'([\s\S]{1,40}?)\1{9,}$')
 PARAR = b'\x18'   # o motor (ia/qwen.onda) le-o entre tokens: no pensamento passa a responder, na resposta acaba
 
 
@@ -302,6 +304,11 @@ class Motor:
                 fim = len(self.cru[:fim].rstrip())
             self._mostra(ia, self.cru[self.mostrado:fim])
             self.mostrado = max(self.mostrado, fim)
+            c = None if self.parado else CICLO.search(self.cru[-400:])
+            if c and re.search(r'[^\W\d_]', c.group(1)):
+                self.parado = True
+                self._escreve(PARAR)
+                self.emite({'t': 'aviso', 'x': 'a resposta entrou num ciclo e foi parada'})
         elif tipo == 'contas' and ia is not None:
             m = re.search(r'resposta: (\d+) tokens, ([\d.]+) por segundo; memoria (\d+)%', x)
             c = {'tokens': int(m.group(1)), 'por_s': float(m.group(2)), 'memoria': int(m.group(3))} if m else {}
@@ -564,15 +571,17 @@ class Imagens:
         self.emite({'t': 'imagem_inicio', 'eu': '/imagem ' + texto, 'item': item})
         self._envia(item)
 
-    def pela_ia(self, ia, descricao, espera=90):
-        """A ferramenta imagem: a descricao que o Qwen escreveu. Espera pela imagem para lhe dizer como correu."""
+    def pela_ia(self, ia, descricao, espera=600):
+        """A ferramenta imagem: a descricao que o Qwen escreveu. Espera pela imagem para lhe dizer como correu (o motor
+        de texto fica parado entretanto: a GPU e toda da imagem, e o Qwen nao inventa uma resposta antes de tempo)."""
         item, self.base = self._novo(descricao, self.base), None
         ia.setdefault('imagens', []).append(item)
         acabou = self.acabou[item['id']] = threading.Event()
         self.emite({'t': 'imagem_inicio', 'item': item})
         self._envia(item)
         if not acabou.wait(espera):
-            return 'A imagem ainda está a ser feita (da primeira vez descarrega o modelo) e aparece na conversa quando acabar.'
+            return ('A imagem ainda está a ser feita (da primeira vez descarrega o modelo) e aparece sozinha na conversa '
+                    'quando acabar. Não escrevas HTML, código nem ligações: responde só com uma frase curta.')
         if item['erro']:
             return 'Não foi possível fazer a imagem: ' + item['erro']
         return ('Feito: a imagem já está à vista do utilizador, por cima da tua resposta (tu não a vês). Não a repitas, '
@@ -659,7 +668,8 @@ class Imagens:
             elif t == 'estado':
                 self._muda(item, estado='a carregar o modelo…')
             elif t == 'passo':
-                self._muda(item, estado='a desenhar: passo %d de %d' % (ev['i'], ev['n']))
+                self._muda(item, estado='a desenhar: passo %d de %d' % (ev['i'], ev['n']) if ev['i'] < ev['n']
+                           else 'a revelar a imagem…')
         p.wait()
         with self.trinco:
             for nome in (list(self.itens) if self.p is p else []):     # os pedidos que este processo levou consigo
