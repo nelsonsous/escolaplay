@@ -3,9 +3,11 @@
 # (ia/ia, pelo stdin/stdout, como no Terminal) e uma pagina (ia/janela.html) com a conversa a correr, o botao do
 # pensamento e o botao de parar. Abre-se numa janela do Chrome sem barras (--app); fechar a janela fecha tudo.
 #   python3 ia/janela.py [modelo]       (por omissao $ONDA_IA_MODELO ou livre9; ia/app instala a app que o chama)
-# Nada sai do Mac: o servidor so escuta em 127.0.0.1, exige uma chave aleatoria e nao faz pedidos para fora.
+# Nada sai do Mac: o servidor so escuta em 127.0.0.1, exige uma chave aleatoria e nao faz pedidos para fora. O botao
+# iPhone da janela liga (se se quiser) um segundo servidor na rede de casa, com um codigo guardado no Mac (classe Rede).
 # So usa a biblioteca padrao do Python 3 (o do macOS chega).
-import base64, codecs, concurrent.futures, http.server, json, os, queue, re, secrets, shutil, signal, socketserver, subprocess, sys, threading, time
+import base64, codecs, concurrent.futures, http.server, json, math, os, queue, re, secrets, shutil, signal, socket, socketserver
+import subprocess, sys, threading, time
 import urllib.parse, urllib.request
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -22,11 +24,12 @@ import net
 _LER = threading.Lock()
 
 
-def _ler():
-    """O executavel do ia/ler.swift (o Vision do macOS le o texto da imagem): compila-o da primeira vez (swiftc). O
-    trinco: o aquecimento ao arrancar e uma imagem anexada logo a seguir nao compilam os dois ao mesmo tempo."""
-    fonte, pasta = os.path.join(D, 'ler.swift'), os.path.expanduser('~/Library/Caches/IA Livre')
-    b = os.path.join(pasta, 'ler')
+def _swift(nome):
+    """O executavel de um ia/<nome>.swift (ler: o Vision do macOS le o texto da imagem; qr: o codigo QR para o iPhone):
+    compila-o da primeira vez (swiftc). O trinco: o aquecimento ao arrancar e uma imagem anexada logo a seguir nao
+    compilam os dois ao mesmo tempo."""
+    fonte, pasta = os.path.join(D, nome + '.swift'), os.path.expanduser('~/Library/Caches/IA Livre')
+    b = os.path.join(pasta, nome)
     with _LER:
         if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(fonte):
             os.makedirs(pasta, exist_ok=True)
@@ -53,7 +56,7 @@ def anexo_lido(dados):
         with open(caminho, 'wb') as f:
             f.write(dados)
         try:
-            r = json.loads(subprocess.run([_ler(), caminho], capture_output=True, timeout=300, check=True).stdout)
+            r = json.loads(subprocess.run([_swift('ler'), caminho], capture_output=True, timeout=300, check=True).stdout)
         finally:
             os.remove(caminho)
     except (OSError, ValueError, subprocess.SubprocessError) as e:
@@ -150,6 +153,8 @@ DESEMPENHO = next((d for d in (os.environ.get('ONDA_IA_DESEMPENHO'), desempenho_
 PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
 PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
 ESTADO = os.path.join(PASTA, 'janela.json')
+REDE = os.path.join(PASTA, 'rede.json')     # o iPhone na rede de casa: {"ligada": ..., "codigo": ...}, so o dono o le
+PORTA_REDE = int(os.environ.get('ONDA_IA_PORTA_REDE') or 47650)   # fixa: o atalho no ecra do iPhone guarda-a
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 # um ciclo sem fim na resposta: o mesmo pedaco (1 a 40 caracteres, com uma letra) 10 vezes seguidas no fim
 CICLO = re.compile(r'([\s\S]{1,40}?)\1{9,}$')
@@ -772,7 +777,119 @@ class Clientes:
             self.ultimo = time.time()
 
 
+class Rede:
+    """O iPhone (ou outro aparelho) na rede de casa. Desligada por omissao; ligada, um segundo servidor escuta em
+    0.0.0.0:PORTA_REDE e so responde a quem trouxer o codigo. O codigo e gerado aqui e fica no Mac (rede.json, so o
+    dono o le), para o link e o atalho no ecra principal do iPhone continuarem a valer depois de fechar e abrir a app.
+    Trocar o codigo (ou desligar) corta logo quem o tinha, ate as paginas abertas. Ligar e trocar so desta maquina."""
+
+    def __init__(self):
+        try:
+            with open(REDE) as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            d = {}
+        c = d.get('codigo')
+        self.codigo = c if isinstance(c, str) and re.fullmatch(r'[\w-]{24,}', c) else ''
+        self.ligada = bool(d.get('ligada')) and bool(self.codigo)
+        self.srv, self.erro = None, ''
+        self.ligacoes = set()       # as paginas abertas pela rede (os /eventos): fecham-se quando o codigo deixa de valer
+        self.trinco = threading.Lock()
+
+    def vale(self, k):
+        c = self.codigo
+        return self.ligada and bool(c) and secrets.compare_digest(k.encode(), c.encode())
+
+    def muda(self, ligada=None, troca=False):
+        with self.trinco:
+            if ligada is not None:
+                self.ligada = bool(ligada)
+            if troca or (self.ligada and not self.codigo):
+                self.codigo = secrets.token_urlsafe(24)
+            os.makedirs(PASTA, exist_ok=True)
+            with open(os.open(REDE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+                json.dump({'ligada': self.ligada, 'codigo': self.codigo}, f)
+            if troca or not self.ligada:
+                for c in list(self.ligacoes):
+                    try:
+                        c.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+            self.aplica()
+        if self.ligada:     # o qr.swift compila-se ja (da primeira vez sao uns segundos)
+            threading.Thread(target=lambda: _swift('qr'), daemon=True).start()
+        return self.estado()
+
+    def aplica(self):
+        """Abre ou fecha o servidor da rede conforme a escolha (tambem ao arrancar, com a escolha guardada)."""
+        if self.ligada and not self.srv:
+            try:
+                self.srv = Servidor(('0.0.0.0', PORTA_REDE), Pedido)
+            except OSError as e:
+                self.erro = 'A porta %d já está ocupada (%s).' % (PORTA_REDE, e.strerror or e)
+                return
+            self.srv.rede, self.erro = True, ''
+            threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        elif not self.ligada:
+            self.erro = ''
+            if self.srv:
+                self.srv.shutdown()
+                self.srv.server_close()
+                self.srv = None
+
+    def estado(self):
+        """Os enderecos para o iPhone: pelo nome do Mac na rede (Bonjour, nome.local: nao muda quando o router da
+        outro IP ao Mac) e pelo IP (se o nome nao abrir)."""
+        e = {'ligada': self.ligada, 'erro': self.erro, 'url': '', 'url_ip': ''}
+        if not (self.ligada and self.srv):
+            return e
+
+        def corre(*a):
+            try:
+                return subprocess.run(a, capture_output=True, text=True, timeout=3).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                return ''
+        nome = corre('scutil', '--get', 'LocalHostName')
+        ip = corre('ipconfig', 'getifaddr', 'en0') or corre('ipconfig', 'getifaddr', 'en1')
+        fim = ':%d/?k=%s' % (PORTA_REDE, self.codigo)
+        e['url_ip'] = 'http://' + ip + fim if ip else ''
+        e['url'] = 'http://%s.local%s' % (nome, fim) if nome else e['url_ip']
+        if not e['url']:
+            e['erro'] = 'O Mac não está ligado a nenhuma rede.'
+        return e
+
+    def qr(self, ip=False):
+        e = self.estado()
+        u = e['url_ip'] if ip else e['url']
+        return subprocess.run([_swift('qr'), u], capture_output=True, timeout=600, check=True).stdout if u else None
+
+
+def icone_png(n):
+    """O icone da app (o desenho do ia/icone.onda: o degrade e as tres ondas) para o ecra principal do iPhone, em PNG
+    n x n. Ocupa o quadrado todo e nao tem transparencia: o iOS arredonda os cantos e pinta de preto o transparente."""
+    s, k = 0.805, 2.6
+    px = n / 2 / s          # pixeis por unidade (u e v vao de -s a s)
+    us = [((i + 0.5) / n * 2 - 1) * s for i in range(n)]
+    ondas = []              # (forca, w, y(u), 1/sqrt(1 + inclinacao^2)) de cada onda, por coluna
+    for forca, c, a, f, w in ((0.35, -0.26, 0.09, 1.6, 0.018), (0.6, 0.36, 0.11, -0.4, 0.03), (1.0, 0.06, 0.16, 0.6, 0.055)):
+        ondas.append((forca, w, [c + a * math.sin(k * u + f) for u in us],
+                      [1 / math.sqrt(1 + (a * k * math.cos(k * u + f)) ** 2) for u in us]))
+    rgb = bytearray()
+    for j in range(n):
+        v = ((j + 0.5) / n * 2 - 1) * s
+        for i, u in enumerate(us):
+            t = min(1.0, max(0.0, 0.4 * (v + 1) + 0.1 * (u + 1)))
+            r, g, b = 0.04 + 0.03 * t, 0.12 + 0.38 * t, 0.25 + 0.19 * t
+            for forca, w, ys, inv in ondas:
+                o = forca * min(1.0, max(0.0, (w - abs(v - ys[i]) * inv[i]) * px + 0.5))
+                r, g, b = r + (1 - r) * o, g + (1 - g) * o, b + (1 - b) * o
+            rgb += bytes((int(r * 255 + 0.5), int(g * 255 + 0.5), int(b * 255 + 0.5)))
+    return gerador.png(bytes(rgb), n, n)
+
+
+ICONES = {}
 CHAVE = secrets.token_urlsafe(18)
+rede = Rede()
 clientes = Clientes()
 motor = Motor(clientes.emite)
 imagens = Imagens(clientes.emite)
@@ -784,13 +901,23 @@ class Pedido(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def _rede(self):
+        return getattr(self.server, 'rede', False)
+
+    def _q(self, nome):
+        return urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get(nome, [''])[0]
+
+    def _chave(self):
+        return self._q('k') or self.headers.get('X-Chave', '')
+
     def _ok(self):
+        if self._rede():    # outro aparelho da rede de casa: so com o codigo guardado (o Host e o nome ou o IP do Mac)
+            return rede.vale(self._chave())
         # so desta maquina e com a chave (protege de paginas de outros sites a falar com o servidor)
         host = self.headers.get('Host', '')
         if host not in ('127.0.0.1:%d' % PORTA, 'localhost:%d' % PORTA):
             return False
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        return secrets.compare_digest(q.get('k', [''])[0] or self.headers.get('X-Chave', ''), CHAVE)
+        return secrets.compare_digest(self._chave().encode(), CHAVE.encode())
 
     def _envia(self, codigo, corpo, tipo='application/json; charset=utf-8'):
         if isinstance(corpo, str):
@@ -808,9 +935,29 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             return self._envia(200 if self._ok() else 403, '{}')
         if not self._ok():
             return self._envia(403, 'sem chave', 'text/plain; charset=utf-8')
-        if caminho == '/':
+        k = urllib.parse.quote(self._chave())
+        if caminho == '/':      # a chave vai tambem nas ligacoes do manifest e do icone (o iPhone pede-os sem a pagina)
             with open(os.path.join(D, 'janela.html'), 'rb') as f:
-                return self._envia(200, f.read(), 'text/html; charset=utf-8')
+                return self._envia(200, f.read().replace(b'__K__', k.encode()), 'text/html; charset=utf-8')
+        if caminho == '/manifest.webmanifest':      # "Adicionar ao ecra principal": abre sozinha, sem as barras do Safari
+            return self._envia(200, json.dumps({
+                'name': 'IA Livre', 'short_name': 'IA Livre', 'start_url': '/?k=' + k, 'scope': '/', 'display': 'standalone',
+                'background_color': '#f6f6f3', 'theme_color': '#f6f6f3',
+                'icons': [{'src': '/icone.png?n=%d&k=%s' % (n, k), 'sizes': '%dx%d' % (n, n), 'type': 'image/png'}
+                          for n in (180, 512)]}), 'application/manifest+json')
+        if caminho == '/icone.png':
+            n = 512 if self._q('n') == '512' else 180
+            if n not in ICONES:
+                ICONES[n] = icone_png(n)
+            return self._envia(200, ICONES[n], 'image/png')
+        if caminho == '/rede' and not self._rede():
+            return self._envia(200, json.dumps(rede.estado()))
+        if caminho == '/qr.png' and not self._rede():
+            try:
+                dados = rede.qr(self._q('ip') == '1')
+            except (OSError, subprocess.SubprocessError):
+                dados = None
+            return self._envia(200, dados, 'image/png') if dados else self._envia(404, '{}')
         if caminho.startswith('/imagens/'):
             dados = imagens.le(caminho[len('/imagens/'):])
             return self._envia(200, dados, 'image/png') if dados is not None else self._envia(404, '{}')
@@ -820,8 +967,10 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             f = clientes.junta()
+            if self._rede():
+                rede.ligacoes.add(self.connection)
             try:
-                estado = {'t': 'estado', 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa, 'pensa': motor.pensa,
+                estado = {'t': 'estado', 'local': not self._rede(), 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa, 'pensa': motor.pensa,
                           'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
                           'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo}
                 self.wfile.write(('data: %s\n\n' % json.dumps(estado)).encode()); self.wfile.flush()
@@ -836,6 +985,7 @@ class Pedido(http.server.BaseHTTPRequestHandler):
                 pass
             finally:
                 clientes.sai(f)
+                rede.ligacoes.discard(self.connection)
             return
         self._envia(404, '{}')
 
@@ -891,6 +1041,8 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             motor.para()
         elif caminho == '/acorda':
             motor.acorda()
+        elif caminho == '/rede' and not self._rede():
+            return self._envia(200, json.dumps(rede.muda(dados['ligada'] if 'ligada' in dados else None, bool(dados.get('troca')))))
         elif caminho == '/nova':
             imagens.limpa()
             motor.pede('nova')
@@ -968,6 +1120,7 @@ def main():
     url = 'http://127.0.0.1:%d/?k=%s' % (PORTA, CHAVE)
     motor.pede('pensa', os.environ.get('ONDA_IA_PENSA', '0') not in ('', '0'))   # arranca ja o motor
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    rede.aplica()       # a rede de casa, se ficou ligada da ultima vez
     threading.Thread(target=aquece_ler, daemon=True).start()     # o leitor das imagens anexadas, pronto
     if '--sem-janela' in sys.argv:
         print(url, flush=True)

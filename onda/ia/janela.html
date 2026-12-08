@@ -2,8 +2,16 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IA Livre</title>
+<!-- no iPhone: Partilhar -> Adicionar ao ecra principal abre-a sozinha, com o icone (o servidor poe a chave em __K__) -->
+<link rel="manifest" href="/manifest.webmanifest?k=__K__">
+<link rel="apple-touch-icon" href="/icone.png?n=180&k=__K__">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IA Livre">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
 <style>
   :root {
     --fundo: #f6f6f3; --cartao: #ffffff; --texto: #1c1c1e; --suave: #6b6b70; --linha: #e4e4df;
@@ -176,7 +184,47 @@
     animation: roda .8s linear infinite;
   }
   @keyframes roda { to { transform: rotate(360deg); } }
+  #espera.fim .roda { display: none; }
   #espera .prog { color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; max-width: 80%; text-align: center; }
+  #espera .msg { max-width: 80%; text-align: center; }
+  #maisopcoes { display: none; }
+  /* o painel "No iPhone" (so na janela do Mac): ligar a rede de casa e o codigo QR */
+  #painel { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  #painel[hidden] { display: none; }
+  #painel .cartao { background: var(--cartao); border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw);
+    max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,.25); font-size: 14px; }
+  #painel h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  #painel .interruptor { font-size: 14px; }
+  #painel .qr { display: block; width: 220px; height: 220px; margin: 16px auto 6px; padding: 10px; background: #fff;
+    border-radius: 12px; image-rendering: pixelated; }
+  #painel ol { margin: 10px 0; padding-left: 1.3em; } #painel li { margin: 4px 0; }
+  #painel .url { font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; color: var(--suave);
+    background: var(--codigo); padding: 8px 10px; border-radius: 8px; user-select: all; }
+  #painel .aviso { color: var(--suave); font-size: 12.5px; margin: 12px 0 0; }
+  #painel .erro { color: var(--aviso); margin: 10px 0 0; }
+  #painel .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  #painel button.ligacao { border: 0; background: none; color: var(--acento); font: inherit; font-size: 12.5px; padding: 0; cursor: pointer; }
+  /* no iPhone (ecra estreito): o cabecalho numa linha, os seletores no botao ⋯, letra de 16 px na caixa (o Safari
+     nao amplia a pagina ao escrever) e o espaco da barra de baixo do iPhone */
+  @media (max-width: 640px) {
+    body { height: 100dvh; }
+    header { padding: 8px 12px; gap: 8px; }
+    header .linha { gap: 8px 12px; }
+    header .nome, header .modelo, #telemovel, .longo { display: none; }
+    header .linha + .linha { display: none; }
+    header.opcoes .linha + .linha { display: flex; }
+    #maisopcoes { display: inline-block; padding: 5px 9px; }
+    #nova { padding: 5px 9px; }
+    #conversa { padding: 14px 12px 6px; }
+    .eu { max-width: 88%; }
+    footer { padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
+    .compositor { padding-left: 10px; }
+    textarea { font-size: 16px; }
+    .rodape { display: none; }
+    .base span { font-size: 12px; }
+  }
+  @media (hover: none) { .ia pre .copiar { opacity: 1; } }
+  button, label, a { -webkit-tap-highlight-color: transparent; }
 </style>
 </head>
 <body>
@@ -191,7 +239,9 @@
   <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova). A conversa nunca se grava.">
     <input type="checkbox" id="anonimo"><span class="trilho"></span><span>Anónimo</span>
   </label>
-  <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
+  <button class="botao-leve" id="telemovel" hidden title="Usar a IA Livre no iPhone, pela rede de casa">iPhone</button>
+  <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova<span class="longo"> conversa</span></button>
+  <button class="botao-leve" id="maisopcoes" title="Texto, desempenho e imagens">⋯</button>
  </div>
  <div class="linha">
   <label class="seletor" title="O modelo de texto: o Qwen3.5 9B sem censura.">Texto
@@ -227,14 +277,34 @@
   <div class="compositor">
     <button id="carregar" title="Carregar uma imagem para a editar">＋</button>
     <input type="file" id="ficheiro" accept="image/*" hidden>
-    <textarea id="caixa" rows="1" placeholder="Escreve uma mensagem…" autofocus></textarea>
+    <textarea id="caixa" rows="1" placeholder="Escreve uma mensagem…" enterkeyhint="send" autofocus></textarea>
     <button id="imagem" disabled title="Fazer uma imagem com o texto escrito (o Qwen passa-o para inglês)">Imagem</button>
     <button id="enviar" disabled>Enviar</button>
   </div>
   <div class="rodape" id="rodape">Corre no teu Mac, no motor em Onda. Nada sai da máquina.</div>
 </footer>
 <div id="ampliada" hidden><img alt=""></div>
-<div id="espera"><div class="roda"></div><div>A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
+<div id="painel" hidden><div class="cartao">
+  <h2>No iPhone</h2>
+  <label class="interruptor"><input type="checkbox" id="redeliga"><span class="trilho"></span><span>Abrir na rede de casa (Wi-Fi)</span></label>
+  <div class="erro" id="redeerro" hidden></div>
+  <div id="redeinfo" hidden>
+    <img class="qr" id="qr" alt="Código QR do endereço">
+    <ol>
+      <li>No iPhone, no mesmo Wi-Fi, aponta a Câmara a este código e abre o link.</li>
+      <li>No Safari: <b>Partilhar</b> → <b>Adicionar ao ecrã principal</b>. Fica com o ícone da IA Livre.</li>
+    </ol>
+    <div class="url" id="redeurl"></div>
+    <button class="ligacao" id="redeip">Não abre? Mostra o endereço pelo IP</button>
+  </div>
+  <p class="aviso">Quem tiver o link e estiver na tua rede usa a IA (a conversa é a mesma do Mac). Só funciona com o Mac
+    ligado, acordado e com a IA Livre aberta. <b>Trocar o código</b> corta logo os aparelhos que tinham o antigo.</p>
+  <div class="botoes">
+    <button class="botao-leve" id="redetroca" hidden>Trocar o código</button>
+    <button class="botao-leve" id="redefecha">Fechar</button>
+  </div>
+</div></div>
+<div id="espera"><div class="roda"></div><div class="msg" id="esperamsg">A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
 <script>
 "use strict";
 const CHAVE = new URLSearchParams(location.search).get("k") || "";
@@ -244,8 +314,12 @@ const txtEl = $("txtmodelo"), desEl = $("desempenho");
 const poeDes = d => { if (d) desEl.value = desEl.dataset.atual = d; };
 const botaoImg = $("imagem"), imgEl = $("imgmodelo"), anonEl = $("anonimo"), forcaEl = $("forca");
 const NOMES = { livre9: "Qwen3.5 9B sem censura" };
+const ESTREITO = matchMedia("(max-width: 640px)").matches;    // no iPhone o texto da caixa vazia e curto (cabe numa linha)
+const MARCADOR = ESTREITO ? "Mensagem…" : "Escreve uma mensagem…";
+caixa.placeholder = MARCADOR;
 
 let pronto = false, gerando = false, aPensar = false;
+let local = true;            // a pagina abriu-se no proprio Mac (false: no iPhone, pela rede de casa)
 let atual = null;            // a resposta a ser escrita: {no, texto, pensamento, nPensa, nTexto, t0}
 let pedidoDesenho = 0;
 let meu = false;             // a mensagem que esta janela acabou de enviar (ja tem a bolha)
@@ -412,12 +486,17 @@ function estadoBotao() {
 }
 
 // ---------- os eventos do servidor ----------
+let es = null;
 function liga() {
-  const es = new EventSource("/eventos?k=" + encodeURIComponent(CHAVE));
+  $("esperamsg").textContent = "A preparar o modelo…"; $("espera").classList.remove("fim");
+  es = new EventSource("/eventos?k=" + encodeURIComponent(CHAVE));
+  // se a ligacao cair o EventSource tenta outra vez sozinho; so desiste (CLOSED) se o servidor a recusar
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) religa(); };
   es.onmessage = (m) => {
     const e = JSON.parse(m.data);
     switch (e.t) {
       case "estado": {
+        $("telemovel").hidden = !e.local;
         $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho);
         pronto = e.pronto; gerando = e.gerando; aPensar = false; atual = null;
         conversa.innerHTML = "";
@@ -435,16 +514,23 @@ function liga() {
         if (!gerando) atual = null;
         $("espera").classList.toggle("fora", pronto);
         $("prog").textContent = e.progresso || "";
-        if (pronto && pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
-        if (e.imagem && imgEl.value !== e.imagem.modelo + ":" + e.imagem.bits) post("/imagem", escolhaImg());
-        if (anonEl.checked !== !!e.anonimo) post("/anonimo", { ligado: anonEl.checked });
+        local = e.local;
+        if (local) {      // a janela do Mac traz as escolhas guardadas nela; o iPhone segue-as (nao as desfaz ao religar)
+          if (pronto && pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
+          if (e.imagem && imgEl.value !== e.imagem.modelo + ":" + e.imagem.bits) post("/imagem", escolhaImg());
+        } else {
+          pensaEl.checked = e.pensa;
+          if (e.imagem) imgEl.value = e.imagem.modelo + ":" + e.imagem.bits;
+        }
+        // o modo anonimo: uma pagina que se liga pode liga-lo (se o tinha), nunca desliga-lo sozinha
+        if (anonEl.checked && !e.anonimo) post("/anonimo", { ligado: true }); else { anonEl.checked = !!e.anonimo; rodape(); }
         estadoBotao(); desce(true);
         break;
       }
       case "progresso": $("prog").textContent = e.x; break;
       case "pronto":
         pronto = true; $("espera").classList.add("fora"); $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho);
-        if (pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
+        if (!local) pensaEl.checked = e.pensa; else if (pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
         estadoBotao(); caixa.focus(); break;
       case "inicio":
         if (meu) meu = false; else bolhaEu(e.eu, e.anexo);       // a mensagem veio de outra janela
@@ -477,12 +563,60 @@ function liga() {
   };
 }
 
+// a ligacao ao Mac caiu de vez: ou o link deixou de valer, ou o Mac nao responde (desligado, a dormir, app fechada)
+let religando = 0;
+async function religa() {
+  clearTimeout(religando);
+  try {
+    const r = await fetch(comChave("/vivo"), { cache: "no-store" });
+    if (r.ok) { liga(); return; }
+    semLigacao("Este link já não vale: a rede de casa foi desligada ou o código mudou no Mac. Lê o código QR outra vez.", true);
+  } catch (err) {
+    semLigacao("Sem ligação ao Mac. Tem de estar ligado, acordado e com a IA Livre aberta, no mesmo Wi-Fi. A tentar outra vez…");
+    religando = setTimeout(religa, 5000);
+  }
+}
+function semLigacao(t, fim) {
+  $("esperamsg").textContent = t; $("prog").textContent = "";
+  $("espera").classList.toggle("fim", !!fim); $("espera").classList.remove("fora");
+}
+// o iPhone suspende a pagina em segundo plano: ao voltar, se a ligacao morreu, liga outra vez
+document.addEventListener("visibilitychange", () => { if (!document.hidden && es && es.readyState === EventSource.CLOSED) religa(); });
+
+// ---------- o iPhone na rede de casa (painel do Mac) ----------
+let redeIp = false;
+function mostraRede(e) {
+  $("redeliga").checked = e.ligada;
+  $("redeerro").hidden = !e.erro; $("redeerro").textContent = e.erro || "";
+  const u = (redeIp && e.url_ip) || e.url;
+  $("redeinfo").hidden = $("redetroca").hidden = !(e.ligada && u);
+  if (!u) return;
+  $("redeurl").textContent = u;
+  $("redeip").hidden = !e.url_ip || e.url_ip === e.url;
+  $("redeip").textContent = redeIp ? "Mostra o endereço pelo nome do Mac" : "Não abre? Mostra o endereço pelo IP";
+  $("qr").src = comChave("/qr.png") + "&ip=" + (redeIp ? 1 : 0) + "&v=" + Date.now();
+}
+async function rede(dados) {
+  const r = dados ? await post("/rede", dados) : await fetch(comChave("/rede"), { cache: "no-store" });
+  mostraRede(await r.json());
+}
+$("telemovel").addEventListener("click", () => { $("painel").hidden = false; rede(); });
+$("redefecha").addEventListener("click", () => ($("painel").hidden = true));
+$("painel").addEventListener("click", (e) => { if (e.target === $("painel")) $("painel").hidden = true; });
+$("redeliga").addEventListener("change", () => rede({ ligada: $("redeliga").checked }));
+$("redeip").addEventListener("click", () => { redeIp = !redeIp; rede(); });
+$("redetroca").addEventListener("click", () => {
+  if (confirm("Trocar o código? O link e o atalho que já estão no iPhone deixam de funcionar (lês o código novo).")) rede({ troca: true });
+});
+$("maisopcoes").addEventListener("click", () => document.querySelector("header").classList.toggle("opcoes"));
+
 // ---------- o que o utilizador faz ----------
 function poeBase(b) {
   base = b; $("baseimg").src = comChave(b.url); $("base").hidden = false;
-  caixa.placeholder = "Pergunta algo sobre a imagem (ou escreve a mudança e carrega em Imagem)…"; caixa.focus(); estadoBotao();
+  caixa.placeholder = ESTREITO ? "Pergunta ou muda…" : "Pergunta algo sobre a imagem (ou escreve a mudança e carrega em Imagem)…";
+  caixa.focus(); estadoBotao();
 }
-function tiraBase() { base = null; $("base").hidden = true; caixa.placeholder = "Escreve uma mensagem…"; estadoBotao(); }
+function tiraBase() { base = null; $("base").hidden = true; caixa.placeholder = MARCADOR; estadoBotao(); }
 async function carrega(f) {   // a imagem vai ja reduzida (lado maior 512, lados multiplos de 64) e em RGB
   let im;
   try { im = await createImageBitmap(f); } catch (e) { nota("Não consegui abrir essa imagem (usa JPEG ou PNG)."); return; }
@@ -541,6 +675,7 @@ caixa.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("ampliada").hidden) { e.preventDefault(); $("ampliada").hidden = true; return; }
+  if (e.key === "Escape" && !$("painel").hidden) { e.preventDefault(); $("painel").hidden = true; return; }
   if (e.key === "Escape" && gerando) { e.preventDefault(); post("/parar"); }
   if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("nova").click(); }
 });
