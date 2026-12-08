@@ -30,7 +30,8 @@ jobs:
 
   app:
     name: App iOS (Xcode)
-    runs-on: macos-latest
+    # os Mac ARM do GitHub estão sem capacidade («not acquired by Runner»); os Intel não
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
