@@ -1,6 +1,6 @@
 """As ferramentas da IA Livre para a atualidade: noticias, pesquisa, Wikipedia, leitura de paginas e cotacoes da bolsa.
 So fontes publicas e sem conta: os RSS dos jornais e do Google Noticias, a Wikipedia e o Yahoo Finance. A pesquisa na
-web toda vai, por ordem: ao Worker das compras (GET /pesquisa, compras/proxy/src/pesquisa.js, com a chave do Tavily), se o
+web toda vai, por ordem: ao Worker da Cloudflare do ia/pesquisa (que guarda a chave do Tavily), se o
 ficheiro ~/.config/onda/pesquisa tiver {"url", "token"} (ou ONDA_IA_PESQUISA_URL e ONDA_IA_PESQUISA_TOKEN); a API do
 Brave Search, com a chave em ONDA_IA_BRAVE ou em ~/.config/onda/brave; senao, as noticias e a Wikipedia. Cada funcao devolve
 texto curto (o motor le ~50 tokens/s, por isso os resultados vao cortados) e nunca levanta excecoes: um erro volta
@@ -62,7 +62,7 @@ def _corta(t, n=MAX):
     return t if len(t) <= n else t[:n].rsplit(' ', 1)[0] + ' [...]'
 
 
-# --- pesquisa: o Worker das compras (/pesquisa), o Brave Search (com chave); sem nenhum, as noticias e a Wikipedia ---
+# --- pesquisa: o Worker (ia/pesquisa), o Brave Search (com chave); sem nenhum, as noticias e a Wikipedia ---
 def _worker():
     """O endereco e o token do Worker da pesquisa, ou (None, None)."""
     url, tok = os.environ.get('ONDA_IA_PESQUISA_URL', ''), os.environ.get('ONDA_IA_PESQUISA_TOKEN', '')

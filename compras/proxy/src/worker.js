@@ -36,8 +36,6 @@
 //   GET /sonda/receita?url=…            lê uma receita (o mesmo que /api/receita, para o Ecónomo experimentar)
 //   GET /sonda/saude                    a saúde da base: páginas lidas e a falhar por cadeia, preços recentes, suspeitos…
 //   GET /sonda/revisao?de=0&n=20        revê os tipos (os suspeitos e os nomes: revisao.js); ?k=… os suspeitos de um tipo
-// A pesquisa na web da IA Livre (onda/ia/net.py; com o segredo PESQUISA_TOKEN; pesquisa.js)
-//   GET /pesquisa?q=…&n=8              { fonte, resultados: [{ titulo, url, resumo, idade }] } do Tavily (segredo TAVILY_KEY)
 // Regras da sonda: só GET, só https, só os domínios das cadeias (SONDA_HOSTS) e só com o segredo, para o conector não
 // servir de passagem a mais ninguém. Identifica-se como é (UA), não tenta passar proteções contra robôs e só se usa
 // em caminhos que o robots.txt de cada cadeia deixa.
@@ -62,7 +60,6 @@ import { zonaContinente, produtoNaZona, stockZonas, cpValido } from './zona.js';
 import { atualizarEscolhas } from './escolhas.js';
 import { lerTalao, taloesDaCasa, apagarTalao, MAX_IMAGEM } from './talao.js';
 import { sugestoes, esquecer } from './costume.js';
-import { pesquisaWeb } from './pesquisa.js';
 import { UA, pedir } from './rede.js';
 
 // o módulo do Worker só exporta funções: o runtime da Cloudflare (wrangler 4.171, dezembro de 2026) recusa arrancar
@@ -394,12 +391,6 @@ export default {
         // só GET, menos gravar o resultado da análise (com o segredo da sonda)
         if (request.method !== 'GET' && !(request.method === 'POST' && url.pathname === '/sonda/analise/resultado')) return json({ erro: 'só GET' }, 405);
         if (url.pathname === '/') return json({ app: 'compras', conector: VERSION, fase: 'ciclo 3: receitas de um link' });
-        if (url.pathname === '/pesquisa') {
-            if (!env.PESQUISA_TOKEN) return json({ erro: 'pesquisa desligada (falta o segredo PESQUISA_TOKEN)' }, 503);
-            const auth = request.headers.get('authorization') || '';
-            if (!auth.startsWith('Bearer ') || !(await igual(auth.slice(7), env.PESQUISA_TOKEN))) return json({ erro: 'não autorizado' }, 401);
-            try { return json(await pesquisaWeb(url, env)); } catch (e) { return json({ erro: e.message }, e.status ?? 500); }
-        }
         if (url.pathname === '/sonda') return sonda(request, env);
         if (url.pathname === '/sonda/produto') return sondaProduto(request, env);
         if (url.pathname === '/sonda/catalogo') return sondaCatalogo(request, env);
