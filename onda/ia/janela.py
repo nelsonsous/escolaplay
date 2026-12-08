@@ -1220,6 +1220,11 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         if not self._ok():
             return self._envia(403, 'sem chave', 'text/plain; charset=utf-8')
         k = urllib.parse.quote(self._chave())
+        if caminho == '/resumo' and not self._rede():     # o icone da barra de menus (ia/barra.swift)
+            estado = ('dorme' if not motor.vivo else 'a carregar' if motor.modo == 'arranque' else
+                      'a responder' if motor.gerando else 'pronto')
+            return self._envia(200, json.dumps({'motor': estado, 'progresso': motor.progresso, 'fundo': FUNDO,
+                                                'ligados': len(clientes.filas), 'rede': len(rede.ligacoes)}))
         if caminho == '/':      # a chave vai tambem nas ligacoes do manifest e do icone (o iPhone pede-os sem a pagina)
             with open(os.path.join(D, 'janela.html'), 'rb') as f:
                 return self._envia(200, f.read().replace(b'__K__', k.encode()), 'text/html; charset=utf-8')
@@ -1284,6 +1289,11 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         except ValueError:
             dados = {}
         caminho = urllib.parse.urlparse(self.path).path
+        if caminho == '/dorme' and not self._rede():      # o icone: libertar a memoria ja (so sem ninguem ligado)
+            if motor.gerando or clientes.filas:
+                return self._envia(409, json.dumps({'erro': 'Está alguém a usar a IA Livre.'}))
+            motor.pede('dorme')
+            return self._envia(200, '{}')
         if caminho == '/msg':
             texto = str(dados.get('texto', ''))[:60000]
             m = re.match(r'\s*/imagem\b(.*)', texto, re.S)
