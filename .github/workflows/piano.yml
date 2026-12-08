@@ -1,0 +1,84 @@
+name: Piano (iOS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  pull_request:
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  workflow_dispatch:
+
+# um só lote por branch: uma versão nova cancela a anterior
+concurrency:
+  group: piano-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nucleo:
+    name: Núcleo (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do PianoCore
+        working-directory: piano/PianoCore
+        run: swift test
+
+  app:
+    name: App iOS (Xcode)
+    # os Mac ARM do GitHub estão sem capacidade («not acquired by Runner»); os Intel não
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - name: Testes do PianoCore no macOS
+        working-directory: piano/PianoCore
+        run: swift test
+      - name: Compilar a app para iPhone
+        run: |
+          xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || true
+          grep -E "error:|warning: .*Piano/" build.log | sort -u | head -80 || true
+          tail -5 build.log
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Abrir no simulador e tirar capturas
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          ios = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(sorted(ios, key=lambda x: x['name'])[-1]['udid'])")
+          echo "Simulador: $UDID"
+          xcrun simctl boot "$UDID"
+          xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build-sim build > sim.log 2>&1 || { grep -E "error:" sim.log | head -40; tail -20 sim.log; exit 1; }
+          APP=build-sim/Build/Products/Debug-iphonesimulator/Piano.app
+          find "$APP" -name Instrumentos.sf2 | grep -q . || { echo "Falta o banco de sons na app"; exit 1; }
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p capturas
+          captura() {
+            xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano "$@"
+            sleep 5
+          }
+          for ecra in hoje curso pecas treinos ajustes; do
+            captura -ecra "$ecra"
+            xcrun simctl io "$UDID" screenshot "capturas/$ecra.png"
+          done
+          captura -ecra tocar -vista pauta
+          xcrun simctl io "$UDID" screenshot capturas/tocar-pauta.png
+          captura -ecra tocar -vista cascata
+          xcrun simctl io "$UDID" screenshot capturas/tocar-cascata.png
+          ls -la capturas
+      - name: Guardar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-simulador
+          path: capturas
+          if-no-files-found: ignore
