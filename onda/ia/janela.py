@@ -151,6 +151,10 @@ def desempenho_guardado():
 
 DESEMPENHO = next((d for d in (os.environ.get('ONDA_IA_DESEMPENHO'), desempenho_guardado()) if d in DESEMPENHOS), 'max')
 PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
+# o servico de fundo do Mac (ia/fundo.sh, pelo launchd): sem janela; o modelo so carrega com alguem ligado (o iPhone ou
+# uma janela) e fecha-se DORME segundos depois de o ultimo sair, para devolver a memoria
+FUNDO = '--fundo' in sys.argv
+DORME = float(os.environ.get('ONDA_IA_DORME') or 600)
 PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
 ESTADO = os.path.join(PASTA, 'janela.json')
 REDE = os.path.join(PASTA, 'rede.json')     # o iPhone: {"ligada": ..., "fora": ..., "codigo": ...}, so o dono o le
@@ -548,6 +552,10 @@ class Motor:
             if pedido[0] in ('modelo', 'desempenho'):
                 self._troca(*pedido)
                 continue
+            if pedido[0] == 'dorme':
+                if self.vivo:
+                    self._dorme()
+                continue
             if not self.vivo:
                 self.inicia(pedido[-1] if pedido[0] in ('msg', 'pensa') else False)
             if not self._espera():
@@ -560,6 +568,9 @@ class Motor:
                 if self._escreve(b'/nova\n'):
                     self._espera()
                 self.conversa, self.pendurado, self.gravada, self.contexto = [], 0, None, None
+                anonima = len(pedido) > 1 and bool(pedido[1])    # so depois de limpar: a anonima nunca se grava
+                if imagens.anonimo != anonima:
+                    imagens.muda_anonimo(anonima)
                 self.emite({'t': 'nova'})
             elif pedido[0] == 'retoma':
                 d = le_conversa(pedido[1])
@@ -572,6 +583,8 @@ class Motor:
                 repoe_imagens(d['conversa'])
                 self.conversa, self.pendurado, self.gravada = d['conversa'], 0, pedido[1]
                 self.contexto = contexto(self.conversa)
+                if imagens.anonimo:     # uma conversa gravada continua a gravar-se
+                    imagens.muda_anonimo(False)
                 self.emite(dict(estado_geral(), t='retomada'))
             elif pedido[0] == 'msg':
                 texto, pensa = pedido[1], pedido[2]
@@ -602,6 +615,25 @@ class Motor:
                     self._ferramentas(ia)
                 self.grava()
 
+    def _dorme(self):
+        """Modo de fundo, sem ninguem ligado ha DORME s: fecha o motor e devolve a memoria. A conversa fica: o motor novo
+        (arranca quando alguem se ligar) recebe-a com a mensagem seguinte, como uma conversa retomada."""
+        if self.gerando or clientes.filas:
+            return
+        self.grava()
+        if self.conversa and self.contexto is None:
+            self.contexto = contexto(self.conversa)
+        self.a_trocar = True        # nao e uma paragem: o _le nao avisa
+        self.fecha()
+        try:
+            self.p.wait(timeout=15)
+        except Exception:
+            pass
+        self.p, self.vivo, self.a_trocar = None, False, False
+        self.progresso = 'a arrancar o motor...'
+        if clientes.filas:      # ligou-se alguem enquanto fechava
+            self.inicia(self.pensa)
+
     def _troca(self, qual, valor):
         """Outro modelo de texto ou outro desempenho: fecha o motor (a conversa perde-se) e arranca o novo ja, para se
         ir preparando."""
@@ -630,10 +662,10 @@ class Motor:
         self.inicia(self.pensa)
         self.a_trocar = False
 
-    def grava(self, pedida=False):
-        """Grava a conversa em CONVERSAS: a primeira vez a pedido (o botao Gravar), depois sozinha a cada resposta.
-        Nunca no modo anonimo. Devolve o nome dela (ou None)."""
-        if imagens.anonimo or not self.conversa or not (self.gravada or pedida):
+    def grava(self):
+        """Grava a conversa em CONVERSAS, sozinha a cada resposta (e antes de a trocar por outra). Nunca a anonima.
+        Devolve o nome dela (ou None)."""
+        if imagens.anonimo or not self.conversa:
             return None
         with self.trava_grava:
             nova = not self.gravada
@@ -1221,6 +1253,8 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             f = clientes.junta()
+            if FUNDO and not motor.vivo:    # alguem abriu a app (ou uma janela): o motor comeca ja a carregar
+                motor.pede('pensa', motor.pensa)
             if self._rede():
                 rede.ligacoes.add(self.connection)
             try:
@@ -1285,8 +1319,9 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         elif caminho == '/carrega':
             r = imagens.carrega(dados)
             return self._envia(200 if r else 400, json.dumps(r or {'erro': 'imagem inválida'}))
-        elif caminho == '/anonimo':
-            imagens.muda_anonimo(dados.get('ligado'))
+        elif caminho == '/anonimo':     # o icone anonimo: comeca uma conversa que nao se grava (ou acaba-a)
+            imagens.limpa()
+            motor.pede('nova', bool(dados.get('ligado')))
         elif caminho == '/imagem':
             imagens.escolhe(dados)
         elif caminho == '/parar':
@@ -1296,13 +1331,13 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         elif caminho == '/rede' and not self._rede():
             return self._envia(200, json.dumps(rede.muda(dados.get('ligada'), bool(dados.get('troca')), dados.get('fora'),
                                                                  dados.get('token'))))
-        elif caminho == '/nova':
+        elif caminho == '/nova':        # a conversa nova grava-se (a anonima acaba aqui)
             imagens.limpa()
-            motor.pede('nova')
+            motor.pede('nova', False)
         elif caminho == '/grava':
             if imagens.anonimo:
                 return self._envia(400, json.dumps({'erro': 'No modo anónimo as conversas não se gravam.'}))
-            nome = motor.grava(True)
+            nome = motor.grava()
             return self._envia(200 if nome else 400, json.dumps({'id': nome} if nome else {'erro': 'Ainda não há nada para gravar.'}))
         elif caminho == '/retoma':
             nome = str(dados.get('id', ''))
@@ -1361,25 +1396,36 @@ def abre_janela(url):
         subprocess.call(['open', url])
 
 
-def ja_aberta():
-    """Se ja ha uma janela a correr (a app aberta outra vez), abre so outra janela para o mesmo servidor."""
+def viva():
+    """O servidor que ja esta a correr (o de fundo ou o de uma janela), ou None."""
     try:
         with open(ESTADO) as f:
             e = json.load(f)
         url = 'http://127.0.0.1:%d/vivo?k=%s' % (e['porta'], e['chave'])
         with urllib.request.urlopen(url, timeout=1) as r:
             if r.status == 200:
-                abre_janela('http://127.0.0.1:%d/?k=%s' % (e['porta'], e['chave']))
-                return True
+                return e
     except Exception:
         pass
-    return False
+    return None
+
+
+def ja_aberta():
+    """Se ja ha um servidor a correr (o de fundo, ou a app aberta outra vez), abre so outra janela para ele."""
+    e = viva()
+    if e:
+        abre_janela('http://127.0.0.1:%d/?k=%s' % (e['porta'], e['chave']))
+    return bool(e)
 
 
 def main():
     global PORTA
     os.makedirs(PASTA, exist_ok=True)
-    if '--sem-janela' not in sys.argv and ja_aberta():
+    sem_janela = '--sem-janela' in sys.argv or FUNDO
+    if FUNDO:       # a app aberta no Mac tem o servidor dela: o de fundo espera que ela feche
+        while viva():
+            time.sleep(20)
+    elif not sem_janela and ja_aberta():
         return
     srv = None
     for p in range(PORTA, PORTA + 20):
@@ -1394,11 +1440,13 @@ def main():
     with open(os.open(ESTADO, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
         json.dump({'porta': PORTA, 'chave': CHAVE}, f)
     url = 'http://127.0.0.1:%d/?k=%s' % (PORTA, CHAVE)
-    motor.pede('pensa', os.environ.get('ONDA_IA_PENSA', '0') not in ('', '0'))   # arranca ja o motor
+    motor.pensa = os.environ.get('ONDA_IA_PENSA', '0') not in ('', '0')
+    if not FUNDO:       # arranca ja o motor; no de fundo, so quando alguem se ligar
+        motor.pede('pensa', motor.pensa)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     rede.aplica()       # a rede de casa, se ficou ligada da ultima vez
     threading.Thread(target=aquece_ler, daemon=True).start()     # o leitor das imagens anexadas, pronto
-    if '--sem-janela' in sys.argv:
+    if sem_janela:
         print(url, flush=True)
     else:
         abre_janela(url)
@@ -1415,11 +1463,15 @@ def main():
 
     signal.signal(signal.SIGTERM, acaba)
     signal.signal(signal.SIGINT, acaba)
-    # fechou-se a janela (nenhuma pagina ligada ha 15 s; 90 s para a 1.a abrir): fecha o motor
+    # fechou-se a janela (nenhuma pagina ligada ha 15 s; 90 s para a 1.a abrir): fecha o motor. No de fundo o servidor
+    # fica; so o motor se fecha, DORME s depois de o ultimo sair
     while True:
         time.sleep(3)
-        espera = 15 if clientes.ja_ligou else 90
-        if '--sem-janela' not in sys.argv and not clientes.filas and time.time() - clientes.ultimo > espera:
+        parado = time.time() - clientes.ultimo
+        if FUNDO:
+            if motor.vivo and not motor.gerando and not clientes.filas and parado > DORME:
+                motor.pede('dorme')
+        elif not sem_janela and not clientes.filas and parado > (15 if clientes.ja_ligou else 90):
             acaba()
 
 

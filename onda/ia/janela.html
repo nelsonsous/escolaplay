@@ -59,6 +59,8 @@
     padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer;
   }
   .botao-leve:hover { border-color: var(--suave); }
+  #anonimo { display: inline-flex; align-items: center; padding: 4px 8px; }
+  #anonimo.ligado { background: var(--acento); border-color: var(--acento); color: #fff; }
   .seletor { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); }
   .seletor select {
     border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); border-radius: 8px;
@@ -251,11 +253,11 @@
   <label class="interruptor" title="Pensar antes de responder: respostas melhores, mas mais lentas">
     <input type="checkbox" id="pensa"><span class="trilho"></span><span>Pensar</span>
   </label>
-  <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova) e a conversa não se pode gravar.">
-    <input type="checkbox" id="anonimo"><span class="trilho"></span><span>Anónimo</span>
-  </label>
+  <button class="botao-leve" id="anonimo" aria-label="Conversa anónima"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h20M5 11l2.2-6h9.6l2.2 6"/>
+    <circle cx="7" cy="16" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 16h4"/></svg></button>
   <button class="botao-leve" id="telemovel" hidden title="Usar a IA Livre no iPhone, pela rede de casa">iPhone</button>
-  <button class="botao-leve" id="conversas" title="Gravar esta conversa, ou retomar uma gravada">Conversas</button>
+  <button class="botao-leve" id="conversas" title="Retomar uma conversa gravada">Conversas</button>
   <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova<span class="longo"> conversa</span></button>
   <button class="botao-leve" id="maisopcoes" title="Texto, desempenho e imagens">⋯</button>
  </div>
@@ -342,11 +344,10 @@
 </div></div>
 <div id="arquivo" hidden><div class="cartao">
   <h2>Conversas</h2>
-  <button class="botao-leve" id="grava">Gravar esta conversa</button>
-  <div class="erro" id="gravaerro" hidden></div>
+  <p class="estado" id="gravaestado"></p>
   <ul id="lista"></ul>
-  <p class="aviso">Uma conversa gravada grava-se sozinha a cada resposta e fica neste Mac. Ao retomá-la, a IA lê o que se
-    disse antes junto com a tua mensagem seguinte. No modo anónimo nada se grava.</p>
+  <p class="aviso">As conversas gravam-se sozinhas a cada resposta e ficam neste Mac. Ao retomar uma, a IA lê o que se
+    disse antes junto com a tua mensagem seguinte. A conversa anónima (o ícone dos óculos) não se grava.</p>
   <div class="botoes"><button class="botao-leve" id="arquivofecha">Fechar</button></div>
 </div></div>
 <div id="espera"><div class="roda"></div><div class="msg" id="esperamsg">A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
@@ -373,9 +374,9 @@ let base = null;             // a imagem a editar: {nome, url}
 
 pensaEl.checked = localStorage.getItem("pensa") === "1";
 if ([...imgEl.options].some(o => o.value === localStorage.getItem("imagem"))) imgEl.value = localStorage.getItem("imagem");
-anonEl.checked = localStorage.getItem("anonimo") === "1";
+let anonimo = false;          // a conversa aberta e anonima (o icone): nao se grava
 function rodape() {
-  $("rodape").textContent = anonEl.checked ? "Modo anónimo: nada se grava no Mac; as imagens ficam só na memória até à conversa nova."
+  $("rodape").textContent = anonimo ? "Conversa anónima: nada se grava no Mac; as imagens ficam só na memória até à conversa nova."
     : "Corre no teu Mac, no motor em Onda. Nada sai da máquina.";
 }
 rodape();
@@ -572,8 +573,7 @@ function liga() {
           pensaEl.checked = e.pensa;
           if (e.imagem) imgEl.value = e.imagem.modelo + ":" + e.imagem.bits;
         }
-        // o modo anonimo: uma pagina que se liga pode liga-lo (se o tinha), nunca desliga-lo sozinha
-        if (anonEl.checked && !e.anonimo) post("/anonimo", { ligado: true }); else { anonEl.checked = !!e.anonimo; rodape(); }
+        anonimo = !!e.anonimo; marcaAnon();
         estadoBotao(); desce(true);
         break;
       }
@@ -605,7 +605,7 @@ function liga() {
       case "imagem": desenhaImagem(e.item); break;
       case "nova": atual = null; tiraBase(); vazio(); gravada = null; botaoGrava(); break;
       case "gravada": gravada = e.id; botaoGrava(); if (!$("arquivo").hidden) arquivo(); break;
-      case "anonimo": anonEl.checked = e.ligado; localStorage.setItem("anonimo", e.ligado ? "1" : "0"); rodape(); botaoGrava(); break;
+      case "anonimo": anonimo = !!e.ligado; marcaAnon(); break;
       case "parou":
         gerando = false; aPensar = false; if (atual) atual.no.querySelector(".texto").classList.remove("cursor"); atual = null;
         nota("O motor parou. A próxima mensagem volta a arrancá-lo."); pronto = true; $("espera").classList.add("fora");
@@ -636,10 +636,15 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && es
 
 // ---------- as conversas gravadas ----------
 function botaoGrava() {
-  const b = $("grava");
-  b.textContent = gravada ? "✓ Esta conversa está gravada" : "Gravar esta conversa";
-  b.disabled = !!gravada || anonEl.checked;
-  b.title = anonEl.checked ? "No modo anónimo as conversas não se gravam" : gravada ? "Grava-se sozinha a cada resposta" : "";
+  $("gravaestado").textContent = anonimo ? "Esta conversa é anónima: não se grava."
+    : gravada ? "✓ Esta conversa está gravada (grava-se sozinha a cada resposta)."
+    : "Esta conversa grava-se sozinha depois da primeira resposta.";
+}
+function marcaAnon() {
+  anonEl.classList.toggle("ligado", anonimo);
+  anonEl.title = anonimo ? "Conversa anónima: não se grava. Clica para sair (começa uma conversa nova, que se grava)."
+    : "Conversa anónima: começa uma conversa que não se grava";
+  rodape(); botaoGrava();
 }
 async function arquivo() {
   let r = null;
@@ -667,14 +672,9 @@ async function arquivo() {
     li.append(txt, ret, apa); ul.appendChild(li);
   }
 }
-$("conversas").addEventListener("click", () => { $("gravaerro").hidden = true; $("arquivo").hidden = false; arquivo(); });
+$("conversas").addEventListener("click", () => { $("arquivo").hidden = false; arquivo(); });
 $("arquivofecha").addEventListener("click", () => ($("arquivo").hidden = true));
 $("arquivo").addEventListener("click", (e) => { if (e.target === $("arquivo")) $("arquivo").hidden = true; });
-$("grava").addEventListener("click", async () => {
-  const r = await post("/grava").then((x) => x.json()).catch(() => null);
-  $("gravaerro").textContent = (r && r.erro) || ""; $("gravaerro").hidden = !(r && r.erro);
-  arquivo();
-});
 
 // ---------- o iPhone na rede de casa (painel do Mac) ----------
 let redeIp = false;
@@ -807,7 +807,7 @@ desEl.addEventListener("change", () => {
   post("/desempenho", { desempenho: desEl.value });
 });
 imgEl.addEventListener("change", () => { localStorage.setItem("imagem", imgEl.value); post("/imagem", escolhaImg()); });
-anonEl.addEventListener("change", () => { localStorage.setItem("anonimo", anonEl.checked ? "1" : "0"); rodape(); post("/anonimo", { ligado: anonEl.checked }); });
+anonEl.addEventListener("click", () => { if (!gerando) post("/anonimo", { ligado: !anonimo }); caixa.focus(); });
 $("carregar").addEventListener("click", () => $("ficheiro").click());
 $("ficheiro").addEventListener("change", () => { const f = $("ficheiro").files[0]; $("ficheiro").value = ""; if (f) carrega(f); });
 $("tirabase").addEventListener("click", tiraBase);
