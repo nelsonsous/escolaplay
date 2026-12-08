@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA Livre</title>
+<style>
+  :root {
+    --fundo: #f6f6f3; --cartao: #ffffff; --texto: #1c1c1e; --suave: #6b6b70; --linha: #e4e4df;
+    --acento: #0e7c74; --acento-suave: #e3f1ef; --eu: #e9efee; --codigo: #f1f1ed; --aviso: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #151517; --cartao: #1e1e21; --texto: #ececec; --suave: #9b9ba1; --linha: #2c2c30;
+      --acento: #3cc3b4; --acento-suave: #173230; --eu: #24302f; --codigo: #26262a; --aviso: #e0b050;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--fundo); color: var(--texto); display: flex; flex-direction: column;
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--linha);
+    background: var(--fundo); -webkit-app-region: drag;
+  }
+  header .nome { font-weight: 650; letter-spacing: -0.01em; }
+  header .modelo { color: var(--suave); font-size: 13px; }
+  header .esp { flex: 1; }
+  header button, header label { -webkit-app-region: no-drag; }
+  .interruptor { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); cursor: pointer; user-select: none; }
+  .interruptor input { display: none; }
+  .interruptor .trilho {
+    width: 36px; height: 21px; border-radius: 11px; background: var(--linha); position: relative; transition: background .18s;
+  }
+  .interruptor .trilho::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s;
+  }
+  .interruptor input:checked + .trilho { background: var(--acento); }
+  .interruptor input:checked + .trilho::after { transform: translateX(15px); }
+  .interruptor input:checked ~ span { color: var(--texto); }
+  .botao-leve {
+    border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); border-radius: 8px;
+    padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .botao-leve:hover { border-color: var(--suave); }
+  .seletor { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); }
+  .seletor select {
+    border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); border-radius: 8px;
+    padding: 4px 6px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  header select { -webkit-app-region: no-drag; }
+  #imagem {
+    border: 1px solid var(--linha); border-radius: 11px; background: transparent; color: var(--acento); font: inherit;
+    font-weight: 600; font-size: 13.5px; padding: 7px 12px; cursor: pointer; white-space: nowrap;
+  }
+  #imagem:hover:not(:disabled) { border-color: var(--acento); }
+  #imagem:disabled { opacity: .35; cursor: default; }
+  main { flex: 1; overflow-y: auto; scroll-behavior: auto; }
+  #conversa { max-width: 780px; margin: 0 auto; padding: 22px 22px 8px; }
+  .vazio { color: var(--suave); text-align: center; margin-top: 18vh; }
+  .vazio h1 { font-size: 22px; font-weight: 600; color: var(--texto); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .eu {
+    margin: 18px 0 14px auto; max-width: 82%; width: fit-content; background: var(--eu); padding: 9px 14px;
+    border-radius: 16px 16px 4px 16px; white-space: pre-wrap; word-wrap: break-word;
+  }
+  .ia { margin: 6px 0 22px; }
+  .ia .texto { word-wrap: break-word; }
+  .ia .texto > :first-child { margin-top: 0; }
+  .ia .texto > :last-child { margin-bottom: 0; }
+  .ia p { margin: 0 0 .75em; }
+  .ia h1, .ia h2, .ia h3, .ia h4 { margin: 1.1em 0 .45em; line-height: 1.3; letter-spacing: -0.01em; }
+  .ia h1 { font-size: 1.35em; } .ia h2 { font-size: 1.2em; } .ia h3, .ia h4 { font-size: 1.05em; }
+  .ia ul, .ia ol { margin: 0 0 .75em; padding-left: 1.5em; }
+  .ia li { margin: .2em 0; }
+  .ia blockquote { margin: 0 0 .75em; padding: 2px 0 2px 12px; border-left: 3px solid var(--linha); color: var(--suave); }
+  .ia hr { border: 0; border-top: 1px solid var(--linha); margin: 1.2em 0; }
+  .ia code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--codigo); padding: 1px 5px; border-radius: 5px; }
+  .ia pre { background: var(--codigo); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 0 0 .85em; position: relative; }
+  .ia pre code { background: none; padding: 0; }
+  .ia pre .copiar {
+    position: absolute; top: 6px; right: 6px; font-size: 11px; padding: 2px 8px; border-radius: 6px; opacity: 0;
+    border: 1px solid var(--linha); background: var(--cartao); color: var(--suave); cursor: pointer; transition: opacity .15s;
+  }
+  .ia pre:hover .copiar { opacity: 1; }
+  .ia table { border-collapse: collapse; margin: 0 0 .85em; font-size: 14px; display: block; overflow-x: auto; }
+  .ia th, .ia td { border: 1px solid var(--linha); padding: 5px 10px; text-align: left; }
+  .ia th { background: var(--codigo); font-weight: 600; }
+  .ia a { color: var(--acento); }
+  details.pensa { margin: 0 0 10px; }
+  details.pensa summary {
+    list-style: none; cursor: pointer; color: var(--suave); font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+    user-select: none;
+  }
+  details.pensa summary::-webkit-details-marker { display: none; }
+  details.pensa summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 15px; }
+  details.pensa[open] summary::before { transform: rotate(90deg); }
+  details.pensa .txt {
+    margin: 6px 0 4px 3px; padding: 2px 0 2px 12px; border-left: 2px solid var(--linha); color: var(--suave);
+    font-size: 13.5px; white-space: pre-wrap; max-height: 320px; overflow-y: auto;
+  }
+  .a-pensar summary { background: linear-gradient(90deg, var(--suave) 30%, var(--texto) 50%, var(--suave) 70%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: brilho 1.6s linear infinite; }
+  @keyframes brilho { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+  .ferr { color: var(--suave); font-size: 12.5px; }
+  .ferr div { margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ferr div::before { content: "🌐 "; }
+  .contas { color: var(--suave); font-size: 12px; margin-top: 8px; opacity: .8; }
+  .cursor::after { content: "▍"; color: var(--acento); animation: pisca 1s steps(2) infinite; margin-left: 1px; }
+  @keyframes pisca { 50% { opacity: 0; } }
+  .nota { color: var(--aviso); font-size: 13px; text-align: center; margin: 10px 0; }
+  .imagem { margin: 6px 0 22px; }
+  .ia .imagem { margin: 4px 0 14px; }
+  .imagem img.final, .imagem .quadro { display: block; width: 100%; max-width: 512px; border-radius: 12px; }
+  .imagem .quadro { aspect-ratio: 1; }
+  .imagem .origem { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 12px; margin-bottom: 6px; }
+  .imagem .origem img, .base img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
+  .imagem .editar, .base button { border: none; background: none; color: var(--acento); font: inherit; font-size: 12px;
+    font-weight: 600; cursor: pointer; padding: 0 0 0 6px; }
+  .base { max-width: 780px; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--suave); }
+  .base[hidden] { display: none; }
+  .base span { flex: 1; }
+  .base select { font: inherit; font-size: 12px; }
+  #carregar { border: none; background: transparent; color: var(--suave); font-size: 22px; line-height: 1; padding: 4px 2px 7px;
+    margin-left: -6px; cursor: pointer; }
+  #carregar:hover { color: var(--acento); }
+  .imagem .quadro {
+    background: var(--codigo); display: flex; align-items: center; justify-content: center; text-align: center;
+    color: var(--suave); font-size: 13px; padding: 20px; animation: pulsa 1.6s ease-in-out infinite;
+  }
+  @keyframes pulsa { 50% { opacity: .55; } }
+  .imagem .legenda { color: var(--suave); font-size: 12px; margin-top: 6px; }
+  .imagem .erro { color: var(--aviso); font-size: 13px; }
+  footer { padding: 10px 18px 16px; }
+  .compositor {
+    max-width: 780px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; background: var(--cartao);
+    border: 1px solid var(--linha); border-radius: 16px; padding: 8px 8px 8px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .compositor:focus-within { border-color: var(--acento); }
+  textarea {
+    flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--texto); font: inherit;
+    max-height: 220px; padding: 6px 0; line-height: 1.45;
+  }
+  #enviar {
+    border: 0; border-radius: 11px; background: var(--acento); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px;
+    padding: 8px 14px; cursor: pointer; white-space: nowrap; transition: opacity .15s;
+  }
+  #enviar:disabled { opacity: .35; cursor: default; }
+  #enviar.parar { background: var(--texto); color: var(--fundo); }
+  .rodape { max-width: 780px; margin: 6px auto 0; color: var(--suave); font-size: 11.5px; text-align: center; }
+  #espera {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: var(--fundo); z-index: 5; transition: opacity .3s;
+  }
+  #espera.fora { opacity: 0; pointer-events: none; }
+  #espera .roda {
+    width: 26px; height: 26px; border: 3px solid var(--linha); border-top-color: var(--acento); border-radius: 50%;
+    animation: roda .8s linear infinite;
+  }
+  @keyframes roda { to { transform: rotate(360deg); } }
+  #espera .prog { color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; max-width: 80%; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <span class="nome">IA Livre</span>
+  <span class="modelo" id="modelo"></span>
+  <span class="esp"></span>
+  <label class="interruptor" title="Pensar antes de responder: respostas melhores, mas mais lentas">
+    <input type="checkbox" id="pensa"><span class="trilho"></span><span>Pensar</span>
+  </label>
+  <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova). A conversa nunca se grava.">
+    <input type="checkbox" id="anonimo"><span class="trilho"></span><span>Anónimo</span>
+  </label>
+  <label class="seletor" title="O modelo de texto: o 4B é mais rápido e leve, o 9B mais inteligente. Trocar começa uma conversa nova; a 1.ª vez descarrega o modelo.">Texto
+    <select id="txtmodelo">
+      <option value="livre9">Qwen3.5 9B</option>
+      <option value="livre">Qwen3.5 4B</option>
+    </select>
+  </label>
+  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem): menos bits gastam menos memória">Imagens
+    <select id="imgmodelo">
+      <option value="sdxl-turbo:4">SDXL-Turbo · 4 bits</option>
+      <option value="sdxl-turbo:8">SDXL-Turbo · 8 bits</option>
+      <option value="sdxl-turbo:16">SDXL-Turbo · 16 bits</option>
+      <option value="sd-turbo:4">SD-Turbo · 4 bits</option>
+      <option value="sd-turbo:8">SD-Turbo · 8 bits</option>
+      <option value="sd-turbo:16">SD-Turbo · 16 bits</option>
+      <option value="realvis:4">RealVisXL (sem filtro, 1024) · 4 bits</option>
+      <option value="realvis:8">RealVisXL (sem filtro, 1024) · 8 bits</option>
+    </select>
+  </label>
+  <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
+</header>
+<main id="rolo"><div id="conversa"></div></main>
+<footer>
+  <div class="base" id="base" hidden>
+    <img id="baseimg" alt="">
+    <span>A editar esta imagem: diz o que mudar e carrega em <b>Imagem</b>.</span>
+    <select id="forca" title="Quanto a imagem pode mudar">
+      <option value="0.35">muda pouco</option><option value="0.55" selected>muda médio</option><option value="0.75">muda muito</option>
+    </select>
+    <button id="tirabase" title="Não editar esta imagem">✕</button>
+  </div>
+  <div class="compositor">
+    <button id="carregar" title="Carregar uma imagem para a editar">＋</button>
+    <input type="file" id="ficheiro" accept="image/*" hidden>
+    <textarea id="caixa" rows="1" placeholder="Escreve uma mensagem…" autofocus></textarea>
+    <button id="imagem" disabled title="Fazer uma imagem com o texto escrito (o Qwen passa-o para inglês)">Imagem</button>
+    <button id="enviar" disabled>Enviar</button>
+  </div>
+  <div class="rodape" id="rodape">Corre no teu Mac, no motor em Onda. Nada sai da máquina.</div>
+</footer>
+<div id="espera"><div class="roda"></div><div>A preparar o modelo…</div><div class="prog" id="prog"></div></div>
+<script>
+"use strict";
+const CHAVE = new URLSearchParams(location.search).get("k") || "";
+const $ = (id) => document.getElementById(id);
+const conversa = $("conversa"), rolo = $("rolo"), caixa = $("caixa"), botao = $("enviar"), pensaEl = $("pensa");
+const txtEl = $("txtmodelo");
+const botaoImg = $("imagem"), imgEl = $("imgmodelo"), anonEl = $("anonimo"), forcaEl = $("forca");
+const NOMES = { livre9: "Qwen3.5 9B sem censura", livre: "Qwen3.5 4B sem censura" };
+
+let pronto = false, gerando = false, aPensar = false;
+let atual = null;            // a resposta a ser escrita: {no, texto, pensamento, nPensa, nTexto, t0}
+let pedidoDesenho = 0;
+let meu = false;             // a mensagem que esta janela acabou de enviar (ja tem a bolha)
+let base = null;             // a imagem a editar: {nome, url}
+
+pensaEl.checked = localStorage.getItem("pensa") === "1";
+if (localStorage.getItem("imagem")) imgEl.value = localStorage.getItem("imagem");
+anonEl.checked = localStorage.getItem("anonimo") === "1";
+function rodape() {
+  $("rodape").textContent = anonEl.checked ? "Modo anónimo: nada se grava no Mac; as imagens ficam só na memória até à conversa nova."
+    : "Corre no teu Mac, no motor em Onda. Nada sai da máquina.";
+}
+rodape();
+function escolhaImg() { const [modelo, bits] = imgEl.value.split(":"); return { modelo, bits: +bits }; }
+
+function post(caminho, dados) {
+  return fetch(caminho, { method: "POST", headers: { "Content-Type": "application/json", "X-Chave": CHAVE },
+    body: JSON.stringify(dados || {}) });
+}
+
+// ---------- markdown (o que os modelos escrevem: titulos, listas, codigo, tabelas, negrito, ligacoes) ----------
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function emLinha(s) {
+  const partes = s.split(/(`[^`\n]+`)/g);
+  return partes.map((p, i) => {
+    if (i % 2) return "<code>" + esc(p.slice(1, -1)) + "</code>";
+    let t = esc(p);
+    t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    t = t.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+    t = t.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|[^_\w])_([^_\n]+)_(?!\w)/g, "$1<em>$2</em>");
+    t = t.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
+    return t;
+  }).join("");
+}
+function blocos(src) {
+  const ls = src.split("\n"); let h = "", i = 0;
+  const lista = (re) => { const itens = []; while (i < ls.length && re.test(ls[i])) { itens.push(ls[i].replace(re, "")); i++;
+      while (i < ls.length && /^\s{2,}\S/.test(ls[i]) && !re.test(ls[i])) { itens[itens.length - 1] += "\n" + ls[i].trim(); i++; } }
+    return itens; };
+  while (i < ls.length) {
+    const l = ls[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { const n = Math.min(m[1].length, 4); h += `<h${n}>${emLinha(m[2])}</h${n}>`; i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { h += "<hr>"; i++; continue; }
+    if (/^\s*>/.test(l)) { const q = []; while (i < ls.length && /^\s*>/.test(ls[i])) q.push(ls[i++].replace(/^\s*>\s?/, ""));
+      h += "<blockquote>" + blocos(q.join("\n")) + "</blockquote>"; continue; }
+    if (/^\s*[-*+]\s+/.test(l)) { h += "<ul>" + lista(/^\s*[-*+]\s+/).map((x) => "<li>" + emLinha(x).replace(/\n/g, "<br>") + "</li>").join("") + "</ul>"; continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { const ini = parseInt(l, 10) || 1;
+      h += `<ol start="${ini}">` + lista(/^\s*\d+[.)]\s+/).map((x) => "<li>" + emLinha(x).replace(/\n/g, "<br>") + "</li>").join("") + "</ol>"; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < ls.length && /^\s*\|?\s*:?-{2,}/.test(ls[i + 1])) {
+      const cel = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const cab = cel(l); i += 2; let t = "<table><thead><tr>" + cab.map((c) => "<th>" + emLinha(c) + "</th>").join("") + "</tr></thead><tbody>";
+      while (i < ls.length && /^\s*\|.*\|\s*$/.test(ls[i])) { t += "<tr>" + cel(ls[i]).map((c) => "<td>" + emLinha(c) + "</td>").join("") + "</tr>"; i++; }
+      h += t + "</tbody></table>"; continue; }
+    const par = [];
+    while (i < ls.length && ls[i].trim() && !/^(#{1,6}\s|\s*[-*+]\s+|\s*\d+[.)]\s+|\s*>|\s*\|.*\|\s*$)/.test(ls[i])) par.push(ls[i++]);
+    if (!par.length) par.push(ls[i++]);
+    h += "<p>" + par.map(emLinha).join("<br>") + "</p>";
+  }
+  return h;
+}
+function markdown(src) {
+  let h = "", ultimo = 0; const re = /```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g; let m;
+  while ((m = re.exec(src)) !== null) {
+    if (m.index === re.lastIndex) { re.lastIndex++; continue; }
+    h += blocos(src.slice(ultimo, m.index));
+    h += `<pre><button class="copiar">copiar</button><code>${esc(m[2].replace(/\n$/, ""))}</code></pre>`;
+    ultimo = re.lastIndex;
+  }
+  return h + blocos(src.slice(ultimo));
+}
+
+// ---------- a conversa no ecra ----------
+function pertoDoFim() { return rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80; }
+function desce(forca) { if (forca || pertoDoFim()) rolo.scrollTop = rolo.scrollHeight; }
+function vazio() {
+  conversa.innerHTML = `<div class="vazio"><h1>Olá.</h1><div>Pergunta o que quiseres. Liga o <b>Pensar</b> para as perguntas difíceis.<br>Para uma imagem, descreve-a e carrega em <b>Imagem</b>; para editar uma tua, carrega-a no <b>＋</b>.</div></div>`;
+}
+function bolhaEu(texto) {
+  const v = conversa.querySelector(".vazio"); if (v) v.remove();
+  const d = document.createElement("div"); d.className = "eu"; d.textContent = texto; conversa.appendChild(d);
+}
+function bolhaIa(pensou) {
+  const v = conversa.querySelector(".vazio"); if (v) v.remove();
+  const d = document.createElement("div"); d.className = "ia";
+  d.innerHTML = (pensou ? `<details class="pensa a-pensar" open><summary>A pensar…</summary><div class="txt"></div></details>` : "") +
+    `<div class="ferr"></div><div class="imgs"></div><div class="texto cursor"></div><div class="contas"></div>`;
+  conversa.appendChild(d);
+  return { no: d, texto: "", pensamento: "", t0: performance.now(), tPensa: 0 };
+}
+function desenha() {
+  pedidoDesenho = 0;
+  if (!atual) return;
+  const fim = pertoDoFim();
+  const txt = atual.no.querySelector(".texto");
+  txt.innerHTML = markdown(atual.texto.replace(/^\s+/, ""));
+  const p = atual.no.querySelector("details .txt");
+  if (p) { const embaixo = p.scrollHeight - p.scrollTop - p.clientHeight < 30; p.textContent = atual.pensamento.replace(/^\s+/, "");
+    if (embaixo) p.scrollTop = p.scrollHeight; }
+  if (fim) desce(true);
+}
+function pedeDesenho() { if (!pedidoDesenho) pedidoDesenho = requestAnimationFrame(desenha); }
+function fechaPensamento() {
+  if (!atual) return;
+  const det = atual.no.querySelector("details");
+  if (det && det.classList.contains("a-pensar")) {
+    const s = Math.max(1, Math.round((performance.now() - atual.t0) / 1000));
+    det.classList.remove("a-pensar"); det.open = false;
+    det.querySelector("summary").textContent = atual.pensamento.trim() ? `Pensou durante ${s} s` : "Respondeu sem pensar";
+  }
+  aPensar = false; estadoBotao();
+}
+function ferramenta(no, x) {
+  const d = document.createElement("div"); d.textContent = x; d.title = x; no.querySelector(".ferr").appendChild(d);
+}
+function contas(no, c) {
+  if (!c || c.tokens == null) return;
+  no.querySelector(".contas").textContent =
+    `${c.tokens} tokens · ${c.por_s.toLocaleString("pt-PT", { maximumFractionDigits: 1 })} por segundo · memória ${c.memoria}%`;
+}
+function comChave(url) { return url + "?k=" + encodeURIComponent(CHAVE); }
+function origem(x) {   // a imagem que se editou, pequena, por cima do resultado
+  return x.base ? `<div class="origem"><img src="${esc(comChave(x.base))}" alt=""><span>editada a partir desta</span></div>` : "";
+}
+function desenhaImagem(x, onde) {   // um pedido de imagem: o quadro a pulsar com o estado, depois a imagem (ou o erro)
+  const v = conversa.querySelector(".vazio"); if (v) v.remove();
+  let d = [...conversa.querySelectorAll(".imagem")].find((n) => n.dataset.id === x.id);
+  if (!d) { d = document.createElement("div"); d.className = "imagem"; d.dataset.id = x.id; (onde || conversa).appendChild(d); }
+  const fim = pertoDoFim();
+  if (x.url) {
+    d.dataset.url = x.url;
+    if (!d.querySelector("img.final")) {
+      d.innerHTML = origem(x) + `<img class="final" alt=""><div class="legenda"><span></span><button class="editar" title="Usar esta imagem como base de uma nova">Editar</button></div>`;
+      const img = d.querySelector("img.final");
+      img.alt = x.texto; img.title = x.texto;
+      img.addEventListener("load", () => { if (fim) desce(true); });
+      img.src = comChave(x.url);
+    }
+    d.querySelector(".legenda span").textContent = x.legenda;
+  } else if (x.erro) {
+    d.innerHTML = `<div class="erro"></div>`; d.querySelector(".erro").textContent = "Não consegui fazer a imagem: " + x.erro;
+  } else {
+    if (!d.querySelector(".quadro")) d.innerHTML = origem(x) + `<div class="quadro"></div>`;
+    d.querySelector(".quadro").textContent = x.estado;
+  }
+  if (fim) desce(true);
+}
+function nota(t) { const d = document.createElement("div"); d.className = "nota"; d.textContent = t; conversa.appendChild(d); desce(true); }
+
+function estadoBotao() {
+  if (gerando) {
+    botao.disabled = false; botao.classList.add("parar");
+    botao.textContent = aPensar ? "Responder já" : "Parar";
+    botao.title = aPensar ? "Acabar o pensamento e responder já (Esc)" : "Parar a resposta (Esc)";
+  } else {
+    botao.classList.remove("parar"); botao.textContent = "Enviar"; botao.title = "Enviar (Enter)";
+    botao.disabled = !pronto || !caixa.value.trim();
+  }
+  botaoImg.disabled = gerando || !caixa.value.trim().replace(/^\/imagem\b/, "").trim();
+}
+
+// ---------- os eventos do servidor ----------
+function liga() {
+  const es = new EventSource("/eventos?k=" + encodeURIComponent(CHAVE));
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    switch (e.t) {
+      case "estado": {
+        $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo;
+        pronto = e.pronto; gerando = e.gerando; aPensar = false; atual = null;
+        conversa.innerHTML = "";
+        if (!e.conversa.length) vazio();
+        for (const x of e.conversa) {
+          if (x.papel === "eu") { bolhaEu(x.texto); continue; }
+          if (x.papel === "imagem") { desenhaImagem(x); continue; }
+          const b = bolhaIa(!!x.pensamento || (gerando && x.pensa && !x.texto)); b.texto = x.texto; b.pensamento = x.pensamento || "";
+          for (const f of x.ferramentas || []) ferramenta(b.no, f);
+          for (const f of x.imagens || []) desenhaImagem(f, b.no.querySelector(".imgs"));
+          atual = b; desenha();
+          if (x.contas && x.contas.tokens != null) { contas(b.no, x.contas); b.no.querySelector(".texto").classList.remove("cursor"); }
+          if (x.texto || (x.contas && x.contas.tokens != null)) fechaPensamento(); else aPensar = !!x.pensa;
+        }
+        if (!gerando) atual = null;
+        $("espera").classList.toggle("fora", pronto);
+        $("prog").textContent = e.progresso || "";
+        if (pronto && pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
+        if (e.imagem && imgEl.value !== e.imagem.modelo + ":" + e.imagem.bits) post("/imagem", escolhaImg());
+        if (anonEl.checked !== !!e.anonimo) post("/anonimo", { ligado: anonEl.checked });
+        estadoBotao(); desce(true);
+        break;
+      }
+      case "progresso": $("prog").textContent = e.x; break;
+      case "pronto":
+        pronto = true; $("espera").classList.add("fora"); $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo;
+        if (pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
+        estadoBotao(); caixa.focus(); break;
+      case "inicio":
+        if (meu) meu = false; else bolhaEu(e.eu);       // a mensagem veio de outra janela
+        gerando = true; aPensar = e.pensa; atual = bolhaIa(e.pensa); estadoBotao(); desce(true); break;
+      case "pensa": if (atual) { atual.pensamento += e.x; pedeDesenho(); } break;
+      case "pensa_fim": fechaPensamento(); break;
+      case "resp": if (atual) { if (aPensar) fechaPensamento(); atual.texto += e.x; pedeDesenho(); } break;
+      case "contas": if (atual) contas(atual.no, e.c); break;
+      case "ferramenta": if (atual) { if (aPensar) fechaPensamento(); ferramenta(atual.no, e.x); desce(); } break;
+      case "fim":
+        if (atual) { fechaPensamento(); desenha(); atual.no.querySelector(".texto").classList.remove("cursor"); }
+        gerando = false; atual = null; estadoBotao(); break;
+      case "aviso": nota(e.x); break;
+      case "imagem_inicio":
+        if (e.eu) { if (meu) meu = false; else bolhaEu(e.eu); desenhaImagem(e.item); }   // /imagem direto
+        else desenhaImagem(e.item, atual ? atual.no.querySelector(".imgs") : null);      // a ferramenta do Qwen
+        desce(true); break;
+      case "modelo":
+        pronto = false; gerando = false; atual = null; txtEl.value = txtEl.dataset.atual = e.modelo; $("modelo").textContent = NOMES[e.modelo] || e.modelo;
+        $("prog").textContent = ""; $("espera").classList.remove("fora"); estadoBotao(); break;
+      case "imagem_escolha": imgEl.value = e.imagem.modelo + ":" + e.imagem.bits; break;
+      case "imagem": desenhaImagem(e.item); break;
+      case "nova": atual = null; tiraBase(); vazio(); break;
+      case "anonimo": anonEl.checked = e.ligado; localStorage.setItem("anonimo", e.ligado ? "1" : "0"); rodape(); break;
+      case "parou":
+        gerando = false; aPensar = false; if (atual) atual.no.querySelector(".texto").classList.remove("cursor"); atual = null;
+        nota("O motor parou. A próxima mensagem volta a arrancá-lo."); pronto = true; $("espera").classList.add("fora");
+        estadoBotao(); break;
+    }
+  };
+}
+
+// ---------- o que o utilizador faz ----------
+function poeBase(b) {
+  base = b; $("baseimg").src = comChave(b.url); $("base").hidden = false;
+  caixa.placeholder = "Diz como mudar a imagem (ex.: em aguarela, à noite, com neve)…"; caixa.focus(); estadoBotao();
+}
+function tiraBase() { base = null; $("base").hidden = true; caixa.placeholder = "Escreve uma mensagem…"; estadoBotao(); }
+async function carrega(f) {   // a imagem vai ja reduzida (lado maior 512, lados multiplos de 64) e em RGB
+  let im;
+  try { im = await createImageBitmap(f); } catch (e) { nota("Não consegui abrir essa imagem (o Chrome não lê HEIC: usa JPEG ou PNG)."); return; }
+  const s = 512 / Math.max(im.width, im.height);
+  const W = Math.max(256, Math.round(im.width * s / 64) * 64), H = Math.max(256, Math.round(im.height * s / 64) * 64);
+  let sw = im.width, sh = im.height;          // corta ao centro para a proporcao W:H
+  if (sw / sh > W / H) sw = sh * W / H; else sh = sw * H / W;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, W, H);
+  const px = g.getImageData(0, 0, W, H).data, rgb = new Uint8Array(W * H * 3);
+  for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
+  let bin = "";
+  for (let i = 0; i < rgb.length; i += 32768) bin += String.fromCharCode.apply(null, rgb.subarray(i, i + 32768));
+  const r = await post("/carrega", { w: W, h: H, rgb: btoa(bin) });
+  if (!r.ok) { nota("Não consegui carregar a imagem."); return; }
+  poeBase(await r.json());
+}
+function envia(comoImagem) {
+  if (gerando) { post("/parar"); return; }
+  if (base) comoImagem = true;               // com uma imagem a editar, o que se escreve e a mudanca
+  let t = caixa.value.trim();
+  if (comoImagem === true && t && !/^\/imagem\b/.test(t)) t = "/imagem " + t;
+  const img = /^\/imagem\b/.test(t);     // /imagem vai para o gerador de imagens: nao ocupa o motor de texto
+  if (!t || (!pronto && !img)) return;
+  if (img && !t.replace(/^\/imagem/, "").trim()) { nota("Escreve a descrição depois de /imagem, por exemplo: /imagem um farol ao pôr do sol, aguarela"); return; }
+  bolhaEu(t); desce(true); meu = true;
+  caixa.value = ""; ajusta();
+  if (img) {
+    post("/msg", Object.assign({ texto: t, pensa: pensaEl.checked }, base ? { base: base.nome, forca: +forcaEl.value } : {}));
+    tiraBase(); return;
+  }
+  gerando = true; aPensar = pensaEl.checked; estadoBotao();
+  post("/msg", { texto: t, pensa: pensaEl.checked });
+}
+function ajusta() { caixa.style.height = "auto"; caixa.style.height = Math.min(caixa.scrollHeight, 220) + "px"; estadoBotao(); }
+caixa.addEventListener("input", ajusta);
+// enquanto se escreve, acorda a GPU do motor (no maximo a cada 1,5 s): a 1.a palavra da resposta chega mais cedo
+let acordou = 0;
+caixa.addEventListener("input", () => {
+  const t = Date.now();
+  if (pronto && !gerando && t - acordou > 1500) { acordou = t; post("/acorda"); }
+});
+caixa.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!gerando) envia(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && gerando) { e.preventDefault(); post("/parar"); }
+  if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("nova").click(); }
+});
+botao.addEventListener("click", () => envia());
+botaoImg.addEventListener("click", () => envia(true));
+txtEl.addEventListener("change", () => {
+  if (gerando && !confirm("Trocar de modelo para a resposta e começa uma conversa nova. Trocar?")) { txtEl.value = txtEl.dataset.atual; return; }
+  post("/modelo", { modelo: txtEl.value });
+});
+imgEl.addEventListener("change", () => { localStorage.setItem("imagem", imgEl.value); post("/imagem", escolhaImg()); });
+anonEl.addEventListener("change", () => { localStorage.setItem("anonimo", anonEl.checked ? "1" : "0"); rodape(); post("/anonimo", { ligado: anonEl.checked }); });
+$("carregar").addEventListener("click", () => $("ficheiro").click());
+$("ficheiro").addEventListener("change", () => { const f = $("ficheiro").files[0]; $("ficheiro").value = ""; if (f) carrega(f); });
+$("tirabase").addEventListener("click", tiraBase);
+pensaEl.addEventListener("change", () => { localStorage.setItem("pensa", pensaEl.checked ? "1" : "0"); post("/pensa", { ligado: pensaEl.checked }); });
+$("nova").addEventListener("click", () => { if (!gerando) post("/nova"); caixa.focus(); });
+conversa.addEventListener("click", (e) => {
+  const ed = e.target.closest(".editar");
+  if (ed) { const d = ed.closest(".imagem"); poeBase({ nome: d.dataset.id, url: d.dataset.url }); return; }
+  const b = e.target.closest(".copiar"); if (!b) return;
+  navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent);
+  b.textContent = "copiado"; setTimeout(() => (b.textContent = "copiar"), 1200);
+});
+
+vazio(); liga();
+</script>
+</body>
+</html>
