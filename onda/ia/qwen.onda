@@ -1,5 +1,7 @@
-# qwen: motor de um modelo de linguagem aberto (Qwen2 / Qwen2.5, Hugging Face) escrito em Onda, para conversar em
-# portugues, ingles, chines e outras linguas. Corre no Mac M1 com os nucleos todos.
+# qwen: motor de um modelo de linguagem aberto (Qwen2 / Qwen2.5 / Llama 3 / Qwen3.5, Hugging Face) escrito em Onda,
+# para conversar em portugues, ingles, chines e outras linguas. Corre no Mac M1 com os nucleos todos.
+# O Qwen3.5 mistura atencao linear (Gated DeltaNet: um estado 128x128 por cabeca, atualizado pela regra delta com
+# decaimento) com, de 4 em 4 camadas, atencao completa com porta; ver att35 e lin35.
 #   cat modelo/qwen.prep modelo/model.safetensors - | ./qwen ["instrucoes de sistema"]
 # Le do stdin: o ficheiro do ia/prep.py (configuracao, tensores, vocabulario, fusoes do BPE), o safetensors (os pesos
 # em bf16, que passam a 8 bits por linha ao carregar: ~1 byte por parametro) e depois as mensagens, uma por linha.
@@ -9,8 +11,15 @@
 # slots: 1 H 2 camadas 3 cabecas 4 cabecas kv 5 FF 6 vocabulario (saida) 7 dim. da cabeca 8 dim. kv 9 theta
 #   10 tabela dos tensores por camada (12 por camada) 11 embeddings 12 norma final 13..23 vetores do passo
 #   24/25 caches k e v 26 posicoes maximas 27 logits 28 pontuacoes da atencao 29 posicao 30 cos 31 sin
+#   (k: [camada][posicao][kvd]; v transposta: [camada][kvd][posicao], para o fatt ler seguido; ver vguarda)
 #   32 camada atual 33 n de posicoes 35 token atual 40/41 matriz e vetor do mv 42..44 quantizacao
 #   36 matriz de saida 48 vetor quantizado 47 gerador aleatorio 50.. tokenizador
+# Os slots acima de 63 nao se podem usar: no arm64 os textos do programa ficam em M[64..]. Os novos (so da execucao,
+# fora da cache) ficam em 600000..: 0 dim. de q (cabecas x dim.) 1 metade das dim. rodadas pelo RoPE
+#   40..42 penalizacao de presenca (marcas, lista, quantos)
+#   10..31 Qwen3.5: 10 q+porta 11 porta 12 qkv 13 z 14 b 15 a 16 q normado 17 k normado 18 decaimento 19 S k | S q
+#   20 delta 21 saida da atencao linear 22 estado livre 23 estados (por camada) 24 estados da convolucao 25 beta
+#   26 k . q 27 estado atual 28..31 cabecas k/v e dim. k/v
 #
 # --- numeros do ficheiro de preparacao ---
 : num >i { = c R W && >= c 0 || < c '0 > c '9 { = c R } = v 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = c R } v }
@@ -46,8 +55,13 @@
     { = w 0 = k 0
       W < k 4 { = b + * - wi c16 4 k ? < b / c 32 { = w | w << bsc + * r c * b 32 * 16 k 0 } 0 = k + k 1 }
       w } }
-# le n bytes (le e deita fora o que nao interessa)
-: salta i>i n { ? > n 0 { = b A + / n 8 1 Rp b n 0 } 0 }
+# le n bytes (le e deita fora o que nao interessa), aos bocados num buffer fixo (@600050): assim o que se salta nao
+# fica no heap (nem na cache do modelo)
+: salta i>i n { W > n 0 { = k Mn n 8388608 Rp @ 600050 k = n - n k } 0 }
+# um vetor em F32 (n reais de 4 bytes) -> reais
+: f32d i>f x { = e & >> x 23 255 ? == e 0 0.0 Bw | | << >> x 31 31 << + e 896 20 >> & x 8388607 3 << & x 7 29 }
+: f32at i>f g { f32d & >> @ + @ 42 >> g 1 * 32 & g 1 4294967295 }
+: carrega32 ii>i n cru { Rp cru * n 4 ! 42 cru = v A n E v n f32at v }
 # um tensor: matriz r x c -> registo [linhas, colunas, escalas, pesos]; vetor -> reais
 : carrega iii>i r c cru {
   Rp cru * * r c 2
@@ -98,14 +112,24 @@
 : mvmq ii>i m y {
   = pp @ 37 = rr @ m
   ! 40 m
-  ? == pp 1 { E y rr mvb 0 } { E @ 39 * rr pp mvb ! 43 rr E y * pp rr ftrb 0 } }
+  # um token e a GPU ligada (e sem LoRA): vai para a GPU; espera ja, a nao ser que se esteja a juntar (@600144)
+  ? && && == pp 1 @ 600117 ~ ts 8 { gmv m y ? @ 600144 0 gfim } {
+  # um lote com a GPU ligada (e os kernels do lote): tambem na GPU, cada peso lido uma vez por 8 tokens
+  ? && && && > pp 1 @ 600117 ~ ts 8 @ 600149 { gmm m y ? @ 600144 0 gfim } {
+  ? == pp 1 { E y rr mvb 0 } { E @ 39 * rr pp mvb ! 43 rr E y * pp rr ftrb 0 } } } }
 : mvm iii>i m x y { qxv x @ + m 1 mvmq m y }
-: tens ii>i l k @ + @ 10 + * l 12 k
+: tens ii>i l k @ + @ 10 + * l tstr k
 # configuracao de cada modelo (@62; as caches antigas do Qwen nao a tem: valores do Qwen): 0 epsilon x 1e9
 # 1 RoPE do Llama 3 2 fator 3 baixa 4 alta (x 1000) 5 contexto original 6 <|im_start|> 7 <|im_end|> 8 outro fim
 # 9 inicio do texto 10 e um Qwen
 : cfg ii>i k d ? @ 62 @ + @ 62 k d
 : eps >f / F cfg 0 1000 1000000000.0
+# Qwen3.5 (cfg 10 = 2): 11 dim. da cabeca 12/13 cabecas k/v da atencao linear 14/15 dim. de k/v 16 convolucao
+# 17 intervalo das camadas de atencao completa 18 dim. rodadas pelo RoPE 19/20 tokens <think> e </think>.
+# 16 tensores por camada (12 nos outros)
+: q35 >i == cfg 10 1 2
+: tstr >i ? q35 16 12
+: cheia i>i l == % + l 1 cfg 17 4 0
 # vies (b, n por token) somado a cada token; residuo; RMSNorm de cada token
 : soma iii>i y b n { ? == b 0 0 { = t 0 W < t @ 37 { = yt + y * t n = j 0 W < j n { !f + yt j + @f + yt j @f + b j = j + j 1 } = t + t 1 } 0 } }
 : acum iii>i y x n { = j 0 W < j * @ 37 n { !f + y j + @f + y j @f + x j = j + j 1 } 0 }
@@ -118,9 +142,10 @@
     = j 0 W < j n { !f + yt j * * @f + xt j r @f + w j = j + j 1 }
     = t + t 1 }
   0 }
-# RoPE (metades, como no Qwen2): pares (i, i+hd/2) de cada cabeca; cos/sin da posicao de cada token em @30/@31
+# RoPE (metades, como no Qwen2): pares (i, i+h2) de cada cabeca, h2 = hd/2 (no Qwen3.5 so as primeiras 64 dimensoes
+# rodam: h2 = 32); cos/sin da posicao de cada token em @30/@31
 : rope iii>i v nh n {
-  = hd @ 7 = h2 / hd 2 = t 0
+  = hd @ 7 = h2 @ 600001 = t 0
   W < t @ 37 {
     = h 0
     W < h nh {
@@ -136,7 +161,7 @@
 # atencao causal: pontuacao[t, h, j] = q_t,h . k_j / sqrt(hd) para j <= pos0 + t (as outras ficam de fora);
 # logsumexp de cada (t, h) e a soma pesada dos v com exp(pontuacao - lse)
 : fsco i>f i {
-  = np @ 33 = nh @ 3 = hd @ 7 = kvd @ 8 = hh @ 1
+  = np @ 33 = nh @ 3 = hd @ 7 = kvd @ 8 = hh @ 600000
   = t / i * nh np = h % / i np nh = j % i np
   ? > j + @ 38 t -1000000000.0 {
     = g / h / nh @ 4
@@ -151,14 +176,21 @@
   + mx Lg s }
 : fpro i>f i { = np @ 33 = r / i np = j % i np = t / r @ 3 ? > j + @ 38 t 0.0 Ex - @f + @ 28 i @f + @ 29 r }
 : fatt i>f i {
-  = np @ 33 = hd @ 7 = kvd @ 8 = hh @ 1 = nh @ 3
+  = np @ 33 = hd @ 7 = kvd @ 8 = hh @ 600000 = nh @ 3
   = t / i hh = e % i hh = h / e hd = d % e hd
   = g / h / nh @ 4
   = p + @ 45 * + * t nh h np
-  = v + + + @ 25 * * @ 32 @ 26 kvd * g hd d
+  # a cache v esta transposta: as posicoes j desta coluna (g, d) seguem-se na memoria (antes eram saltos de kvd
+  # reais, uma linha de cache por termo). Mesma soma, pela mesma ordem: os mesmos bits.
+  = v + @ 25 * @ 26 + + * @ 32 kvd * g hd d
   = n + + @ 38 t 1
-  = s 0.0 = j 0 W < j n { = s + s * @f + p j @f + v * j kvd = j + j 1 }
+  = s 0.0 = j 0 W < j n { = s + s * @f + p j @f + v j = j + j 1 }
   s }
+# guarda os v de pp tokens (em @17, [token][kvd]) nas posicoes pos0.. da cache transposta da camada c
+: vguarda iii>i c pp pos0 {
+  = kvd @ 8 = mp @ 26 = vc + @ 25 * * c mp kvd
+  = t 0 W < t pp { = e 0 W < e kvd { !f + + vc * e mp + pos0 t @f + @ 17 + * t kvd e = e + e 1 } = t + t 1 }
+  0 }
 : fsilu i>f i { = g @f + @ 20 i * / g + 1.0 Ex - 0.0 g @f + @ 21 i }
 : fem i>f i {
   = m @ 11 = hh @ 1 = tt / i hh = k % i hh = t @ + @ 35 tt = c @ + m 1
@@ -171,10 +203,175 @@
     * F q bfd & >> sw * 16 % b 4 65535 }
   { = w @ + + @ + m 3 * t / c 8 / k 8
     * @f + @ + m 2 t F >> << w - 56 * 8 % k 8 56 } }
+# ===================== Qwen3.5 =====================
+: sigm f>f x / 1.0 + 1.0 Ex - 0.0 x
+: mais1 ii>i v n { = j 0 W < j n { !f + v j + @f + v j 1.0 = j + j 1 } 0 }
+# RMSNorm de n cabecas seguidas de hd (as normas de q e k), peso w (ja com o +1 do Qwen3.5)
+: rmsh iii>i v n w {
+  = hd @ 7 = h 0
+  W < h n {
+    = b + v * h hd
+    = s 0.0 = j 0 W < j hd { = x @f + b j = s + s * x x = j + j 1 }
+    = r / 1.0 Sq + / s F hd eps
+    = j 0 W < j hd { !f + b j * * @f + b j r @f + w j = j + j 1 }
+    = h + h 1 }
+  0 }
+# camada de atencao completa: q_proj da [q | porta] por cabeca; normas de q e k por cabeca; RoPE parcial; atencao
+# causal (GQA) com a cache desta camada (so as camadas completas tem cache); saida * sigmoide(porta); o_proj
+: att35 iii>i l pp pos0 {
+  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = qd @ 600000 = cl / l cfg 17 4
+  # com a cola na GPU (@600147) a entrada ja vem normada e quantizada da camada anterior
+  ? && @ 600147 > l 0 0 { rms @ 14 @ 13 tens l 0 qxv @ 14 hh }
+  ! 600144 1
+  mvmq tens l 1 @ 600010
+  mvmq tens l 3 @ 16
+  mvmq tens l 5 @ 17
+  ! 600144 0 gfim
+  = t 0
+  W < t pp {
+    = h 0
+    W < h nh {
+      = s + @ 600010 * + * t nh h * 2 hd = dq + @ 15 * + * t nh h hd = dg + @ 600011 * + * t nh h hd
+      = d 0 W < d hd { !f + dq d @f + s d !f + dg d @f + s + hd d = d + d 1 }
+      = h + h 1 }
+    = t + t 1 }
+  rmsh @ 15 * pp nh tens l 2
+  rmsh @ 16 * pp @ 4 tens l 4
+  rope @ 15 nh qd
+  rope @ 16 @ 4 kvd
+  = kc + @ 24 * + * cl @ 26 pos0 kvd
+  = i 0 W < i * pp kvd { !f + kc i @f + @ 16 i = i + i 1 }
+  vguarda cl pp pos0
+  ! 32 cl
+  = np + pos0 pp
+  ? @ 600167 { gabre gatn cl pp pos0 ? @ 600147 gbar gfim 0 } {
+    E @ 28 * * pp nh np fsco
+    E @ 29 * pp nh flse
+    E @ 45 * * pp nh np fpro
+    E @ 18 * pp qd fatt
+    = i 0 W < i * pp qd { !f + @ 18 i * @f + @ 18 i sigm @f + @ 600011 i = i + i 1 } 0 }
+  ! 32 l
+  ? @ 600147 { gcauda tens l 7 @ 18 tens l 8 } { mvm tens l 7 @ 18 @ 19 acum @ 13 @ 19 hh } }
+# S k e S q de cada (cabeca de v, coluna v) do estado atual (@600027, S[h][v][k]): i < vd com k, senao com q
+: fsk i>f i {
+  = vd * @ 600029 @ 600031 = dk @ 600030
+  = e % i vd = j / / e @ 600031 / @ 600029 @ 600028
+  dotf + @ 600027 * e dk + ? < i vd @ 600017 @ 600016 * j dk dk }
+# estado novo, elemento i = (h, v, k): decaimento * S + k delta
+: fsup i>f i {
+  = dk @ 600030 = e / i dk = k % i dk = h / e @ 600031 = j / h / @ 600029 @ 600028
+  + * @f + @ 600018 h @f + @ 600027 i * @f + @ 600017 + * j dk k @f + @ 600020 e }
+# o mesmo com deslocamentos (dk, dv e nv/nk potencias de 2, como no Qwen3.5: 128, 128, 2): sem as 5 divisoes inteiras
+# por elemento, que eram o mais caro da atualizacao. @600032..34 = log2 de dk, dv, nv/nk; @600036 = dk - 1
+: fsupb i>f i {
+  = e >> i @ 600032 = h >> e @ 600033 = j >> h @ 600034
+  + * @f + @ 600018 h @f + @ 600027 i * @f + @ 600017 + << j @ 600032 & i @ 600036 @f + @ 600020 e }
+# log2 de n se for potencia de 2, senao -1
+: lg2 i>i n { = k 0 W < << 1 k n = k + k 1 ? == << 1 k n k -1 }
+# camada de atencao linear (Gated DeltaNet), token a token: convolucao causal (k = 4, o estado guarda as 3 entradas
+# anteriores de cada canal) + SiLU sobre [q k v]; q e k normados (L2; q tambem / sqrt(dk)); por cabeca de v (a de k
+# e h / 2): beta = sigmoide(b), decaimento exp(-exp(A_log) softplus(a + dt_bias)); estado S <- dec S + k delta,
+# delta = beta (v - dec S k); saida = S q = dec S q + delta (k . q). Depois RMSNorm por cabeca (peso simples, sem o
+# +1) vezes silu(z), e out_proj.
+: lin35 ii>i l pp {
+  = hh @ 1 = nk @ 600028 = nv @ 600029 = dk @ 600030 = dv @ 600031 = ck cfg 16 4
+  = kd * nk dk = vd * nv dv = cd + * 2 kd vd = rp / nv nk
+  # com a cola na GPU (@600147) a entrada ja vem normada e quantizada da camada anterior
+  ? && @ 600147 > l 0 0 { rms @ 14 @ 13 tens l 0 qxv @ 14 hh }
+  ! 600144 1
+  mvmq tens l 1 @ 600012
+  mvmq tens l 3 @ 600013
+  mvmq tens l 12 @ 600014
+  mvmq tens l 13 @ 600015
+  ! 600144 0
+  # a DeltaNet na GPU (@600157): convolucao e recorrencia no mesmo envio que as projecoes, sem voltar ao CPU
+  ? @ 600157 { gbar gconv l pp cd ck gbar gdeltan l pp cd gbar 0 } {
+  gfim
+  = cw tens l 4 = al tens l 6 = db tens l 7 = cs @ + @ 600024 l
+  = t 0
+  W < t pp {
+    = x + @ 600012 * t cd
+    = c 0
+    W < c cd {
+      = st + cs * c - ck 1 = w + cw * c ck = v @f + x c
+      = s * @f + w - ck 1 v
+      = j 0 W < j - ck 1 { = s + s * @f + w j @f + st j = j + j 1 }
+      = j 0 W < j - ck 2 { !f + st j @f + st + j 1 = j + j 1 }
+      !f + st - ck 2 v
+      !f + x c * s sigm s
+      = c + c 1 }
+    = j 0
+    W < j nk {
+      = qa + x * j dk = ka + + x kd * j dk
+      = sq 0.0 = sk 0.0 = d 0 W < d dk { = a @f + qa d = b @f + ka d = sq + sq * a a = sk + sk * b b = d + d 1 }
+      = rq / / 1.0 Sq + sq 0.000001 Sq F dk = rk / 1.0 Sq + sk 0.000001
+      = kq 0.0
+      = d 0 W < d dk { = a * @f + qa d rq = b * @f + ka d rk !f + @ 600016 + * j dk d a !f + @ 600017 + * j dk d b = kq + kq * a b = d + d 1 }
+      !f + @ 600026 j kq
+      = j + j 1 }
+    = h 0
+    W < h nv {
+      = aa + @f + @ 600015 + * t nv h @f + db h
+      = sp ? > aa 20.0 aa Lg + 1.0 Ex aa
+      !f + @ 600025 h sigm @f + @ 600014 + * t nv h
+      !f + @ 600018 h Ex * - 0.0 Ex @f + al h sp
+      = h + h 1 }
+    ! 600027 @ + @ 600023 l
+    E @ 600019 * 2 vd fsk
+    = o + @ 600021 * t vd
+    = i 0
+    W < i vd {
+      = h / i dv = g @f + @ 600018 h
+      = de * @f + @ 600025 h - @f + + x * 2 kd i * g @f + @ 600019 i
+      !f + @ 600020 i de
+      !f + o i + * g @f + @ 600019 + vd i * de @f + @ 600026 / h rp
+      = i + i 1 }
+    ? @ 600035 { E @ 600022 * vd dk fsupb 0 } { E @ 600022 * vd dk fsup 0 }
+    = sn @ 600022 ! 600022 @ + @ 600023 l ! + @ 600023 l sn
+    = t + t 1 }
+  = nw tens l 2
+  = t 0
+  W < t * pp nv {
+    = ob + @ 600021 * t dv = zp + @ 600013 * t dv
+    = s 0.0 = d 0 W < d dv { = a @f + ob d = s + s * a a = d + d 1 }
+    = r / 1.0 Sq + / s F dv eps
+    = d 0 W < d dv { = zz @f + zp d !f + ob d * * * @f + ob d r @f + nw d * zz sigm zz = d + d 1 }
+    = t + t 1 }
+  0 }
+  ? @ 600147 { gcauda tens l 5 @ 600021 tens l 8 } { gfim mvm tens l 5 @ 600021 @ 19 acum @ 13 @ 19 hh } }
+# Qwen3.5: penalizacao de presenca (como a Qwen recomenda, contra os ciclos sem fim do pensamento): cada token que ja
+# apareceu nesta resposta perde p nos logits. @600040 marcas (uma por token), @600041 lista dos marcados, @600042 quantos
+: pena f>i p { = r @ 27 = j 0 W < j @ 600042 { = t @ + @ 600041 j !f + r t - @f + r t p = j + j 1 } 0 }
+: marca i>i t { ? == @ + @ 600040 t 0 { ! + @ 600040 t 1 ! + @ 600041 @ 600042 t ! 600042 + @ 600042 1 0 } 0 }
+: desmarca >i { = j 0 W < j @ 600042 { ! + @ 600040 @ + @ 600041 j 0 = j + j 1 } ! 600042 0 0 }
+# diagnostico (2.o argumento --ids ou --idl): le do stdin n e n tokens; --ids passa-os um a um e mostra os 5 maiores
+# logits de cada posicao; --idl passa-os num lote so e mostra os do ultimo (para comparar com uma referencia)
+: usado iii>i ch k j { = u 0 = q 0 W < q k { ? == @ + ch q j = u 1 0 = q + q 1 } u }
+: top5 >i {
+  = vv @ 6 = r @ 27 = ch A 5 = k 0
+  W < k 5 {
+    = bi -1 = bv -1000000000.0 = j 0
+    W < j vv { = v @f + r j ? && > v bv ~ usado ch k j { = bv v = bi j 0 } 0 = j + j 1 }
+    ! + ch k bi " " N bi ":" G bv
+    = k + k 1 }
+  "\n" 0 }
+: diag i>i lote {
+  = n num = pos 0
+  ? lote {
+    W < pos n { ! + @ 35 pos num = pos + pos 1 }
+    = t0 T passa n 0 "lote " N n " (" N / - T t0 1000 " ms):" top5
+    # com mais um argumento: depois de "CRU\n", os logits todos (reais de 8 bytes)
+    ? > Ac 3 { "CRU\n" sai Pb @ 27 * @ 6 8 0 } 0 }
+    { W < pos n { ! @ 35 num = t0 T passa 1 pos "pos " N pos " (" N / - T t0 1000 " ms):" top5 = pos + pos 1 } 0 }
+  X 0 }
 # um lote: os P tokens em @35 nas posicoes pos0..; deixa os logits do ultimo token em @27
 : passa ii>i pp pos0 {
-  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = ff @ 5 = h2 / hd 2
+  = hh @ 1 = hd @ 7 = kvd @ 8 = nh @ 3 = ff @ 5 = h2 @ 600001
   ! 37 pp ! 38 pos0
+  # a cola na GPU: um token, GPU ligada, Qwen3.5, sem LoRA (@600148: os kernels da cola compilaram)
+  ! 600147 && && && == pp 1 @ 600117 ~ ts 8 && q35 @ 600148
+  ! 600157 && && && @ 600117 ~ ts 8 @ 600156 || == pp 1 @ 600149
+  ! 600167 && && && @ 600117 ~ ts 8 @ 600164 || == pp 1 @ 600149
   E @ 13 * pp hh fem
   # cos/sin das posicoes do lote
   = t 0 W < t pp { = i 0 W < i h2 { = a * F + pos0 t @f + @ 34 i !f + @ 30 + * t h2 i Cs a !f + @ 31 + * t h2 i Sn a = i + i 1 } = t + t 1 }
@@ -183,6 +380,7 @@
   = l 0
   W < l @ 2 {
     ! 32 l
+    ? q35 { ? cheia l att35 l pp pos0 lin35 l pp } {
     rms @ 14 @ 13 tens l 0
     qxv @ 14 hh
     mvmq tens l 1 @ 15 lfw l 1 @ 14 @ 15 soma @ 15 tens l 2 hh
@@ -191,27 +389,36 @@
     rope @ 15 nh hh
     rope @ 16 @ 4 kvd
     # guarda k e v do lote na cache desta camada
-    = kc + @ 24 * + * l @ 26 pos0 kvd = vc + @ 25 * + * l @ 26 pos0 kvd
-    = i 0 W < i * pp kvd { !f + kc i @f + @ 16 i !f + vc i @f + @ 17 i = i + i 1 }
+    = kc + @ 24 * + * l @ 26 pos0 kvd
+    = i 0 W < i * pp kvd { !f + kc i @f + @ 16 i = i + i 1 }
+    vguarda l pp pos0
     E @ 28 * * pp nh np fsco
     E @ 29 * pp nh flse
     E @ 45 * * pp nh np fpro
     E @ 18 * pp hh fatt
     mvm tens l 7 @ 18 @ 19 lfw l 7 @ 18 @ 19
-    acum @ 13 @ 19 hh
-    # MLP (SwiGLU)
+    acum @ 13 @ 19 hh }
+    # MLP (SwiGLU); com a cola vai tudo no envio da GPU, ate a entrada normada da camada seguinte
+    ? @ 600147 { gmlp l ff } {
     rms @ 14 @ 13 tens l 8
     qxv @ 14 hh
+    ! 600144 q35
     mvmq tens l 9 @ 20 lfw l 9 @ 14 @ 20
     mvmq tens l 10 @ 21 lfw l 10 @ 14 @ 21
+    ! 600144 0 gfim
     E @ 22 * pp ff fsilu
     mvm tens l 11 @ 22 @ 23 lfw l 11 @ 22 @ 23
-    acum @ 13 @ 23 hh
+    acum @ 13 @ 23 hh }
     = l + l 1 }
   # so o ultimo token do lote precisa dos logits
   ! 37 1
+  # com a cola, a norma final ja foi feita na GPU: so falta o lm_head, e espera-se uma vez
+  ? @ 600147 { gmv @ 36 @ 27 gfim } {
   rms @ 14 + @ 13 * - pp 1 hh @ 12
+  # no fim de um lote (a pergunta) os logits ficam no CPU, que esta quente (6 ms); a GPU parada levava 0,2-1,5 s
+  = gl @ 600117 ? > pp 1 ! 600117 0 0
   mvm @ 36 @ 14 @ 27
+  ! 600117 gl }
   0 }
 # ===================== LoRA: ensinar o modelo com exemplos =====================
 # Os pesos do modelo ficam congelados; aprende-se, em cada uma das 7 matrizes de cada camada (q, k, v, o, gate, up,
@@ -427,8 +634,8 @@
     ! 17 @ + ac 4 mvm tens l 5 @ 14 @ 17 lfw l 5 @ 14 @ 17 soma @ 17 tens l 6 kvd
     rope @ 15 nh hh
     rope @ 16 @ 4 kvd
-    = kc + @ 24 * * l @ 26 kvd = vc + @ 25 * * l @ 26 kvd
-    copia kc @ 16 * tt kvd copia vc @ 17 * tt kvd
+    = kc + @ 24 * * l @ 26 kvd
+    copia kc @ 16 * tt kvd vguarda l tt 0
     E @ 28 * * tt nh tt fsco
     E @ 29 * tt nh flse
     ! 45 @ + ac 5 E @ 45 * * tt nh tt fpro
@@ -631,12 +838,28 @@
 : digito i>i c && >= c '0 <= c '9
 : espaco i>i c || || == c 32 == c 9 || == c 10 == c 13
 : quebra i>i c || == c 10 == c 13
+# os tokens especiais das ferramentas (<tool_call>, </tool_response>, ...: @600161, @600162 quantos) escritos no texto
+# passam a ser o token; os outros especiais (<|im_start|>...) nunca: uma pagina da web nao pode fingir uma mudanca de papel
+: ehtool i>i j {
+  = o + @ 52 @ + @ 50 j = n @ + @ 51 j
+  ? || ~ @ + @ 53 j < n 8 0 {
+    = b ? == @ + o 1 '/ 2 1
+    && && && && == @ o '< == @ + o b 't == @ + o + b 1 'o == @ + o + b 2 'o == @ + o + b 3 'l } }
+: espc iii>i s i n {
+  = r -1 = k 0
+  W && < r 0 < k @ 600162 {
+    = t @ + @ 600161 k = o + @ 52 @ + @ 50 t = m @ + @ 51 t
+    ? <= + i m n { = q 0 W && < q m == @ + s + i q @ + o q = q + q 1 ? == q m = r t 0 } 0
+    = k + k 1 }
+  r }
 # texto (bytes em s, n) -> tokens em out; divide em pedacos como o Qwen (letras com o caractere antes, digitos um a
 # um, pontuacao com o espaco antes, espacos) e aplica o BPE a cada um
 : codifica iii>i s n out {
   = i 0
   W < i n {
     = c @ + s i = j + i 1
+    = sp ? == c '< espc s i n -1
+    ? >= sp 0 { ! + out @ 57 sp ! 57 + @ 57 1 = i + i @ + @ 51 sp } {
     = nx ? < j n @ + s j 0
     ? letra c { W && < j n letra @ + s j = j + j 1 0 }
     { ? && && ~ quebra c ~ digito c && < j n letra nx { W && < j n letra @ + s j = j + j 1 0 }
@@ -646,7 +869,7 @@
             { W && < j n espaco @ + s j = j + j 1
               ? && < j n && > - j i 1 == @ + s - j 1 32 = j - j 1 0 } } } }
     bpe + s i - j i out
-    = i j }
+    = i j } }
   0 }
 : diz i>i t { = o @ + @ 50 t = n @ + @ 51 t = j 0 W < j n { P @ + @ 52 + o j = j + j 1 } 0 }
 # acrescenta o texto de uma string a um buffer de bytes (para o modelo de conversa)
@@ -664,13 +887,39 @@
   ? < c 0 0 c }
 # despeja ja o que esta no buffer de saida (num terminal, cada palavra aparece logo): o Pb esvazia-o antes de escrever
 : sai >i Pb 1040000 0
+# --- a conversa ---
+# conversa nova: o historico volta as instrucoes de sistema (os primeiros ns tokens, que se voltam a processar) e, no
+# Qwen3.5, os estados das camadas lineares voltam a zero (as caches das camadas completas reescrevem-se por posicao)
+: recomeca i>i ns {
+  ! 57 ns
+  ? q35 {
+    = vd * @ 600029 @ 600031 = cd + * 2 * @ 600028 @ 600030 vd
+    = l 0 W < l @ 2 { ? cheia l 0 { zera @ + @ 600023 l * vd @ 600030 zera @ + @ 600024 l * cd - cfg 16 0 1 } = l + l 1 }
+    0 } 0
+  0 }
+# tres aspas seguidas em b[i..]
+: aspas3 ii>i b i && && == @ + b i 34 == @ + b + i 1 34 == @ + b + i 2 34
+# b[i..n) empacotado (ate 8 bytes) e as palavras dos comandos
+: cpk iii>i b i n { = v 0 = j i W && < j n < - j i 8 { = v + << v 8 @ + b j = j + j 1 } v }
+: k4 iiii>i a b c d + << + << + << a 8 b 8 c 8 d
+: k5 iiiii>i a b c d e + << k4 a b c d 8 e
+: ajuda >i {
+  "  /nova    esquece a conversa e comeca outra\n"
+  "  /pensa   liga ou desliga o pensamento antes da resposta (Qwen3.5; desligado responde muito mais depressa)\n"
+  "  \"\"\"     numa linha sozinha: comeca (e acaba) uma mensagem de varias linhas, para colar texto\n"
+  "  /sair    sai (ou ctrl-D)\n" }
 : numa i>i a { = v 0 = j 0 = c Av a 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = j + j 1 = c Av a j } v }
 : numc i>i c { W && >= c 0 || < c '0 > c '9 { = c R } = v 0 W && >= c '0 <= c '9 { = v + * v 10 - c '0 = c R } v }
+# Qwen3.5 a 4 bits: a down_proj do MLP fica a 8 bits (medido contra uma referencia em float64, numa frase de 35
+# tokens: a divergencia KL dos logits cai de 0,040 para 0,008 por +330 MB; o resto do MLP a 8 bits quase nao ajuda)
+: a8 i>i k && q35 == k 11
 # carrega o modelo a partir do ficheiro do prep.py e dos safetensors (o 1.o byte ja lido em c0)
 : carregaprep i>i c0 {
   = hh numc c0 = nl num = nh num = nkv num = ff num = vo num = th num = tie num
   ! 1 hh ! 2 nl ! 3 nh ! 4 nkv ! 5 ff ! 6 vo ! 7 / hh nh ! 8 * nkv / hh nh ! 9 th
-  ! 62 A 16 = j 0 W < j 11 { ! + @ 62 j num = j + j 1 }
+  ! 62 A 32 = j 0 W < j 11 { ! + @ 62 j num = j + j 1 }
+  # Qwen3.5: a configuracao extra (cfg 11..) e a dimensao da cabeca, que nao e H / cabecas
+  ? q35 { = ne num = j 0 W < j ne { ! + @ 62 + 11 j num = j + j 1 } ! 7 cfg 11 0 ! 8 * nkv @ 7 } 0
   # tensores de cada ficheiro (um ou varios safetensors): tipo, camada, inicio, linhas, colunas
   = nsh num
   = fh A nsh = fn A nsh = ntt 0
@@ -695,8 +944,9 @@
   # pesos: tensor a tensor (pela ordem dos ficheiros); cada um passa a 8 bits. Os bf16 crus de cada tensor vao
   # para um sitio fixo no alto da memoria (fora do heap, para a cache guardar so o modelo)
   = big 0 = j 0 W < j ntt { = big Mx big * @ + tr j @ + tc j = j + j 1 }
+  ! 600050 A 1048576
   = cru - - 2147483648 65536 + / * big 2 8 1
-  ! 10 A * nl 12
+  ! 10 A * nl tstr
   ! 36 0
   = g 0 = f 0
   W < f nsh {
@@ -707,15 +957,642 @@
       = o + hdr @ + to g
       salta - o pos
       = r @ + tr g = c @ + tc g
-      = m carrega r c cru
-      = pos + o * * r c 2
-      = k @ + tk g
-      ? < k 20 ! + @ 10 + * @ + tl g 12 k m { ? == k 20 ! 11 m ? == k 21 ! 12 m ! 36 m }
+      # tipo + 100: o tensor vem em F32 (so vetores; no Qwen3.5 9B o A_log e a norma da atencao linear)
+      = k @ + tk g = f32 >= k 100 = k ? f32 - k 100 k
+      = b59 @ 59
+      ? && == b59 4 a8 k { ! 59 8 } 0
+      ? f32 { = m carrega32 * r c cru } { = m carrega r c cru }
+      ! 59 b59
+      = pos + o * * * r c 2 ? f32 2 1
+      # Qwen3.5: as RMSNorm multiplicam por (1 + peso): as das camadas, a final e as de q e k (nas camadas completas)
+      ? && q35 || || == k 21 || == k 0 == k 8 && cheia @ + tl g || == k 2 == k 4 { mais1 m r } 0
+      ? < k 20 ! + @ 10 + * @ + tl g tstr k m { ? == k 20 ! 11 m ? == k 21 ! 12 m ! 36 m }
       = g + g 1 = j + j 1 }
     = f + f 1 }
   # a saida: o lm_head, ou os proprios embeddings quando estao atados
   ? == @ 36 0 ! 36 @ 11 0
   ! 6 @ @ 36
+  0 }
+# ===================== GPU (Metal, pela ponte H): os produtos matriz-vetor de cada token =====================
+# Os pesos ja estao em memoria (o mmap da cache): um buffer do Metal sem copia (bytesNoCopy) sobre o ficheiro inteiro e
+# outro sobre os vetores do passo (o heap a seguir ao ficheiro). Cada matvec de um token (lote de 1) e um despacho de um
+# kernel (mv4: 4 bits; mv8: 8 bits, como o Qe e o Qd); os que partilham a entrada (q/k/v, gate/up, ...) vao no mesmo
+# envio e o CPU so espera uma vez (gfim). Os lotes da pergunta ficam no CPU. Sem Metal, ou com ONDA_IA_GPU=0, fica
+# tudo no CPU. O kernel (MSL) e a unica parte que nao e Onda: a GPU so corre MSL.
+# Estado em @600100..: 100 objc_msgSend 101 sel_registerName 102 objc_getClass 103 argumentos 104 texto (Onda)
+# 105 texto (C) 106 device 107 fila 108/109 pipelines mv4/mv8 110/111 buffer dos pesos e o seu endereco real
+# 112/113 buffer dos vetores e endereco 114 comando atual (0 = nenhum) 115 encoder 116 pool 117 ligada 118 P (c, r)
+# 119/120 tamanhos da grelha 121 envios 122 despachos 130.. seletores
+: ti >i { = t @ 600104 ! t + t 1 O t 0 }
+: tc >i { = s + @ 600104 1 = d @ 600105 = i 0 W @ + s i { Hp + Ha d i @ + s i = i + i 1 } Hp + Ha d i 0 Ha d }
+: sl >i { = a @ 600103 ! a tc Hc @ 600101 a 1 }
+: ms0 ii>i o s { = a @ 600103 ! a o ! + a 1 s Hc @ 600100 a 2 }
+: ms1 iii>i o s x { = a @ 600103 ! a o ! + a 1 s ! + a 2 x Hc @ 600100 a 3 }
+: ms2 iiii>i o s x y { = a @ 600103 ! a o ! + a 1 s ! + a 2 x ! + a 3 y Hc @ 600100 a 4 }
+: ms3 iiiii>i o s x y z { = a @ 600103 ! a o ! + a 1 s ! + a 2 x ! + a 3 y ! + a 4 z Hc @ 600100 a 5 }
+: ms4 iiiiii>i o s x y z w { = a @ 600103 ! a o ! + a 1 s ! + a 2 x ! + a 3 y ! + a 4 z ! + a 5 w Hc @ 600100 a 6 }
+: cf i>i f { = a @ 600103 Hc f a 0 }
+# NSString do texto em curso
+: nss >i ms1 @ 600142 @ 600143 tc
+# um NSString do Objective-C -> stdout (para os erros do compilador de MSL)
+: pns i>i s { ? s { ti "UTF8String" P 0 O 0 = p ms0 s sl = i 0 W Hb + p i { P Hb + p i = i + i 1 } P 10 0 } 0 }
+: perro i>i e { ? e { ti "localizedDescription" P 0 O 0 pns ms0 e sl } 0 }
+# liga a GPU; mostra = escreve porque falhou. Devolve 1 se ficou ligada.
+: gpuini i>i mostra {
+  ! 600103 A 16 ! 600104 A 65536 ! 600105 A 16384 ! 600118 A 4 ! 600119 A 4 ! 600120 A 4 ! 600117 0
+  ! 600164 0 ! 600165 0
+  = er A 2 ! er 0
+  ti "getenv" P 0 O 0 = fg Hs -2 + @ 600104 1
+  ti "ONDA_IA_GPU" P 0 O 0 = a @ 600103 ! a tc = v Hc fg a 1
+  ? && v == Hb v '0 { ? mostra { "(GPU desligada: ONDA_IA_GPU=0)\n" 0 } 0 0 } {
+  ti "/usr/lib/libobjc.A.dylib" P 0 O 0 = ho Hd + @ 600104 1
+  ti "/System/Library/Frameworks/Metal.framework/Metal" P 0 O 0 = hm Hd + @ 600104 1
+  ? || == ho 0 == hm 0 { ? mostra { "(GPU: sem Metal)\n" 0 } 0 0 } {
+  ti "objc_msgSend" P 0 O 0 ! 600100 Hs -2 + @ 600104 1
+  ti "sel_registerName" P 0 O 0 ! 600101 Hs -2 + @ 600104 1
+  ti "objc_getClass" P 0 O 0 ! 600102 Hs -2 + @ 600104 1
+  ti "objc_autoreleasePoolPush" P 0 O 0 ! 600140 Hs -2 + @ 600104 1
+  ti "objc_autoreleasePoolPop" P 0 O 0 ! 600141 Hs -2 + @ 600104 1
+  ti "MTLCreateSystemDefaultDevice" P 0 O 0 = fd Hs -2 + @ 600104 1
+  ti "NSString" P 0 O 0 = a @ 600103 ! a tc ! 600142 Hc @ 600102 a 1
+  ti "stringWithUTF8String:" P 0 O 0 ! 600143 sl
+  = dev ? fd cf fd 0
+  ? == dev 0 { ? mostra { "(GPU: sem device Metal)\n" 0 } 0 0 } {
+  ! 600106 dev
+  ti "newCommandQueue" P 0 O 0 ! 600107 ms0 dev sl
+  ti "commandBufferWithUnretainedReferences" P 0 O 0 ! 600130 sl
+  ti "computeCommandEncoderWithDispatchType:" P 0 O 0 ! 600131 sl
+  ti "setComputePipelineState:" P 0 O 0 ! 600132 sl
+  ti "setBuffer:offset:atIndex:" P 0 O 0 ! 600133 sl
+  ti "setBytes:length:atIndex:" P 0 O 0 ! 600134 sl
+  ti "dispatchThreadgroups:threadsPerThreadgroup:" P 0 O 0 ! 600135 sl
+  ti "endEncoding" P 0 O 0 ! 600136 sl
+  ti "commit" P 0 O 0 ! 600137 sl
+  ti "waitUntilCompleted" P 0 O 0 ! 600138 sl
+  ti "maxBufferLength" P 0 O 0 = mx ms0 dev sl
+  # o kernel
+  ti "#include <metal_stdlib>
+using namespace metal;
+// float64 (2 uint, como a Onda os guarda) <-> float
+static inline float rx(device const uint* p) {
+  uint lo = p[0]; uint hi = p[1]; int e = int((hi >> 20) & 2047u) - 896;
+  if (e <= 0) return 0.0f;
+  return as_type<float>((hi & 0x80000000u) | (uint(e) << 23) | ((hi & 0xfffffu) << 3) | (lo >> 29));
+}
+static inline uint2 dx(float f) {
+  uint u = as_type<uint>(f); uint e = (u >> 23) & 255u;
+  if (e == 0u) return uint2(0u, u & 0x80000000u);
+  return uint2(u << 29, (u & 0x80000000u) | ((e + 896u) << 20) | ((u >> 3) & 0xfffffu));
+}
+// 4 bits: por linha c/32 blocos de 16 bytes (nibble baixo = pesos 0..15, alto = 16..31, guardados com +8) e depois
+// uma escala bf16 por bloco. x: c bytes (int8) e depois uma escala float64 por bloco de 32. Um simdgroup por linha.
+kernel void mv4(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], uint g [[threadgroup_position_in_grid]],
+                uint s [[simdgroup_index_in_threadgroup]], uint l [[thread_index_in_simdgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint r0 = (g * 2 + s) * 4;
+  if (r0 >= nr) return;
+  uint nb = c / 32; uint rs = c / 8 + c / 64;
+  device const uint* xs = X + c / 4;
+  float a[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+  for (uint b = l; b < nb; b += 32) {
+    device const uint* xb = X + 8 * b;
+    float4 x[8];
+    for (uint k = 0; k < 8; k++) x[k] = float4(as_type<char4>(xb[k]));
+    float sx = rx(xs + 2 * b);
+    for (uint j = 0; j < 4; j++) {
+      device const uint* w = W + min(r0 + j, nr - 1) * rs;
+      device const uint* wb = w + 4 * b;
+      float d = 0.0f;
+      for (uint k = 0; k < 4; k++) {
+        uchar4 q = as_type<uchar4>(wb[k]);
+        d += dot(float4(q & uchar4(15)) - 8.0f, x[k]) + dot(float4(q >> uchar4(4)) - 8.0f, x[k + 4]);
+      }
+      a[j] += d * as_type<float>(uint(((device const ushort*)(w + c / 8))[b]) << 16) * sx;
+    }
+  }
+  for (uint j = 0; j < 4; j++) { float t = simd_sum(a[j]); if (l == 0 && r0 + j < nr) Y[r0 + j] = dx(t); }
+}
+// 8 bits: por linha c bytes (int8); a escala da linha (float64) em S. Vale escala * soma_b escala_x_b * (w.x)_b.
+kernel void mv8(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], device const uint* S [[buffer(4)]],
+                uint g [[threadgroup_position_in_grid]], uint s [[simdgroup_index_in_threadgroup]],
+                uint l [[thread_index_in_simdgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint r0 = (g * 2 + s) * 4;
+  if (r0 >= nr) return;
+  uint nb = c / 32;
+  device const uint* xs = X + c / 4;
+  float a[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+  for (uint b = l; b < nb; b += 32) {
+    device const uint* xb = X + 8 * b;
+    float4 x[8];
+    for (uint k = 0; k < 8; k++) x[k] = float4(as_type<char4>(xb[k]));
+    float sx = rx(xs + 2 * b);
+    for (uint j = 0; j < 4; j++) {
+      device const uint* wb = W + min(r0 + j, nr - 1) * (c / 4) + 8 * b;
+      float d = 0.0f;
+      for (uint k = 0; k < 8; k++) d += dot(float4(as_type<char4>(wb[k])), x[k]);
+      a[j] += d * sx;
+    }
+  }
+  for (uint j = 0; j < 4; j++) {
+    float t = simd_sum(a[j]); if (l == 0 && r0 + j < nr) Y[r0 + j] = dx(t * rx(S + 2 * (r0 + j)));
+  }
+}
+// ---- um lote (a pergunta): cada threadgroup faz 8 linhas x 8 tokens; os pesos leem-se uma vez para os 8 tokens.
+// X do token t em X + t * P[2] (uint); Y[t * nr + r]; P = c, nr, passo de X, tokens ----
+kernel void mm4(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], uint2 g [[threadgroup_position_in_grid]],
+                uint s [[simdgroup_index_in_threadgroup]], uint l [[thread_index_in_simdgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint xst = P[2]; uint np = P[3]; uint r0 = (g.x * 2 + s) * 4; uint t0 = g.y * 8;
+  if (r0 >= nr) return;
+  uint nt = min(8u, np - t0);
+  uint nb = c / 32; uint rs = c / 8 + c / 64;
+  float a[4][8];
+  for (uint j = 0; j < 4; j++) for (uint t = 0; t < 8; t++) a[j][t] = 0.0f;
+  for (uint b = l; b < nb; b += 32) {
+    uint wq[4][4]; float ws[4];
+    for (uint j = 0; j < 4; j++) {
+      device const uint* w = W + min(r0 + j, nr - 1) * rs;
+      for (uint k = 0; k < 4; k++) wq[j][k] = w[4 * b + k];
+      ws[j] = as_type<float>(uint(((device const ushort*)(w + c / 8))[b]) << 16);
+    }
+    for (uint t = 0; t < nt; t++) {
+      device const uint* xt = X + (t0 + t) * xst;
+      device const uint* xb = xt + 8 * b;
+      float4 x[8];
+      for (uint k = 0; k < 8; k++) x[k] = float4(as_type<char4>(xb[k]));
+      float sx = rx(xt + c / 4 + 2 * b);
+      for (uint j = 0; j < 4; j++) {
+        float d = 0.0f;
+        for (uint k = 0; k < 4; k++) {
+          uchar4 q = as_type<uchar4>(wq[j][k]);
+          d += dot(float4(q & uchar4(15)) - 8.0f, x[k]) + dot(float4(q >> uchar4(4)) - 8.0f, x[k + 4]);
+        }
+        a[j][t] += d * ws[j] * sx;
+      }
+    }
+  }
+  for (uint j = 0; j < 4; j++) for (uint t = 0; t < nt; t++) {
+    float v = simd_sum(a[j][t]); if (l == 0 && r0 + j < nr) Y[(t0 + t) * nr + r0 + j] = dx(v);
+  }
+}
+kernel void mm8(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], device const uint* S [[buffer(4)]],
+                uint2 g [[threadgroup_position_in_grid]], uint s [[simdgroup_index_in_threadgroup]],
+                uint l [[thread_index_in_simdgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint xst = P[2]; uint np = P[3]; uint r0 = (g.x * 2 + s) * 4; uint t0 = g.y * 8;
+  if (r0 >= nr) return;
+  uint nt = min(8u, np - t0);
+  uint nb = c / 32;
+  float a[4][8];
+  for (uint j = 0; j < 4; j++) for (uint t = 0; t < 8; t++) a[j][t] = 0.0f;
+  for (uint b = l; b < nb; b += 32) {
+    uint wq[4][8];
+    for (uint j = 0; j < 4; j++) {
+      device const uint* wb = W + min(r0 + j, nr - 1) * (c / 4) + 8 * b;
+      for (uint k = 0; k < 8; k++) wq[j][k] = wb[k];
+    }
+    for (uint t = 0; t < nt; t++) {
+      device const uint* xt = X + (t0 + t) * xst;
+      device const uint* xb = xt + 8 * b;
+      float4 x[8];
+      for (uint k = 0; k < 8; k++) x[k] = float4(as_type<char4>(xb[k]));
+      float sx = rx(xt + c / 4 + 2 * b);
+      for (uint j = 0; j < 4; j++) {
+        float d = 0.0f;
+        for (uint k = 0; k < 8; k++) d += dot(float4(as_type<char4>(wq[j][k])), x[k]);
+        a[j][t] += d * sx;
+      }
+    }
+  }
+  for (uint j = 0; j < 4; j++) {
+    float sr = rx(S + 2 * min(r0 + j, nr - 1));
+    for (uint t = 0; t < nt; t++) {
+      float v = simd_sum(a[j][t]); if (l == 0 && r0 + j < nr) Y[(t0 + t) * nr + r0 + j] = dx(v * sr);
+    }
+  }
+}
+// ---- lotes grandes em mosaico: 32 linhas x 32 tokens por threadgroup (4 simdgroups, cada um 16 x 16 com matrizes
+// 8 x 8); por bloco de 32 colunas, os pesos desquantizados e os x (int8 * escala) passam pela memoria do threadgroup ----
+struct ac4 { simdgroup_float8x8 m[4]; };
+static inline void mtcalc(threadgroup float* wt, threadgroup float* xt, thread ac4& acc, uint sr, uint st) {
+  for (uint kk = 0; kk < 32; kk += 8) {
+    simdgroup_float8x8 a0, a1, b0, b1;
+    simdgroup_load(a0, wt + sr * 32 + kk, 32); simdgroup_load(a1, wt + (sr + 8) * 32 + kk, 32);
+    simdgroup_load(b0, xt + kk * 32 + st, 32); simdgroup_load(b1, xt + kk * 32 + st + 8, 32);
+    simdgroup_multiply_accumulate(acc.m[0], a0, b0, acc.m[0]); simdgroup_multiply_accumulate(acc.m[1], a0, b1, acc.m[1]);
+    simdgroup_multiply_accumulate(acc.m[2], a1, b0, acc.m[2]); simdgroup_multiply_accumulate(acc.m[3], a1, b1, acc.m[3]);
+  }
+}
+static inline void mtx(threadgroup float* xt, device const uint* xr, uint c, uint b, uint lr, uint lp) {
+  float sx = rx(xr + c / 4 + 2 * b);
+  float4 a0 = float4(as_type<char4>(xr[8 * b + 2 * lp])) * sx; float4 a1 = float4(as_type<char4>(xr[8 * b + 2 * lp + 1])) * sx;
+  uint k = 8 * lp;
+  xt[(k + 0) * 32 + lr] = a0.x; xt[(k + 1) * 32 + lr] = a0.y; xt[(k + 2) * 32 + lr] = a0.z; xt[(k + 3) * 32 + lr] = a0.w;
+  xt[(k + 4) * 32 + lr] = a1.x; xt[(k + 5) * 32 + lr] = a1.y; xt[(k + 6) * 32 + lr] = a1.z; xt[(k + 7) * 32 + lr] = a1.w;
+}
+static inline void mtout(threadgroup float* wt, thread ac4& acc, uint sr, uint st, uint tid,
+                         device uint2* Y, device const uint* S, uint nr, uint np, uint r0, uint t0) {
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  simdgroup_store(acc.m[0], wt + sr * 32 + st, 32); simdgroup_store(acc.m[1], wt + sr * 32 + st + 8, 32);
+  simdgroup_store(acc.m[2], wt + (sr + 8) * 32 + st, 32); simdgroup_store(acc.m[3], wt + (sr + 8) * 32 + st + 8, 32);
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  uint tk = tid >> 2; uint rb = (tid & 3u) * 8;
+  if (t0 + tk < np) for (uint k = 0; k < 8; k++) {
+    uint r = rb + k;
+    if (r0 + r < nr) Y[(t0 + tk) * nr + r0 + r] = dx(wt[r * 32 + tk] * (S ? rx(S + 2 * (r0 + r)) : 1.0f));
+  }
+}
+kernel void mt4(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], uint2 g [[threadgroup_position_in_grid]],
+                uint tid [[thread_index_in_threadgroup]], uint sg [[simdgroup_index_in_threadgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint xst = P[2]; uint np = P[3];
+  uint r0 = g.x * 32; uint t0 = g.y * 32; uint nb = c / 32; uint rs = c / 8 + c / 64;
+  threadgroup float wt[32 * 32]; threadgroup float xt[32 * 32];
+  ac4 acc;
+  for (uint i = 0; i < 4; i++) acc.m[i] = simdgroup_float8x8(0.0f);
+  uint lr = tid >> 2; uint lp = tid & 3u; uint sr = (sg >> 1) * 16; uint st = (sg & 1u) * 16;
+  device const uint* wr = W + min(r0 + lr, nr - 1) * rs;
+  device const uint* xr = X + min(t0 + lr, np - 1) * xst;
+  for (uint b = 0; b < nb; b++) {
+    uchar4 q = as_type<uchar4>(wr[4 * b + lp]);
+    float ws = as_type<float>(uint(((device const ushort*)(wr + c / 8))[b]) << 16);
+    float4 lo = (float4(q & uchar4(15)) - 8.0f) * ws; float4 hi = (float4(q >> uchar4(4)) - 8.0f) * ws;
+    threadgroup float* wd = wt + lr * 32 + 4 * lp;
+    wd[0] = lo.x; wd[1] = lo.y; wd[2] = lo.z; wd[3] = lo.w; wd[16] = hi.x; wd[17] = hi.y; wd[18] = hi.z; wd[19] = hi.w;
+    mtx(xt, xr, c, b, lr, lp);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    mtcalc(wt, xt, acc, sr, st);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+  }
+  mtout(wt, acc, sr, st, tid, Y, (device const uint*)0, nr, np, r0, t0);
+}
+kernel void mt8(device const uint* W [[buffer(0)]], device const uint* X [[buffer(1)]], device uint2* Y [[buffer(2)]],
+                constant uint* P [[buffer(3)]], device const uint* S [[buffer(4)]], uint2 g [[threadgroup_position_in_grid]],
+                uint tid [[thread_index_in_threadgroup]], uint sg [[simdgroup_index_in_threadgroup]]) {
+  uint c = P[0]; uint nr = P[1]; uint xst = P[2]; uint np = P[3];
+  uint r0 = g.x * 32; uint t0 = g.y * 32; uint nb = c / 32;
+  threadgroup float wt[32 * 32]; threadgroup float xt[32 * 32];
+  ac4 acc;
+  for (uint i = 0; i < 4; i++) acc.m[i] = simdgroup_float8x8(0.0f);
+  uint lr = tid >> 2; uint lp = tid & 3u; uint sr = (sg >> 1) * 16; uint st = (sg & 1u) * 16;
+  device const uint* wr = W + min(r0 + lr, nr - 1) * (c / 4);
+  device const uint* xr = X + min(t0 + lr, np - 1) * xst;
+  for (uint b = 0; b < nb; b++) {
+    float4 w0 = float4(as_type<char4>(wr[8 * b + 2 * lp])); float4 w1 = float4(as_type<char4>(wr[8 * b + 2 * lp + 1]));
+    threadgroup float* wd = wt + lr * 32 + 8 * lp;
+    wd[0] = w0.x; wd[1] = w0.y; wd[2] = w0.z; wd[3] = w0.w; wd[4] = w1.x; wd[5] = w1.y; wd[6] = w1.z; wd[7] = w1.w;
+    mtx(xt, xr, c, b, lr, lp);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    mtcalc(wt, xt, acc, sr, st);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+  }
+  mtout(wt, acc, sr, st, tid, Y, S, nr, np, r0, t0);
+}
+// ---- a cola de um token (pp = 1): entre os matvecs, sem voltar ao CPU ----
+static inline float rv(uint lo, uint hi) {
+  int e = int((hi >> 20) & 2047u) - 896;
+  if (e <= 0) return 0.0f;
+  return as_type<float>((hi & 0x80000000u) | (uint(e) << 23) | ((hi & 0xfffffu) << 3) | (lo >> 29));
+}
+// quantiza como o qx: por bloco de 32 (um simdgroup), escala = max|v| / 127 (1 se tudo 0), q = v / escala
+// arredondado (metades para longe do 0); Q: n bytes int8 e depois uma escala float64 por bloco
+static inline void qbl(float v, device uchar* Q, uint n, uint b, uint l) {
+  float m = simd_max(fabs(v)); float e = m > 0.0f ? m / 127.0f : 1.0f; float t = v / e;
+  Q[32 * b + l] = uchar(int(trunc(t + (t < 0.0f ? -0.5f : 0.5f))) & 255);
+  if (l == 0) ((device uint2*)(Q + n))[b] = dx(e);
+}
+kernel void qz(device const uint* X [[buffer(0)]], device uchar* Q [[buffer(1)]], constant uint* P [[buffer(2)]],
+               uint b [[threadgroup_position_in_grid]], uint l [[thread_index_in_threadgroup]]) {
+  qbl(rx(X + 2 * (32 * b + l)), Q, P[0], b, l);
+}
+// silu(g) * u (o MLP) -> Y, e quantizado
+kernel void sq(device const uint* G [[buffer(0)]], device const uint* U [[buffer(1)]], device uint2* Y [[buffer(2)]],
+               device uchar* Q [[buffer(3)]], constant uint* P [[buffer(4)]],
+               uint b [[threadgroup_position_in_grid]], uint l [[thread_index_in_threadgroup]]) {
+  uint i = 32 * b + l; float g = rx(G + 2 * i); float v = g / (1.0f + exp(-g)) * rx(U + 2 * i);
+  Y[i] = dx(v); qbl(v, Q, P[0], b, l);
+}
+// residuo (R += D, se P[1]) + RMSNorm (Y = R / rms * W, W em float64) + quantizado; n = P[0] <= 4096, multiplo de
+// 256; um threadgroup de 256 (cada um n/256 elementos: um bloco por simdgroup em cada volta)
+kernel void rnq(device uint2* R [[buffer(0)]], device const uint* D [[buffer(1)]], device const uint* W [[buffer(2)]],
+                device uint2* Y [[buffer(3)]], device uchar* Q [[buffer(4)]], constant uint* P [[buffer(5)]],
+                uint t [[thread_index_in_threadgroup]], uint s [[simdgroup_index_in_threadgroup]],
+                uint l [[thread_index_in_simdgroup]]) {
+  uint n = P[0]; uint nk = n / 256; float eps = rv(P[2], P[3]);
+  threadgroup float soma[8];
+  float r[16]; float ss = 0.0f;
+  for (uint k = 0; k < nk; k++) {
+    uint i = t + 256 * k; float v = rx((device const uint*)(R + i));
+    if (P[1] != 0u) { v += rx(D + 2 * i); R[i] = dx(v); }
+    r[k] = v; ss += v * v;
+  }
+  ss = simd_sum(ss); if (l == 0) soma[s] = ss;
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  float tot = 0.0f; for (uint k = 0; k < 8; k++) tot += soma[k];
+  float rs = 1.0f / sqrt(tot / float(n) + eps);
+  for (uint k = 0; k < nk; k++) {
+    uint i = t + 256 * k; float y = r[k] * rs * rx(W + 2 * i);
+    Y[i] = dx(y); qbl(y, Q, n, i / 32, l);
+  }
+}
+// ---- a DeltaNet (camadas lineares do Qwen3.5) na GPU, token a token dentro do lote ----
+// convolucao causal (k = P[1]) + SiLU, um fio por canal: X (cd por token) no proprio sitio, estado CS (k-1 por canal)
+kernel void dc(device uint2* X [[buffer(0)]], device uint2* CS [[buffer(1)]], device const uint* CW [[buffer(2)]],
+               constant uint* P [[buffer(3)]], uint c [[thread_position_in_grid]]) {
+  uint cd = P[0]; uint ck = P[1]; uint np = P[2];
+  if (c >= cd) return;
+  float st[8]; float w[8];
+  for (uint j = 0; j + 1 < ck; j++) st[j] = rx((device const uint*)(CS + c * (ck - 1) + j));
+  for (uint j = 0; j < ck; j++) w[j] = rx(CW + 2 * (c * ck + j));
+  for (uint t = 0; t < np; t++) {
+    float v = rx((device const uint*)(X + t * cd + c));
+    float a = w[ck - 1] * v;
+    for (uint j = 0; j + 1 < ck; j++) a += w[j] * st[j];
+    for (uint j = 0; j + 2 < ck; j++) st[j] = st[j + 1];
+    st[ck - 2] = v;
+    X[t * cd + c] = dx(a / (1.0f + exp(-a)));
+  }
+  for (uint j = 0; j + 1 < ck; j++) CS[c * (ck - 1) + j] = dx(st[j]);
+}
+// a recorrencia: um threadgroup por cabeca de v (dk = dv = 128), 512 fios = 128 linhas do estado x 4 partes de 32;
+// o estado fica nos registos durante o lote todo. q e k normados (L2), beta, decaimento, S <- g S + k delta,
+// saida = g S q + delta (k . q), e a RMSNorm da cabeca vezes silu(z)
+kernel void dn(device const uint* X [[buffer(0)]], device const uint* Z [[buffer(1)]], device const uint* B [[buffer(2)]],
+               device const uint* A [[buffer(3)]], device uint2* S [[buffer(4)]], device uint2* O [[buffer(5)]],
+               device const uint* AL [[buffer(6)]], device const uint* DB [[buffer(7)]], device const uint* NW [[buffer(8)]],
+               constant uint* P [[buffer(9)]], uint h [[threadgroup_position_in_grid]],
+               uint tid [[thread_index_in_threadgroup]], uint sg [[simdgroup_index_in_threadgroup]],
+               uint ln [[thread_index_in_simdgroup]]) {
+  uint nv = P[0]; uint rp = P[1]; uint cd = P[2]; uint np = P[3]; float eps = rv(P[4], P[5]);
+  uint kd = (nv / rp) * 128u; uint vd = nv * 128u; uint j = h / rp; uint v = tid >> 2; uint p = tid & 3u;
+  threadgroup float qn[128]; threadgroup float kn[128]; threadgroup float red[32];
+  device uint2* sr = S + (h * 128u + v) * 128u + p * 32u;
+  float s[32];
+  for (uint i = 0; i < 32; i++) s[i] = rx((device const uint*)(sr + i));
+  float ea = exp(rx(AL + 2 * h)); float db = rx(DB + 2 * h); float nw = rx(NW + 2 * v);
+  for (uint t = 0; t < np; t++) {
+    device const uint* xt = X + 2 * t * cd;
+    float val = 0.0f;
+    if (tid < 128u) val = rx(xt + 2 * (j * 128u + tid));
+    else if (tid < 256u) val = rx(xt + 2 * (kd + j * 128u + tid - 128u));
+    float ss = simd_sum(val * val);
+    if (ln == 0 && sg < 8u) red[sg] = ss;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float sq = red[0] + red[1] + red[2] + red[3]; float sk = red[4] + red[5] + red[6] + red[7];
+    float rq = 1.0f / sqrt(sq + 1e-6f) / sqrt(128.0f); float rk = 1.0f / sqrt(sk + 1e-6f);
+    if (tid < 128u) qn[tid] = val * rq; else if (tid < 256u) kn[tid - 128u] = val * rk;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float kp = tid < 128u ? qn[tid] * kn[tid] : 0.0f;
+    kp = simd_sum(kp);
+    if (ln == 0 && sg < 4u) red[8 + sg] = kp;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float kq = red[8] + red[9] + red[10] + red[11];
+    float beta = 1.0f / (1.0f + exp(-rx(B + 2 * (t * nv + h))));
+    float aa = rx(A + 2 * (t * nv + h)) + db;
+    float g = exp(-ea * (aa > 20.0f ? aa : log(1.0f + exp(aa))));
+    float pk = 0.0f; float pq = 0.0f;
+    for (uint i = 0; i < 32; i++) { pk += s[i] * kn[p * 32u + i]; pq += s[i] * qn[p * 32u + i]; }
+    pk += simd_shuffle_xor(pk, 1u); pk += simd_shuffle_xor(pk, 2u);
+    pq += simd_shuffle_xor(pq, 1u); pq += simd_shuffle_xor(pq, 2u);
+    float de = beta * (rx(xt + 2 * (2u * kd + h * 128u + v)) - g * pk);
+    float o = g * pq + de * kq;
+    for (uint i = 0; i < 32; i++) s[i] = g * s[i] + kn[p * 32u + i] * de;
+    float so = simd_sum(p == 0u ? o * o : 0.0f);
+    if (ln == 0) red[16 + sg] = so;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float tot = 0.0f; for (uint k = 0; k < 16; k++) tot += red[16 + k];
+    float r = 1.0f / sqrt(tot / 128.0f + eps);
+    if (p == 0u) {
+      float z = rx(Z + 2 * (t * vd + h * 128u + v));
+      O[t * vd + h * 128u + v] = dx(o * r * nw * (z / (1.0f + exp(-z))));
+    }
+  }
+  for (uint i = 0; i < 32; i++) sr[i] = dx(s[i]);
+}
+// ---- a atencao completa (cabecas de 256, GQA) na GPU: um threadgroup de 256 fios (um por coluna) por (token, cabeca).
+// Q, porta e saida: [token][nh*256] float64; K: [posicao][nkv*256]; V transposta: [nkv*256][mp] (posicoes seguidas).
+// As pontuacoes vao por blocos de 4096 posicoes na memoria do threadgroup, com o softmax em linha (maximo e soma
+// corrigidos de bloco para bloco); a saida leva ja a porta (sigmoide).
+kernel void at(device const uint* Q [[buffer(0)]], device const uint* K [[buffer(1)]], device const uint* V [[buffer(2)]],
+               device const uint* G [[buffer(3)]], device uint2* O [[buffer(4)]], constant uint* P [[buffer(5)]],
+               uint tg [[threadgroup_position_in_grid]], uint ti [[thread_index_in_threadgroup]],
+               uint sg [[simdgroup_index_in_threadgroup]], uint ln [[thread_index_in_simdgroup]]) {
+  uint nh = P[0]; uint nkv = P[1]; uint mp = P[2]; uint p0 = P[3];
+  uint t = tg / nh; uint h = tg % nh; uint g = h / (nh / nkv); uint kvd = nkv * 256u; uint qd = nh * 256u;
+  threadgroup float qs[256]; threadgroup float sc[4096]; threadgroup float red[8];
+  qs[ti] = rx(Q + 2u * (t * qd + h * 256u + ti)) * 0.0625f;
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  uint n = p0 + t + 1u;
+  float m = -1.0e30f; float l = 0.0f; float acc = 0.0f;
+  for (uint c0 = 0; c0 < n; c0 += 4096u) {
+    uint cn = min(4096u, n - c0);
+    for (uint j = sg; j < cn; j += 8u) {
+      device const uint* kr = K + 2u * ((c0 + j) * kvd + g * 256u);
+      float s = 0.0f;
+      for (uint i = ln; i < 256u; i += 32u) s += qs[i] * rx(kr + 2u * i);
+      s = simd_sum(s);
+      if (ln == 0u) sc[j] = s;
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float mx = -1.0e30f;
+    for (uint j = ti; j < cn; j += 256u) mx = max(mx, sc[j]);
+    mx = simd_max(mx);
+    if (ln == 0u) red[sg] = mx;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    mx = red[0]; for (uint k = 1; k < 8u; k++) mx = max(mx, red[k]);
+    float mn = max(m, mx);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float sm = 0.0f;
+    for (uint j = ti; j < cn; j += 256u) { float e = exp(sc[j] - mn); sc[j] = e; sm += e; }
+    sm = simd_sum(sm);
+    if (ln == 0u) red[sg] = sm;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    sm = 0.0f; for (uint k = 0; k < 8u; k++) sm += red[k];
+    float cr = exp(m - mn);
+    l = l * cr + sm; acc *= cr; m = mn;
+    device const uint* vr = V + 2u * ((g * 256u + ti) * mp + c0);
+    float a = 0.0f;
+    for (uint j = 0; j < cn; j++) a += sc[j] * rx(vr + 2u * j);
+    acc += a;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+  }
+  float z = rx(G + 2u * (t * qd + h * 256u + ti));
+  O[t * qd + h * 256u + ti] = dx(acc / l / (1.0f + exp(-z)));
+}
+" P 0 O 0
+  = src nss
+  ti "newLibraryWithSource:options:error:" P 0 O 0 = lib ms3 dev sl src 0 Ha er
+  ? == lib 0 { ? mostra { "(GPU: o MSL nao compilou)\n" perro @ er 0 } 0 0 } {
+  ti "newFunctionWithName:" P 0 O 0 = sf sl
+  ti "mv4" P 0 O 0 = f4 ms1 lib sf nss
+  ti "mv8" P 0 O 0 = f8 ms1 lib sf nss
+  ti "newComputePipelineStateWithFunction:error:" P 0 O 0 = sp sl
+  ! 600108 ms2 dev sp f4 Ha er ! 600109 ms2 dev sp f8 Ha er
+  # a cola (@600123..126; @600148 ligada). ONDA_IA_COLA=0 desliga-a (para comparar)
+  ti "qz" P 0 O 0 = fz ms1 lib sf nss ti "sq" P 0 O 0 = fs ms1 lib sf nss ti "rnq" P 0 O 0 = fr ms1 lib sf nss
+  ! 600123 ? fz ms2 dev sp fz Ha er 0 ! 600124 ? fs ms2 dev sp fs Ha er 0 ! 600125 ? fr ms2 dev sp fr Ha er 0
+  ti "memoryBarrierWithScope:" P 0 O 0 ! 600126 sl
+  # o lote na GPU (@600127/128; @600149 ligado). ONDA_IA_LOTE=0 deixa os lotes no CPU
+  ti "mm4" P 0 O 0 = fm4 ms1 lib sf nss ti "mm8" P 0 O 0 = fm8 ms1 lib sf nss
+  ! 600127 ? fm4 ms2 dev sp fm4 Ha er 0 ! 600128 ? fm8 ms2 dev sp fm8 Ha er 0
+  # em mosaico, para os lotes de 16 tokens ou mais (@600159/160)
+  ti "mt4" P 0 O 0 = ft4 ms1 lib sf nss ti "mt8" P 0 O 0 = ft8 ms1 lib sf nss
+  ! 600159 ? ft4 ms2 dev sp ft4 Ha er 0 ! 600160 ? ft8 ms2 dev sp ft8 Ha er 0
+  ti "ONDA_IA_LOTE" P 0 O 0 = a @ 600103 ! a tc = vl Hc fg a 1
+  ! 600149 && && @ 600127 @ 600128 ~ && vl == Hb vl '0
+  # a DeltaNet na GPU (@600129 dc, @600150 dn; @600156 pronta): so com dk = dv = 128 e 512 fios por threadgroup.
+  # ONDA_IA_DN=0 deixa-a no CPU
+  ti "dc" P 0 O 0 = fdc ms1 lib sf nss ti "dn" P 0 O 0 = fdn ms1 lib sf nss
+  ! 600129 ? fdc ms2 dev sp fdc Ha er 0 ! 600150 ? fdn ms2 dev sp fdn Ha er 0
+  ti "maxTotalThreadsPerThreadgroup" P 0 O 0 = smt sl
+  ti "ONDA_IA_DN" P 0 O 0 = a @ 600103 ! a tc = vn Hc fg a 1
+  ! 600156 && && && && @ 600129 @ 600150 >= ? @ 600150 ms0 @ 600150 smt 0 512 && == @ 600030 128 == @ 600031 128 ~ && vn == Hb vn '0
+  # a atencao completa na GPU (@600163; @600164 pronta quando a cache k/v tiver o buffer dela, ver gkv): cabecas de
+  # 256 e 256 fios por threadgroup. ONDA_IA_ATN=0 desliga (volta ao CPU)
+  ti "at" P 0 O 0 = fat ms1 lib sf nss
+  ! 600163 ? fat ms2 dev sp fat Ha er 0
+  ti "ONDA_IA_ATN" P 0 O 0 = a @ 600103 ! a tc = va Hc fg a 1
+  ! 600164 && && @ 600163 >= ? @ 600163 ms0 @ 600163 smt 0 256 && == @ 7 256 ~ && va == Hb va '0
+  ti "ONDA_IA_COLA" P 0 O 0 = a @ 600103 ! a tc = vc Hc fg a 1
+  ! 600148 && && && && @ 600123 @ 600124 @ 600125 && == % @ 1 256 0 <= @ 1 4096 ~ && vc == Hb vc '0
+  # buffers sem copia: o ficheiro mapeado (pesos) e o heap do passo (vetores); paginas de 16 KiB
+  ti "newBufferWithBytesNoCopy:length:options:deallocator:" P 0 O 0 = sb sl
+  = wp Ha 1046512 = wl * / + @ 600051 16383 16384 16384
+  ! 600146 A 16 ! 600145 0
+  = ap Ha @ 600052 = al * / + - Ha @ -1 ap 16383 16384 16384
+  ? || || == @ 600108 0 == @ 600109 0 || || % wp 16384 % ap 16384 > wl mx {
+    ? mostra { "(GPU: pipelines " N @ 600108 " " N @ 600109 ", alinhamento " N % wp 16384 " " N % ap 16384 ", pesos " N wl " max " N mx ")\n" 0 } 0 0 } {
+  ! 600110 ms4 dev sb wp wl 0 0 ! 600111 wp
+  ! 600112 ms4 dev sb ap al 0 0 ! 600113 ap
+  ? || == @ 600110 0 == @ 600112 0 { ? mostra { "(GPU: os buffers sem copia falharam)\n" 0 } 0 0 } {
+  # os dois buffers ficam residentes na GPU (MTLResidencySet, macOS 15+, @600139): sem isto a GPU parada (enquanto o
+  # CPU le a pergunta) largava-os e o 1.o token de cada resposta esperava 0,6-2,4 s para os voltar a mapear. O pedido
+# de residencia (requestResidency) custa ~3 s no arranque; feito mais tarde, a 1.a resposta e que esperava
+  ti "MTLResidencySetDescriptor" P 0 O 0 = a @ 600103 ! a tc = kd Hc @ 600102 a 1
+  ti "newResidencySetWithDescriptor:error:" P 0 O 0 = sr sl
+  ti "respondsToSelector:" P 0 O 0 = rts sl
+  ! 600139 0
+  ? && kd & ms1 dev rts sr 255 {
+    ti "alloc" P 0 O 0 = d ms0 kd sl
+    ti "init" P 0 O 0 = d ms0 d sl
+    = rs ms2 dev sr d Ha er
+    ? rs {
+      ti "addAllocation:" P 0 O 0 = sa sl
+      ms1 rs sa @ 600110 ms1 rs sa @ 600112
+      ms0 rs @ 600137
+      ti "requestResidency" P 0 O 0 ms0 rs sl
+      ti "addResidencySet:" P 0 O 0 ms1 @ 600107 sl rs
+      ! 600139 rs } 0 } 0
+  ! 600114 0 ! 600121 0 ! 600122 0 ! 600117 1
+  ? mostra { "(GPU ligada: pesos " N / wl 1048576 " MB, vetores " N / al 1048576 " MB" ? @ 600139 ", residentes" 0 ")\n" 0 } 0
+  1 } } } } } } }
+# abre um envio (se nao houver) e junta-lhe o matvec m (entrada quantizada em @48) -> y
+: gmv ii>i m y {
+  gabre
+  = e @ 600115 = r ? @ 600145 @ 600145 @ m = c @ + m 1 = q4 == @ + m 4 4
+  ms1 e @ 600132 ? q4 @ 600108 @ 600109
+  ms3 e @ 600133 @ 600110 - Ha @ + m 3 @ 600111 0
+  ? q4 0 { ms3 e @ 600133 @ 600110 - Ha @ + m 2 @ 600111 4 }
+  ms3 e @ 600133 @ 600112 - Ha @ 48 @ 600113 1
+  ms3 e @ 600133 @ 600112 - Ha y @ 600113 2
+  ! @ 600118 | c << r 32
+  ms3 e @ 600134 Ha @ 600118 8 3
+  = tg @ 600119 ! tg / + r 7 8 ! + tg 1 1 ! + tg 2 1
+  = tp @ 600120 ! tp 64 ! + tp 1 1 ! + tp 2 1
+  ms2 e @ 600135 Ha tg Ha tp
+  ! 600122 + @ 600122 1
+  0 }
+# o mesmo para um lote de @37 tokens (x quantizado de cada um em @48 + t * @49) -> y[t * linhas + r]
+: gmm ii>i m y {
+  gabre
+  = e @ 600115 = r @ m = c @ + m 1 = q4 == @ + m 4 4 = pp @ 37
+  # 16 tokens ou mais: em mosaico (32 x 32 por threadgroup de 128 fios); menos: 8 linhas x 8 tokens
+  = mt && && >= pp 16 @ 600159 @ 600160
+  ms1 e @ 600132 ? mt ? q4 @ 600159 @ 600160 ? q4 @ 600127 @ 600128
+  ms3 e @ 600133 @ 600110 - Ha @ + m 3 @ 600111 0
+  ? q4 0 { ms3 e @ 600133 @ 600110 - Ha @ + m 2 @ 600111 4 }
+  ms3 e @ 600133 @ 600112 - Ha @ 48 @ 600113 1
+  ms3 e @ 600133 @ 600112 - Ha y @ 600113 2
+  ! @ 600118 | c << r 32 ! + @ 600118 1 | * 2 @ 49 << pp 32
+  ms3 e @ 600134 Ha @ 600118 16 3
+  = tg @ 600119 = tp @ 600120
+  ? mt { ! tg / + r 31 32 ! + tg 1 / + pp 31 32 ! tp 128 } { ! tg / + r 7 8 ! + tg 1 / + pp 7 8 ! tp 64 }
+  ! + tg 2 1 ! + tp 1 1 ! + tp 2 1
+  ms2 e @ 600135 Ha tg Ha tp
+  ! 600122 + @ 600122 1
+  0 }
+# acorda a GPU sem esperar: um matvec minusculo (8 linhas do lm_head) enviado e logo largado. Parada uns segundos, a
+# GPU leva 0,5-2,6 s no 1.o envio; assim isso passa-se enquanto o CPU le a pergunta (ou enquanto se escreve: byte 5)
+: gacorda >i {
+  ? && @ 600117 == @ 600114 0 {
+    ! 600145 8 gmv @ 36 @ 600146 ! 600145 0
+    ms0 @ 600115 @ 600136 ms0 @ 600114 @ 600137
+    ! 600114 0
+    = a @ 600103 ! a @ 600116 Hc @ 600141 a 1 } 0
+  0 }
+# ---- a cola de um token na GPU (pp = 1): entre os matvecs, residuo + RMSNorm + quantizacao (rnq), SiLU * up +
+# quantizacao (sq) e quantizacao (qz); com barreiras (o encoder e concorrente) uma camada vai inteira num so envio:
+# 1 espera por camada em vez de 4
+: gabre >i {
+  ? == @ 600114 0 {
+    ! 600116 cf @ 600140
+    ! 600114 ms0 @ 600107 @ 600130
+    ! 600115 ms1 @ 600114 @ 600131 1
+    ! 600121 + @ 600121 1 } 0
+  0 }
+: gbar >i ms1 @ 600115 @ 600126 1
+: gbv ii>i o k ms3 @ 600115 @ 600133 @ 600112 - Ha o @ 600113 k
+: gbw ii>i o k ms3 @ 600115 @ 600133 @ 600110 - Ha o @ 600111 k
+: gpb ii>i v k { ! @ 600118 v ms3 @ 600115 @ 600134 Ha @ 600118 16 k }
+: gdsp iii>i p ng nt {
+  ms1 @ 600115 @ 600132 p
+  = tg @ 600119 ! tg ng ! + tg 1 1 ! + tg 2 1
+  = tp @ 600120 ! tp nt ! + tp 1 1 ! + tp 2 1
+  ms2 @ 600115 @ 600135 Ha tg Ha tp
+  ! 600122 + @ 600122 1 0 }
+: gqz ii>i x n { gabre gbv x 0 gbv @ 48 1 gpb n 2 gdsp @ 600123 / n 32 32 }
+: gsq i>i n { gabre gbv @ 20 0 gbv @ 21 1 gbv @ 22 2 gbv @ 48 3 gpb n 4 gdsp @ 600124 / n 32 32 }
+: grnq iii>i d w n { gabre gbv @ 13 0 gbv d 1 gbw w 2 gbv @ 14 3 gbv @ 48 4 !f + @ 600118 1 eps gpb | n << 1 32 5 gdsp @ 600125 1 256 }
+# fim de uma camada: quantiza a saida da atencao (x), out_proj (m) -> @19, residuo e a norma do MLP (w)
+: gcauda iii>i m x w { gqz x @ + m 1 gbar gmv m @ 19 gbar grnq @ 19 w @ 1 gbar 0 }
+# o MLP da camada l e a norma da entrada da seguinte (ou a final, @12)
+: gmlp ii>i l ff {
+  gmv tens l 9 @ 20 gmv tens l 10 @ 21 gbar gsq ff gbar gmv tens l 11 @ 23 gbar
+  grnq @ 23 ? < + l 1 @ 2 tens + l 1 0 @ 12 @ 1 gbar 0 }
+# a DeltaNet da camada l no envio: convolucao (um fio por canal) e a recorrencia (um threadgroup por cabeca de v)
+: gpb3 iifi>i a b f k { ! @ 600118 a ! + @ 600118 1 b !f + @ 600118 2 f ms3 @ 600115 @ 600134 Ha @ 600118 24 k }
+: gconv iiii>i l pp cd ck {
+  gabre gbv @ 600012 0 gbv @ + @ 600024 l 1 gbw tens l 4 2 gpb3 | cd << ck 32 pp 0.0 3
+  gdsp @ 600129 / + cd 63 64 64 }
+: gdeltan iii>i l pp cd {
+  gabre gbv @ 600012 0 gbv @ 600013 1 gbv @ 600014 2 gbv @ 600015 3 gbv @ + @ 600023 l 4 gbv @ 600021 5
+  gbw tens l 6 6 gbw tens l 7 7 gbw tens l 2 8
+  gpb3 | @ 600029 << / @ 600029 @ 600028 32 | cd << pp 32 eps 9
+  gdsp @ 600150 @ 600029 512 }
+# fecha o envio e espera pela GPU
+# a cache k/v da atencao num buffer sem copia so dela (@600165, base em bytes @600166), fora da residencia da GPU:
+# continua a ocupar so a memoria que a conversa ja usou. Sem ele a atencao fica no CPU
+: gkv ii>i kp nb {
+  ti "device" P 0 O 0 = dv ms0 @ 600107 sl
+  ti "newBufferWithBytesNoCopy:length:options:deallocator:" P 0 O 0 = sb sl
+  ! 600165 ms4 dv sb Ha kp * / + nb 16383 16384 16384 0 0 ! 600166 Ha kp
+  ! 600164 && @ 600164 @ 600165 0 }
+: gbk ii>i o k ms3 @ 600115 @ 600133 @ 600165 - Ha o @ 600166 k
+# a atencao completa da camada c (os pp tokens a partir da posicao p0) na GPU: a saida, ja com a porta, em @18
+: gatn iii>i c pp p0 {
+  = kvd @ 8 = mp @ 26
+  gbv @ 15 0 gbk + @ 24 * * c mp kvd 1 gbk + @ 25 * * c mp kvd 2 gbv @ 600011 3 gbv @ 18 4
+  ! @ 600118 | @ 3 << @ 4 32 ! + @ 600118 1 | mp << p0 32
+  ms3 @ 600115 @ 600134 Ha @ 600118 16 5
+  gdsp @ 600163 * pp @ 3 256 }
+: gfim >i {
+  ? @ 600114 {
+    = c @ 600114
+    ms0 @ 600115 @ 600136 ms0 c @ 600137
+    ms0 c @ 600138
+    ! 600114 0
+    = a @ 600103 ! a @ 600116 Hc @ 600141 a 1 } 0
   0 }
 # a cache: "ONDAQ8\n", o inicio e o fim do heap do modelo, os slots 1..63 e depois as palavras do heap, cruas
 : guarda >i {
@@ -734,6 +1611,19 @@
   Pb 1048576 * - @ -1 1048576 8
   0 }
 # mapeia (mmap) o ficheiro de cache cujo caminho esta no argumento a; reconstroi o modelo sem copia (paginas a pedido)
+# aquece o modelo: toca numa palavra por pagina de 16 KiB do ficheiro mapeado, com todos os nucleos (E: 4096 partes, o
+# minimo para nao correr em serie). O mmap so le
+# do disco o que se usa: sem isto a 1.a pergunta esperava 2-10 s pelas faltas de pagina, uma a uma
+: aqp i>f i { = b + 1046512 * i @ 600060 = f Mn + b @ 600060 + 1046512 / @ 600051 8 = s 0 W < b f { = s + s @ b = b + b 2048 } F & s 1 }
+# passa ja as instrucoes de sistema (tokens pos..ns-1) e devolve a nova posicao: corre enquanto se escreve, em vez de
+# atrasar a resposta seguinte
+: presis iii>i toks ns pos {
+  W < pos ns {
+    = pp Mn @ 46 - ns pos
+    = i 0 W < i pp { ! + @ 35 i @ + toks + pos i = i + i 1 }
+    passa pp pos = pos + pos pp }
+  pos }
+: aquece >i { ! 600060 / + / + @ 600051 7 8 4095 4096 = y A 4096 E y 4096 aqp gacorda }
 : mapeia i>i a {
   = pb A 4100
   = j 0 = c Av a 0 W != c 0 { ! + pb j c = j + j 1 = c Av a j } ! + pb j 0
@@ -745,6 +1635,9 @@
 " X 1 } 0
   # alocacoes novas acima da regiao mapeada (so-leitura): topo alinhado a pagina, logo acima do fim do ficheiro
   ! -1 * 2048 / + + b / + sz 7 8 2047 2048
+  # (a GPU quer o heap do passo a comecar numa pagina real de 16 KiB)
+  = ex % Ha @ -1 16384 ? ex { ! -1 + @ -1 / - 16384 ex 8 } 0
+  ! 600051 sz ! 600052 @ -1
   = j 1 W < j 64 { ! j @ + b + j 2 = j + j 1 }
   0 }
 : lecache >i {
@@ -772,20 +1665,41 @@
     ? gm { guardamap X 0 } 0 }
   ? tm 0 { "pronto (" N / - T t0 1000 " ms)\n" sai 0 }
   = hh @ 1 = nl @ 2 = nh @ 3 = ff @ 5 = th @ 9
+  ? && tm q35 { "o treino (--treina) ainda nao existe para o Qwen3.5\n" X 1 } 0
   ! 63 A 64
   # vetores do passo, caches, frequencias do RoPE
   = hd @ 7 = kvd @ 8 = pm ? tm 256 64 ! 46 pm
-  ! 13 A * pm hh ! 14 A * pm hh ! 15 A * pm hh ! 16 A * pm kvd ! 17 A * pm kvd ! 18 A * pm hh ! 19 A * pm hh
+  # dimensao de q (no Qwen3.5 nao e H) e metade das dimensoes rodadas pelo RoPE
+  = qd * nh hd = hq Mx hh qd
+  ! 600000 qd ! 600001 ? q35 / cfg 18 0 2 / hd 2
+  ! 13 A * pm hh ! 14 A * pm hh ! 15 A * pm hq ! 16 A * pm kvd ! 17 A * pm kvd ! 18 A * pm hq ! 19 A * pm hh
   ! 20 A * pm ff ! 21 A * pm ff ! 22 A * pm ff ! 23 A * pm hh
-  = mt ? > * nl kvd 16384 2048 4096 ! 26 mt
-  ! 24 A * * nl mt kvd ! 25 A * * nl mt kvd
-  ! 27 A @ 6 ! 28 A * * pm nh mt ! 45 A * * pm nh mt ! 29 A * pm nh ! 30 A * pm hd ! 31 A * pm hd ! 34 A hd
+  # cache k/v: no Qwen3.5 so as camadas completas (1 em 4) a tem, e cabe uma conversa maior (o pensamento e longo)
+  = nf ? q35 / nl cfg 17 4 nl
+  = mt ? q35 8192 ? > * nl kvd 16384 2048 4096 ! 26 mt
+  ! 27 A @ 6 ! 29 A * pm nh ! 30 A * pm hd ! 31 A * pm hd ! 34 A hd
+  = nk cfg 12 0 = nv cfg 13 0 = dk cfg 14 0 = dv cfg 15 0 = ck cfg 16 0
+  = kd * nk dk = vd * nv dv = cd + * 2 kd vd
   = mxr ? tm Mx @ 6 Mx ff hh Mx ff hh
+  = mxr Mx mxr Mx hq vd
+  = lin ? q35 Mx * 2 qd cd 0
   ! 49 + + / mxr 8 / mxr 32 1 ! 48 A * pm @ 49
-  ! 39 A Mx * pm Mx ff hh ? tm * 32 @ 6 0 ! 35 A pm
+  ! 39 A Mx * pm Mx Mx ff hh lin ? tm * 32 @ 6 0 ! 35 A pm
+  # Qwen3.5: buffers do lote e, por camada linear, o estado S (cabecas v x dv x dk) e o da convolucao
+  ? q35 {
+    ! 600028 nk ! 600029 nv ! 600030 dk ! 600031 dv
+    ! 600032 lg2 dk ! 600033 lg2 dv ! 600034 lg2 ? > nk 0 / nv nk 0 ! 600036 - dk 1
+    ! 600035 && && >= @ 600032 0 >= @ 600033 0 && >= @ 600034 0 == % nv Mx nk 1 0
+    ! 600010 A * pm * 2 qd ! 600011 A * pm qd
+    ! 600012 A * pm cd ! 600013 A * pm vd ! 600014 A * pm nv ! 600015 A * pm nv
+    ! 600016 A kd ! 600017 A kd ! 600018 A nv ! 600019 A * 2 vd ! 600020 A vd ! 600021 A * pm vd
+    ! 600022 A * vd dk ! 600023 A nl ! 600024 A nl ! 600025 A nv ! 600026 A nk
+    ! 600040 A @ 6 ! 600041 A 8000 ! 600042 0
+    = l 0 W < l nl { ? cheia l 0 { ! + @ 600023 l A * vd dk ! + @ 600024 l A * cd - ck 1 0 } = l + l 1 }
+    0 } 0
   = i 0
-  W < i / hd 2 {
-    = f / 1.0 Pw F th / * 2.0 F i F hd
+  W < i @ 600001 {
+    = f / 1.0 Pw F th / * 2.0 F i F * 2 @ 600001
     # RoPE do Llama 3: as frequencias baixas sao divididas pelo fator, com uma transicao suave
     ? cfg 1 0 {
       = fa / F cfg 2 1000 1000.0 = lo / F cfg 3 1000 1000.0 = hi / F cfg 4 4000 1000.0 = oc F cfg 5 8192
@@ -794,6 +1708,25 @@
     !f + @ 34 i f
     = i + i 1 }
   ! 47 + T 12345
+  ! 600161 A 16 ! 600162 0
+  = j 0 W < j @ 56 { ? && ehtool j < @ 600162 16 { ! + @ 600161 @ 600162 j ! 600162 + @ 600162 1 0 } 0 = j + j 1 }
+  # a GPU (so com a cache mapeada, na conversa e nos diagnosticos --ids/--idl, que dizem como ficou)
+  = dg && && mp > Ac 2 && == Av 2 0 '- == Av 2 3 'd
+  = tk && && mp > Ac 2 && == Av 2 0 '- == Av 2 2 't
+  ? && && mp ~ tm ~ tk gpuini dg 0
+  # a cache k/v e as pontuacoes da atencao (~1,1 GB no Qwen3.5) vem depois da GPU, fora do buffer dela (so o CPU as
+  # usa): assim nao ficam presas na memoria pela residencia da GPU e so ocupam o que a conversa ja usou
+  # (com a atencao na GPU a cache k/v comeca numa pagina de 16 KiB e tem um buffer da GPU so dela: gkv)
+  ? @ 600164 { = ex2 % Ha @ -1 16384 ? ex2 { ! -1 + @ -1 / - 16384 ex2 8 } 0 } 0
+  ! 24 A * * nf mt kvd ! 25 A * * nf mt kvd ! 28 A * * pm nh mt ! 45 A * * pm nh mt
+  ? @ 600164 gkv @ 24 * * * * 2 nf mt kvd 8 0
+  ? && dg @ 600117 { "(atencao na GPU: " N @ 600164 ", buffer " N @ 600165 ", alinhamento " N % Ha @ 24 16384 ")\n" 0 } 0
+  ? dg diag == Av 2 4 'l 0
+  # diagnostico --tok: os tokens de cada linha do stdin
+  ? && && mp > Ac 2 && == Av 2 0 '- == Av 2 2 't {
+    = tb A 100000 = tt A 100000 = c R
+    W >= c 0 { ! 58 0 W && >= c 0 != c 10 { poe tb c = c R } ! 57 0 codifica tb @ 58 tt = j 0 W < j @ 57 { N @ + tt j " " = j + j 1 } "\n" = c R }
+    X 0 } 0
   # conversa: instrucoes de sistema (1.o argumento) e depois uma mensagem por linha do stdin
   = buf A 200000 = toks A 100000
   ! 58 0
@@ -801,40 +1734,100 @@
   = ia cfg 6 151644 = fim cfg 7 151645 = fim2 cfg 8 151643
   # prefixo de sistema: "system\n" + instrucoes (na conversa o 1.o argumento, no treino o 3.o; senao as do Qwen)
   = sa ? tm 3 ? mp 2 1
+  # instrucoes dadas (um argumento nao vazio)? No Qwen3.5 sem instrucoes nao ha bloco de sistema (como no modelo
+  # original). O argumento seguinte "0" desliga o pensamento do Qwen3.5 (<think> vazio).
+  = dadas && > Ac sa != Av sa 0 0
+  = sis || dadas ~ q35
+  # o seguinte: 0 desliga o pensamento; 1 liga-o (ate 1500 tokens); outro numero e o limite do pensamento (ate 4000)
+  = orc 1500 = pensa 1
+  ? > Ac + sa 1 {
+    = v 0 = j 0
+    W && >= Av + sa 1 j '0 <= Av + sa 1 j '9 { = v + * v 10 - Av + sa 1 j '0 = j + j 1 }
+    ? == j 0 0 { = pensa > v 0 ? > v 1 = orc Mn v 4000 0 0 } } 0
   = cb A 100000
   ! 58 0 poe + cb 1 's poe + cb 1 'y poe + cb 1 's poe + cb 1 't poe + cb 1 'e poe + cb 1 'm poe + cb 1 10
   = j 0 = c Av sa 0
-  ? > Ac sa { W > c 0 { poe + cb 1 c = j + j 1 = c Av sa j } 0 }
+  ? dadas { W > c 0 { poe + cb 1 c = j + j 1 = c Av sa j } 0 }
     { ! 59 + + cb 1 @ 58 O 59 ? cfg 10 1 { "You are Qwen, created by Alibaba Cloud. You are a helpful assistant." 0 } { "You are a helpful assistant." 0 } O 0 ! 58 - @ 59 + cb 1 0 }
   ! cb @ 58
   ? tm { treino ? > Ac 2 Mx 1 numa 2 3 pm cb X 0 } 0
   ! 57 0
   ? cfg 9 0 { ! + toks @ 57 cfg 9 0 ! 57 + @ 57 1 0 } 0
-  ! + toks @ 57 ia ! 57 + @ 57 1
-  codifica + cb 1 @ cb toks
-  ! + toks @ 57 fim ! 57 + @ 57 1
-  ! 58 0 poe buf 10 codifica buf @ 58 toks
+  ? sis {
+    ! + toks @ 57 ia ! 57 + @ 57 1
+    codifica + cb 1 @ cb toks
+    ! + toks @ 57 fim ! 57 + @ 57 1
+    ! 58 0 poe buf 10 codifica buf @ 58 toks } 0
+  # os primeiros ns tokens sao as instrucoes de sistema: uma conversa nova volta a eles
+  = ns @ 57
   = vez 0
-  "\n> " sai
+  = gmax ? q35 7000 1000
+  # parar a meio (a janela, ia/janela.py, manda o byte 24 enquanto o modelo escreve): poll(0) sem esperar entre tokens.
+  # No pensamento passa logo a responder; na resposta acaba-a. Outro byte (escrito no Terminal) fica para a mensagem
+  # seguinte (pend).
+  = pfa A 4 = pf A 2 ! pf 4294967296 ! pfa Ha pf ! + pfa 1 1 ! + pfa 2 0
+  = fpo A 8 ! fpo + fpo 1 O fpo "poll" P 0 O 0 = fpo Hs -2 + fpo 1
+  = pend - 0 1
+  P 27 "[2m(/ajuda mostra os comandos)" P 27 "[0m\n> " sai
+  # enquanto se escreve a 1.a mensagem (no Qwen3.5 nao ha LoRA, que viria antes pelo stdin)
+  aquece
+  ? q35 { = pos presis toks ns pos } 0
   = c R
   ? == c 1 { lelora pm "(com o que aprendeu)\n> " sai = c R 0 } 0
   W >= c 0 {
-    # uma mensagem
+    # uma mensagem (o byte 31 vale uma mudanca de linha: assim um programa manda varias linhas numa so)
     ! 58 0
-    W && >= c 0 != c 10 { poe buf c = c R }
+    W && >= c 0 != c 10 { ? == c 5 gacorda poe buf ? == c 31 10 c = c R }
+    # """ sozinho numa linha: mensagem de varias linhas, ate outra linha so com """
+    ? && == @ 58 3 aspas3 buf 0 {
+      ! 58 0 = fm 0
+      W && >= c 0 ~ fm {
+        "... " sai = c R = ini @ 58
+        W && >= c 0 != c 10 { poe buf c = c R }
+        ? && == - @ 58 ini 3 aspas3 buf ini { ! 58 ? > ini 0 - ini 1 0 = fm 1 } { poe buf 10 } }
+      0 } 0
+    # comandos: /nova /pensa /sair /ajuda
+    = cmd ? && && > @ 58 1 <= @ 58 9 == @ buf '/ cpk buf 1 @ 58 0
+    ? cmd {
+      ? == cmd k4 'n 'o 'v 'a { recomeca ns = pos 0 "(conversa nova)\n" 0 }
+      ? == cmd k5 'p 'e 'n 's 'a { ? q35 { = pensa ~ pensa ? pensa "(pensamento ligado)\n" "(pensamento desligado: respostas mais rapidas)\n" } "(este modelo nao pensa antes de responder)\n" }
+      ? == cmd k4 's 'a 'i 'r X 0
+      ? == cmd k5 'a 'j 'u 'd 'a { ajuda 0 }
+      { "(comando desconhecido: /ajuda mostra os que ha)\n" 0 }
+      ! 58 0 "> " sai 0 } 0
     ? > @ 58 0 {
-      = n0 @ 57
+      # a memoria da conversa (mt posicoes) tem de levar a mensagem e a resposta (o pensamento e uma reserva). A mensagem
+      # codifica-se uma vez, logo depois do que ja ha, e conta-se em tokens (contar 1 token por byte enchia a memoria com
+      # uma pagina da web): maior do que tudo o que cabe, corta-se; se nao cabe com a conversa, recomeca-se a conversa e
+      # os tokens dela passam para o inicio (depois das instrucoes)
+      = res + ? && q35 pensa orc 0 1200
+      = cabe Mx 0 - - - mt ns res 64
+      ? > @ 58 * 6 cabe ! 58 * 6 cabe 0
+      = q57 @ 57
       ! + toks @ 57 ia ! 57 + @ 57 1
-      = b2 A + @ 58 8 = q @ 58 ! 58 0
+      = b2 A + @ 58 64 = q @ 58 ! 58 0
       poe b2 'u poe b2 's poe b2 'e poe b2 'r poe b2 10
       = j 0 W < j q { poe b2 @ + buf j = j + j 1 }
       codifica b2 @ 58 toks
+      ? > - @ 57 q57 cabe ! 57 + q57 cabe 0
+      = ntm - @ 57 q57
+      ? > + + + q57 ntm res 64 mt {
+        recomeca ns
+        = j 0 W < j ntm { ! + toks + ns j @ + toks + q57 j = j + j 1 }
+        ! 57 + ns ntm
+        = pos 0 P 27 "[2m(a conversa encheu a memoria do modelo: comecei uma nova)" P 27 "[0m\n" sai 0 } 0
       ! + toks @ 57 fim ! 57 + @ 57 1
       ! 58 0 poe b2 10 codifica b2 @ 58 toks
       ! + toks @ 57 ia ! 57 + @ 57 1
       ! 58 0 poe b2 'a poe b2 's poe b2 's poe b2 'i poe b2 's poe b2 't poe b2 'a poe b2 'n poe b2 't poe b2 10
+      # Qwen3.5: a resposta comeca a pensar ("<think>\n"); sem pensamento, "<think>\n\n</think>\n\n"
       codifica b2 @ 58 toks
+      ? q35 {
+        ! + toks @ 57 cfg 19 0 ! 57 + @ 57 1
+        ! 58 0 poe b2 10 ? pensa 0 { poe b2 10 codifica b2 @ 58 toks ! + toks @ 57 cfg 20 0 ! 57 + @ 57 1 ! 58 0 poe b2 10 poe b2 10 }
+        codifica b2 @ 58 toks } 0
       # le o que falta do historico e responde
+      gacorda
       = t1 T = np0 - - @ 57 1 pos
       W < pos - @ 57 1 {
         = pp Mn @ 46 - - @ 57 1 pos
@@ -842,15 +1835,31 @@
         passa pp pos = pos + pos pp }
       = t2 T
       = ger 0 = tk2 @ + toks pos
-      W && != tk2 fim && != tk2 fim2 && < ger 1000 < + pos 2 mt {
+      = cinza && q35 pensa = pensando cinza
+      ? cinza { P 27 P '[ P '2 P 'm 0 } 0
+      ? q35 desmarca 0
+      = corta 0 = para 0
+      W && ~ para && != tk2 fim && != tk2 fim2 && < ger gmax < + pos 2 mt {
         ! @ 35 tk2 passa 1 pos = pos + pos 1
-        = tk2 escolhe 0.7
+        ? q35 pena 1.5 0
+        = tk2 escolhe ? q35 0.6 0.7
+        ? q35 marca tk2 0
+        ? && fpo < pend 0 {
+          ! pf 4294967296 Hc fpo pfa 3
+          ? & >> @ pf 48 1 { = b R ? == b 24 { ? pensando { = corta 1 } { = para 1 } } { = pend b } 0 } 0 } 0
+        # o pensamento tem um limite (1500 tokens): depois fecha-se e o modelo responde
+        ? && pensando || corta >= ger orc = tk2 cfg 20 0 0
+        ? && pensando == tk2 cfg 20 0 = pensando 0 0
         ! + toks @ 57 tk2 ! 57 + @ 57 1
-        ? && != tk2 fim != tk2 fim2 { diz tk2 sai } 0
+        # o fim do pensamento (</think>) nao se mostra: volta a cor normal
+        ? && cinza == tk2 cfg 20 0 { P 27 P '[ P '0 P 'm P 10 sai } { ? && != tk2 fim != tk2 fim2 { diz tk2 sai } 0 }
         = ger + ger 1 }
+      ? cinza { P 27 P '[ P '0 P 'm 0 } 0
       ? != tk2 fim { ! + toks @ 57 fim ! 57 + @ 57 1 } 0
       ! 58 0 poe b2 10 codifica b2 @ 58 toks
       = t3 T
-      "\n[pergunta: " N np0 " tokens em " N / - t2 t1 1000 " ms; resposta: " N ger " tokens, " G / F * ger 1000 F Mx 1 / - t3 t2 1000 " por segundo]\n> " sai 0 } 0
-    = c R }
+      "\n" P 27 "[2m[pergunta: " N np0 " tokens em " N / - t2 t1 1000 " ms; resposta: " N ger " tokens, " G / F * ger 1000 F Mx 1 / - t3 t2 1000 " por segundo; memoria " N / * 100 + pos 1 mt "%]" P 27 "[0m\n> " sai 0 } 0
+    # depois de /nova (ou da conversa cheia) as instrucoes de sistema voltam a passar ja, enquanto se escreve
+    ? && q35 < pos ns { = pos presis toks ns pos } 0
+    = c ? < pend 0 R pend = pend - 0 1 }
   0 }

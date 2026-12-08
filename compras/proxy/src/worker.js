@@ -62,9 +62,10 @@ import { lerTalao, taloesDaCasa, apagarTalao, MAX_IMAGEM } from './talao.js';
 import { sugestoes, esquecer } from './costume.js';
 import { UA, pedir } from './rede.js';
 
-export { UA };
-export const VERSION = '0.59.0';
-export const SONDA_HOSTS = [
+// o módulo do Worker só exporta funções: o runtime da Cloudflare (wrangler 4.171, dezembro de 2026) recusa arrancar
+// com exportações que não o são (o UA, a VERSION e os SONDA_HOSTS eram-no); os testes leem-nos de rede.js e da raiz
+const VERSION = '0.59.0';
+const SONDA_HOSTS = [
     'continente.pt', 'pingodoce.pt', 'auchan.pt', 'intermarche.pt', 'minipreco.pt', 'lidl.pt', 'aldi.pt',
     'mercadona.pt', 'mercadona.es', 'elcorteingles.pt', 'openfoodfacts.org', 'spar.pt',
     // lojas online de produtores (volta 7): o bacalhau da Lugrade…

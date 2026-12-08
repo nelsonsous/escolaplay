@@ -1,0 +1,9 @@
+# O Worker da pesquisa da IA Livre (ver worker.js), na conta Cloudflare do meteo e da musica.
+# Publicar (a partir de onda/): npx wrangler deploy --config ia/pesquisa/wrangler.toml
+name = "ia-livre-pesquisa"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+# como no Worker das compras: nao apagar as variaveis postas no painel a cada publicacao (os segredos ficam sempre)
+keep_vars = true

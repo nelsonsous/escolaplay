@@ -249,3 +249,50 @@ test('macho: Gv soma vetores na GPU (compila o kernel, cria buffers, despacha) e
   const out = execFileSync(path.join(t, 'x')).toString();
   assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
 });
+
+test('macho: Gm faz o produto matriz-vetor na GPU (int32) e da o mesmo que o CPU', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-gm-'));
+  const src = ': pk iii>i b i v { = w + b / i 2 = cur @ w ? == % i 2 0 { ! w | & cur << 4294967295 32 & v 4294967295 } { ! w | & cur 4294967295 << & v 4294967295 32 } }\n' +
+    ': rd ii>i b i & >> @ + b / i 2 * 32 % i 2 4294967295\n' +
+    ': main >i { = gs A 256 = d Gd gs ? ~ d { "sem-gpu\\n" X 0 } 0\n' +
+    '  = r 512 = c 256 = mm A 70000 = xv A 200 = yv A 300\n' +
+    '  = i 0 W < i * r c { pk mm i % * + i 7 3 97 50 = i + i 1 }\n' +
+    '  = j 0 W < j c { pk xv j % + * j 5 1 40 = j + j 1 }\n' +
+    '  = p A 8 ! p mm ! + p 1 xv ! + p 2 yv ! + p 3 r ! + p 4 c Gm gs p\n' +
+    '  = e 0 = i 0 W < i r { = s 0 = j 0 W < j c { = s + s * rd mm + * i c j rd xv j = j + j 1 } ? != rd yv i s { = e + e 1 } 0 = i + i 1 }\n' +
+    '  ? == e 0 "ok\\n" "falha\\n" 0 }\n';
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: Buffer.from(src) }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString();
+  assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
+});
+
+test('macho: Gq faz o produto matriz-vetor de 4 bits (Q4_0) na GPU, com o padrao conhecido da 576', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-gq-'));
+  // c=128, r=8; nibbles todos 0xA9 (lo=9->1, hi=10->2), escalas bf16=1.0; x int8=3, escalas=1.0 => y[r]=4*16*9=576
+  const src = ': main >i { = gs A 256 = d Gd gs ? ~ d { "sem-gpu\\n" X 0 } 0\n' +
+    '  = r 8 = c 128 = wm A 100 = i 0 W < i * r 9 {\n' +
+    '    ? == % i 9 8 { ! + wm i | | | 0x3F80 << 0x3F80 16 << 0x3F80 32 << 0x3F80 48 } { ! + wm i 0xA9A9A9A9A9A9A9A9 } = i + i 1 }\n' +
+    '  = xm A 40 = i 0 W < i 16 { ! + xm i 0x0303030303030303 = i + i 1 }\n' +
+    '  = i 16 W < i 20 { ! + xm i 0x3FF0000000000000 = i + i 1 }\n' +
+    '  = yv A 10 = p A 8 ! p wm ! + p 1 xm ! + p 2 yv ! + p 3 r ! + p 4 c Gq gs p\n' +
+    '  = e 0 = i 0 W < i r { ? != & >> @ + yv / i 2 * 32 % i 2 4294967295 1141899264 { = e + e 1 } 0 = i + i 1 }\n' +
+    '  ? == e 0 "ok\\n" "falha\\n" 0 }\n';
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: Buffer.from(src) }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString();
+  assert.ok(out === 'ok\n' || out === 'sem-gpu\n', 'saida: ' + out);
+});
+
+test('macho: H (ponte para o C): dlsym, chamada normal e variadica, dlopen da libcurl do sistema', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'onda-macho-h-'));
+  // strlen (Hc), asprintf (Hv: 2 fixos + 3 na pilha, ABI da Apple), o ponteiro devolvido lido com Hb, e curl_version
+  // da libcurl carregada com Hd -- tudo a partir do codigo-maquina da Onda, sem clang nem linker.
+  const src = fs.readFileSync(path.join(__dirname, '../ex/ponte.onda'));
+  fs.writeFileSync(path.join(t, 'x'), execFileSync(ondac, ['-mx'], { input: src }), { mode: 0o755 });
+  const out = execFileSync(path.join(t, 'x')).toString().split('\n');
+  assert.equal(out[0], '10');
+  assert.equal(out[1], '5 2+3=5');
+  assert.match(out[2], /^libcurl\/\d/);
+});

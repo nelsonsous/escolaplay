@@ -1,0 +1,84 @@
+#!/bin/sh
+# app: instala no Mac a "IA Livre", uma app que se abre como outra qualquer (Launchpad, Spotlight, Dock) e mostra a
+# conversa com o modelo livre numa janela propria (ia/janela.py: o motor em Onda, so no proprio Mac).
+#   ia/app [pasta]          (por omissao ~/Applications)
+# O icone e desenhado pela Onda (ia/icone.onda). Na janela: o interruptor "Pensar" liga ou desliga o pensamento, o botao
+# de enviar passa a "Responder ja" (acaba o pensamento) e a "Parar" (acaba a resposta); Esc faz o mesmo, cmd-K comeca
+# uma conversa nova. ONDA_IA_MODELO (livre9, livre, ...) muda o modelo; os modelos ficam em ONDA_IA (ou onda/.ia-modelos,
+# se existir). Fechar a janela fecha o motor.
+set -e
+D=$(cd "$(dirname "$0")" && pwd)
+O=$(cd "$D/.." && pwd)
+OC="$O/build/ondac"
+[ -x "$OC" ] || { echo "app: falta o compilador (corre ./build.sh na pasta onda)" >&2; exit 1; }
+DEST="${1:-$HOME/Applications}"
+A="$DEST/IA Livre.app"
+M="${ONDA_IA:-}"
+[ -z "$M" ] && [ -d "$O/.ia-modelos" ] && M="$O/.ia-modelos"
+mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+
+# o icone: Onda -> TGA -> PNG -> .icns
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+"$OC" -mx < "$D/icone.onda" > "$T/icone" && chmod +x "$T/icone"
+"$T/icone" > "$T/icone.tga"
+sips -s format png "$T/icone.tga" --out "$T/icone.png" >/dev/null
+mkdir "$T/icone.iconset"
+for s in 16 32 128 256 512; do
+  sips -z $s $s "$T/icone.png" --out "$T/icone.iconset/icon_${s}x${s}.png" >/dev/null
+  d=$((s * 2))
+  sips -z $d $d "$T/icone.png" --out "$T/icone.iconset/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$T/icone.iconset" -o "$A/Contents/Resources/icone.icns"
+
+# a janela nativa (ia/janela.swift: o WebKit do macOS, bem mais leve que o Chrome), se houver o swiftc: e o executavel
+# da app, arranca o servidor (Resources/arranca -> janela.py --url) e fecha-o ao sair. Sem swiftc, a app arranca a
+# janela.py (python3 do macOS, so a biblioteca padrao), que abre o Chrome em modo app, e sai. O modelo de texto e o
+# desempenho vem da escolha guardada na janela (ONDA_IA_MODELO, se definido, passa a frente).
+LM=""; [ -n "$M" ] && LM="export ONDA_IA='$M'"
+rm -f "$A/Contents/Resources/conversa.command"
+cat > "$A/Contents/Resources/arranca" <<EOF
+#!/bin/sh
+$LM
+mkdir -p "\$HOME/Library/Logs"
+exec /usr/bin/python3 "$D/janela.py" --url 2>> "\$HOME/Library/Logs/IA Livre.log"
+EOF
+NATIVA=""
+if command -v swiftc >/dev/null 2>&1 && swiftc -O -target arm64-apple-macos12 -module-cache-path "$T/mc" "$D/janela.swift" \
+     -o "$T/ia-livre" 2> "$T/swift.err"; then
+  mv "$T/ia-livre" "$A/Contents/MacOS/ia-livre"
+  NATIVA=1
+else
+  [ -s "$T/swift.err" ] && { echo "app: a janela nativa nao compilou, fica o Chrome:" >&2; cat "$T/swift.err" >&2; }
+  cat > "$A/Contents/MacOS/ia-livre" <<EOF
+#!/bin/sh
+$LM
+mkdir -p "\$HOME/Library/Logs"
+nohup /usr/bin/python3 "$D/janela.py" >> "\$HOME/Library/Logs/IA Livre.log" 2>&1 &
+EOF
+fi
+chmod +x "$A/Contents/MacOS/ia-livre"
+
+cat > "$A/Contents/Info.plist" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>IA Livre</string>
+  <key>CFBundleDisplayName</key><string>IA Livre</string>
+  <key>CFBundleIdentifier</key><string>pt.onda.ia-livre</string>
+  <key>CFBundleExecutable</key><string>ia-livre</string>
+  <key>CFBundleIconFile</key><string>icone</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict>
+</plist>
+EOF
+touch "$A"
+J="janela do Chrome"; [ -n "$NATIVA" ] && J="janela nativa"
+echo "instalada: $A ($J)"
+echo "abre-a pelo Launchpad/Spotlight (\"IA Livre\") ou arrasta-a para a Dock."

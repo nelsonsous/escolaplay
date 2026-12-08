@@ -1,0 +1,32 @@
+# icone: o icone da app IA Livre, desenhado pela Onda: 1024 x 1024 em TGA de 32 bits (com transparencia) no stdout.
+# Um quadrado de cantos suaves (superelipse, como os icones do macOS) com um degrade azul-noite -> verde-agua e tres
+# ondas brancas. O ia/app converte-o para .icns (sips + iconutil).
+: cl f>f a Mx 0.0 Mn 1.0 a
+: mis fff>f a b t + a * - b a t
+# cobertura (0..1) de uma onda: centro y = c + a sin(k u + f), meia largura w; a distancia conta a inclinacao
+: onda ffffff>f u v c a f w {
+  = k 2.6
+  = y + c * a Sn + * k u f
+  = sl * * a k Cs + * k u f
+  = d / Ab - v y Sq + 1.0 * sl sl
+  cl + * - w d 512.0 0.5 }
+: pixel ii>i x y {
+  = u - * / + F x 0.5 1024.0 2.0 1.0
+  = v - * / + F y 0.5 1024.0 2.0 1.0
+  = s 0.805
+  = q + Pw / Ab u s 5.0 Pw / Ab v s 5.0
+  = al cl + * - 1.0 Pw q 0.2 * s 512.0 0.5
+  = t cl + * 0.8 / + v 1.0 2.0 * 0.2 / + u 1.0 2.0
+  = r mis 0.04 0.07 t = g mis 0.12 0.50 t = b mis 0.25 0.44 t
+  = o3 * 0.35 onda u v -0.26 0.09 1.6 0.018
+  = r mis r 1.0 o3 = g mis g 1.0 o3 = b mis b 1.0 o3
+  = o2 * 0.6 onda u v 0.36 0.11 -0.4 0.03
+  = r mis r 1.0 o2 = g mis g 1.0 o2 = b mis b 1.0 o2
+  = o1 onda u v 0.06 0.16 0.6 0.055
+  = r mis r 1.0 o1 = g mis g 1.0 o1 = b mis b 1.0 o1
+  P I + * b 255.0 0.5 P I + * g 255.0 0.5 P I + * r 255.0 0.5 P I + * al 255.0 0.5 0 }
+: main >i {
+  # cabecalho TGA: sem paleta, cores verdadeiras, 1024 x 1024, 32 bits, 8 de alfa, de cima para baixo
+  P 0 P 0 P 2 P 0 P 0 P 0 P 0 P 0 P 0 P 0 P 0 P 0 P 0 P 4 P 0 P 4 P 32 P 0x28
+  = y 0 W < y 1024 { = x 0 W < x 1024 { pixel x y = x + x 1 } = y + y 1 }
+  0 }

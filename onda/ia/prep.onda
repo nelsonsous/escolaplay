@@ -1,0 +1,103 @@
+# prep: prepara um modelo Qwen2/Llama (Hugging Face) para o motor em Onda -- tudo em Onda, sem Python.
+# Le config.json, tokenizer.json, tokenizer_config.json e os cabecalhos dos model*.safetensors (por Fm) e escreve
+# o qwen.prep. Uso:  ia/prep pasta-do-modelo  > pasta/qwen.prep
+#
+# --- ficheiro mapeado (Fm) em M a partir da palavra 1046512 (bytes empacotados 8 por palavra) ---
+: base >i 1046512
+: fbyte i>i b & >> @ + base >> b 3 * 8 & b 7 255
+# mapeia pasta/nome (nome = buffer byte-a-palavra, nn bytes); devolve o tamanho do ficheiro
+: mapeia ii>i nb nn { = pb A 2000 = j 0 = c Av 1 0 W != c 0 { ! + pb j c = j + j 1 = c Av 1 j } ! + pb j '/ = j + j 1 = k 0 W < k nn { ! + pb j @ + nb k = j + j 1 = k + k 1 } ! + pb j 0 Fm pb 1046512 }
+# procura kb[0..klen) nos bytes [start, sz); devolve a posicao a seguir, ou -1
+: jfind iiii>i kb klen start sz {
+  = i start = r -1
+  W && < r 0 <= i - sz klen { = j 0 W && < j klen == fbyte + i j @ + kb j = j + j 1 ? == j klen = r + i klen = i + i 1 }
+  r }
+# "nome": -> posicao do valor (apos : e espacos); -1 se nao achar. kb/klen = a chave sem aspas.
+: jkey iiii>i kb klen start sz {
+  = q @ 94 ! q 34 = j 0 W < j klen { ! + q + j 1 @ + kb j = j + j 1 } ! + q + klen 1 34
+  = p jfind q + klen 2 start sz
+  ? < p 0 -1 { W { = c fbyte p ? || || || == c 32 == c 9 || == c 10 == c 13 == c ': 1 0 } { = p + p 1 } p } }
+: jint i>i i { = s 1 = c fbyte i ? == c '- { = s -1 = i + i 1 } 0 = v 0 W { = c fbyte i && >= c '0 <= c '9 } { = v + * v 10 - c '0 = i + i 1 } * s v }
+# le a string entre aspas que comeca em p (apos o valor): devolve-a byte-a-byte em dst, tamanho no slot 95
+: jstr ii>i p dst { = c fbyte p ? != c 34 { ! 95 0 0 } { = p + p 1 = n 0 W { = c fbyte p != c 34 } { ? == c 92 { = p + p 1 = c fbyte p } 0 ! + dst n c = n + n 1 = p + p 1 } ! 95 n 0 } }
+# constroi a chave k (string) num buffer e le o inteiro; usa-se com kstr antes
+: ck i>i sz { = p jkey @ 96 @ 97 0 sz ? < p 0 0 jint jws p }
+# --- tensores (cabecalhos safetensors) ---
+: rstr ii>i p dst { = p + p 1 = n 0 W { = c fbyte p != c 34 } { ! + dst n c = n + n 1 = p + p 1 } ! 95 n + p 1 }
+: endsw iiii>i nmb nn sb sl { ? < nn sl 0 { = j 0 W && < j sl == @ + nmb + - nn sl j @ + sb j = j + j 1 == j sl } }
+: find2 iiii>i kb kl start he { = i start = r -1 W && < r 0 <= i - he kl { = j 0 W && < j kl == fbyte + i j @ + kb j = j + j 1 ? == j kl = r + i kl = i + i 1 } ? < r 0 -1 { W { = c fbyte r ? || || || == c 32 == c 58 == c 91 == c 34 1 0 } { = r + r 1 } r } }
+: rdint i>i p { W { = c fbyte p || == c 32 == c 9 } { = p + p 1 } = v 0 W { = c fbyte p && >= c 48 <= c 57 } { = v + * v 10 - c 48 = p + p 1 } v }
+: nlayer ii>i nmb nn { = pre @ 85 ! 90 pre O 90 "model.layers." O 0 = pl - @ 90 pre
+  = i 0 = r -1 W && < r 0 <= i - nn pl { = j 0 W && < j pl == @ + nmb + i j @ + pre j = j + j 1 ? == j pl = r + i pl = i + i 1 }
+  ? < r 0 0 { = v 0 W { = c @ + nmb r && >= c 48 <= c 57 } { = v + * v 10 - c 48 = r + r 1 } v } }
+# suf: captura um sufixo no buffer @86 e devolve 1 se nmb acaba nele
+# tabela de sufixos em @70 (bytes), @71 (offsets), @72 (tamanhos), @73 (tipos), @74 (n). mksuf escreve-a uma vez.
+: tkind ii>i nmb nn { = i 0 = r -1 W && < r 0 < i @ 74 { ? endsw nmb nn + @ 70 @ + @ 71 i @ + @ 72 i = r @ + @ 73 i 0 = i + i 1 } r }
+: jws i>i p { W { = c fbyte p ? || || || == c 32 == c 9 || == c 10 == c 13 == c ': 1 0 } { = p + p 1 } p }
+# kstr: captura um literal na chave-buffer (slot 96 = buffer, 97 = tamanho)
+: setk >i { ! 97 - @ 90 @ 96 0 }
+: mksuf >i {
+  ! 70 A 2000 ! 71 A 60 ! 72 A 60 ! 73 A 60
+  = ss A 400 ! 90 ss O 90 "input_layernorm.weight q_proj.weight q_proj.bias k_proj.weight k_proj.bias v_proj.weight v_proj.bias o_proj.weight post_attention_layernorm.weight gate_proj.weight up_proj.weight down_proj.weight embed_tokens.weight lm_head.weight model.norm.weight" O 0 = sn - @ 90 ss
+  = ks A 100 ! 90 ks O 90 "0 1 2 3 4 5 6 7 8 9 10 11 20 22 21" O 0 = kn - @ 90 ks
+  = ne 0 = p 0 = o 0
+  W < p sn {
+    ! + @ 71 ne o = st o
+    W && < p sn != @ + ss p 32 { ! + @ 70 o @ + ss p = o + o 1 = p + p 1 }
+    ! + @ 72 ne - o st = ne + ne 1 = p + p 1 }
+  ! 74 ne
+  = ki 0 = p 0
+  W < p kn {
+    = v 0 W && < p kn != @ + ks p 32 { = v + * v 10 - @ + ks p 48 = p + p 1 }
+    ! + @ 73 ki v = ki + ki 1 = p + p 1 }
+  0 }
+: main >i {
+  ! -1 8192 mksuf
+  = kbuf A 120 ! 96 kbuf
+  = cfn A 20 ! 90 cfn O 90 "config.json" O 0 = cfl - @ 90 cfn
+  = szc mapeia cfn cfl
+  ? < szc 0 { "nao achei config.json\n" X 1 } 0
+  "#prep-dois\n"
+  ! 94 A 200
+  = kb A 40
+  ! 90 kb O 90 "hidden_size" O 0 = hh jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "num_hidden_layers" O 0 = nl jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "num_attention_heads" O 0 = nh jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "num_key_value_heads" O 0 = kv jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "intermediate_size" O 0 = ff jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "vocab_size" O 0 = vo jint jws jkey kb - @ 90 kb 0 szc
+  ! 90 kb O 90 "rope_theta" O 0 = th jint jws jkey kb - @ 90 kb 0 szc
+  = tkb A 40 ! 90 tkb O 90 "tie_word_embeddings" O 0 = tkl - @ 90 tkb = tp jkey tkb tkl 0 szc
+  N hh P 32 N nl P 32 N nh P 32 N kv P 32 N ff P 32 N vo P 32 N th P 32
+  N ? < tp 0 0 { = c fbyte jws tp ? == c 't 1 0 } P 10
+  # --- tensores: mapeia o(s) safetensors e emite por offset ---
+  ! 85 A 30 ! 86 A 60
+  = sfn A 30 ! 90 sfn O 90 "model.safetensors" O 0 = sfl - @ 90 sfn
+  = stz mapeia sfn sfl
+  ? < stz 0 { "1\n" 0 } {
+  = hl @ 1046512 = he + 8 hl
+  = to A 800 = tk A 800 = tl A 800 = tr A 800 = tc A 800 = nt 0
+  = p 9
+  W < p he {
+    W && < p he != fbyte p 34 { = p + p 1 }
+    ? >= p he = p he {
+      = nmb A 300 = np rstr p nmb = nn @ 95
+      = kw A 10 ! 90 kw O 90 ".weight" O 0 = kwl - @ 90 kw
+      = kbi A 10 ! 90 kbi O 90 ".bias" O 0 = kbl - @ 90 kbi
+      ? || endsw nmb nn kw kwl endsw nmb nn kbi kbl {
+        = ksh A 10 ! 90 ksh O 90 "shape" O 0 = kshl - @ 90 ksh
+        = kdo A 20 ! 90 kdo O 90 "data_offsets" O 0 = kdol - @ 90 kdo
+        = shp find2 ksh kshl np he = rr rdint shp
+        = q shp W { = c fbyte q && >= c 48 <= c 57 } { = q + q 1 } = cc 1 ? == fbyte q 44 { = cc rdint + q 1 } 0
+        = off rdint find2 kdo kdol np he
+        = kk tkind nmb nn = ll nlayer nmb nn
+        ? >= kk 0 { ! + to nt off ! + tk nt kk ! + tl nt ll ! + tr nt rr ! + tc nt cc = nt + nt 1 } 0 } 0
+      = p np } 0 }
+  # ordena por offset (insercao)
+  = a 1 W < a nt { = vo2 @ + to a = vk @ + tk a = vl @ + tl a = vr @ + tr a = vc @ + tc a = b - a 1
+    W && >= b 0 > @ + to b vo2 { ! + to + b 1 @ + to b ! + tk + b 1 @ + tk b ! + tl + b 1 @ + tl b ! + tr + b 1 @ + tr b ! + tc + b 1 @ + tc b = b - b 1 }
+    ! + to + b 1 vo2 ! + tk + b 1 vk ! + tl + b 1 vl ! + tr + b 1 vr ! + tc + b 1 vc = a + a 1 }
+  "1\n"
+  N + 8 hl P 32 N nt P 10
+  = i 0 W < i nt { N @ + tk i P 32 N @ + tl i P 32 N @ + to i P 32 N @ + tr i P 32 N @ + tc i P 10 = i + i 1 }
+  0 } }

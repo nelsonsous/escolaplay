@@ -1,0 +1,1150 @@
+#!/usr/bin/env python3
+# janela: a IA Livre numa janela propria (em vez do Terminal). Um servidor so em 127.0.0.1 que arranca o motor em Onda
+# (ia/ia, pelo stdin/stdout, como no Terminal) e uma pagina (ia/janela.html) com a conversa a correr, o botao do
+# pensamento e o botao de parar. Abre-se numa janela do Chrome sem barras (--app); fechar a janela fecha tudo.
+#   python3 ia/janela.py [modelo]       (por omissao $ONDA_IA_MODELO ou livre9; ia/app instala a app que o chama)
+# Nada sai do Mac: o servidor so escuta em 127.0.0.1, exige uma chave aleatoria e nao faz pedidos para fora. O botao
+# iPhone da janela liga (se se quiser) um segundo servidor na rede de casa, com um codigo guardado no Mac (classe Rede).
+# So usa a biblioteca padrao do Python 3 (o do macOS chega).
+import base64, codecs, concurrent.futures, http.server, json, math, os, queue, re, secrets, shutil, signal, socket, socketserver
+import subprocess, sys, threading, time
+import urllib.parse, urllib.request
+
+D = os.path.dirname(os.path.abspath(__file__))
+O = os.path.dirname(D)
+# instrucoes de sistema (ONDA_IA_SISTEMA muda-as; vazio = nenhumas, como o modelo original)
+SISTEMA = os.environ.get('ONDA_IA_SISTEMA', 'És um assistente útil, direto e honesto. Responde sempre em português de '
+                         'Portugal (nunca do Brasil: tu, estás, ecrã, telemóvel, autocarro), a não ser que te escrevam '
+                         'noutra língua. Sê claro e vai ao essencial; usa listas ou tabelas quando ajudam.')
+# a internet (ia/net.py: noticias, bolsa, paginas, Wikipedia): o modelo pede as ferramentas e a janela corre-as
+sys.path.insert(0, D)
+import net
+
+
+_LER = threading.Lock()
+
+
+def _swift(nome):
+    """O executavel de um ia/<nome>.swift (ler: o Vision do macOS le o texto da imagem; qr: o codigo QR para o iPhone):
+    compila-o da primeira vez (swiftc). O trinco: o aquecimento ao arrancar e uma imagem anexada logo a seguir nao
+    compilam os dois ao mesmo tempo."""
+    fonte, pasta = os.path.join(D, nome + '.swift'), os.path.expanduser('~/Library/Caches/IA Livre')
+    b = os.path.join(pasta, nome)
+    with _LER:
+        if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(fonte):
+            os.makedirs(pasta, exist_ok=True)
+            subprocess.run(['swiftc', '-O', '-module-cache-path', os.path.join(pasta, 'mc'), fonte, '-o', b + '.tmp'],
+                           capture_output=True, timeout=600, check=True)
+            os.replace(b + '.tmp', b)
+    return b
+
+
+def aquece_ler():
+    """Ao arrancar, em segundo plano: compila o leitor (da 1.a vez leva minutos) e le uma imagem pequena (o Vision
+    prepara os modelos dele), para a primeira imagem anexada ser lida logo."""
+    try:
+        anexo_lido(gerador.png(bytes([255]) * (64 * 64 * 3), 64, 64))
+    except Exception:
+        pass
+
+
+def anexo_lido(dados):
+    """Uma imagem anexada a uma mensagem, lida pelo Mac, em texto para o Qwen (que nao ve imagens)."""
+    try:
+        caminho = os.path.join(os.path.expanduser('~/Library/Caches/IA Livre'), 'anexo-' + secrets.token_hex(4))
+        os.makedirs(os.path.dirname(caminho), exist_ok=True)
+        with open(caminho, 'wb') as f:
+            f.write(dados)
+        try:
+            r = json.loads(subprocess.run([_swift('ler'), caminho], capture_output=True, timeout=300, check=True).stdout)
+        finally:
+            os.remove(caminho)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return ('[O utilizador anexou uma imagem, mas o Mac não a conseguiu ler (%s). Diz-lhe isso e não inventes o '
+                'que a imagem mostra.]\n\n' % e)
+    partes = ['[O utilizador anexou uma imagem. Tu não a vês: o Mac leu-a por ti com o reconhecimento de texto.']
+    if r.get('texto'):
+        partes.append('Texto na imagem, de cima para baixo (‹ = encostado à esquerda, › = à direita; numa conversa '
+                      'de mensagens, › é normalmente quem tirou a captura e ‹ a outra pessoa):\n' + r['texto'][:8000])
+    else:
+        partes.append('A imagem não tem texto legível.')
+    if r.get('etiquetas'):
+        partes.append('O que se vê (etiquetas automáticas, em inglês): ' + ', '.join(r['etiquetas']))
+    partes.append('Responde ao que o utilizador pergunta sobre a imagem, sem fazer nenhuma imagem nova.]')
+    return '\n'.join(partes) + '\n\n'
+import imagem as gerador     # so o png(): o mlx so se importa no processo do gerador
+WEB = os.environ.get('ONDA_IA_WEB', '1') != '0'
+VOLTAS = 5      # rondas de ferramentas por mensagem, no maximo
+DIAS = ('segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo')
+MESES = ('janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
+         'novembro', 'dezembro')
+
+
+def sistema():
+    """As instrucoes do motor: as de cima e, com a internet, as ferramentas e a data de hoje."""
+    if not WEB:
+        return SISTEMA
+    h = time.localtime()
+    return net.sistema((SISTEMA + ' ' if SISTEMA else '') + '(Data de hoje, para quando precisares dela: %s, %d de %s de %d; não a menciones sem razão.) Tens acesso à internet pelas '
+                       'ferramentas. Para perguntas sobre a atualidade, notícias, preços, bolsa ou qualquer coisa que '
+                       'possa ter mudado depois de 2025, usa as ferramentas antes de responder (várias, se for preciso: '
+                       'por exemplo bolsa e depois noticias, ou noticias e depois pagina para ler um artigo); não peças '
+                       'licença para pesquisar e não inventes o que não encontrares. No fim, diz as fontes (nome e '
+                       'data).' % (DIAS[h.tm_wday], h.tm_mday, MESES[h.tm_mon - 1], h.tm_year))
+
+
+def descreve(nome, a):
+    """Uma linha para a janela: o que o modelo foi ver."""
+    v = {'pesquisa': 'a pesquisar: %s' % a.get('consulta', ''), 'noticias': 'notícias: %s' % (a.get('tema') or 'destaques'),
+         'pagina': 'a ler: %s' % a.get('url', ''), 'bolsa': 'bolsa: %s' % a.get('simbolo', ''),
+         'wikipedia': 'Wikipédia: %s' % a.get('tema', ''), 'imagem': 'imagem: %s' % a.get('descricao', '')
+         }.get(nome, '%s %s' % (nome, a))
+    return v[:160]
+
+
+def executa(ia, nome, a):
+    """Uma ferramenta: a imagem e o gerador de imagens (a parte); as outras sao as da internet (ia/net.py)."""
+    if nome == 'imagem':
+        return imagens.pela_ia(ia, ' '.join(str(a.get('descricao') or '').split())[:1000])
+    return net.executa(nome, a)
+
+
+def resposta(r):
+    """O resultado de uma ferramenta para o motor: sem bytes de controlo (o 24 para, o 31 e mudanca de linha) e sem as
+    marcas das ferramentas, que viram tokens especiais."""
+    r = ''.join(c for c in r.replace('\t', ' ').replace('\r', '') if c == '\n' or c >= ' ')
+    return '<tool_response>\n' + re.sub(r'</?tool_(call|response)>', '', r).strip() + '\n</tool_response>'
+
+
+# os modelos de texto que a janela deixa escolher (os dois Qwen3.5 sem censura: pensam e usam as ferramentas); a
+# escolha fica guardada. O 1.o uso de um modelo descarrega-o e prepara-o (minutos).
+MODELOS = {'livre9': 'Qwen3.5 9B sem censura'}     # o 4B saiu em 2026-12-08 (o 9B corre bem em 16 GB)
+ESCOLHA = os.path.expanduser('~/Library/Application Support/IA Livre/modelo')
+
+
+def modelo_guardado():
+    try:
+        with open(ESCOLHA) as f:
+            m = f.read().strip()
+        return m if m in MODELOS else ''
+    except OSError:
+        return ''
+
+
+MODELO = (next((a for a in sys.argv[1:] if not a.startswith('--')), '') or os.environ.get('ONDA_IA_MODELO') or
+          modelo_guardado() or 'livre9')
+
+# o desempenho: quanto do Mac o motor usa. max = GPU + os nucleos todos; leve = GPU + so os nucleos de eficiencia
+# (prioridade de fundo: o Mac fica livre, a pergunta demora mais); cpu = sem GPU. Fica guardado; trocar reinicia o motor.
+DESEMPENHOS = {'max': ([], {}), 'leve': (['/usr/sbin/taskpolicy', '-b'], {}), 'cpu': ([], {'ONDA_IA_GPU': '0'})}
+ESCOLHA_DES = os.path.join(os.path.dirname(ESCOLHA), 'desempenho')
+
+
+def desempenho_guardado():
+    try:
+        with open(ESCOLHA_DES) as f:
+            d = f.read().strip()
+        return d if d in DESEMPENHOS else ''
+    except OSError:
+        return ''
+
+
+DESEMPENHO = next((d for d in (os.environ.get('ONDA_IA_DESEMPENHO'), desempenho_guardado()) if d in DESEMPENHOS), 'max')
+PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
+PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
+ESTADO = os.path.join(PASTA, 'janela.json')
+REDE = os.path.join(PASTA, 'rede.json')     # o iPhone na rede de casa: {"ligada": ..., "codigo": ...}, so o dono o le
+PORTA_REDE = int(os.environ.get('ONDA_IA_PORTA_REDE') or 47650)   # fixa: o atalho no ecra do iPhone guarda-a
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+# um ciclo sem fim na resposta: o mesmo pedaco (1 a 40 caracteres, com uma letra) 10 vezes seguidas no fim
+CICLO = re.compile(r'([\s\S]{1,40}?)\1{9,}$')
+PARAR = b'\x18'   # o motor (ia/qwen.onda) le-o entre tokens: no pensamento passa a responder, na resposta acaba
+
+
+class Motor:
+    """O motor em Onda a correr pelo ia/ia. Le o stdout e separa o pensamento (a cinzento: ESC[2m .. ESC[0m), a
+    resposta e as contas do fim ([pergunta: ...]); escreve as mensagens no stdin (uma por linha; o byte 31 e uma
+    mudanca de linha dentro da mensagem)."""
+
+    PREFIXOS = {'[pergunta:': 'contas', '(a conversa encheu': 'aviso', '(/ajuda': 'dica'}
+
+    def __init__(self, emite):
+        self.emite = emite
+        self.p = None
+        self.pronto = threading.Event()
+        self.trava = threading.Lock()     # o servidor e o trabalhador escrevem no motor: uma escrita de cada vez
+        self.vivo = False
+        self.pensa = False          # o estado do pensamento no motor
+        self.gerando = False
+        self.fila = queue.Queue()
+        self.conversa = []          # [{'papel': 'eu'|'ia', 'texto', 'pensamento', 'contas'}]
+        self.progresso = 'a arrancar o motor...'
+        self.modo = 'arranque'
+        self.cru, self.mostrado, self.separa = '', 0, False     # a resposta da ronda, ja mostrada ate, e as rondas
+        self.voltas, self.pendentes, self.parado = 0, None, False
+        self.modelo, self.desempenho, self.a_trocar = MODELO, DESEMPENHO, False
+        self.pendurado = 0      # chamadas sem resposta (parou-se a pesquisa): a mensagem seguinte responde-lhes
+        threading.Thread(target=self._trabalha, daemon=True).start()
+
+    # --- o processo ---
+    def inicia(self, pensa):
+        env = dict(os.environ)
+        if not env.get('ONDA_IA') and os.path.isdir(os.path.join(O, '.ia-modelos')):
+            env['ONDA_IA'] = os.path.join(O, '.ia-modelos')
+        env['ONDA_IA_PENSA'] = '1' if pensa else '0'
+        env['PATH'] = env.get('PATH', '') + ':/usr/bin:/bin:/usr/sbin:/sbin'
+        antes, extra = DESEMPENHOS[self.desempenho]
+        env.update(extra)
+        self.pensa = pensa
+        if self.conversa:       # um motor novo nao se lembra da conversa de antes
+            self.conversa = []
+            self.emite({'t': 'nova'})
+        self.modo, self.dim, self.esc, self.escbuf = 'arranque', False, False, ''
+        self.tipo, self.seg, self.normal, self.viu_dica, self.depois_contas = None, '', '', False, False
+        self.pendurado = 0
+        self.pronto.clear()
+        self.p = subprocess.Popen(antes + [os.path.join(D, 'ia'), self.modelo, sistema()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, env=env, cwd=O, start_new_session=True)
+        self.vivo = True
+        threading.Thread(target=self._le, daemon=True).start()
+        threading.Thread(target=self._le_erros, daemon=True).start()
+
+    def fecha(self):
+        if self.p and self.p.poll() is None:
+            try:
+                if not self.gerando:   # a meio de uma resposta o motor so le o /sair no fim: termina-se ja
+                    self.p.stdin.write(b'/sair\n'); self.p.stdin.flush(); self.p.wait(timeout=3)
+            except Exception:
+                pass
+            if self.p.poll() is None:
+                try: os.killpg(self.p.pid, signal.SIGTERM)
+                except Exception: pass
+
+    def _escreve(self, b):
+        try:
+            with self.trava:
+                self.p.stdin.write(b); self.p.stdin.flush()
+            return True
+        except Exception:
+            return False
+
+    def _le_erros(self):
+        # o que o ia/ia escreve no stderr: a descarga (barra do curl, com \r) e a preparacao do modelo
+        dec = codecs.getincrementaldecoder('utf-8')('replace')
+        linha = ''
+        fd = self.p.stderr.fileno()     # o deste motor (depois de uma troca ha outro)
+        for b in iter(lambda: os.read(fd, 4096), b''):
+            for ch in dec.decode(b):
+                if ch in '\r\n':
+                    if linha.strip():
+                        self.progresso = linha.strip()
+                        self.emite({'t': 'progresso', 'x': self.progresso})
+                    linha = ''
+                else:
+                    linha += ch
+
+    def _le(self):
+        dec = codecs.getincrementaldecoder('utf-8')('replace')
+        p = self.p
+        fd = p.stdout.fileno()
+        while True:
+            b = os.read(fd, 4096)
+            if not b:
+                break
+            self._alimenta(dec.decode(b))
+        p.wait()
+        if p is not self.p or self.a_trocar:     # fechado para trocar de modelo: nao e uma paragem
+            return
+        self.vivo = False
+        self.gerando = False
+        self.emite({'t': 'parou', 'x': 'o motor parou (codigo %s): %s' % (self.p.returncode, self.progresso)})
+        self.pronto.set()
+
+    # --- a leitura do stdout ---
+    def _alimenta(self, texto):
+        saida = []
+
+        def junta(tipo, x):
+            if saida and saida[-1][0] == tipo:
+                saida[-1][1] += x
+            else:
+                saida.append([tipo, x])
+
+        for ch in texto:
+            if self.esc:
+                self.escbuf += ch
+                if ch.isalpha():
+                    self.esc = False
+                    if self.escbuf == '[2m':
+                        self.dim, self.tipo, self.seg = True, None, ''
+                    elif self.escbuf == '[0m' and self.dim:
+                        self.dim = False
+                        self._fim_cinza(junta)
+                continue
+            if ch == '\x1b':
+                self.esc, self.escbuf = True, ''
+                continue
+            if self.dim:
+                if self.tipo is None:
+                    self.seg += ch
+                    for pre, tipo in self.PREFIXOS.items():
+                        if self.seg.startswith(pre):
+                            self.tipo = tipo
+                            break
+                    else:
+                        if not any(pre.startswith(self.seg) for pre in self.PREFIXOS):
+                            self.tipo = 'pensa'
+                            junta('pensa', self.seg)
+                            self.seg = ''
+                elif self.tipo == 'pensa':
+                    junta('pensa', ch)
+                else:
+                    self.seg += ch
+                continue
+            # texto normal
+            if self.modo == 'turno' and not self.depois_contas:
+                junta('resp', ch)
+                continue
+            self.normal += ch
+            if self.normal.endswith('> '):
+                feito = self.normal[:-2].strip()
+                self.normal = ''
+                if self.modo == 'turno':
+                    self.modo = 'livre'
+                    saida.append(['fim', ''])
+                elif self.modo == 'cmd':
+                    self.modo = 'livre'
+                    if feito.startswith('(pensamento'):
+                        self.pensa = feito.startswith('(pensamento ligado')
+                    saida.append(['cmd', feito])
+                elif self.modo == 'arranque' and self.viu_dica:
+                    self.modo = 'livre'
+                    saida.append(['arrancou', feito])
+        for tipo, x in saida:
+            self._evento(tipo, x)
+
+    def _fim_cinza(self, junta):
+        tipo, seg = self.tipo, self.seg
+        self.tipo, self.seg = None, ''
+        if tipo is None and seg:
+            junta('pensa', seg)
+            tipo = 'pensa'
+        if tipo == 'pensa':
+            junta('pensa_fim', '')
+        elif tipo == 'contas':
+            self.depois_contas = True
+            junta('contas', seg)
+        elif tipo == 'aviso':
+            junta('aviso', seg)
+        elif tipo == 'dica':
+            self.viu_dica = True
+
+    def _evento(self, tipo, x):
+        ia = self.conversa[-1] if self.conversa and self.conversa[-1]['papel'] == 'ia' else None
+        if tipo == 'pensa' and ia is not None:
+            ia['pensamento'] += x
+            self.emite({'t': 'pensa', 'x': x})
+        elif tipo == 'pensa_fim':
+            self.emite({'t': 'pensa_fim'})
+        elif tipo == 'resp' and ia is not None:
+            # a chamada de uma ferramenta (<tool_call>...) nao se mostra: guarda-se o que pode ser o comeco dela
+            self.cru += x
+            fim = self.cru.find('<tool_call>') if WEB else -1
+            if fim < 0:
+                fim = len(self.cru)
+                if WEB:
+                    for k in range(min(len(self.cru), 10), 0, -1):
+                        if '<tool_call>'.startswith(self.cru[-k:]):
+                            fim -= k
+                            break
+            if WEB:     # e os espacos do fim (antes de um <tool_call> vem sempre uma linha em branco)
+                fim = len(self.cru[:fim].rstrip())
+            self._mostra(ia, self.cru[self.mostrado:fim])
+            self.mostrado = max(self.mostrado, fim)
+            c = None if self.parado else CICLO.search(self.cru[-400:])
+            if c and re.search(r'[^\W\d_]', c.group(1)):
+                self.parado = True
+                self._escreve(PARAR)
+                self.emite({'t': 'aviso', 'x': 'a resposta entrou num ciclo e foi parada'})
+        elif tipo == 'contas' and ia is not None:
+            m = re.search(r'resposta: (\d+) tokens, ([\d.]+) por segundo; memoria (\d+)%', x)
+            c = {'tokens': int(m.group(1)), 'por_s': float(m.group(2)), 'memoria': int(m.group(3))} if m else {}
+            ia['contas'] = c
+            self.emite({'t': 'contas', 'c': c})
+        elif tipo == 'aviso':
+            self.emite({'t': 'aviso', 'x': x.strip('()[] ')})
+        elif tipo == 'fim':
+            chs = net.chamadas(self.cru) if WEB and ia is not None else []
+            if ia is not None and not chs:
+                self._mostra(ia, self.cru[self.mostrado:])
+            if chs and self.parado:
+                self.pendurado = len(chs)
+            if chs and not self.parado:
+                if self.voltas <= VOLTAS:
+                    self.pendentes = chs        # o trabalhador corre-as e manda as respostas
+                    self.pronto.set()
+                    return
+                self.pendurado = len(chs)
+                self.emite({'t': 'aviso', 'x': 'parei as pesquisas ao fim de %d rondas' % VOLTAS})
+            self.gerando = False
+            self.emite({'t': 'fim'})
+            self.pronto.set()
+        elif tipo == 'cmd':
+            self.emite({'t': 'pensa_estado', 'ligado': self.pensa})
+            self.pronto.set()
+        elif tipo == 'arrancou':
+            self.progresso = ''
+            self.emite({'t': 'pronto', 'pensa': self.pensa, 'modelo': self.modelo, 'desempenho': self.desempenho})
+            self.pronto.set()
+
+    def _mostra(self, ia, x):
+        if not ia['texto'].strip():
+            x = x.lstrip()
+        if not x:
+            return
+        if self.separa:     # o texto de uma ronda nova (depois das ferramentas) num paragrafo novo
+            self.separa = False
+            if ia['texto'].strip() and not ia['texto'].endswith('\n\n'):
+                x = ('\n' if ia['texto'].endswith('\n') else '\n\n') + x.lstrip('\n')
+        ia['texto'] += x
+        self.emite({'t': 'resp', 'x': x})
+
+    def _ferramentas(self, ia):
+        """Enquanto o modelo pede ferramentas: corre-as (as de uma ronda em paralelo) e manda-lhe as respostas."""
+        self.feitas = set()
+        while self.pendentes and self.vivo and not self.parado:
+            chs, self.pendentes = self.pendentes, None
+            self.voltas += 1
+            if self.voltas > VOLTAS:    # chega de pesquisas: pede-lhe a resposta com o que tem
+                self._envia([resposta('(sem resultado: acabaram as pesquisas)') for _ in chs] +
+                            ['Já não podes usar mais ferramentas. Responde agora à pergunta («%s») com o que '
+                             'encontraste e diz o que não conseguiste confirmar.' % ia['pergunta'][:300]])
+                continue
+            novas = {}      # a mesma chamada outra vez nao se corre (o modelo as vezes volta a ler a mesma pagina)
+            for nome, a in chs:
+                chave = json.dumps([nome, a], sort_keys=True)
+                if chave in self.feitas or chave in novas:
+                    continue
+                novas[chave] = (nome, a)
+                d = descreve(nome, a)
+                ia.setdefault('ferramentas', []).append(d)
+                self.emite({'t': 'ferramenta', 'x': d})
+            with concurrent.futures.ThreadPoolExecutor(4) as ex:
+                res = dict(zip(novas, ex.map(lambda c: executa(ia, *c), novas.values())))
+            self.feitas.update(novas)
+            if self.parado:
+                self.pendurado = len(chs)
+                break
+            rs = [resposta(res.get(json.dumps([n, a], sort_keys=True), 'Já tens este resultado mais acima; usa-o.'))
+                  for n, a in chs]
+            if self.voltas == VOLTAS:
+                rs.append('Foi a última pesquisa: responde agora à pergunta com o que já encontraste.')
+            if not self._envia(rs):
+                return
+        if self.pendentes:      # parou-se antes de as correr
+            self.pendurado, self.pendentes = len(self.pendentes), None
+        if self.gerando and self.vivo:
+            self.gerando = False
+            self.emite({'t': 'fim'})
+
+    def _envia(self, partes):
+        """Uma ronda nova: as respostas das ferramentas (e o resto) numa mensagem; espera que o modelo acabe."""
+        self.cru, self.mostrado, self.separa = '', 0, True
+        self.pronto.clear(); self.modo, self.depois_contas = 'turno', False
+        if not self._escreve('\n'.join(partes).replace('\n', '\x1f').encode('utf-8') + b'\n'):
+            return False
+        return self._espera()
+
+    # --- os pedidos da pagina (um de cada vez) ---
+    def _espera(self):
+        self.pronto.wait()
+        return self.vivo
+
+    def _muda_pensa(self, ligado):
+        if self.pensa != ligado and self.vivo:
+            self.pronto.clear(); self.modo = 'cmd'
+            if self._escreve(b'/pensa\n'):
+                self._espera()
+
+    def _trabalha(self):
+        while True:
+            pedido = self.fila.get()
+            if pedido[0] in ('modelo', 'desempenho'):
+                self._troca(*pedido)
+                continue
+            if not self.vivo:
+                self.inicia(pedido[-1] if pedido[0] in ('msg', 'pensa') else False)
+            if not self._espera():
+                continue
+            if pedido[0] == 'pensa':
+                self._muda_pensa(pedido[1])
+            elif pedido[0] == 'nova':
+                self.pronto.clear(); self.modo = 'cmd'
+                if self._escreve(b'/nova\n'):
+                    self._espera()
+                self.conversa, self.pendurado = [], 0
+                self.emite({'t': 'nova'})
+            elif pedido[0] == 'msg':
+                texto, pensa = pedido[1], pedido[2]
+                anexo = pedido[3] if len(pedido) > 3 else None
+                self._muda_pensa(pensa)
+                # sem bytes de controlo; as mudancas de linha vao como o byte 31; nao pode comecar por / (comando)
+                texto = ''.join(c for c in texto.replace('\r', '') if c == '\n' or c >= ' ').strip()
+                if texto.startswith('/'):
+                    texto = ' ' + texto
+                if not texto:
+                    continue
+                self.conversa.append(dict({'papel': 'eu', 'texto': texto}, **({'anexo': anexo['url']} if anexo else {})))
+                ia = {'papel': 'ia', 'texto': '', 'pensamento': '', 'contas': {}, 'pensa': self.pensa, 'ferramentas': [],
+                      'pergunta': texto}
+                self.conversa.append(ia)
+                self.emite({'t': 'inicio', 'pensa': self.pensa, 'eu': texto, 'anexo': anexo['url'] if anexo else ''})
+                if anexo:
+                    texto = ''.join(c for c in anexo['lido'] if c == '\n' or c >= ' ') + texto
+                self.cru, self.mostrado, self.separa = '', 0, False
+                self.voltas, self.pendentes, self.parado = 0, None, False
+                self.pronto.clear(); self.modo, self.depois_contas, self.gerando = 'turno', False, True
+                envio = [resposta('(cancelado: o utilizador parou esta pesquisa; não a repitas a não ser que ele a peça de novo)')] * self.pendurado + [texto]
+                self.pendurado = 0
+                if self._escreve('\n'.join(envio).replace('\n', '\x1f').encode('utf-8') + b'\n'):
+                    self._espera()
+                    self._ferramentas(ia)
+
+    def _troca(self, qual, valor):
+        """Outro modelo de texto ou outro desempenho: fecha o motor (a conversa perde-se) e arranca o novo ja, para se
+        ir preparando."""
+        validos, ficheiro = {'modelo': (MODELOS, ESCOLHA), 'desempenho': (DESEMPENHOS, ESCOLHA_DES)}[qual]
+        if valor == getattr(self, qual) or valor not in validos:
+            return
+        self.a_trocar = True
+        self.fecha()
+        try:
+            self.p.wait(timeout=15)
+        except Exception:
+            pass
+        setattr(self, qual, valor)
+        try:
+            os.makedirs(os.path.dirname(ficheiro), exist_ok=True)
+            with open(ficheiro, 'w') as f:
+                f.write(valor)
+        except OSError:
+            pass
+        self.conversa, self.pendurado, self.gerando, self.vivo = [], 0, False, False
+        self.progresso = 'a arrancar o motor...'
+        self.emite({'t': 'nova'})
+        self.emite({'t': 'modelo', 'modelo': self.modelo, 'desempenho': self.desempenho})
+        self.inicia(self.pensa)
+        self.a_trocar = False
+
+    def pede(self, *pedido):
+        self.fila.put(pedido)
+
+    def para(self):
+        if self.gerando:
+            self.parado = True
+            if not self.pronto.is_set():    # entre rondas (a correr ferramentas) o motor esta parado a espera
+                self._escreve(PARAR)
+
+    def acorda(self):
+        # enquanto se escreve: o byte 5 acorda a GPU do motor (parada, o 1.o envio custava ate 2,6 s) e nao conta para
+        # a mensagem
+        if self.vivo and not self.gerando and self.pronto.is_set():
+            self._escreve(b'\x05')
+
+
+# /imagem: o ia/imagem.py (o SDXL-Turbo na GPU pelo MLX) num processo a parte, com um python3 que tenha o mlx
+IMAGENS = os.environ.get('ONDA_IA_IMAGENS') or os.path.expanduser('~/Pictures/IA Livre')
+# o python das imagens: o do ambiente .ia-modelos/py (com o mflux, para o Z-Image), senao um que tenha o mlx
+PY_IMAGEM = os.environ.get('ONDA_IA_PYTHON') or next((p for p in (os.path.join(D, '..', '.ia-modelos', 'py', 'bin', 'python'),
+                                                                  '/opt/homebrew/bin/python3', '/usr/local/bin/python3')
+                                                      if os.path.exists(p)), 'python3')
+
+
+MODELOS_IMAGEM = {'realista': 'CyberRealistic Z-Image', 'quadros': 'ArtisanXL'}   # 2026-12-08: so estes dois
+# a ferramenta do Qwen: ele escreve a descricao em ingles (o CLIP dos modelos de imagem so percebe bem ingles)
+net.FERRAMENTAS.append({'type': 'function', 'function': {
+    'name': 'imagem', 'description': 'Faz uma imagem (desenho, fotografia, ilustracao, pintura) a partir de uma descricao '
+    'e mostra-a ao utilizador na conversa. Usa-a sempre que te pedirem uma imagem. O gerador so percebe ingles: escreve a '
+    'descricao em INGLES, concreta e visual (o motivo, o estilo, a luz), curta: ate 30 palavras, sem nomes que o '
+    'gerador nao conheca (descreve-os). Para editar uma imagem (ela ja vai junto, tu nao a vês), escreve a descricao '
+    'completa do resultado: o que a imagem mostra (se o souberes) com a mudanca pedida.',
+    'parameters': {'type': 'object', 'properties': {'descricao': {'type': 'string', 'description': 'image prompt in English'}},
+                   'required': ['descricao']}}})
+
+
+class Imagens:
+    """O gerador de imagens: arranca no 1.o pedido (~2 s a carregar, ~5 GB no pico, ~1,5 s por imagem no M1 Pro) e sai
+    sozinho ao fim de 5 min parado, devolvendo a memoria ao motor de texto. Os pedidos fazem-se um de cada vez; cada um
+    e um item ({'papel': 'imagem', 'id', 'texto', 'estado', 'url', 'legenda', 'erro'}): na conversa, com o /imagem
+    direto, ou na resposta do Qwen ('imagens'), quando e ele a chamar a ferramenta imagem. Com 'base' (o url da imagem
+    a editar) e 'forca', edita essa imagem. O gerador devolve o PNG pelo stdout e e aqui que se grava: no modo anonimo
+    (e as imagens carregadas, sempre) fica so na memoria, ate a conversa nova ou a janela fechar."""
+
+    def __init__(self, emite):
+        self.emite, self.p, self.trinco, self.itens, self.acabou = emite, None, threading.Lock(), {}, {}
+        self.anonimo, self.memoria, self.base = False, {}, None    # memoria: nome -> PNG; base: a editar pelo Qwen
+        self.originais = {}     # os ficheiros originais das imagens carregadas (para ler o texto)
+        self.textos = {}    # nome -> a descricao em ingles com que se fez: o Qwen precisa dela para a editar
+        self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realista',
+                        'bits': int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)}
+
+    def escolhe(self, e):
+        """O modelo e os bits escolhidos na pagina."""
+        if isinstance(e, dict) and e.get('modelo') in MODELOS_IMAGEM and e.get('bits') in (4, 8, 16):
+            self.escolha = {'modelo': e['modelo'], 'bits': e['bits']}
+            self.emite({'t': 'imagem_escolha', 'imagem': self.escolha})
+
+    def muda_anonimo(self, ligado):
+        self.anonimo = bool(ligado)
+        self.emite({'t': 'anonimo', 'ligado': self.anonimo})
+
+    def carrega(self, dados):
+        """Uma imagem carregada na pagina, ja em RGB e com os lados multiplos de 64: fica so na memoria, como PNG."""
+        try:
+            w, h, rgb = int(dados.get('w')), int(dados.get('h')), base64.b64decode(str(dados.get('rgb')))
+        except (TypeError, ValueError):
+            return None
+        if w % 64 or h % 64 or not 64 <= w <= 1024 or not 64 <= h <= 1024 or len(rgb) != w * h * 3:
+            return None
+        nome = time.strftime('%Y%m%d-%H%M%S-') + secrets.token_hex(2) + '-carregada.png'
+        self.memoria[nome] = gerador.png(rgb, w, h)
+        try:    # o ficheiro original, so para ler o texto (a 512 px nao se le uma captura de ecra)
+            original = base64.b64decode(str(dados.get('original') or ''))
+        except ValueError:
+            original = b''
+        if 0 < len(original) <= 30 << 20:
+            self.originais[nome] = original
+            for velho in list(self.originais)[:-5]:
+                del self.originais[velho]
+        return {'nome': nome, 'url': '/imagens/' + nome}
+
+    def le(self, nome):
+        """O PNG de uma imagem: da memoria ou da pasta das imagens."""
+        if not re.fullmatch(r'[\w-]+\.png', nome or ''):
+            return None
+        if nome in self.memoria:
+            return self.memoria[nome]
+        try:
+            with open(os.path.join(IMAGENS, nome), 'rb') as f:
+                return f.read()
+        except OSError:
+            return None
+
+    def limpa(self):
+        self.memoria.clear()
+        self.textos.clear()
+        self.base = None
+
+    def pede(self, conversa, texto, base=None):
+        """O /imagem sem o motor de texto: a descricao vai tal e qual."""
+        item = self._novo(texto, base)
+        conversa += [{'papel': 'eu', 'texto': '/imagem ' + texto}, item]
+        self.emite({'t': 'imagem_inicio', 'eu': '/imagem ' + texto, 'item': item})
+        self._envia(item)
+
+    def pela_ia(self, ia, descricao, espera=600):
+        """A ferramenta imagem: a descricao que o Qwen escreveu. Espera pela imagem para lhe dizer como correu (o motor
+        de texto fica parado entretanto: a GPU e toda da imagem, e o Qwen nao inventa uma resposta antes de tempo)."""
+        item, self.base = self._novo(descricao, self.base), None
+        ia.setdefault('imagens', []).append(item)
+        acabou = self.acabou[item['id']] = threading.Event()
+        self.emite({'t': 'imagem_inicio', 'item': item})
+        self._envia(item)
+        if not acabou.wait(espera):
+            return ('A imagem ainda está a ser feita (da primeira vez descarrega o modelo) e aparece sozinha na conversa '
+                    'quando acabar. Não escrevas HTML, código nem ligações: responde só com uma frase curta.')
+        if item['erro']:
+            return 'Não foi possível fazer a imagem: ' + item['erro']
+        return ('Feito: a imagem já está à vista do utilizador, por cima da tua resposta (tu não a vês). Não a repitas, '
+                'não ponhas ligações nem fontes: responde só com uma frase curta.')
+
+    def _novo(self, texto, base=None):
+        nome = time.strftime('%Y%m%d-%H%M%S-') + secrets.token_hex(2) + '.png'
+        return {'papel': 'imagem', 'id': nome, 'texto': texto, 'estado': 'a começar…', 'url': '', 'legenda': '', 'erro': '',
+                'base': '/imagens/' + base['nome'] if base else '', 'forca': base['forca'] if base else 0,
+                'anonimo': self.anonimo}
+
+    def _envia(self, item):
+        nome = item['id']
+        with self.trinco:
+            self.itens[nome] = item
+            try:
+                if self.p is None or self.p.poll() is not None:
+                    self.p = subprocess.Popen([PY_IMAGEM, os.path.join(D, 'imagem.py'), '--servidor'], cwd=O,
+                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    threading.Thread(target=self._le, args=(self.p,), daemon=True).start()
+                pedido = dict(self.escolha, id=nome, texto=item['texto'])
+                if item['base']:
+                    dados = self.le(item['base'][len('/imagens/'):])
+                    if dados is None:
+                        raise OSError('a imagem a editar já não existe')
+                    pedido.update(base=base64.b64encode(dados).decode(), forca=item['forca'])
+                self.p.stdin.write((json.dumps(pedido) + '\n').encode())
+                self.p.stdin.flush()
+            except OSError as e:
+                self._muda(self.itens.pop(nome), estado='', erro='o gerador de imagens não arrancou (%s)' % e)
+
+    def _muda(self, item, **campos):
+        item.update(campos)
+        self.emite({'t': 'imagem', 'item': item})
+        if item['url'] or item['erro']:
+            a = self.acabou.pop(item['id'], None)
+            if a:
+                a.set()
+
+    def _le(self, p):
+        erros = []
+
+        def le_erros():     # o stderr do gerador vai para o registo; as ultimas linhas explicam uma falha
+            for l in p.stderr:
+                sys.stderr.write(l.decode('utf-8', 'replace'))
+                erros[:] = (erros + [l.decode('utf-8', 'replace').strip()])[-3:]
+        threading.Thread(target=le_erros, daemon=True).start()
+        for linha in p.stdout:
+            try:
+                ev = json.loads(linha)
+            except ValueError:
+                continue
+            item, t = self.itens.get(ev.get('id')), ev.get('t')
+            if not item:
+                continue
+            if t == 'feita':
+                self.itens.pop(item['id'], None)
+                png = base64.b64decode(ev.get('png') or '')
+                self.textos[item['id']] = item['texto']
+                onde = 'não guardada (modo anónimo)'
+                if item['anonimo']:
+                    self.memoria[item['id']] = png
+                else:
+                    try:
+                        os.makedirs(IMAGENS, exist_ok=True)
+                        with open(os.path.join(IMAGENS, item['id']), 'wb') as f:
+                            f.write(png)
+                        onde = 'guardada em Imagens › IA Livre'
+                    except OSError as e:
+                        self.memoria[item['id']] = png
+                        onde = 'não guardada (%s)' % e.strerror
+                self._muda(item, estado='', url='/imagens/' + item['id'], legenda='%s%s a %d bits · %d passo%s · %s s · '
+                           'semente %d · %s' % (
+                               'editada · ' if ev.get('editada') else '',
+                               MODELOS_IMAGEM.get(ev.get('modelo'), ev.get('modelo')), ev.get('bits', 0), ev['passos'],
+                               's' if ev['passos'] != 1 else '', ('%.1f' % ev['total_s']).replace('.', ','), ev['semente'],
+                               onde))
+            elif t == 'erro':
+                self.itens.pop(item['id'], None)
+                self._muda(item, estado='', erro=ev.get('x', ''))
+            elif t == 'descarga':
+                self._muda(item, estado='a descarregar o modelo (só da 1.ª vez, 7 GB): %s %d%%' % (
+                    ev['ficheiro'].split('/')[0], 100 * ev['feito'] // max(1, ev['total'])))
+            elif t == 'estado':
+                self._muda(item, estado='a carregar o modelo…')
+            elif t == 'passo':
+                self._muda(item, estado='a desenhar: passo %d de %d' % (ev['i'], ev['n']) if ev['i'] < ev['n']
+                           else 'a revelar a imagem…')
+        p.wait()
+        with self.trinco:
+            for nome in (list(self.itens) if self.p is p else []):     # os pedidos que este processo levou consigo
+                self._muda(self.itens.pop(nome), estado='', erro='o gerador de imagens parou: %s (%s com o mlx: '
+                           'pip3 install mlx)' % (erros[-1] if erros else 'código %s' % p.returncode, PY_IMAGEM))
+
+    def fecha(self):
+        if self.p and self.p.poll() is None:
+            self.p.terminate()
+
+
+class Clientes:
+    def __init__(self):
+        self.filas = set()
+        self.trinco = threading.Lock()
+        self.ultimo = time.time()
+        self.ja_ligou = False
+
+    def emite(self, ev):
+        with self.trinco:
+            for f in self.filas:
+                f.put(ev)
+
+    def junta(self):
+        f = queue.Queue()
+        with self.trinco:
+            self.filas.add(f)
+            self.ja_ligou = True
+        return f
+
+    def sai(self, f):
+        with self.trinco:
+            self.filas.discard(f)
+            self.ultimo = time.time()
+
+
+class Rede:
+    """O iPhone (ou outro aparelho) na rede de casa. Desligada por omissao; ligada, um segundo servidor escuta em
+    0.0.0.0:PORTA_REDE e so responde a quem trouxer o codigo. O codigo e gerado aqui e fica no Mac (rede.json, so o
+    dono o le), para o link e o atalho no ecra principal do iPhone continuarem a valer depois de fechar e abrir a app.
+    Trocar o codigo (ou desligar) corta logo quem o tinha, ate as paginas abertas. Ligar e trocar so desta maquina."""
+
+    def __init__(self):
+        try:
+            with open(REDE) as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            d = {}
+        c = d.get('codigo')
+        self.codigo = c if isinstance(c, str) and re.fullmatch(r'[\w-]{24,}', c) else ''
+        self.ligada = bool(d.get('ligada')) and bool(self.codigo)
+        self.srv, self.erro = None, ''
+        self.ligacoes = set()       # as paginas abertas pela rede (os /eventos): fecham-se quando o codigo deixa de valer
+        self.trinco = threading.Lock()
+
+    def vale(self, k):
+        c = self.codigo
+        return self.ligada and bool(c) and secrets.compare_digest(k.encode(), c.encode())
+
+    def muda(self, ligada=None, troca=False):
+        with self.trinco:
+            if ligada is not None:
+                self.ligada = bool(ligada)
+            if troca or (self.ligada and not self.codigo):
+                self.codigo = secrets.token_urlsafe(24)
+            os.makedirs(PASTA, exist_ok=True)
+            with open(os.open(REDE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+                json.dump({'ligada': self.ligada, 'codigo': self.codigo}, f)
+            if troca or not self.ligada:
+                for c in list(self.ligacoes):
+                    try:
+                        c.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+            self.aplica()
+        if self.ligada:     # o qr.swift compila-se ja (da primeira vez sao uns segundos)
+            threading.Thread(target=lambda: _swift('qr'), daemon=True).start()
+        return self.estado()
+
+    def aplica(self):
+        """Abre ou fecha o servidor da rede conforme a escolha (tambem ao arrancar, com a escolha guardada)."""
+        if self.ligada and not self.srv:
+            try:
+                self.srv = Servidor(('0.0.0.0', PORTA_REDE), Pedido)
+            except OSError as e:
+                self.erro = 'A porta %d já está ocupada (%s).' % (PORTA_REDE, e.strerror or e)
+                return
+            self.srv.rede, self.erro = True, ''
+            threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        elif not self.ligada:
+            self.erro = ''
+            if self.srv:
+                self.srv.shutdown()
+                self.srv.server_close()
+                self.srv = None
+
+    def estado(self):
+        """Os enderecos para o iPhone: pelo nome do Mac na rede (Bonjour, nome.local: nao muda quando o router da
+        outro IP ao Mac) e pelo IP (se o nome nao abrir)."""
+        e = {'ligada': self.ligada, 'erro': self.erro, 'url': '', 'url_ip': ''}
+        if not (self.ligada and self.srv):
+            return e
+
+        def corre(*a):
+            try:
+                return subprocess.run(a, capture_output=True, text=True, timeout=3).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                return ''
+        nome = corre('scutil', '--get', 'LocalHostName')
+        ip = corre('ipconfig', 'getifaddr', 'en0') or corre('ipconfig', 'getifaddr', 'en1')
+        fim = ':%d/?k=%s' % (PORTA_REDE, self.codigo)
+        e['url_ip'] = 'http://' + ip + fim if ip else ''
+        e['url'] = 'http://%s.local%s' % (nome, fim) if nome else e['url_ip']
+        if not e['url']:
+            e['erro'] = 'O Mac não está ligado a nenhuma rede.'
+        return e
+
+    def qr(self, ip=False):
+        e = self.estado()
+        u = e['url_ip'] if ip else e['url']
+        return subprocess.run([_swift('qr'), u], capture_output=True, timeout=600, check=True).stdout if u else None
+
+
+def icone_png(n):
+    """O icone da app (o desenho do ia/icone.onda: o degrade e as tres ondas) para o ecra principal do iPhone, em PNG
+    n x n. Ocupa o quadrado todo e nao tem transparencia: o iOS arredonda os cantos e pinta de preto o transparente."""
+    s, k = 0.805, 2.6
+    px = n / 2 / s          # pixeis por unidade (u e v vao de -s a s)
+    us = [((i + 0.5) / n * 2 - 1) * s for i in range(n)]
+    ondas = []              # (forca, w, y(u), 1/sqrt(1 + inclinacao^2)) de cada onda, por coluna
+    for forca, c, a, f, w in ((0.35, -0.26, 0.09, 1.6, 0.018), (0.6, 0.36, 0.11, -0.4, 0.03), (1.0, 0.06, 0.16, 0.6, 0.055)):
+        ondas.append((forca, w, [c + a * math.sin(k * u + f) for u in us],
+                      [1 / math.sqrt(1 + (a * k * math.cos(k * u + f)) ** 2) for u in us]))
+    rgb = bytearray()
+    for j in range(n):
+        v = ((j + 0.5) / n * 2 - 1) * s
+        for i, u in enumerate(us):
+            t = min(1.0, max(0.0, 0.4 * (v + 1) + 0.1 * (u + 1)))
+            r, g, b = 0.04 + 0.03 * t, 0.12 + 0.38 * t, 0.25 + 0.19 * t
+            for forca, w, ys, inv in ondas:
+                o = forca * min(1.0, max(0.0, (w - abs(v - ys[i]) * inv[i]) * px + 0.5))
+                r, g, b = r + (1 - r) * o, g + (1 - g) * o, b + (1 - b) * o
+            rgb += bytes((int(r * 255 + 0.5), int(g * 255 + 0.5), int(b * 255 + 0.5)))
+    return gerador.png(bytes(rgb), n, n)
+
+
+ICONES = {}
+CHAVE = secrets.token_urlsafe(18)
+rede = Rede()
+clientes = Clientes()
+motor = Motor(clientes.emite)
+imagens = Imagens(clientes.emite)
+
+
+class Pedido(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def log_message(self, *a):
+        pass
+
+    def _rede(self):
+        return getattr(self.server, 'rede', False)
+
+    def _q(self, nome):
+        return urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get(nome, [''])[0]
+
+    def _chave(self):
+        return self._q('k') or self.headers.get('X-Chave', '')
+
+    def _ok(self):
+        if self._rede():    # outro aparelho da rede de casa: so com o codigo guardado (o Host e o nome ou o IP do Mac)
+            return rede.vale(self._chave())
+        # so desta maquina e com a chave (protege de paginas de outros sites a falar com o servidor)
+        host = self.headers.get('Host', '')
+        if host not in ('127.0.0.1:%d' % PORTA, 'localhost:%d' % PORTA):
+            return False
+        return secrets.compare_digest(self._chave().encode(), CHAVE.encode())
+
+    def _envia(self, codigo, corpo, tipo='application/json; charset=utf-8'):
+        if isinstance(corpo, str):
+            corpo = corpo.encode('utf-8')
+        self.send_response(codigo)
+        self.send_header('Content-Type', tipo)
+        self.send_header('Content-Length', str(len(corpo)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def do_GET(self):
+        caminho = urllib.parse.urlparse(self.path).path
+        if caminho == '/vivo':
+            return self._envia(200 if self._ok() else 403, '{}')
+        if not self._ok():
+            return self._envia(403, 'sem chave', 'text/plain; charset=utf-8')
+        k = urllib.parse.quote(self._chave())
+        if caminho == '/':      # a chave vai tambem nas ligacoes do manifest e do icone (o iPhone pede-os sem a pagina)
+            with open(os.path.join(D, 'janela.html'), 'rb') as f:
+                return self._envia(200, f.read().replace(b'__K__', k.encode()), 'text/html; charset=utf-8')
+        if caminho == '/manifest.webmanifest':      # "Adicionar ao ecra principal": abre sozinha, sem as barras do Safari
+            return self._envia(200, json.dumps({
+                'name': 'IA Livre', 'short_name': 'IA Livre', 'start_url': '/?k=' + k, 'scope': '/', 'display': 'standalone',
+                'background_color': '#f6f6f3', 'theme_color': '#f6f6f3',
+                'icons': [{'src': '/icone.png?n=%d&k=%s' % (n, k), 'sizes': '%dx%d' % (n, n), 'type': 'image/png'}
+                          for n in (180, 512)]}), 'application/manifest+json')
+        if caminho == '/icone.png':
+            n = 512 if self._q('n') == '512' else 180
+            if n not in ICONES:
+                ICONES[n] = icone_png(n)
+            return self._envia(200, ICONES[n], 'image/png')
+        if caminho == '/rede' and not self._rede():
+            return self._envia(200, json.dumps(rede.estado()))
+        if caminho == '/qr.png' and not self._rede():
+            try:
+                dados = rede.qr(self._q('ip') == '1')
+            except (OSError, subprocess.SubprocessError):
+                dados = None
+            return self._envia(200, dados, 'image/png') if dados else self._envia(404, '{}')
+        if caminho.startswith('/imagens/'):
+            dados = imagens.le(caminho[len('/imagens/'):])
+            return self._envia(200, dados, 'image/png') if dados is not None else self._envia(404, '{}')
+        if caminho == '/eventos':
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            f = clientes.junta()
+            if self._rede():
+                rede.ligacoes.add(self.connection)
+            try:
+                estado = {'t': 'estado', 'local': not self._rede(), 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa, 'pensa': motor.pensa,
+                          'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
+                          'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo}
+                self.wfile.write(('data: %s\n\n' % json.dumps(estado)).encode()); self.wfile.flush()
+                while True:
+                    try:
+                        ev = f.get(timeout=15)
+                        self.wfile.write(('data: %s\n\n' % json.dumps(ev)).encode())
+                    except queue.Empty:
+                        self.wfile.write(b': \n\n')
+                    self.wfile.flush()
+            except Exception:
+                pass
+            finally:
+                clientes.sai(f)
+                rede.ligacoes.discard(self.connection)
+            return
+        self._envia(404, '{}')
+
+    def do_POST(self):
+        if not self._ok():
+            return self._envia(403, '{}')
+        n = int(self.headers.get('Content-Length') or 0)
+        try:
+            dados = json.loads(self.rfile.read(n) or b'{}')
+        except ValueError:
+            dados = {}
+        caminho = urllib.parse.urlparse(self.path).path
+        if caminho == '/msg':
+            texto = str(dados.get('texto', ''))[:60000]
+            m = re.match(r'\s*/imagem\b(.*)', texto, re.S)
+            d = ' '.join(m.group(1).split())[:1000] if m else ''
+            base, forca = (str(dados.get('base') or '') if m else ''), dados.get('forca')
+            if base and imagens.le(base) is None:
+                clientes.emite({'t': 'aviso', 'x': 'A imagem a editar já não existe (era de uma conversa anterior?).'})
+                base = ''
+            base = {'nome': base, 'forca': min(0.95, max(0.1, float(forca) if isinstance(forca, (int, float)) else 0.55))
+                    } if base else None
+            if m and d and WEB and motor.vivo and motor.modo != 'arranque':
+                # o botao Imagem / o /imagem: o Qwen escreve a descricao em ingles e chama a ferramenta imagem
+                imagens.base = base
+                antes = imagens.textos.get(base['nome']) if base else None
+                if antes:      # uma imagem desta conversa: o Qwen fica a saber o que ela mostra
+                    pedido = 'Faz uma imagem a partir desta: "%s" (a ferramenta já a leva). A mudança: ' % antes
+                elif base:
+                    pedido = 'Faz uma imagem a partir da que carreguei (a ferramenta já a leva; descreve o resultado): '
+                else:
+                    pedido = 'Faz uma imagem: '
+                motor.pede('msg', pedido + d, bool(dados.get('pensa')))
+            elif m:     # sem o motor de texto (ou sem ferramentas): a descricao vai tal e qual para o gerador
+                if d:
+                    imagens.pede(motor.conversa, d, base)
+            else:
+                imagens.base = None
+                nome = str(dados.get('le') or '')
+                png = imagens.originais.get(nome) or imagens.le(nome) if nome else None
+                if png:
+                    motor.pede('msg', texto, bool(dados.get('pensa')), {'url': '/imagens/' + nome, 'lido': anexo_lido(png)})
+                else:
+                    motor.pede('msg', texto, bool(dados.get('pensa')))
+        elif caminho == '/carrega':
+            r = imagens.carrega(dados)
+            return self._envia(200 if r else 400, json.dumps(r or {'erro': 'imagem inválida'}))
+        elif caminho == '/anonimo':
+            imagens.muda_anonimo(dados.get('ligado'))
+        elif caminho == '/imagem':
+            imagens.escolhe(dados)
+        elif caminho == '/parar':
+            motor.para()
+        elif caminho == '/acorda':
+            motor.acorda()
+        elif caminho == '/rede' and not self._rede():
+            return self._envia(200, json.dumps(rede.muda(dados['ligada'] if 'ligada' in dados else None, bool(dados.get('troca')))))
+        elif caminho == '/nova':
+            imagens.limpa()
+            motor.pede('nova')
+        elif caminho == '/pensa':
+            motor.pede('pensa', bool(dados.get('ligado')))
+        elif caminho == '/modelo':
+            if dados.get('modelo') in MODELOS and dados.get('modelo') != motor.modelo:
+                imagens.limpa()
+                motor.pede('modelo', dados['modelo'])
+        elif caminho == '/desempenho':
+            if dados.get('desempenho') in DESEMPENHOS and dados.get('desempenho') != motor.desempenho:
+                imagens.limpa()
+                motor.pede('desempenho', dados['desempenho'])
+        else:
+            return self._envia(404, '{}')
+        self._envia(200, '{}')
+
+
+class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+PERFIL = os.path.join(PASTA, 'chrome')
+
+
+def abre_janela(url):
+    """Uma janela do Chrome sem barras, com um perfil so dela; sem Chrome, o navegador por omissao. O Chrome abre-se
+    pelo macOS (open -n), como se fosse aberto a mao: lancado diretamente por este processo (que a app deixa a correr
+    sozinho) ficava parado sem nunca mostrar a janela. Com --url (a janela nativa, ia/janela.swift) so escreve o
+    endereco no stdout: e ela que o mostra."""
+    if '--url' in sys.argv:
+        print(url, flush=True)
+    elif os.path.exists(CHROME):
+        os.makedirs(PERFIL, exist_ok=True)
+        subprocess.call(['open', '-n', '-a', os.path.dirname(os.path.dirname(os.path.dirname(CHROME))), '--args',
+                         '--app=' + url, '--user-data-dir=' + PERFIL, '--no-first-run', '--no-default-browser-check',
+                         '--disable-extensions', '--window-size=880,920'])
+    else:
+        subprocess.call(['open', url])
+
+
+def ja_aberta():
+    """Se ja ha uma janela a correr (a app aberta outra vez), abre so outra janela para o mesmo servidor."""
+    try:
+        with open(ESTADO) as f:
+            e = json.load(f)
+        url = 'http://127.0.0.1:%d/vivo?k=%s' % (e['porta'], e['chave'])
+        with urllib.request.urlopen(url, timeout=1) as r:
+            if r.status == 200:
+                abre_janela('http://127.0.0.1:%d/?k=%s' % (e['porta'], e['chave']))
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def main():
+    global PORTA
+    os.makedirs(PASTA, exist_ok=True)
+    if '--sem-janela' not in sys.argv and ja_aberta():
+        return
+    srv = None
+    for p in range(PORTA, PORTA + 20):
+        try:
+            srv = Servidor(('127.0.0.1', p), Pedido)
+            PORTA = p
+            break
+        except OSError:
+            continue
+    if srv is None:
+        sys.exit('janela: nenhuma porta livre')
+    with open(os.open(ESTADO, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+        json.dump({'porta': PORTA, 'chave': CHAVE}, f)
+    url = 'http://127.0.0.1:%d/?k=%s' % (PORTA, CHAVE)
+    motor.pede('pensa', os.environ.get('ONDA_IA_PENSA', '0') not in ('', '0'))   # arranca ja o motor
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    rede.aplica()       # a rede de casa, se ficou ligada da ultima vez
+    threading.Thread(target=aquece_ler, daemon=True).start()     # o leitor das imagens anexadas, pronto
+    if '--sem-janela' in sys.argv:
+        print(url, flush=True)
+    else:
+        abre_janela(url)
+
+    def acaba(*_):
+        motor.fecha()
+        imagens.fecha()
+        try: os.remove(ESTADO)
+        except OSError: pass
+        # o Chrome do Mac fica a correr sem janelas: fecha-se o desta app (so o do perfil dela)
+        subprocess.call(['pkill', '-f', 'user-data-dir=' + PERFIL])
+        os._exit(0)
+
+    signal.signal(signal.SIGTERM, acaba)
+    signal.signal(signal.SIGINT, acaba)
+    # fechou-se a janela (nenhuma pagina ligada ha 15 s; 90 s para a 1.a abrir): fecha o motor
+    while True:
+        time.sleep(3)
+        espera = 15 if clientes.ja_ligou else 90
+        if '--sem-janela' not in sys.argv and not clientes.filas and time.time() - clientes.ultimo > espera:
+            acaba()
+
+
+if __name__ == '__main__':
+    main()

@@ -24,7 +24,7 @@
   = j 0
   W < j np { ? > j 0 "," 0 ? isjs "v_" { ety fpt k j " v_" } etx + @ fe k 4 j = j + j 1 }
   ")" }
-: cfun i>i k ? == @ fe k 12 -2 arsn k ? == @ fe k 12 -3 arbn k ? == @ fe k 12 -4 arpn k ? == @ fe k 12 -5 apbn k ? == @ fe k 12 -6 afmn k ? == @ fe k 12 -7 agdn k ? == @ fe k 12 -8 agva k ? == @ fe k 12 1 aprn k ? > @ fe k 12 1 cdrv k cfun0 k
+: cfun i>i k ? == @ fe k 12 -2 arsn k ? == @ fe k 12 -3 arbn k ? == @ fe k 12 -4 arpn k ? == @ fe k 12 -5 apbn k ? == @ fe k 12 -6 afmn k ? == @ fe k 12 -7 agdn k ? == @ fe k 12 -8 agva k ? == @ fe k 12 -9 agmv k ? == @ fe k 12 -10 agq k ? == @ fe k 12 -11 ahdn k ? == @ fe k 12 -12 ahsn k ? == @ fe k 12 -13 ahcn k ? == @ fe k 12 -14 ahvn k ? == @ fe k 12 1 aprn k ? > @ fe k 12 1 cdrv k cfun0 k
 : cfun0 i>i k {
   ! 13 k
   ! 9 0
@@ -202,6 +202,7 @@
   ? || == o 'D == o 'V = b 1 0
   ? || == o 'J == o 'Y = b 1 0
   ? || == o 'K == o k2 'K 'c = b 1 0
+  ? || || == o k2 'H 'd == o k2 'H 's || || == o k2 'H 'c == o k2 'H 'v == o k2 'H 'p = b 1 0
   ? == o 'B = b 1 0
   b }
 # pura: nao escreve na memoria, nao aloca, nao imprime nem le (tambem nas funcoes que chama); 13 = memo

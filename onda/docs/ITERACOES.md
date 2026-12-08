@@ -3950,3 +3950,48 @@ em Onda (cr_cmp); a app dá as compras (comprasDe).
 como ficou, a compra de hoje primeiro e a posição da TR no fim, cada uma com o ganho (as unidades ao preço de agora menos
 o que custou) e a cor certa.
 
+## Iteração 158 (137 no ramo claude/onda): GPU: produto matriz-vetor a partir da Onda (base do LLM na GPU)
+
+Op novo `Gm gs p`: o produto matriz x vetor na GPU (Metal), a partir da Onda. ABI (como o `Gv`): M[p]=matriz W (int32, r*c), M[p+1]=vetor x (int32, c), M[p+2]=saida y (int32, r), M[p+3]=r, M[p+4]=c. A rotina `agmv` (campo 12 = -9, em src/9arm64.onda, espelhada do `agva`) compila o kernel MSL, cria 4 buffers (W, x, y e a dimensao c como `constant uint&`), despacha uma grelha de r fios (um por linha) e copia y de volta.
+
+**Testado:** matvec 4x4 e 512x256 na GPU, bit a bit igual ao CPU, zero erros. Compilador em ponto-fixo nos tres backends (WASM, arm64, C).
+
+**Correcoes pelo caminho:** um op novo que e uma chamada precisa de entrar em TRES sitios alem do despacho: a cadeia `||` do `acall` (src/9arm64.onda), a tabela de registos `xreg` (src/8xreg.onda, t[70]=27 como o `Gv`) e o `cfun` (src/2expr.onda, campo -9 -> agmv). Sem qualquer um deles o `agmv` nem chega a ser emitido (a GPU devolve zeros). O quadro cresceu para 320 bytes (mais um buffer e a dimensao).
+
+**A seguir:** a versao de 4 bits (pesos Q4_0 + entrada de 8 bits, como o `Qe`/`Qd` do CPU) e usar a memoria unificada (bytesNoCopy sobre o mmap) para nao copiar GB; integrar em `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU.
+
+## Iteração 159 (138 no ramo claude/onda): GPU: produto matriz-vetor de 4 bits (Q4_0) a partir da Onda
+
+Op novo `Gq gs p`: o produto matriz x vetor de 4 bits na GPU (Metal), o mesmo esquema que o `Qe`/`Qd` do CPU. ABI: M[p]=pesos quantizados (por linha: nibbles Q4_0 + escalas bf16), M[p+1]=entrada quantizada 8 bits (int8 por blocos de 32 + escalas float), M[p+2]=saida y (float32, r), M[p+3]=r, M[p+4]=c. A rotina `agq` (campo 12 = -10) compila um kernel MSL que, por linha, soma por blocos de 32 `escala_w * escala_x * produto(nibble-8, int8)`, igual ao CPU.
+
+**Testado:** 4-bit com padrao conhecido (y=576) e com dados variados contra uma referencia independente em Onda, zero erros; matvec int32 (`Gm`) pequeno e grande na GPU; soma de vetores (`Gv`). Compilador em ponto-fixo nos tres backends.
+
+**Correcao importante:** o prologo das rotinas da GPU (`agva`/`agmv`/`agq`) guardava o x30 em [sp+64], por cima do `stp x23,x24` — no epilogo o x23 do chamador saia corrompido (o valor do x30), partindo o codigo logo a seguir a chamada (so acontecia quando o chamador tinha uma variavel viva em x23, dai so se ver agora). Passou para [sp+112], livre.
+
+**A seguir:** usar a memoria unificada (newBufferWithBytesNoCopy sobre o mmap dos pesos) para nao copiar GB a cada token, e ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU — a IA a correr na GPU.
+
+## Iteração 160 (139 no ramo claude/onda): GPU: o matvec de 4 bits bate o Qe do CPU ao bit (escalas float64)
+
+O `Gq` (it.159) so batia o CPU em dados uniformes. Dois erros corrigidos no kernel/rotina `agq`: (1) as escalas da entrada sao float64 (um `!f` por palavra, 8 bytes), nao float32 — o kernel passou a le-las como 2 uint32 e a converter para float (a GPU nao tem double); (2) o buffer da entrada tinha `c + c/8` bytes (assumindo escalas float32) quando sao `c + c/4` (float64), por isso os blocos da segunda metade liam escalas fora do buffer. Agora o `Gq` bate o `Qe` do CPU em dados variados (verificado linha a linha com `Qe` e com uma referencia independente em Onda).
+
+**Como se depurou:** sonda de um peso nao-nulo mostrou o emparelhamento nibble->x correto; um bloco isolado deu `Qe==ref==Gq`; o diagnostico por bloco mostrou que o `acc` estava certo em todos mas a *contribuicao* (com escala) duplicava na segunda metade dos blocos -> tamanho do buffer da entrada errado.
+
+**Tambem medido (benchmark 4096x4096):** o `Gq` que COPIA a matriz a cada chamada e ~17x mais lento que o CPU (dominado pela copia de ~9 MB). Conclusao para a integracao: criar o buffer dos pesos UMA vez sobre o mmap (memoria unificada, bytesNoCopy) e reutiliza-lo; so a entrada (pequena) se copia por token.
+
+**A seguir:** bytesNoCopy sobre o mmap + ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda, com recurso ao CPU; medir tok/s.
+
+## Iteração 161 (140 no ramo claude/onda): ponte para o C do sistema (H): a Onda chama qualquer biblioteca do macOS
+
+Oito operações novas, so no `-mx/-mfx` (o executavel do Mac ja importa `dlopen`/`dlsym`; a importacao passa a ligar-se tambem com qualquer op `H`): `Hd p` (dlopen), `Hs h p` (dlsym; `h = -2` procura em tudo), `Hc f p n` (chama f com M[p..p+n-1] em x0..x7), `Hv f p n` (variadica com 2 fixos: os outros vao na pilha, como manda o ABI arm64 da Apple), `Ha p` (endereco real de M[p]), `Hb`/`Hw` (le byte/palavra num endereco real) e `Hp x v` (escreve um byte). Os textos sao os da Onda (um byte por palavra, ate ao 0). Rotinas `_hd _hs _hc _hv` (campo 12 = -11..-14); Ha/Hb/Hw/Hp em linha (x9/x10). As rotinas so guardam fp/lr: a Onda so guarda o que atravessa chamadas em x19..x27 e d10..d15, que o C preserva. Tabela de chamadas externas de 64 para 256 entradas.
+
+**Testado:** `ex/ponte.onda` chama `strlen`, `asprintf` (variadica: "2+3=5", com o ponteiro devolvido lido por Hb) e carrega a `libcurl` do macOS (`curl_version`). Pontos fixos WASM e arm64; o motor `ia/qwen.onda` sai igual ao byte; nenhuma regressao nos testes (as 36 falhas ja existiam: precisam de x86/cc).
+
+**A seguir:** rede em Onda por cima da ponte (libcurl: HTTPS, redirecoes), pesquisa e leitura de paginas, ferramentas dentro do motor e a app local.
+
+## Iteração 162 (141 no ramo claude/onda): conversa melhor, atualização do estado sem divisões (+10%) e a app IA Livre no Mac
+
+**Conversa (ia/qwen.onda):** comandos `/nova` (esquece a conversa: o historico volta as instrucoes de sistema e os estados das camadas lineares do Qwen3.5 voltam a zero), `/pensa` (liga/desliga o pensamento sem reiniciar), `/sair`, `/ajuda`; `"""` numa linha sozinha abre e fecha uma mensagem de varias linhas (colar texto); o byte 31 vale uma mudanca de linha (para programas). O 3.o argumento aceita um limite para o pensamento (`ONDA_IA_PENSA=600`). **Memoria:** antes de cada mensagem confirma que a mensagem e a resposta cabem nas 8192 posicoes; se nao, recomeca a conversa (antes passava do fim das caches). A linha final mostra a memoria ocupada, a cinzento.
+
+**Mais rapido:** medido por partes, a atualizacao do estado das camadas lineares (`fsup`, 524 mil elementos por camada e token) gastava 15% do tempo em 5 divisoes inteiras por elemento. Com dk, dv e nv/nk potencias de 2 (128, 128, 2) passa a deslocamentos (`fsupb`; a versao com divisoes fica para outros tamanhos). Logits iguais ao bit (`--ids`); a pergunta 4981 -> 4330 ms (120 tokens) e a resposta 14,5 -> 15,9 tokens/s. O que sobra e sobretudo o MLP: no lote, os pesos de 4 bits desempacotam-se outra vez para cada token (o lote so ajuda 1,75x) -- precisa de um nucleo de varios tokens ou da GPU.
+
+**A app:** `ia/app [pasta]` instala `IA Livre.app` (por omissao em ~/Applications): abre uma janela do Terminal com `ia/ia livre`, o pensamento desligado (respostas em segundos) e o titulo "IA Livre". O icone e desenhado pela Onda (`ia/icone.onda`: superelipse com degrade e tres ondas, TGA de 32 bits com transparencia -> sips -> iconutil).
