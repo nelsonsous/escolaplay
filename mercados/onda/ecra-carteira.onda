@@ -1,0 +1,622 @@
+# ecra-carteira.onda — o separador Carteira (Mercados 4.12): o simulador do plano e do objetivo.
+# Instantâneo: budget (€ por mês), cp (% em cripto; 0 sem cripto), core (o nome do fundo núcleo), start (€ que já tem
+# investidos), years (anos a simular, 1..60), goal (€ a atingir; 0 = sem objetivo).
+#
+# Como se faz a conta: mês a mês, o que já está investido rende e entra o valor do plano, dividido entre o fundo
+# núcleo e a cripto. Três cenários por ano: ações 3 / 6 / 9 %, cripto 0 / 10 / 25 %. Em euros de hoje: inflação de 2 %.
+# O imposto, se vender tudo no fim: cada compra paga pela idade (ações e ETF: 28 % até 2 anos, 25,2 % de 2 a 5, 22,4 % de
+# 5 a 8, 19,6 % com 8 ou mais; a cripto com 1 ano ou mais está isenta, antes paga 28 %).
+
+# a taxa por ano da classe q (0 ações, 1 cripto) no cenário s (0 pessimista, 1 base, 2 otimista), e por mês; 4.52: com
+# es.tx (o PPR, o Fundo Viva: [pessimista A, B, base A, B, otimista A, B]), as dele
+: cs_tx ii>f s q { = t es.tx ? ha t _ar_num idx t + * 2 s q ? == q 0 ? == s 0 0.03 ? == s 1 0.06 0.09 ? == s 0 0.0 ? == s 1 0.10 0.25 }
+: cs_mes f>f r - Pw + 1.0 r / 1.0 12.0 1.0
+# a parte em cripto do que já se tem (c0: a da carteira real); sem ela, a do plano (c)
+: cs_c0 f>f c { = v num es.c0 ? && fin v && >= v 0.0 <= v 1.0 v c }
+# o valor ao fim de n meses no cenário s: m € por mês, a fração c em cripto, st € no início
+: cs_val iifff>f s n m c st {
+  = ra cs_mes cs_tx s 0 = rb cs_mes cs_tx s 1
+  = a * st - 1.0 cs_c0 c = b * st cs_c0 c L i n { = a + * a + 1.0 ra * m - 1.0 c = b + * b + 1.0 rb * m c }
+  + a b }
+# os meses até chegar ao objetivo g no cenário s (até 100 anos; -1 se não chega)
+: cs_meta iiffff>i s h m c st g {
+  = ra cs_mes cs_tx s 0 = rb cs_mes cs_tx s 1
+  = a * st - 1.0 cs_c0 c = b * st cs_c0 c = i 0
+  W && < i 1200 < / + a b cs_df h i g { = a + * a + 1.0 ra * m - 1.0 c = b + * b + 1.0 rb * m c = i + i 1 }
+  ? >= / + a b cs_df h i g i -1 }
+# o imposto se vender tudo ao fim de n meses, no cenário base: compra a compra (a de hoje e uma por mês)
+: cs_imp ifff>f n m c st {
+  = ra cs_mes cs_tx 1 0 = rb cs_mes cs_tx 1 1 = t 0.0 = j 0
+  W <= j n {
+    = v ? == j 0 st m
+    = cc ? == j 0 cs_c0 c c
+    = id - n j
+    = ga * * v - 1.0 cc - Pw + 1.0 ra F id 1.0
+    = gb * * v cc - Pw + 1.0 rb F id 1.0
+    = tx ? < id 24 0.28 ? < id 60 0.252 ? < id 96 0.224 0.196
+    = t + t * Mx 0.0 ga tx
+    = t + t ? < id 12 * Mx 0.0 gb 0.28 0.0
+    = j + j 1 }
+  t }
+
+# ---- escrever ----
+: cs_eur f>i x _nu_moeda x 0 $"EUR"
+: cs_mil f>i x `{ _nu_compacto x }{ P 194 }{ P 160 }€`
+# "12 anos e 4 meses"
+: cs_tempo i>i n {
+  = a / n 12 = m % n 12
+  Se > a 0 { N a ? == a 1 " ano" " anos" }
+  Se && > a 0 > m 0 " e "
+  Se > m 0 { N m ? == m 1 " mês" " meses" }
+  Se == n 0 "já" }
+# um número do instantâneo (0 se não é um número finito e positivo)
+: cs_num i>f k { = v num sg k ? && fin v > v 0.0 v 0.0 }
+: cs_x ii>f t y + 34.0 / * 296.0 F t F y
+: cs_y ff>f v vm - 186.0 / * 172.0 v vm
+# euros de hoje (h = 1): o que vale daqui a n meses dividido pela inflação de 2 % ao ano; h = 0, o valor do futuro
+: cs_df ii>f h n ? h Pw 1.02 / F n 12.0 1.0
+# o que foi investido ao fim de n meses (em euros de hoje: cada entrega pela inflação até ao seu mês)
+: cs_inv iiff>f h n m st { ? h { = e st = j 1 W <= j n { = e + e / m cs_df h j = j + j 1 } e } + st * m F n }
+# o valor no cenário s ao fim de n meses, como se mostra (h)
+: cs_vh iiifff>f s h n m c st / cs_val s n m c st cs_df h n
+# os pontos "x y L x y …" de um cenário (s = 3: o investido), ano a ano; r = 1 do fim para o início
+: cs_pts iiiiffff>i s h y r m c st vm {
+  = k 0
+  W <= k y {
+    = t ? r - y k k = n * t 12
+    = v ? == s 3 cs_inv h n m st cs_vh s h n m c st
+    Se k " L" _nu_fixo cs_x t y 1 P 32 _nu_fixo cs_y v vm 1
+    = k + k 1 } }
+# o gráfico: a faixa entre o pessimista e o otimista (com as duas linhas), o base, o que se investe e o objetivo
+: cs_graf iiiffff>i h y n m c st g {
+  = vm * 1.06 Mx Mx cs_vh 2 h n m c st g cs_inv h n m st
+  `<svg class="sim-g" viewBox="0 0 340 208" role="img" aria-label="Evolução do valor nos três cenários: arrasta para ver cada ano">`
+  `<path class="sim-band" d="M{ cs_pts 2 h y 0 m c st vm } L{ cs_pts 0 h y 1 m c st vm } Z"/>`
+  `<path class="sim-otim" d="M{ cs_pts 2 h y 0 m c st vm }"/>`
+  `<path class="sim-pess" d="M{ cs_pts 0 h y 0 m c st vm }"/>`
+  `<path class="sim-inv" d="M{ cs_pts 3 h y 0 m c st vm }"/>`
+  `<path class="sim-base" d="M{ cs_pts 1 h y 0 m c st vm }"/>`
+  Se > g 0.0 {
+    = gy cs_y g vm
+    `<line class="sim-goal" x1="34" x2="330" y1="{ _nu_fixo gy 1 }" y2="{ _nu_fixo gy 1 }"/>`
+    `<text class="sim-t" x="36" y="{ _nu_fixo - gy 4.0 1 }">objetivo</text>` }
+  `<text class="sim-t" x="30" y="18" text-anchor="end">{ _nu_compacto vm }</text>`
+  `<text class="sim-t" x="30" y="189" text-anchor="end">0</text>`
+  `<text class="sim-t" x="34" y="203">hoje</text>`
+  Se > y 3 `<text class="sim-t" x="{ _nu_fixo cs_x / y 2 y 1 }" y="203" text-anchor="middle">{ N / y 2 } anos</text>`
+  `<text class="sim-t" x="330" y="203" text-anchor="end">{ N y }{ ? == y 1 " ano" " anos" }</text>`
+  # o dedo: uma faixa invisível por ano, com o texto desse ano (a casca mostra-o e põe a linha lá)
+  `<line class="sim-cur" x1="-9" x2="-9" y1="10" y2="186"/>`
+  = w / 296.0 F y = t 0
+  W <= t y {
+    = x cs_x t y = n * t 12
+    `<rect class="sim-hit" x="{ _nu_fixo - x / w 2.0 1 }" y="0" width="{ _nu_fixo w 1 }" height="208" data-x="{ _nu_fixo x 1 }" data-tx="`
+    ? t `Em { N t }{ ? == t 1 " ano" " anos" }` "Hoje"
+    `: { cs_eur cs_vh 1 h n m c st } · entre { cs_mil cs_vh 0 h n m c st } e { cs_mil cs_vh 2 h n m c st } · investido { cs_eur cs_inv h n m st }"/>`
+    = t + t 1 }
+  "</svg>" }
+
+# uma linha da tabela: ao fim de t anos
+: cs_linha iiffff>i t h m c st s0 {
+  = n * t 12
+  `<tr><td>{ N t }{ ? == t 1 " ano" " anos" }</td><td class="num">{ cs_eur cs_inv h n m st }</td><td class="num"><b>`
+  `{ cs_eur cs_vh 1 h n m c st }</b></td><td class="num sim-r">{ cs_mil cs_vh 0 h n m c st } – { cs_mil cs_vh 2 h n m c st }</td></tr>` }
+
+# um controlo: o nome e o valor por cima; a barra com − e + (passo d) por baixo. k = a chave nos Ajustes (data-cfg);
+# f = 0 euros, 1 anos, 2 euros ou "sem objetivo" (o JS escreve o mesmo enquanto se arrasta: data-fmt)
+: cs_ctl iiffffi>i k nome v mn mx d f {
+  `<div class="sim-c"><div class="sim-ch"><span>{ crut nome }</span><b class="num" data-out="{ crut k }">`
+  ? == f 1 { N I v ? == I v 1 " ano" " anos" } ? && == f 2 <= v 0.0 "sem objetivo" cs_eur v
+  `</b></div><div class="sim-cr"><button type="button" class="sim-pm" data-act="sim-step" data-k="{ crut k }" data-d="-{ _nu_ps d }" aria-label="Menos">−</button>`
+  `<input type="range" class="sim-rg" min="{ _nu_ps mn }" max="{ _nu_ps mx }" step="{ _nu_ps d }" value="{ _nu_ps v }" data-cfg="{ crut k }" data-fmt="{ N f }" aria-label="{ crut nome }">`
+  `<button type="button" class="sim-pm" data-act="sim-step" data-k="{ crut k }" data-d="{ _nu_ps d }" aria-label="Mais">+</button></div></div>` }
+
+# ===== o rendimento real (4.13): o que já investiu, pelo plano e pelas compras avulsas =====
+# Instantâneo real: now (s), desde (texto), loading, bench {name, px, h}, ativos [{k, name, px, h, b, plan, pm, pmDef}]:
+# h = [[t, preço em €]] (semanal até há 5 anos, diário no último), b = [[t, €]] as compras (as do plano já expandidas).
+# Cada compra compra e / preço(t) unidades; o preço num dia é o último fecho até esse dia.
+: cr_vec i>i h {
+  = n quantos h = v A + 1 * 2 n ! v n = c pri h = i 0
+  W c { !f + + v 1 i _ar_num idx c 0 !f + + + v 1 n i _ar_num idx c 1 = c seg c = i + i 1 }
+  v }
+# as compras b = [[t, €, unidades (0 = pelo preço do dia)]] em [n, t…, €…, unidades…]
+: cr_vec3 i>i b {
+  = n quantos b = v A + 1 * 3 n ! v n = c pri b = i 0
+  W c { !f + + v 1 i _ar_num idx c 0 !f + + + v 1 n i _ar_num idx c 1 !f + + + v 1 * 2 n i _ar_num idx c 2 = c seg c = i + i 1 }
+  v }
+: cr_px if>f v t {
+  = n @ v = lo 0 = hi - n 1
+  ? < t @f + v 1 @f + + + v 1 n 0 {
+    W < lo hi { = md / + + lo hi 1 2 ? <= @f + + v 1 md t { = lo md 0 } { = hi - md 1 0 } }
+    @f + + + v 1 n lo } }
+# a tabela dos ativos com compras e preços: [na, e por ativo 7 palavras: nó, preços, compras, preço agora, unidades,
+# investido, agora (s)]
+# a tabela dos ativos: [na, e por ativo 8 palavras: nó, preços, compras, preço agora, unidades, investido, agora (s),
+# datado (1 se as compras têm datas e preços: entra no gráfico, no por ano e na referência)]. Um ativo entra com compras
+# datadas (o plano, as avulsas) ou com o que tem hoje (q unidades e cost € investidos, como na TR): aí q e cost mandam
+: cr_prep if>i l tf {
+  = n quantos l = tb A + 1 * 8 n ! tb 0 = c pri l
+  W c {
+    = b c.b = h c.h = pa num c.px
+    = q num c.q = co num c.cost
+    = tem && && fin q > q 0.0 && fin co > co 0.0
+    = dat && > quantos b 0 > quantos h 0
+    Se && || dat tem && fin pa > pa 0.0 {
+      = p + + tb 1 * 8 @ tb
+      ! p c !f + p 3 pa !f + p 6 tf ! + p 7 dat
+      ? dat { ! + p 1 cr_vec h ! + p 2 cr_vec3 b 0 } { = z A 1 ! z 0 ! + p 1 z ! + p 2 z 0 }
+      = u 0.0 = e 0.0 = i 0 = nb @ @ + p 2
+      W < i nb { = u + u cr_ub p i = e + e @f + + + @ + p 2 1 nb i = i + i 1 }
+      Se tem { = u q = e co }
+      !f + p 4 u !f + p 5 e
+      ! tb + @ tb 1 }
+    = c seg c }
+  tb }
+: cr_p ii>i tb j + + tb 1 * 8 j
+# as unidades da compra i: as que vieram, ou o valor pelo preço desse dia
+: cr_ub ii>f p i { = bv @ + p 2 = nb @ bv = u @f + + + bv 1 * 2 nb i ? != u 0.0 u / @f + + + bv 1 nb i cr_px @ + p 1 @f + + bv 1 i }
+# o valor do ativo (a linha p da tabela) no instante t (agora: com o preço de agora), e o que tinha investido até lá
+: cr_vt if>f p t ? >= t @f + p 6 * @f + p 3 @f + p 4 {
+  = bv @ + p 2 = nb @ bv = u 0.0 L i nb Se <= @f + + bv 1 i t = u + u cr_ub p i
+  * u cr_px @ + p 1 t }
+: cr_it if>f p t ? >= t @f + p 6 @f + p 5 {
+  = bv @ + p 2 = nb @ bv = e 0.0 L i nb Se <= @f + + bv 1 i t = e + e @f + + + bv 1 nb i
+  e }
+# quantos dos ativos j0..j1-1 não têm datas (com algum, não há gráfico, por ano nem referência do conjunto)
+: cr_semdata iii>i tb j0 j1 { = k 0 = j j0 W < j j1 { ? @ + cr_p tb j 7 0 = k + k 1 = j + j 1 } k }
+# o primeiro dia de compra dos ativos j0..j1-1
+: cr_t0 iii>f tb j0 j1 {
+  = m 99999999999.0 = j j0
+  W < j j1 { = bv @ + cr_p tb j 2 = nb @ bv L i nb = m Mn m @f + + bv 1 i = j + j 1 }
+  m }
+# o que as compras dos ativos j0..j1-1 valeriam em T a render r por ano (dinheiro ponderado: a TIR)
+: cr_fv iiiff>f tb j0 j1 r tf {
+  = s 0.0 = j j0
+  W < j j1 {
+    = bv @ + cr_p tb j 2 = nb @ bv L i nb = s + s * @f + + + bv 1 nb i Pw + 1.0 r / - tf @f + + bv 1 i 31557600.0
+    = j + j 1 }
+  s }
+: cr_tir iiiff>f tb j0 j1 vv tf {
+  = lo -0.95 = hi 5.0 L k 90 { = md * 0.5 + lo hi ? > cr_fv tb j0 j1 md tf vv { = hi md 0 } { = lo md 0 } }
+  * 0.5 + lo hi }
+# o que as mesmas compras valeriam no fundo de referência (vb: os preços, pb: o preço agora)
+: cr_bench iif>f tb vb pb {
+  = s 0.0 = j 0
+  W < j @ tb { = bv @ + cr_p tb j 2 = nb @ bv L i nb = s + s / @f + + + bv 1 nb i cr_px vb @f + + bv 1 i = j + j 1 }
+  * s pb }
+# "03/2024"
+: cr_mes f>i t { _dt_civil _dt_dia I * t 1000.0 = c _dt_cv _nu_pzk @ + c 1 2 P '/ N @ c 0 }
+: cr_pc f>i x `{ ? >= x 0.0 P '+ { P 226 P 136 P 146 0 } }{ _nu_intl * Ab x 100.0 1 } %`
+: cr_eursg f>i x { ? >= x 0.0 P '+ { P 226 P 136 P 146 0 } cs_eur Ab x 0 }
+
+# o gráfico da evolução: o valor (com a área) e o que foi investido, com o dedo (data-tx) como no simulador
+: cr_graf iiff>i tb na t0 tf {
+  = kk 60 = vm 1.0 L k kk { = t + t0 * - tf t0 / F k F - kk 1 = v 0.0 = e 0.0 L j na { = v + v cr_vt cr_p tb j t = e + e cr_it cr_p tb j t }
+    = vm Mx vm Mx v e }
+  = vm * vm 1.06
+  `<svg class="sim-g real-g" viewBox="0 0 340 208" role="img" aria-label="Evolução da carteira: arrasta para ver cada mês">`
+  `<path class="real-a" d="M34 186` L k kk { = t + t0 * - tf t0 / F k F - kk 1 = v 0.0 L j na = v + v cr_vt cr_p tb j t
+    ` L{ _nu_fixo + 34.0 / * 296.0 F k F - kk 1 1 }{ P 32 }{ _nu_fixo cs_y v vm 1 }` }
+  ` L330 186 Z"/><path class="sim-inv" d="M` L k kk { = t + t0 * - tf t0 / F k F - kk 1 = e 0.0 L j na = e + e cr_it cr_p tb j t
+    Se k " L" _nu_fixo + 34.0 / * 296.0 F k F - kk 1 1 P 32 _nu_fixo cs_y e vm 1 }
+  `"/><path class="real-v" d="M` L k kk { = t + t0 * - tf t0 / F k F - kk 1 = v 0.0 L j na = v + v cr_vt cr_p tb j t
+    Se k " L" _nu_fixo + 34.0 / * 296.0 F k F - kk 1 1 P 32 _nu_fixo cs_y v vm 1 }
+  `"/>`
+  `<text class="sim-t" x="30" y="18" text-anchor="end">{ _nu_compacto vm }</text>`
+  `<text class="sim-t" x="30" y="189" text-anchor="end">0</text>`
+  `<text class="sim-t" x="34" y="203">{ cr_mes t0 }</text>`
+  `<text class="sim-t" x="330" y="203" text-anchor="end">hoje</text>`
+  `<line class="sim-cur" x1="-9" x2="-9" y1="10" y2="186"/>`
+  = w / 296.0 F - kk 1 L k kk { = t + t0 * - tf t0 / F k F - kk 1 = v 0.0 = e 0.0 L j na { = v + v cr_vt cr_p tb j t = e + e cr_it cr_p tb j t }
+    = x + 34.0 * w F k
+    `<rect class="sim-hit" x="{ _nu_fixo - x / w 2.0 1 }" y="0" width="{ _nu_fixo w 1 }" height="208" data-x="{ _nu_fixo x 1 }" data-tx="`
+    `{ ? == k - kk 1 "Hoje" cr_mes t }: { cs_eur v } · investido { cs_eur e }{ Se > e 0.0 ` · { cr_pc - / v e 1.0 }` }"/>` }
+  "</svg>" }
+
+# o editor: desde quando compra pelo plano e quanto por mês, ativo a ativo
+: cr_campo iii>i k nome t {
+  = v num _ar_get k nome Se && fin v > v 0.0 _nu_ps v }
+# um campo de data do editor (f: "qd" ou "plan"), com um ✕ para a apagar quando tem data (no iPhone não há outra maneira)
+: cr_data iii>i c k f {
+  = v _ar_get c f
+  `<span class="dt"><input class="inp" type="date" data-lot="{ crut f }" data-k="{ esc k }" value="{ esc v }">`
+  Se ha v `<button type="button" class="dt-x" data-act="lot-clear" data-k="{ esc k }" data-f="{ crut f }" aria-label="Apagar a data">✕</button>`
+  "</span>" }
+: cr_editor ii>i l aberto {
+  `<details class="how real-ed" data-fold="real-ed"{ Se aberto " open" }><summary>O que tens e as tuas compras</summary>`
+  `<div class="real-imp"><small class="real-gt">Colar de uma vez</small><textarea class="inp" id="lot-imp" rows="4" autocomplete="off" spellcheck="false" placeholder="Uma linha por ativo: símbolo, quantidade, preço médio de compra e, se quiseres, desde quando. Ex.: VWCE.DE 5,486463 169,86 02/11/2026"></textarea>`
+  `<button type="button" class="btn sm" data-act="lot-import">Importar</button></div>`
+  = c pri l
+  W c {
+    = k c.k
+    `<div class="real-in"><b>{ esc c.name }</b>`
+    `<small class="real-gt">O que tens hoje (como na Trade Republic)</small><div class="real-g3">`
+    `<label><small>Quantidade</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" min="0" step="any" data-lot="qty" data-k="{ esc k }" value="{ cr_campo c $"q" 0 }"></label>`
+    `<label><small>Preço médio de compra (€)</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-lot="avg" data-k="{ esc k }" value="{ cr_campo c $"avg" 0 }"></label>`
+    `<label><small>Desde (opcional)</small>{ cr_data c k $"qd" }</label></div>`
+    `<small class="real-gt">O plano mensal</small><div class="real-g2">`
+    `<label><small>Desde</small>{ cr_data c k $"plan" }</label>`
+    `<label><small>€ por mês</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" min="0" step="10" data-lot="pm" data-k="{ esc k }" value="{ cr_campo c $"pm" 0 }`
+    `" placeholder="` = pd num c.pmDef `{ Se && fin pd > pd 0.0 _nu_ps pd }"></label></div>`
+    # o prazo em que o tem: é dele que partem a decisão e o conselho do Claude (no longo prazo não se vende por uma queda)
+    = h c.hz
+    `<label class="real-hz"><small>Prazo</small><select class="inp" data-lot="hz" data-k="{ esc k }">`
+    `<option value="long"{ Se || eh h $"long" ~ ha h " selected" }>Longo (anos)</option>`
+    `<option value="mid"{ Se eh h $"mid" " selected" }>Médio (semanas a meses)</option>`
+    `<option value="short"{ Se eh h $"short" " selected" }>Curto (dias a semanas)</option></select></label></div>`
+    = c seg c }
+  `<p class="note">Copia da Trade Republic, na posição de cada ativo, os «Ativos» (a quantidade) e o «Preço médio de compra»: a app calcula o investido. Com eles, conta o que tens hoje (a TR já inclui as compras do plano); a data, se a puseres, entra no gráfico e no rendimento por ano. Sem eles, conta o plano: nos dias de execução dos Ajustes, com o valor do mês dividido por eles, mais as compras avulsas da cripto (na ficha).</p></details>` }
+
+# 4.45: uma data da poupança periódica — o dia, o estado e o valor: escreve-se como a TR o mostra (vazio fica a sugestão, a
+# cinzento); ✕ apaga o escrito
+: cr_ppl ii>i c tp {
+  # 4.65: o estado (próximo à hora habitual, confirmado, a média); o ✓ confirma (verde quando confirmado; a piscar com um
+  # valor escrito por confirmar — o rascunho fica no campo)
+  `<div class="pp-l{ Se ~ ha c.feito " pp-prox" }"><span>{ esc c.l }<small>{ esc c.st }</small></span>`
+  `<input class="inp pp-v" type="text" inputmode="decimal" autocomplete="off" data-ppv="{ esc tp }" data-d="{ esc c.d }" value="{ ? ha c.rasc esc c.rasc ? ha c.ins _nu_intlm num c.e 2 "" }" placeholder="{ _nu_intlm num c.sug 2 }" aria-label="Valor a { esc c.l }"><small class="pp-eur">€</small>`
+  `<button type="button" class="pp-b pp-ok{ Se ha c.ins " on" }{ Se ha c.rasc " pisca" }" data-act="pp-ok" data-tp="{ esc tp }" data-d="{ esc c.d }" aria-label="Confirmar o valor a { esc c.l }">✓</button>`
+  Se ha c.ins { `<button type="button" class="pp-b pp-x" data-act="pp-rm" data-tp="{ esc tp }" data-d="{ esc c.d }" aria-label="Apagar">✕</button>` }
+  "</div>" 0 }
+# 4.45: a lista do plano, do round up ou do saveback, numa dobra (aberta por omissão; fica como a deixares): vai crescendo
+: cr_ppf i>i f {
+  = tp f.tp
+  `<details class="pp-f" data-fold="pp-{ esc tp }"{ Se ha f.aberto " open" }><summary><span>{ esc f.nome }</span><small>{ esc f.info }</small></summary>`
+  = c pri f.linhas
+  W c { cr_ppl c tp = c seg c }
+  # 4.49: as mais antigas numa dobra (fechada por omissão; fica como a deixares): a lista não cresce à vista
+  = m f.mais = n quantos m
+  Se n {
+    `<details class="pp-mais" data-fold="ppm-{ esc tp }"{ Se ha f.maisAberto " open" }><summary>Mais antigas · { N n }</summary>`
+    = c pri m
+    W c { cr_ppl c tp = c seg c }
+    "</details>" }
+  "</details>" 0 }
+# registar (4.20) sem escrever tudo outra vez: uma compra (só os euros; a data e o preço do dia vêm feitos) e o acerto
+# com a TR (escreve-se a quantidade que a TR mostra: a diferença são os arredondamentos e o cashback). Depois, a lista.
+: cr_reg i>i g {
+  = ka g.k
+  `<div class="reg"><div class="reg-h"><b>Registar</b><small>o plano mensal junta-se sozinho</small></div>`
+  `<label><small>Ativo</small><select class="inp" data-reg="k">`
+  = c pri g.ks
+  W c { = k c.k `<option value="{ esc k }"{ Se igual k ka " selected" }>{ esc c.name }</option>` = c seg c }
+  "</select></label>"
+  `<small class="real-gt">Uma compra</small><div class="real-g2">`
+  `<label><small>€ investidos</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-reg="e" value="{ esc g.e }`
+  = pm num g.pm
+  `" placeholder="{ Se && fin pm > pm 0.0 _nu_ps pm }"></label>`
+  `<label><small>Data</small><input class="inp" type="date" data-reg="d" value="{ esc g.d }"></label></div>`
+  `<button type="button" class="btn sm reg-bt" data-act="reg-compra">+ Juntar compra</button>`
+  # 4.45: a poupança periódica — o plano, o round up e o saveback em listas (desde o dia em que copiaste da TR): em cada data
+  # escreve-se o valor como na TR (vazio fica a sugestão: o plano por mês; a média dos escritos); conta nesse dia às 15h45
+  = pp g.pp
+  Se ha pp {
+    `<small class="real-gt">Poupança periódica</small><p class="note">Desde { esc pp.desde }, o dia em que copiaste da TR. Em cada data, escreve o valor como na TR (Transações); vazio fica a sugestão. Conta nesse dia, às 15h45.</p><div class="pp">`
+    Se ha pp.pl { cr_ppf pp.pl }
+    cr_ppf pp.ru
+    cr_ppf pp.sb
+    "</div>" }
+  `<small class="real-gt">Acertar com a TR (o que faltar)</small><div class="real-g2">`
+  `<label><small>Quantidade na TR</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-reg="q" value="{ esc g.q }`
+  = qa num g.qApp
+  `" placeholder="{ Se && fin qa > qa 0.0 _nu_intlm qa 6 }"></label>`
+  `<button type="button" class="btn sm reg-bt reg-ac" data-act="reg-acerto">Acertar</button></div>`
+  `<p class="note">A compra entra ao preço de fecho desse dia; com uma data futura, fica agendada e conta nesse dia. No acerto, a diferença para a app entra hoje, ao preço de hoje.</p>`
+  = l g.lista
+  Se > quantos l 0 {
+    `<div class="reg-l">`
+    = c pri l
+    W c {
+      = tp I num c.t = q num c.q
+      `<div class="reg-i"><span>{ esc c.d } · { esc c.name }<small>`
+      ? == tp 0 { ? ha c.aj "plano (ajustado)" "plano (estimado)" } ? == tp 1 "compra" ? == tp 3 "saveback" ? == tp 4 "round up" ? == tp 5 "saveback (estimado)" ? == tp 6 "round up (estimado)" ? == tp 7 "agendada" "acerto com a TR"
+      `</small></span><span class="num">{ cr_eursg num c.e }<small>{ Se ~ == tp 7 `{ Se > q 0.0 "+" }{ _nu_intlm q 6 }` }</small></span>`
+      Se || && > tp 0 < tp 5 == tp 7 { `<button type="button" class="xbtn" data-act="reg-rm" data-k="{ esc c.k }" data-i="{ _nu_ps num c.i }` 0 `" aria-label="Apagar">✕</button>` }
+      "</div>" = c seg c }
+    "</div>" }
+  "</div>" }
+# 4.74: euros com sinal e com cêntimos (o ganho de uma compra pequena: um round up de 5 €)
+: cr_eurs2 f>i x { ? >= x 0.0 P '+ { P 226 P 136 P 146 0 } _nu_moeda Ab x 2 $"EUR" }
+# 4.74: o ganho de cada compra, desde ela (o preço de agora face ao dessa compra): por ativo, numa dobra, a mais recente
+# primeiro. Em cada ativo da tabela (cr_prep), c.cmp: [{ l (a data), tp (o tipo), e (€), q (unidades) }] e c.cmpA (a dobra
+# aberta); o preço de agora é o da tabela
+: cr_cmp ii>i tb na {
+  = tem 0 L j na { = c @ cr_p tb j Se > quantos c.cmp 0 = tem 1 }
+  Se tem {
+    `<div class="cmp"><small class="real-gt">Cada compra · o ganho desde ela</small>`
+    L j na {
+      = p cr_p tb j = c @ p = l c.cmp = n quantos l = px @f + p 3
+      Se > n 0 {
+        `<details class="cmp-a" data-fold="cmp-{ esc c.k }"{ Se ha c.cmpA " open" }><summary><b>{ esc c.name }</b><small>{ _nu_ps F n } { ? == n 1 "compra" "compras" }</small></summary>`
+        = x pri l
+        W x {
+          = e num x.e = q num x.q = g - * q px e
+          `<div class="cmp-i"><span>{ esc x.l } · { esc x.tp }<small>{ _nu_moeda e 2 $"EUR" } a { _nu_moeda / e q 2 $"EUR" }</small></span>`
+          `<span class="num { ? >= g 0.0 "up-t" "down-t" }">{ cr_eurs2 g }<small>{ cr_pc / g e }</small></span></div>`
+          = x seg x }
+        "</details>" } }
+    "</div>" }
+  0 }
+: cr_real i>i r {
+  = l r.ativos
+  `\n        <section class="sec real"><div class="sec-h"><h2>A tua carteira</h2><button type="button" class="lnk real-edit" data-act="real-ed">Editar o que tenho</button>`
+  `{ Se ha r.desde `<span class="sub">desde { esc r.desde }</span>` }</div>`
+  = tb cr_prep l num r.now = na @ tb
+  ? == na 0 {
+    ? ha r.loading `<div class="empty">A carregar os preços…</div>`
+      `<div class="empty">Diz desde quando compras pelo plano (e quanto por mês) para veres quanto vale hoje, quanto ganhaste e a evolução.</div>`
+    `{ cr_editor l 1 }</section>` } {
+    = tf num r.now
+    = vv 0.0 = ee 0.0 L j na { = p cr_p tb j = vv + vv * @f + p 3 @f + p 4 = ee + ee @f + p 5 }
+    = sd cr_semdata tb 0 na
+    = t0 ? sd tf cr_t0 tb 0 na
+    = umano && == sd 0 >= - tf t0 31557600.0
+    `<div class="sim-big"><small>Vale hoje</small><b class="num">{ cs_eur vv }</b>`
+    `<div class="sim-rng { ? >= vv ee "up-t" "down-t" }">{ cr_eursg - vv ee } ({ cr_pc - / vv ee 1.0 })`
+    `{ Se umano ` · { cr_pc cr_tir tb 0 na vv tf } por ano` }</div></div>`
+    ? sd 0 {
+      cr_graf tb na t0 tf
+      `<div class="sim-tip">Arrasta o dedo no gráfico para ver cada mês.</div>`
+      `<div class="sim-leg"><span><i class="b"></i>vale</span><span><i class="v"></i>investido</span></div>` }
+    `<div class="stats sim-st">`
+    `<div><small>Investido</small><b class="num">{ cs_eur ee }</b></div>`
+    `<div><small>Ganho</small><b class="num { ? >= vv ee "up-t" "down-t" }">{ cr_eursg - vv ee }</b></div>`
+    `<div><small>Por ano</small><b class="num">{ ? umano cr_pc cr_tir tb 0 na vv tf "—" }</b></div>`
+    = bn r.bench = bh bn.h = bp num bn.px
+    Se && && == sd 0 > quantos bh 0 && fin bp > bp 0.0 {
+      = vb cr_bench tb cr_vec bh bp
+      `<div><small>Tudo em { esc bn.name }</small><b class="num">{ cs_eur vb }</b></div>` }
+    "</div>"
+    # ativo a ativo
+    `<div class="list real-l">` L j na {
+      = p cr_p tb j = c @ p = v * @f + p 3 @f + p 4 = e @f + p 5
+      `<button type="button" class="row" data-open="{ esc c.k }"><div class="r-main"><div class="r-name">{ esc c.name }`
+      `</div><div class="r-sub">investido { cs_eur e }`
+      Se && @ + p 7 >= - tf cr_t0 tb j + j 1 31557600.0 ` · { cr_pc cr_tir tb j + j 1 v tf } por ano`
+      `</div></div><div class="r-px num"><span class="px">{ cs_eur v }</span><span class="chg { ? >= v e "up" "down" }">{ cr_pc - / v e 1.0 }</span></div></button>` }
+    "</div>"
+    # 4.74: o ganho de cada compra, desde ela
+    cr_cmp tb na
+    = rg r.reg Se ha rg cr_reg rg
+    ? sd `<p class="note">Põe a data em «Desde» nos ativos que tens para veres o gráfico e o rendimento por ano.</p>`
+      Se ~ umano `<p class="note">O rendimento por ano aparece quando a primeira compra fizer 1 ano.</p>`
+    `{ cr_editor l ha r.edOpen }</section>` } }
+
+# 4.47: o PPR Evoluir da Fidelidade — as duas componentes (a Proteção e o Dinâmico) como dois ativos: em cada mês, o prémio
+# dividido pelas duas, ao valor da unidade do dia útil seguinte (os valores diários vêm do site da Fidelidade, pelo conector).
+# r: { now, at, loading, erro, ed, cfg: {de, pm, din, ur, uc}, ativos: [{k, name, px, h, b}], ex: [{d, l, e}], xd, xe, aviso }
+# (4.48: aviso — a MyFidelidade longe dos prémios registados: falta alguma entrega, e o ganho não se mostra)
+: cr_ppr i>i r {
+  = tf num r.now = tb cr_prep r.ativos tf = na @ tb
+  `\n        <section class="sec ppr"><div class="sec-h"><h2>PPR Evoluir</h2><span class="sub">Fidelidade{ Se ha r.at ` · valores de { esc r.at }` }</span></div>`
+  ? == na 0 {
+    ? ha r.loading `<div class="empty">A carregar os valores da Fidelidade…</div>`
+      ? ha r.erro `<div class="empty">{ esc r.erro }</div>`
+        `<div class="empty">Põe desde quando pagas, quanto por mês e quanto vai para o Dinâmico, para veres quanto vale hoje e a evolução.</div>` } {
+    = vv 0.0 = ee 0.0 L j na { = p cr_p tb j = vv + vv * @f + p 3 @f + p 4 = ee + ee @f + p 5 }
+    = t0 cr_t0 tb 0 na
+    = umano >= - tf t0 31557600.0
+    = av ha r.aviso
+    `<div class="sim-big"><small>Vale hoje</small><b class="num">{ cs_eur vv }</b>`
+    Se ~ av {
+      `<div class="sim-rng { ? >= vv ee "up-t" "down-t" }">{ cr_eursg - vv ee } ({ cr_pc - / vv ee 1.0 })`
+      `{ Se umano ` · { cr_pc cr_tir tb 0 na vv tf } por ano` }</div>` }
+    "</div>"
+    cr_graf tb na t0 tf
+    `<div class="sim-tip">Arrasta o dedo no gráfico para ver cada mês.</div>`
+    `<div class="sim-leg"><span><i class="b"></i>vale</span><span><i class="v"></i>investido</span></div>`
+    `<div class="stats sim-st">`
+    `<div><small>Investido</small><b class="num">{ cs_eur ee }</b></div>`
+    `<div><small>Ganho</small><b class="num{ Se ~ av ? >= vv ee " up-t" " down-t" }">{ ? av "—" cr_eursg - vv ee }</b></div>`
+    `<div><small>Por ano</small><b class="num">{ ? || av ~ umano "—" cr_pc cr_tir tb 0 na vv tf }</b></div>`
+    "</div>"
+    Se av `<p class="note ppr-av">{ esc r.aviso }</p>`
+    # cada componente: as unidades e o valor de cada uma, o investido, o que vale e o ganho
+    `<div class="list real-l">` L j na {
+      = p cr_p tb j = c @ p = v * @f + p 3 @f + p 4 = e @f + p 5
+      `<div class="row"><div class="r-main"><div class="r-name">{ esc c.name }</div>`
+      `<div class="r-sub">{ _nu_intl @f + p 4 4 } un. × { _nu_moeda @f + p 3 2 $"EUR" } · investido { cs_eur e }</div></div>`
+      `<div class="r-px num"><span class="px">{ cs_eur v }</span>{ Se ~ av `<span class="chg { ? >= v e "up" "down" }">{ cr_pc - / v e 1.0 }</span>` }</div></div>` }
+    "</div>"
+    Se && ~ av ha r.anos cr_pprano r
+    # 4.55: as comissões (as de gestão, já no valor das unidades; o resgate)
+    Se ha r.custos `<p class="note ppr-custos">{ esc r.custos }</p>` }
+  cr_ppred r
+  "</section>" }
+# 4.53: ano a ano — o ganho de cada componente (e o total) em cada ano, com a % da unidade nesse ano
+: cr_pprano i>i r {
+  = a r.anos
+  `<div class="ppr-anos"><small class="real-gt">Ano a ano</small><table class="sim-tab"><thead><tr><th></th>`
+  = c pri a.cab
+  W c { `<th class="num">{ esc c }</th>` = c seg c }
+  `</tr></thead><tbody>`
+  = l pri a.linhas
+  W l {
+    `<tr{ Se ha l.t ` class="ppr-tot"` }><td>{ esc l.n }</td>`
+    = c pri l.c
+    W c {
+      = g num c.g
+      `<td class="num"><b class="{ ? >= g 0.0 "up-t" "down-t" }">{ cr_eursg g }</b>{ Se ha c.tp `<small>{ cr_pc num c.p }</small>` }</td>`
+      = c seg c }
+    "</tr>"
+    = l seg l }
+  `</tbody></table><p class="note">{ esc a.nota }</p></div>` }
+# o editor do PPR: desde quando pagas, quanto por mês e quanto vai para o Dinâmico (o resto fica na Proteção); para acertar
+# com a Fidelidade, as unidades de hoje de cada componente (as da MyFidelidade)
+: cr_ppred i>i r {
+  = c r.cfg
+  `<details class="how ppr-ed" data-fold="ppr-ed"{ Se ha r.ed " open" }><summary>O teu PPR</summary><div class="real-in">`
+  `<div class="real-g3"><label><small>€ por mês</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-ppr="pm" value="{ cr_campo c $"pm" 0 }" placeholder="100"></label>`
+  `<label><small>% no Dinâmico</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-ppr="din" value="{ cr_campo c $"din" 0 }" placeholder="50"></label>`
+  `<label><small>Desde (o 1.º prémio)</small><input class="inp" type="date" data-ppr="de" value="{ esc c.de }"></label></div>`
+  # 4.48: as entregas extra (além do mensal): cada uma com ✕; e a linha para juntar outra (o rascunho fica em xd e xe)
+  `<small class="real-gt">Entregas extra (além do mensal)</small>`
+  = x pri r.ex = i 0
+  W x {
+    `<div class="ppr-x"><span>{ esc x.l }</span><b class="num">{ _nu_moeda num x.e 2 $"EUR" }</b>`
+    `<button type="button" class="dt-x" data-act="ppr-rm" data-i="{ N i }" aria-label="Apagar a entrega de { esc x.l }">✕</button></div>`
+    = i + i 1 = x seg x }
+  `<div class="real-g2"><label><small>Data</small><input class="inp" type="date" data-pprx="d" value="{ esc r.xd }"></label>`
+  `<label><small>€</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-pprx="e" value="{ esc r.xe }" placeholder="0"></label></div>`
+  `<button type="button" class="btn sm ppr-junta" data-act="ppr-add">Juntar entrega extra</button>`
+  # 4.50: as UP da MyFidelidade («Carteira do seguro»), não as da conta da app (as de cima)
+  `<small class="real-gt">Acertar: as UP da MyFidelidade (opcional)</small><div class="real-g2">`
+  `<label><small>UP na Proteção</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-ppr="ur" value="{ cr_campo c $"ur" 0 }" placeholder="da MyFidelidade"></label>`
+  `<label><small>UP no Dinâmico</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-ppr="uc" value="{ cr_campo c $"uc" 0 }" placeholder="da MyFidelidade"></label></div>`
+  `<p class="note">Todos os meses, no dia de «Desde», o prémio divide-se pelas duas componentes e compra unidades ao valor do dia útil seguinte, como faz a Fidelidade. Os valores das unidades vêm do site da Fidelidade, todos os dias úteis; o que escreves aqui fica só no teu iPhone. As entregas extra contam com a divisão do plano ou, com as UP da MyFidelidade, com a que as faz bater. Para acertar, copia da MyFidelidade («Carteira do seguro») as UP de cada componente — as de cima são as contas da app.</p>`
+  "</div></details>" }
+
+# 4.51: o Fundo Viva (Futuro) — as tuas UP × o valor da UP de cada dia (do PDF da Futuro, pelo conector). r: { at, loading,
+# erro, ed, cfg: {up}, vv, up, ytd, pts: [{x, y}], hits: [{x, w, cx, tx}], lo, hi, d0; 4.58: anos: [{l, g, p, tp}] (o teu
+# dinheiro em cada ano; est: estimado), gL, gV, gE, pa (o ganho e por ano), semN, estN, meus: [{a, v, c}] (os teus anos), xa,
+# xv, xc; 4.59: cfg.desde (o ano) }
+: cr_futg i>i r {
+  `<svg class="sim-g real-g" viewBox="0 0 340 208" role="img" aria-label="Evolução do Fundo Viva: arrasta para ver cada data">`
+  `<path class="real-a" d="M34 186` = c pri r.pts
+  W c { ` L{ _nu_fixo num c.x 1 }{ P 32 }{ _nu_fixo num c.y 1 }` = c seg c }
+  ` L330 186 Z"/><path class="real-v" d="M` = c pri r.pts = k 0
+  W c { Se k " L" _nu_fixo num c.x 1 P 32 _nu_fixo num c.y 1 = k 1 = c seg c }
+  `"/>`
+  `<text class="sim-t" x="30" y="18" text-anchor="end">{ _nu_compacto num r.hi }</text>`
+  `<text class="sim-t" x="30" y="189" text-anchor="end">{ _nu_compacto num r.lo }</text>`
+  `<text class="sim-t" x="34" y="203">{ esc r.d0 }</text>`
+  `<text class="sim-t" x="330" y="203" text-anchor="end">hoje</text>`
+  `<line class="sim-cur" x1="-9" x2="-9" y1="10" y2="186"/>`
+  = c pri r.hits
+  W c {
+    `<rect class="sim-hit" x="{ _nu_fixo num c.x 1 }" y="0" width="{ _nu_fixo num c.w 1 }" height="208" data-x="{ _nu_fixo num c.cx 1 }" data-tx="{ esc c.tx }"/>`
+    = c seg c }
+  "</svg>" }
+: cr_fut i>i r {
+  `\n        <section class="sec fut"><div class="sec-h"><h2>Fundo Viva</h2><span class="sub">Futuro{ Se ha r.at ` · valores de { esc r.at }` }</span></div>`
+  = vv num r.vv = c r.cfg
+  ? ~ > vv 0.0 {
+    ? ha r.loading `<div class="empty">A carregar os valores da Futuro…</div>`
+      ? ha r.erro `<div class="empty">{ esc r.erro }</div>`
+        `<div class="empty">Põe as tuas UP do Fundo Viva para veres quanto vale hoje e a evolução.</div>` } {
+    = ytd num r.ytd
+    `<div class="sim-big"><small>Vale hoje</small><b class="num">{ cs_eur vv }</b>`
+    `<div class="sim-rng { ? >= ytd 0.0 "up-t" "down-t" }">{ cr_pc ytd } este ano</div></div>`
+    cr_futg r
+    `<div class="sim-tip">Arrasta o dedo no gráfico para ver cada data.</div>`
+    `<div class="stats sim-st">`
+    `<div><small>As tuas UP</small><b class="num">{ _nu_intl num c.up 4 }</b></div>`
+    `<div><small>Valor da UP</small><b class="num">{ _nu_moeda num r.up 4 $"EUR" }</b></div>`
+    # 4.58: o teu dinheiro — o ganho desde o 1.º dos teus anos e, por ano, o que cresceu
+    Se ha r.gL {
+      = g num r.gV = p num r.pa
+      `<div><small>{ esc r.gL }</small><b class="num { ? >= g 0.0 "up-t" "down-t" }">{ Se ha r.gE "≈ " }{ cr_eursg g }</b></div>`
+      `<div><small>Por ano</small><b class="num { ? >= p 0.0 "up-t" "down-t" }">{ cr_pc p }</b></div>` }
+    "</div>"
+    # 4.58: ano a ano — o que cresceu o teu dinheiro em cada ano, em € e em % (o mais recente primeiro); sem os teus anos, a frase
+    = a pri r.anos
+    ? a {
+      `<div class="ppr-anos fut-anos"><small class="real-gt">Ano a ano (o teu dinheiro)</small><table class="sim-tab"><tbody>`
+      W a {
+        = g num a.g
+        `<tr><td>{ esc a.l }</td><td class="num"><b class="{ ? >= g 0.0 "up-t" "down-t" }">{ Se ha a.est "≈ " }{ cr_eursg g }</b>{ Se ha a.tp `<small>{ cr_pc num a.p }</small>` }</td></tr>`
+        = a seg a }
+      `</tbody></table><p class="note">Em cada ano: o valor a 31/12, menos o do ano anterior, menos o que entrou. A % é sobre o que lá tinhas (o que entrou conta a meio do ano).</p>{ Se ha r.estN `<p class="note fut-est">{ esc r.estN }</p>` }</div>` } {
+      Se ha r.semN `<p class="note fut-sem">{ esc r.semN }</p>` }
+    # 4.55: as comissões do fundo
+    Se ha r.custos `<p class="note fut-custos">{ esc r.custos }</p>` }
+  `<details class="how fut-ed" data-fold="fut-ed"{ Se ha r.ed " open" }><summary>O teu Fundo Viva</summary><div class="real-in">`
+  `<div class="real-g2"><label><small>As tuas UP</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-fut="up" value="{ cr_campo c $"up" 0 }" placeholder="da NetFuturo"></label>`
+  # 4.59: desde que ano — o ano a ano e o gráfico (os anos sem os teus valores, estimados)
+  `<label><small>Desde (ano)</small><input class="inp" type="text" inputmode="numeric" autocomplete="off" data-fut="desde" value="{ cr_campo c $"desde" 0 }" placeholder="ano"></label></div>`
+  # 4.58: os teus anos (da Declaração de Benefícios de Reforma), cada um com ✕; e a linha para juntar outro (o rascunho em xa, xv, xc)
+  `<small class="real-gt">Os teus anos (da Declaração de Benefícios de Reforma)</small>`
+  = m pri r.meus = i 0
+  W m {
+    = v num m.v = e num m.c
+    `<div class="ppr-x fut-x"><span>{ esc m.a }</span><b class="num">{ ? >= v 0.0 _nu_moeda v 2 $"EUR" "—" }</b>{ Se > e 0.0 `<small>entrou { _nu_moeda e 2 $"EUR" }</small>` }`
+    `<button type="button" class="dt-x" data-act="fut-rm" data-i="{ N i }" aria-label="Apagar { esc m.a }">✕</button></div>`
+    = i + i 1 = m seg m }
+  `<div class="fut-g3"><label><small>Ano</small><input class="inp" type="text" inputmode="numeric" autocomplete="off" data-futx="a" value="{ esc r.xa }" placeholder="2025"></label>`
+  `<label><small>Valor a 31/12</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-futx="v" value="{ esc r.xv }" placeholder="€"></label>`
+  `<label><small>Contribuições</small><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-futx="c" value="{ esc r.xc }" placeholder="€"></label></div>`
+  `<button type="button" class="btn sm ppr-junta" data-act="fut-add">Juntar ano</button>`
+  `<p class="note">As UP (unidades) estão na NetFuturo, ou na Declaração de Benefícios de Reforma: o valor acumulado a dividir pelo valor da UP a 31/12. Os teus anos estão na mesma declaração: o valor a 31/12 e as contribuições de cada ano; com eles vês quanto cresceu o teu dinheiro em cada ano. O valor da UP vem do site da Futuro, todos os dias úteis; o que escreves aqui fica só no teu iPhone. Quando entrarem contribuições, atualiza as UP e junta as deste ano.</p>`
+  "</div></details></section>" }
+
+: ecra_carteira i>i s {
+  ! 53 s
+  = rl es.real Se ha rl cr_real rl
+  = pr es.ppr Se ha pr cr_ppr pr
+  = fu es.fut Se ha fu cr_fut fu
+  = m cs_num $"budget" = st cs_num $"start" = g cs_num $"goal" = h ha es.hoje
+  = c / Mn 100.0 cs_num $"cp" 100.0
+  = y I cs_num $"years"
+  Se < y 1 = y 20
+  Se > y 60 = y 60
+  = n * y 12
+  `\n        <section class="sec sim"><div class="sec-h"><h2>Simulador</h2><span class="sub">{ ? ha es.sub esc es.sub "o teu plano daqui a uns anos" }</span></div>`
+  # 4.52: o que simular — os ativos, o PPR ou o Fundo Viva (cada um com os seus valores, cenários e imposto)
+  = al pri es.alvos
+  Se al {
+    `<div class="seg sim-alvo" role="group" aria-label="O que simular">`
+    W al { `<button type="button" data-act="sim-alvo" data-v="{ esc al.v }"{ Se ha al.on ` class="on"` }>{ esc al.l }</button>` = al seg al }
+    "</div>" }
+  # os controlos (gravam ao largar: data-cfg; − e + num passo)
+  `<div class="sim-ctl">`
+  # quando os valores se afastam da carteira ou do plano dos Ajustes: um botão repõe tudo de uma vez
+  Se ha es.mexido `<button type="button" class="btn sm sim-repor" data-act="sim-carteira">↺ { ? ha es.repor esc es.repor ? ha es.temReal "Usar a tua carteira e o teu plano" "Usar o teu plano" }</button>`
+  cs_ctl $"simBudget" $"Por mês" m 0.0 Mx 3000.0 m 50.0 0
+  cs_ctl $"simStart" ? eh es.alvo $"ppr" $"Já tens (o teu PPR)" ? eh es.alvo $"viva" $"Já tens (o teu Fundo Viva)" ? ha es.startReal $"Já tens (a tua carteira)" $"Já investido" st 0.0 Mx 200000.0 st 1000.0 0
+  Se ha es.startReal { ? ha es.notaReal `<p class="note sim-real">{ esc es.notaReal }</p>` `<p class="note sim-real">O valor de hoje da tua carteira, com a divisão real: { _nu_intl * 100.0 cs_c0 c 0 } % em cripto. O dinheiro novo segue o plano.</p>` }
+  cs_ctl $"simYears" $"Anos" F y 1.0 Mx 40.0 F y 1.0 1
+  cs_ctl $"simGoal" $"Objetivo" g 0.0 Mx 1000000.0 g 10000.0 2
+  "</div>"
+  # o valor do futuro ou em euros de hoje
+  `<div class="seg sim-seg" role="group" aria-label="Como mostrar os valores"><button type="button" data-act="sim-hoje" data-v="0"{ ? h 0 ` class="on"` }>Valor no futuro</button>`
+  `<button type="button" data-act="sim-hoje" data-v="1"{ Se h ` class="on"` }>Em euros de hoje</button></div>`
+  `<p class="note sim-infl">Com 2 % de inflação por ano, 1000 € daqui a { N y }{ ? == y 1 " ano" " anos" } compram o mesmo que { cs_eur / 1000.0 Pw 1.02 F y } hoje.</p>`
+  ? && == m 0.0 == st 0.0 {
+    `<div class="empty">Escolhe quanto investes por mês (ou quanto já tens investido) para ver onde chegas.</div></section>` } {
+    = vb cs_vh 1 h n m c st = vp cs_vh 0 h n m c st = vo cs_vh 2 h n m c st
+    = inv cs_inv h n m st
+    `<div class="sim-big"><small>Daqui a { N y }{ ? == y 1 " ano" " anos" }, no cenário base{ Se h ", em euros de hoje" }</small><b class="num">{ cs_eur vb }</b>`
+    `<div class="sim-rng">entre { cs_eur vp } e { cs_eur vo }</div>`
+    `<div class="sim-split">{ Se > m 0.0 `{ cs_eur m } por mês · ` }`
+    `{ ? > c 0.0 { `{ _nu_intl * 100.0 - 1.0 c 0 } % { esc es.core } · { _nu_intl * 100.0 c 0 } % { ? ha es.nB esc es.nB "cripto" }` 0 } { `100 % { esc es.core }` 0 } }</div></div>`
+    cs_graf h y n m c st g
+    `<div class="sim-tip" id="sim-tip">Arrasta o dedo no gráfico para ver cada ano.</div>`
+    `<div class="sim-leg"><span><i class="o"></i>otimista</span><span><i class="b"></i>base</span><span><i class="p"></i>pessimista</span><span><i class="v"></i>investido</span></div>`
+    # o resumo: investido, ganho, o outro valor (de hoje ou do futuro), imposto no fim
+    # 4.52: o imposto — o das ações e da cripto (es.imp 0), o do PPR no resgate (1: 8 % das mais-valias) ou nenhum (2)
+    = im ? ha es.imp I num es.imp 0
+    = imp ? == im 1 / * 0.08 Mx 0.0 - cs_val 1 n m c st + st * m F n cs_df h n / cs_imp n m c st cs_df h n
+    `<div class="stats sim-st">`
+    `<div><small>Investes{ Se h ", em euros de hoje" }</small><b class="num">{ cs_eur inv }</b></div>`
+    `<div><small>Ganho{ ? h " real" " (base)" }</small><b class="num up-t">{ cs_eur - vb inv }</b></div>`
+    ? h `<div><small>Valor no futuro</small><b class="num">{ cs_eur cs_val 1 n m c st }</b></div>`
+      `<div><small>Em euros de hoje</small><b class="num">{ cs_eur / vb Pw 1.02 F y }</b></div>`
+    Se ~ == im 2 `<div><small>{ ? == im 1 "Imposto no resgate (8 %)" "Imposto se venderes tudo" }</small><b class="num">{ cs_eur imp }</b></div>`
+    "</div>"
+    # o objetivo (em euros de hoje, se é assim que se mostra)
+    Se > g 0.0 {
+      = mb cs_meta 1 h m c st g = mp cs_meta 0 h m c st g = mo cs_meta 2 h m c st g
+      `<div class="box sim-meta"><h3>Objetivo: { cs_eur g }{ Se h " de hoje" }</h3>`
+      ? < mb 0 "<p>Com este plano, não chegas lá em 100 anos no cenário base. Sobe o valor por mês ou o que já tens investido.</p>"
+      { `<p>Chegas lá em <b>{ cs_tempo mb }</b> no cenário base`
+        ? && >= mo 0 >= mp 0 ` (entre { cs_tempo mo } e { cs_tempo mp })` Se >= mo 0 ` (no otimista, em { cs_tempo mo })`
+        ".</p>"
+        Se > mb n `<p class="note">Mais do que os { N y } anos simulados: o gráfico não chega lá.</p>` }
+      "</div>" }
+    # os marcos
+    `<div class="box"><h3>Ao longo do tempo{ Se h " <small>em euros de hoje</small>" }</h3><table class="sim-tab"><thead><tr><th></th><th>Investido</th><th>Base</th><th>Intervalo</th></tr></thead><tbody>`
+    L k 6 {
+      = t ? == k 0 5 ? == k 1 10 ? == k 2 15 ? == k 3 20 ? == k 4 30 40
+      Se < t y cs_linha t h m c st 0.0 }
+    cs_linha y h m c st 0.0
+    "</tbody></table></div>"
+    `<details class="how" data-fold="sim-how"{ Se ha es.howOpen " open" }><summary>Como é feita a conta</summary><ul>`
+    # 4.52: as linhas do que se simula (o PPR, o Fundo Viva), ou as dos ativos
+    = x pri es.como
+    ? x { W x { `<li>{ esc x }</li>` = x seg x } 0 } {
+      "<li>Mês a mês: o que já tens rende e entra o valor do plano, dividido como no plano do mês.</li>"
+      "<li>Ações (o fundo núcleo): 3 % por ano no pessimista, 6 % no base e 9 % no otimista. As ações do mundo renderam cerca de 8 % por ano nos últimos 50 anos, antes da inflação.</li>"
+      "<li>Cripto: 0 %, 10 % e 25 % por ano. Pode também cair muito mais.</li>"
+      "<li>Em euros de hoje: tudo dividido pela inflação de 2 % por ano até à data — é o que esse dinheiro compra hoje.</li>"
+      "<li>Imposto, se venderes tudo no fim: cada compra paga pela idade — 28 % até 2 anos, 25,2 % de 2 a 5, 22,4 % de 5 a 8 e 19,6 % com 8 ou mais; a cripto com 1 ano ou mais está isenta.</li>"
+      0 }
+    "</ul></details></section>" } }

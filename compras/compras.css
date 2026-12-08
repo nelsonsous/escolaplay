@@ -1,0 +1,427 @@
+/* Compras — o estilo da Mercados e da Música: preto, letra grande, pouca coisa no ecrã. */
+:root {
+    --fundo: #000; --cartao: #111; --linha: #232323; --texto: #f2f2f2; --fraco: #9a9a9a;
+    --verde: #34c759; --azul: #0a84ff; --vermelho: #ff453a;
+    --seguro-baixo: env(safe-area-inset-bottom, 0px);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); }
+body { font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+main { max-width: 640px; margin: 0 auto; padding: env(safe-area-inset-top, 0px) 16px calc(96px + var(--seguro-baixo)); }
+header h1 { font-size: 34px; margin: 18px 0 12px; letter-spacing: -0.5px; }
+h2 { font-size: 24px; margin: 8px 0 12px; }
+h3 { font-size: 15px; margin: 20px 0 8px; color: var(--fraco); text-transform: uppercase; letter-spacing: 0.5px; }
+p { margin: 8px 0; }
+button, input, a.botao { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+.junta { display: flex; gap: 8px; margin: 4px 0 16px; }
+.junta input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha);
+    background: var(--cartao); color: var(--texto); font-size: 17px;
+}
+.junta input:focus { outline: 2px solid var(--azul); outline-offset: -1px; }
+.botao {
+    display: inline-block; padding: 12px 16px; border-radius: 12px; background: var(--azul); color: #fff;
+    font-weight: 600; text-decoration: none; text-align: center; white-space: nowrap;
+}
+.botao.fraco { background: var(--cartao); color: var(--texto); border: 1px solid var(--linha); }
+.botao.whats { background: #1f3d2a; color: #9ff0b8; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+
+.itens { list-style: none; margin: 0; padding: 0; }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.caixa {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--fraco);
+    display: grid; place-items: center; font-size: 16px; color: #000;
+}
+.item.feito .caixa { background: var(--verde); border-color: var(--verde); }
+.texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.texto b { font-weight: 500; overflow-wrap: anywhere; }
+.texto small, .nota { color: var(--fraco); font-size: 14px; }
+.item.feito .texto b { text-decoration: line-through; color: var(--fraco); }
+.vazio { color: var(--fraco); margin: 24px 0; }
+.rede { color: #ffd60a; font-size: 14px; }
+
+.cadeias { list-style: none; padding: 0; margin: 12px 0; }
+.cadeias li {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--linha);
+}
+.cadeias .total { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cadeias small { grid-column: 1 / -1; color: var(--fraco); font-size: 14px; }
+.cadeias li.melhor b, .cadeias li.melhor .total, .cadeias li.melhor small { color: var(--verde); }
+.cadeias li.parcial { color: var(--fraco); }
+.cadeias li.parcial .total { font-weight: 400; }
+.dividir { margin: 16px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao); }
+.dividir h3 { margin-top: 0; }
+.dividir p { margin: 6px 0; overflow-wrap: anywhere; }
+.prod s, .cadeias s { color: var(--fraco); }
+.codigo { font-size: 32px; font-weight: 700; letter-spacing: 3px; margin: 8px 0 16px; font-variant-numeric: tabular-nums; }
+
+#abas {
+    position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px;
+    padding: 8px 8px calc(8px + var(--seguro-baixo)); background: rgba(0, 0, 0, 0.92); border-top: 1px solid var(--linha);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+#abas button { flex: 1; max-width: 200px; padding: 10px 6px; border-radius: 10px; text-align: center; color: var(--fraco); font-weight: 600; }
+#abas button.on { color: var(--texto); background: var(--cartao); }
+
+.veu { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 10; }
+.cartao {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 88vh; overflow-y: auto; max-width: 640px; margin: 0 auto;
+    background: #151515; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + var(--seguro-baixo));
+    animation: sobe 0.18s ease-out;
+}
+@keyframes sobe { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.qtd { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; }
+.qtd b { font-size: 22px; min-width: 2ch; text-align: center; }
+.qtd .botao { padding: 8px 18px; font-size: 20px; }
+.prods { display: flex; flex-direction: column; gap: 6px; }
+.prod { padding: 10px 12px; border-radius: 10px; background: var(--cartao); border: 1px solid var(--linha); }
+.prod.on { border-color: var(--verde); color: #b8f5c8; }
+.prod small { display: block; color: var(--fraco); font-size: 13px; }
+
+#aviso { position: fixed; left: 0; right: 0; bottom: calc(76px + var(--seguro-baixo)); z-index: 20; display: flex; justify-content: center; pointer-events: none; }
+.toast { max-width: 560px; margin: 0 16px; padding: 12px 16px; border-radius: 12px; background: #2c2c2e; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+@media (prefers-reduced-motion: reduce) { .cartao { animation: none; } }
+
+/* volta 4: o mais barato por quilo ou litro na folha, e a loja escolhida («Vou a este») */
+.prod em { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 8px; background: #0f2a17; color: var(--verde); font-style: normal; font-size: 13px; }
+.cadeias .ir { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao); color: var(--azul); font-size: 14px; }
+.loja { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--verde); background: #0b1f12; }
+.loja p { margin: 0; }
+.loja small { display: block; color: var(--fraco); font-size: 14px; }
+
+/* volta 5: escrever e encontrar (as sugestões por baixo do campo e a escolha do produto) */
+.sug { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 12px; border-radius: 18px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font-size: 15px; }
+.chip.on { border-color: var(--verde); background: #0f2a17; color: var(--verde); font-weight: 600; }
+.sug .chip { border-color: #2d4a35; }
+.melhores { list-style: none; padding: 0; margin: 8px 0 12px; }
+.melhores li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.melhores .pnome { grid-column: 1 / -1; font-weight: 600; font-size: 16px; color: var(--texto, inherit); overflow-wrap: anywhere; }
+.melhores .escolhe { font-weight: 600; }
+.melhores .total { font-weight: 700; font-variant-numeric: tabular-nums; }
+.melhores small { grid-column: 1 / -1; color: var(--fraco); font-size: 14px; overflow-wrap: anywhere; }
+.melhores li.melhor b, .melhores li.melhor .total { color: var(--verde); }
+.melhores li.parcial { color: var(--fraco); }
+.escolha h3 { margin-top: 16px; }
+
+/* volta 6: a estimativa da Mercadona */
+.merc { margin: 12px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--linha); }
+.merc p { margin: 4px 0; }
+.merc small { color: var(--fraco); font-weight: 400; }
+.talao { cursor: pointer; }
+.chip small { color: var(--fraco); font-size: 12px; }
+
+/* volta 6: o ✕ de cada coisa e o que costumas comprar */
+.item .tira { flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--fraco); font-size: 16px; }
+.item .tira:active { background: var(--cartao); color: var(--vermelho); }
+.costume { margin: 16px 0 4px; }
+.costume .chip.falta { border-color: #6b5a1e; color: #ffd60a; }
+
+/* volta 6: a lista por secções */
+.sec { margin: 18px 0 2px; }
+.sec button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; color: var(--fraco); font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; }
+.sec button::after { content: '▾'; margin-left: auto; transition: transform .15s; }
+.sec.fechada button::after { transform: rotate(-90deg); }
+.sec small { padding: 0 8px; border-radius: 10px; background: var(--cartao); color: var(--texto); font-size: 13px; text-transform: none; letter-spacing: 0; }
+.qtd-l { display: flex; gap: 8px; flex: none; margin-left: 4px; }
+.qtd-l button { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font-size: 22px; line-height: 1; touch-action: manipulation; }
+.item .tira { width: 44px; height: 44px; touch-action: manipulation; }
+.item .texto small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.melhores li.est { border-bottom-style: dashed; }
+.melhores li.est small { white-space: normal; font-size: 13px; }
+.melhores li.real b, .melhores li.real .total { color: var(--azul); }
+
+/* o ✕ das folhas: sempre à vista no canto de cima, mesmo com a folha a rolar */
+.cartao .fechar { position: sticky; top: 0; float: right; z-index: 2; width: 44px; height: 44px; margin: -8px -6px 0 8px; border-radius: 50%; background: #2a2a2a; color: var(--texto); font-size: 18px; }
+.melhores .total i { font-style: normal; font-weight: 400; font-size: 14px; color: var(--fraco); }
+.melhores small .emb { color: var(--texto); font-weight: 600; }
+/* a árvore, uma cor por nível: secção (azul) › tipo (verde) › variante (amarelo) › tamanho (lilás) › marca (cinzento) */
+:root { --n1: #9db4ff; --n1f: #3a5bd9; --n2: #6fe08d; --n2f: #2d6a3e; --n3: #ffd60a; --n3f: #6b5a1e; --n4: #d0a8ff; --n4f: #5b3d8a; --n5: #c7c7cc; --n5f: #48484a; }
+.sug .chip.n1 { border-color: var(--n1f); color: var(--n1); }
+.sug .chip.n2 { border-color: var(--n2f); color: var(--n2); }
+.chip small.n3 { color: var(--n3); }
+.sug .chip.n3c { border-color: var(--n3f); color: var(--n3); }
+.sug-t { margin: 10px 0 4px; color: var(--fraco); font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+.caminho { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 0 40px 8px 0; font-size: 14px; }
+.caminho i { color: var(--fraco); font-style: normal; }
+.caminho button, .caminho b { min-height: 32px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--linha); background: transparent; font: inherit; font-weight: 600; }
+.caminho .n0 { color: var(--fraco); }
+.caminho .n1 { color: var(--n1); border-color: var(--n1f); }
+.caminho .n2 { color: var(--n2); border-color: var(--n2f); }
+.caminho .n3 { color: var(--n3); border-color: var(--n3f); }
+.caminho .n4 { color: var(--n4); border-color: var(--n4f); }
+.caminho .n5 { color: var(--n5); border-color: var(--n5f); }
+.caminho > :last-child { background: var(--cartao); }
+.chips.n3 .chip.on { border-color: var(--n3); background: #2a2408; color: var(--n3); }
+.chips.n4 .chip.on { border-color: var(--n4); background: #22163a; color: var(--n4); }
+.chips.n5 .chip.on { border-color: var(--n5); background: #2c2c2e; color: var(--n5); }
+.item small.cam { font-size: 12px; }
+.item small.cam i { font-style: normal; }
+.item small.cam .n1 { color: var(--n1); }
+.item small.cam .n2 { color: var(--n2); }
+
+/* o que distingue cada produto na comparação: a marca e os sinais do nome */
+.melhores .sinais { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.melhores .sinais i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--linha); color: var(--fraco); }
+.melhores .sinais i.p { color: var(--verde); border-color: #2d6a3e; }
+.melhores .sinais i.n { color: #ff9f0a; border-color: #6b4a1e; }
+
+/* o que o SPAR vende deste tipo (da lista do site) */
+.melhores .spar-art { margin: 6px 0 0; font-size: 13px; }
+.melhores .spar-art p { margin: 0; padding: 3px 0; }
+.melhores .spar-art p.t, .melhores .spar-art span { color: var(--fraco); }
+.melhores .spar-art i { font-style: normal; color: var(--verde); font-size: 12px; }
+
+/* o modo simples: letra e botões maiores, as secções em grelha com ícones */
+.simples { font-size: 19px; }
+.simples .chip { font-size: 18px; padding: 12px 16px; border-radius: 22px; }
+.simples .item .texto b { font-size: 20px; }
+.simples .costume h3, .simples .sug-t { font-size: 15px; }
+.grelha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+.grelha button { min-height: 92px; padding: 8px 4px; border-radius: 16px; background: var(--cartao); border: 1px solid var(--linha); color: var(--texto);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; line-height: 1.15; text-align: center; }
+.grelha button span { font-size: 32px; line-height: 1; }
+.grelha button:active { background: #1c2a40; border-color: var(--azul); }
+.escolha.simples { font-size: 19px; }
+.escolha.simples .chip { font-size: 18px; padding: 12px 16px; }
+.escolha.simples .qtd button { min-width: 64px; min-height: 64px; font-size: 28px; }
+
+/* outras opções em cada supermercado: tudo o que vem depois do preço ocupa a linha inteira */
+.melhores .sinais, .melhores .mais-op, .melhores .opcoes, .melhores .mao, .melhores .spar-art { grid-column: 1 / -1; }
+.melhores .mais-op { justify-self: start; margin-top: 8px; padding: 6px 12px; min-height: 36px; border-radius: 18px; border: 1px solid #1f3a5c; background: transparent; color: var(--azul); font: inherit; font-size: 14px; }
+.melhores .mao { margin-top: 4px; font-size: 13px; color: var(--azul); }
+.melhores .opcoes { margin: 8px 0 2px; border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.melhores .opcoes .op { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; text-align: left; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--linha);
+    border-left: 3px solid transparent; background: transparent; color: var(--texto); font: inherit; font-size: 14px; }
+.melhores .opcoes .op:last-child { border-bottom: 0; }
+.melhores .opcoes .op b { font-weight: 600; line-height: 1.25; }
+.melhores .opcoes .op .uc { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.melhores .opcoes .op .uc i { font-style: normal; font-weight: 400; color: var(--fraco); font-size: 12px; }
+.melhores .opcoes .op .pr { grid-column: 1 / -1; color: var(--fraco); font-size: 13px; }
+.melhores .opcoes .op .sinais { grid-column: 1 / -1; margin-top: 2px; }
+.melhores .opcoes .op.on { border-left-color: var(--azul); background: #0b1a2e; }
+.melhores .opcoes .op.on .pr { color: var(--azul); }
+.melhores li.melhor .opcoes b, .melhores li.melhor .opcoes .uc { color: var(--texto); }
+.melhores .opcoes .op-t { margin: 0; padding: 8px 12px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--n3); border-bottom: 1px solid var(--linha); }
+.melhores .opcoes .op-x { width: 100%; text-align: left; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--linha); background: transparent; color: var(--azul); font: inherit; font-size: 14px; }
+
+/* a frescura dos preços de cada cadeia (Casa) */
+.saude { list-style: none; padding: 0; margin: 6px 0; }
+.saude li { padding: 6px 0; border-bottom: 1px solid var(--linha); color: var(--fraco); }
+.saude li b { color: var(--texto); margin-right: 6px; }
+.saude li.aviso { color: #ff9f0a; }
+.horario { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 12px; font-size: 15px; color: var(--fraco); line-height: 1.5; }
+.horario b { color: var(--texto); }
+
+/* as lojas online de produtores */
+.melhores li.prod-t { display: block; border-bottom: 0; padding-bottom: 0; margin-top: 8px; }
+.melhores li.prod-t small { display: block; }
+.melhores li.prod b { color: #d4a373; }
+.melhores a.mais-op { text-decoration: none; display: inline-block; }
+/* o Cabaz de Natal (volta 10) */
+.botao.natal { display: block; width: 100%; margin: 8px 0 4px; background: #2a1414; border: 1px solid #6b2a2a; color: #ffd7d7; text-align: left; }
+.botao.natal small { display: block; color: var(--fraco); font-weight: 400; font-size: 13px; }
+.cartao.natal .parte { margin-top: 14px; }
+.cartao.natal .parte h3 { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.cartao.natal .parte.fora h3 { opacity: .55; }
+.cartao.natal .parte .op-x { margin: 0; }
+.cartao.natal .total { font-size: 18px; margin: 16px 0 4px; }
+.cartao.natal .total small { color: #ffd60a; font-size: 13px; }
+/* a receita (ciclo 3) */
+.cartao.receita textarea { width: 100%; box-sizing: border-box; margin: 10px 0 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font: inherit; font-size: 15px; }
+.cartao.receita .chips.rc .chip:not(.on) { opacity: .55; text-decoration: line-through; }
+/* o veredicto e a mesma marca (ciclo 3) */
+.veredicto { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: #0f2a17; border: 1px solid #1f5130; color: var(--texto); font-size: 15px; line-height: 1.45; }
+.veredicto b { color: var(--verde); }
+.melhores small.mesmo { display: block; margin-top: 4px; color: var(--fraco); }
+.melhores small.mesmo b { color: var(--texto); }
+/* a melhor forma de comprar a quantidade (packs) */
+.item small.pack { display: block; margin-top: 3px; color: #ffd60a; font-size: 13px; }
+.prods .op-x.nh { margin: 2px 0 8px; }
+.melhores a.vivino { margin-top: 6px; }
+/* as melhores compras pelo rótulo */
+.bc { list-style: none; margin: 4px 0 6px; padding: 0; }
+.bc li { padding: 8px 10px; margin-bottom: 6px; border: 1px solid #5a4a1a; border-radius: 10px; background: #1f1a0b; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.bc li small { grid-column: 1 / -1; color: var(--fraco); }
+.bc li[data-onda] { cursor: pointer; }
+.bc a.fonte { color: #e8c35a; text-decoration: underline; }
+
+/* volta 13: o histórico (desceu / subiu desde o preço anterior) */
+.desce { color: var(--verde); font-weight: 600; }
+.sobe { color: var(--vermelho); font-weight: 600; }
+/* o «Afinar»: uma pergunta de cada vez quando há muitas opções */
+.afinar { border: 1px solid var(--n3, #3b82f6); border-radius: 14px; padding: 10px 12px; margin: 8px 0 12px; }
+.afinar .t { margin: 0 0 6px; }
+.afinar .q { margin: 4px 0 6px; font-weight: 600; }
+.afinado { margin: 4px 0 10px; }
+.chip.discreto { opacity: .75; font-size: 13px; }
+.botao.analisar { display: block; width: 100%; margin: 8px 0 4px; text-align: left; background: #13202f; border: 1px solid #2c4a6b; color: #dbeafe; }
+.botao.analisar small { display: block; color: var(--fraco); font-weight: 400; font-size: 13px; }
+.cartao.analise .resumo { font-size: 17px; line-height: 1.45; }
+.cartao.analise ul.an { list-style: none; padding: 0; margin: 6px 0; }
+.cartao.analise ul.an li { padding: 8px 0; border-bottom: 1px solid var(--linha, #333); }
+.cartao.analise ul.an small, .cartao.analise ul.an .coisas { display: block; color: var(--fraco); font-size: 14px; margin-top: 2px; }
+.cartao.analise input { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.cartao.analise .espera { font-size: 16px; }
+.item small.desce { color: #4ade80; font-weight: 600; }
+.total small.un, .uc small.un { display: block; font-size: 12px; font-weight: 400; color: var(--fraco); text-align: right; }
+.total small.un i, .uc small.un i { font-style: normal; }
+.melhores .opcoes .op-f { border-bottom: 0; border-top: 1px solid var(--linha); text-align: center; font-weight: 600; }
+.gastos { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--linha); border-radius: 14px; background: var(--cartao); }
+.gastos h3 { margin-top: 0; }
+.gastos .poupado { color: var(--verde); font-weight: 600; }
+.melhores .promo { grid-column: 1 / -1; justify-self: start; margin: 2px 0; padding: 2px 10px; border-radius: 999px; background: #3a1d0b; color: #ffb36b; font-size: 14px; font-weight: 600; }
+.melhores > li[data-onda] { cursor: pointer; border-radius: 12px; transition: background .15s; }
+.melhores > li[data-onda]:active { background: var(--cartao); }
+.melhores > li.escolhido { border: 2px solid var(--azul); border-radius: 14px; padding: 10px 12px; margin: 6px 0; background: #0b1a2e; }
+.melhores .tag-esc { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--azul); color: #fff; font-size: 13px; font-weight: 700; vertical-align: middle; }
+.melhores > li.flash { animation: flash-esc 1.2s ease-out; }
+@keyframes flash-esc { 0% { box-shadow: 0 0 0 6px rgba(80, 150, 255, .7); } 100% { box-shadow: 0 0 0 0 rgba(80, 150, 255, 0); } }
+
+.subsug { margin: 8px 0 14px; padding: 12px 14px; border: 1px solid var(--azul); border-radius: 14px; background: #0b1a2e; }
+.subsug h3 { margin-top: 0; }
+.subsug .chip.grande { font-size: 17px; padding: 10px 16px; }
+
+/* volta 2 (17/11/2026): o layout a 390 px, visto em capturas com dados reais */
+/* a lista não transborda para o lado (o botão da análise partia a largura), e o preço de cada coisa lê-se inteiro */
+.botao.analisar { white-space: normal; }
+.item { gap: 10px; }
+.item .texto small { white-space: normal; overflow: visible; text-overflow: clip; }
+.qtd-l { gap: 6px; margin-left: 0; }
+.qtd-l button { width: 40px; }
+.item .tira { width: 40px; }
+/* «Costumas comprar»: a sugestão e o ✕ na mesma pastilha (o ✕ com 44 px, à direita) */
+.costume .chips { gap: 8px; }
+.cost-par { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); overflow: hidden; }
+.cost-par.falta { border-color: #6b5a1e; }
+.cost-par .chip { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 6px 8px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; }
+.cost-par .chip b { font-weight: 500; overflow-wrap: anywhere; }
+.cost-par .costx { flex: none; width: 44px; min-height: 44px; border-left: 1px solid var(--linha); color: var(--fraco); font-size: 16px; text-align: center; }
+.cost-par .costx:active { background: #2a2a2a; color: var(--vermelho); }
+/* a folha do tipo: cada fila de filtros (variante, tamanho, marca…) numa linha que rola para o lado, para os preços
+   ficarem logo à vista; a fila vai até às bordas da folha e esbate à direita enquanto há mais */
+.cartao.escolha .chips.n3, .cartao.escolha .chips.n4, .cartao.escolha .chips.n5 {
+    flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.cartao.escolha .chips.n3::-webkit-scrollbar, .cartao.escolha .chips.n4::-webkit-scrollbar, .cartao.escolha .chips.n5::-webkit-scrollbar { display: none; }
+.cartao.escolha .chips.n3 .chip, .cartao.escolha .chips.n4 .chip, .cartao.escolha .chips.n5 .chip { flex: none; white-space: nowrap; }
+.cartao.escolha .chips.fim { -webkit-mask-image: none; mask-image: none; }
+.cartao.escolha h3 { margin: 14px 0 6px; }
+/* as ligações do vinho (Vivino, Wine-Searcher): lado a lado, discretas */
+.melhores .ligs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0; }
+.melhores .ligs .mais-op { margin: 0; padding: 4px 0; border: 0; background: none; font-size: 14px; }
+.afinar .mais-op { display: inline-block; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--azul); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* volta 4: o talão lido e os teus talões */
+.linhas-t { list-style: none; padding: 0; margin: 8px 0; border-top: 1px solid var(--linha); }
+.linhas-t li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.linhas-t li span { overflow-wrap: anywhere; }
+.linhas-t li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.talao-lido .riscou { color: var(--verde); }
+.taloes { list-style: none; padding: 0; margin: 6px 0; }
+.taloes li button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+.taloes li span { color: var(--fraco); font-size: 14px; white-space: nowrap; }
+.linhas-t li span small { display: block; color: var(--n2); font-size: 13px; }
+.linhas-t li { align-items: center; }
+.linhas-t li b { margin-left: auto; }
+.linhas-t .tlj { flex: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao); color: var(--azul); font-size: 14px; }
+.linhas-t .na { flex: none; font-style: normal; color: var(--fraco); font-size: 13px; }
+.tlj-todos { display: block; width: 100%; margin: 4px 0 8px; }
+
+/* volta 6: as promoções da semana para ti */
+.promos { margin: 4px 0 12px; padding: 10px 14px 6px; border: 1px solid #6b3a12; border-radius: 14px; background: #1c1209; }
+.promos-t { display: flex; align-items: center; justify-content: space-between; }
+.promos-t h3 { margin: 4px 0; color: #ffb36b; }
+.promos-x { width: 40px; height: 40px; border-radius: 50%; color: var(--fraco); text-align: center; }
+.promos ul { list-style: none; padding: 0; margin: 4px 0; }
+.promos li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #3a2414; }
+.promos li > div:first-child { flex: 1; min-width: 0; }
+.promos li b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.promos li small { color: var(--fraco); font-size: 13px; }
+.promos .pr { text-align: right; white-space: nowrap; }
+.promos .pr .total { display: block; font-weight: 700; color: #ffb36b; }
+.promos .pr s { color: var(--fraco); }
+.promos .tlj { flex: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao); color: var(--azul); font-size: 14px; }
+.promos .nota { margin: 4px 0; font-size: 13px; }
+
+/* volta 7: o que falta em cada loja (no «Mais barato») */
+.falta.nenhuma { margin: 0 0 8px; font-size: 14px; color: var(--fraco); }
+.falta.nenhuma button { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font-size: 14px; }
+.falta.nenhuma small { font-size: 13px; }
+.cadeias .falta { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14px; color: var(--fraco); }
+.cadeias .falta button { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font-size: 14px; }
+.cadeias .falta i { font-style: normal; }
+
+/* volta 8: a lista vazia (os três passos) e a ajuda */
+.bemvindo .passos { margin: 4px 0 8px; padding-left: 22px; }
+.bemvindo .passos li { margin: 8px 0; color: var(--fraco); }
+.bemvindo .passos b { color: var(--texto); font-weight: 600; }
+.ajuda-l { display: inline-block; margin: 4px 0 8px; padding: 6px 0; border: 0; background: none; color: var(--azul); font-size: 15px; }
+.cartao.ajuda h3 { margin-top: 16px; color: var(--texto); text-transform: none; letter-spacing: 0; font-size: 17px; }
+.cartao.ajuda p { color: var(--fraco); }
+
+/* 0.58.8 — o foco do teclado à vista (só com teclado: no toque não aparece) */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+/* 0.58.9 — as promoções: três à vista, o nome em duas linhas no máximo */
+.promos li b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.promos-mais { display: block; margin: 2px 0 4px; padding: 8px 0; min-height: 40px; border: 0; background: none; color: var(--azul); font: inherit; font-size: 15px; }
+/* 0.58.12 — as promoções abertas: os filtros por loja e por produto numa linha que rola */
+.promos .promos-f { margin: 6px 0 2px; }
+.promos .promos-f .chip { border-color: #6b3a12; }
+.promos .promos-f .chip.on { background: #3a2414; border-color: #e8833a; color: #ffb37a; }
+/* 0.58.14 — as lojas online: ordenar pela nota ou pelo preço; «🔥 Em promoção» na folha do produto */
+.pd-ord { display: flex; gap: 8px; padding: 2px 0 6px; border: 0; background: none; }
+.promo-l li .promo { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+.pd-ord .chip { flex: none; }
+
+/* 0.59.0 — o dia: as cores claras (Casa → Cores: Automático, como o iPhone; Dia; Noite). O index.html e o compras.js
+   põem data-theme="light" no <html>; as cores fixas acima têm aqui a versão clara */
+:root[data-theme="light"] {
+    --fundo: #fff; --cartao: #f2f2f7; --linha: #e5e5ea; --texto: #000; --fraco: #6e6e73;
+    --verde: #1a8f45; --azul: #007aff; --vermelho: #d70015;
+    --n1: #2f4fd0; --n1f: #b9c6f7; --n2: #1a8f45; --n2f: #b7dcc2; --n3: #8a6d00; --n3f: #e6d28f; --n4: #7a3fc4; --n4f: #d8c3f3; --n5: #48484a; --n5f: #c7c7cc;
+    color-scheme: light;
+}
+:root[data-theme="light"] .botao.whats { background: #e3f6e8; color: #146c34; }
+:root[data-theme="light"] .rede, :root[data-theme="light"] .item small.pack, :root[data-theme="light"] .cartao.natal .total small { color: #8a6d00; }
+:root[data-theme="light"] #abas { background: rgba(255, 255, 255, 0.92); }
+:root[data-theme="light"] .veu { background: rgba(0, 0, 0, 0.3); }
+:root[data-theme="light"] .cartao { background: #fff; box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12); }
+:root[data-theme="light"] .prod.on { color: #146c34; }
+:root[data-theme="light"] .toast { background: #fff; color: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+:root[data-theme="light"] .prod em, :root[data-theme="light"] .chip.on { background: #e3f6e8; }
+:root[data-theme="light"] .loja, :root[data-theme="light"] .veredicto { background: #eefaf1; border-color: #b7dcc2; }
+:root[data-theme="light"] .sug .chip { border-color: #b7dcc2; }
+:root[data-theme="light"] .costume .chip.falta, :root[data-theme="light"] .cost-par.falta { border-color: #e6d28f; }
+:root[data-theme="light"] .costume .chip.falta { color: #8a6d00; }
+:root[data-theme="light"] .cartao .fechar, :root[data-theme="light"] .cost-par .costx:active { background: #e5e5ea; }
+:root[data-theme="light"] .chips.n3 .chip.on { background: #fbf3d6; }
+:root[data-theme="light"] .chips.n4 .chip.on { background: #f1e8fd; }
+:root[data-theme="light"] .chips.n5 .chip.on { background: #ececf0; }
+:root[data-theme="light"] .melhores .sinais i.p { border-color: #a9d9b8; }
+:root[data-theme="light"] .melhores .sinais i.n, :root[data-theme="light"] .saude li.aviso { color: #b35c00; }
+:root[data-theme="light"] .melhores .sinais i.n { border-color: #f0c890; }
+:root[data-theme="light"] .grelha button:active, :root[data-theme="light"] .melhores .opcoes .op.on,
+:root[data-theme="light"] .melhores > li.escolhido, :root[data-theme="light"] .subsug { background: #eaf2ff; }
+:root[data-theme="light"] .melhores .mais-op { border-color: #b9d3f5; }
+:root[data-theme="light"] .melhores li.prod b { color: #8a5a2b; }
+:root[data-theme="light"] .botao.natal { background: #fdecec; border-color: #f3c0c0; color: #8a1f1f; }
+:root[data-theme="light"] .bc li { background: #fdf8e6; border-color: #e6d28f; }
+:root[data-theme="light"] .bc a.fonte { color: #8a6d00; }
+:root[data-theme="light"] .botao.analisar { background: #eaf2ff; border-color: #b9d3f5; color: #0b3a75; }
+:root[data-theme="light"] .item small.desce { color: #1a8f45; }
+:root[data-theme="light"] .melhores .promo { background: #fff0e0; color: #b35c00; }
+:root[data-theme="light"] .promos { background: #fff6ee; border-color: #f3c6a0; }
+:root[data-theme="light"] .promos-t h3, :root[data-theme="light"] .promos .pr .total { color: #b35c00; }
+:root[data-theme="light"] .promos li { border-top-color: #f6dcc5; }
+:root[data-theme="light"] .promos .promos-f .chip { border-color: #f3c6a0; }
+:root[data-theme="light"] .promos .promos-f .chip.on { background: #ffe7d1; border-color: #e8833a; color: #a14a00; }

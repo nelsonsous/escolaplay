@@ -2372,7 +2372,1585 @@ Ganho modesto (~5-10%) porque a geracao esta limitada pela largura de banda da m
 
 **A seguir:** o kernel do produto matriz-vetor de 4 bits do LLM, para a IA correr na GPU.
 
-## Iteração 137: GPU: produto matriz-vetor a partir da Onda (base do LLM na GPU)
+## Iteração 137: Onda para apps
+
+**O pedido.** Escrever apps inteiras em Onda (a primeira será a Mercados), em vez de só núcleos de cálculo dentro de páginas em JavaScript.
+
+**O que faltava.** A Onda já falava com o anfitrião (`Y c a b`), mas só num sentido: um programa corria do princípio ao fim. Uma app precisa do contrário — o anfitrião chama a Onda em cada clique, resposta da rede ou relógio, com o estado vivo entre chamadas.
+
+**O que mudou.**
+- **Exportações:** o `-w` exporta todas as funções com o seu nome. O anfitrião corre o `_start` uma vez (o `main` prepara o estado) e depois chama as funções de evento; a memória do módulo é o estado. Ponto fixo WASM, x86-64 e C refeitos (a semente C mudou porque o compilador ganhou 4 funções).
+- **Anfitrião de apps** (`rt/anfitriao.js`, browser e Node): portas 100–110 para o ecrã (HTML por seletor), eventos (`data-onda`), rede (`fetch`), relógios, armazém, registo, tempo e aleatório.
+- **Biblioteca** (`lib/app.onda`): textos (o formato do `O t`), números pt-PT iguais ao `Intl`, JSON (com `\u` e pares substitutos) e regiões de memória (`marca`/`solta`), porque o monte da Onda só cresce.
+- **Exemplo** `ex/app/contador.onda`, todo em Onda: contador com memória, botões e leitura da rede. O teste corre-o num Chromium a sério (cliques, recarregar, `fetch`) e confirma que 300 cliques não fazem crescer o monte.
+
+**O balanço honesto.** O código de uma app em Onda é mais comprido do que em JavaScript (notação prefixa, sem objetos nem strings nativas) — é pensado para ser escrito por IAs. O ganho está noutro lado: o mesmo código corre igual em todos os alvos, e o núcleo de cálculo é rápido e verificável ao bit.
+
+**Próxima.** O motor de análise da Mercados em Onda (paridade ao bit com o JavaScript), depois o ecrã, o Worker e os scripts.
+
+---
+
+## Iteração 138: o que as apps pediram — textos constantes, módulos só com o que se usa, saída em bloco, erros no sítio
+
+**O pedido.** A Mercados e a Música estão a ser escritas em Onda, e quem as escreve encontrou problemas concretos da
+linguagem (`docs/APPS.md`, "Aprendido com…"). Resolver os mais importantes no compilador e no runtime, sem perder
+nenhuma garantia: os pontos fixos, os mesmos resultados em todas as formas e os programas de antes com o mesmo
+significado.
+
+**1. Textos constantes: `$"..."`.**
+- **Antes:** `"..."` só imprime (vale 0). Um texto fixo — a chave de um JSON, um seletor, o nome de uma função de
+  evento — tinha de ser feito em tempo de execução (`= k tnovo 8 O k "mais" O 0`), e as apps escondiam isso atrás de
+  funções de acesso: os Ajustes da Mercados têm 68 (`: k_versao >i ekt 0`…) e uma função que as faz todas; o
+  conselheiro gera 293 `k_*` no build e um `k_ini` que os faz no arranque.
+- **Agora:** `$"..."` vale o endereço de um texto no formato do `O t` (M[t] = fim, um byte por palavra), posto uma vez
+  na zona dos dados (a partir de M[64], com os textos impressos): `? tigual t $"mais" …`, `jget r $"valor"`,
+  `Y 101 $"click" $"clique"`. É só de leitura, e textos iguais dão o mesmo endereço (uma tabela de dispersão no
+  compilador; também quando o x86/arm64 expande a função em linha e compila o mesmo token outra vez).
+- **Em todas as formas com memória:** WebAssembly (os dados do módulo), x86 e arm64 (o bloco de dados do executável) e
+  C (o `main` põe-nos em M antes do `f_main`, e o monte começa a seguir; um programa sem `$"` dá o mesmo C de antes, ao
+  byte — o `curador.c` da Música não mudou). Na GPU e no JavaScript não há memória: dá o erro do texto ("texto so em
+  CPU"). O significado lê-o como um só token e recusa-o como aos textos.
+- **A sintaxe:** o `$` não é operador nem começa nomes, e o lexer só o junta às aspas quando vêm coladas (`$"`): nenhum
+  programa de antes muda de significado.
+- **O custo:** 8 bytes de módulo por byte de texto (é o formato do `O t`). Para chaves e seletores é menos do que o
+  código que os fazia. O exemplo `ex/app/contador.onda` passou a usá-los (deixou de fazer 9 textos fixos; um clique
+  fazia 3).
+- Teste: `test/texto.test.js` (C, WebAssembly, x86 e arm64 no qemu dão o mesmo, ao byte).
+
+**2. Módulos WebAssembly só com o que se usa (a poda do `-w`).**
+- **Antes:** o `-w` emitia e exportava todas as funções. Uma app levava a biblioteca toda, o runtime todo (os inteiros
+  grandes e a impressão de reais do x86/arm64, que o WebAssembly nem usa: pede-a ao anfitrião) e a matemática toda
+  assim que usasse uma função dela (a Mercados usa `Lg` e `At` e levava 19 KB de `Sn`, `Cs`, `Ex` e `Pw`).
+- **Agora:** só entram as funções que as raízes alcançam, e as mortas nem se compilam. Raízes: o arranque (`main`), as
+  três rotinas que os anfitriões chamam (`_oa`, `_fl`, `_ini`) e as entradas — sem nomes no comando, todas as funções
+  cujo nome não começa por `_` (as `_` passam a ser privadas: não se exportam e só entram se alguma viva as usar); com
+  `ondac -w f g …`, só essas (um nome que não existe é um erro). O alcance segue os tokens de cada corpo: um nome de
+  função conta como uma chamada (mesmo que ali seja um local: pode sobrar, nunca faltar) e cada operador conta como a
+  rotina do runtime que chama (`P Pb N G A X D`, os textos impressos, `Sn Cs Ex Lg Pw At`).
+- **A regra para as apps:** as funções que o anfitrião chama pelo nome (eventos, a ponte, os testes) não podem começar
+  por `_`. As duas apps já seguiam esta regra: não mudou nada nelas.
+- **De caminho:** os textos todos num só segmento de dados (antes um por texto, ~6 bytes de cabeçalho cada).
+- **Números (bytes de WebAssembly, as apps como estão — Mercados 4.7.0, Música 2.7.0):** Mercados 300 696 → 262 439
+  (−12,7%) sem mudar a app, e 248 364 (−17,4%) com a lista das 29 funções que a ponte e os testes chamam
+  (`ondac -w lote sent … fm_teste`); conselheiro 427 035 → 388 874 (−8,9%); Música: `curador.wasm` 22 945 → 16 646
+  (−27%), `app/musica.wasm` 141 667 → 130 915 (−7,6%) e `curador/maestro.wasm` 66 611 → 58 674 (−11,9%); o exemplo
+  `bench/saida.onda` 11 681 → 5 388. O compilador em WebAssembly passou de 508 748 para 511 924 bytes (ganhou tudo o
+  desta iteração; a poda e o segmento único pagam quase tudo).
+- Teste: `test/poda.test.js` (o que entra, o que se exporta, a lista no comando, o anfitrião a chamar pelo nome).
+
+**3. Saída de texto em bloco.**
+- **Antes:** cada byte impresso era uma chamada ao `_op` (do `_os` dos textos literais, do `_on` dos números, do `_og`
+  dos reais), que olha para o desvio do `O` e para o buffer a cada byte; e os anfitriões liam e escreviam cada byte de
+  um texto com um BigInt (`rt/anfitriao.js`, `wasm/host.js`).
+- **Agora:** o runtime (o mesmo em WebAssembly, x86 e arm64) copia um texto literal de uma vez — 8 bytes por palavra
+  lida, para o texto do `O` ou para o buffer, e só esvazia antes o buffer se o texto não couber no que resta —, e os
+  números e os reais passam os algarismos de uma vez (`_ow`). Os anfitriões usam vistas de bytes. O formato dos textos
+  e o protocolo com o anfitrião (sys 0: uma palavra por byte) não mudam; o `_fl` deixa de chamar o anfitrião quando não
+  há nada a escrever.
+- **Números** (Node 22, `bench/saida.mjs`: ~27 KB de HTML feitos de 1 380 textos literais e 920 números, mediana de
+  3 000 corridas alternadas): para um texto do `O` 108 → 26 µs (4,2×); para o stdout e daí para um texto do JS 171 →
+  95 µs (1,8×: o resto é a cópia do anfitrião, uma palavra por byte, e o UTF-8); o JavaScript a fazer o mesmo HTML com
+  um template: 31 µs. Pelo anfitrião das apps (`rt/anfitriao.js`: o HTML num texto e `Y 100`), compilador e anfitrião
+  antigos contra os novos: 933 → 147 µs (6×). Na Mercados, o `cryptoTax` de 300 compras (24 KB de JSON): 0,39 → 0,34 ms
+  (o JS: 0,33 ms) — aí já pesam mais as contas e o `JSON.parse` da ponte.
+- O teste de `test/texto.test.js` cobre textos de 5 000 bytes, o buffer a encher a meio de um texto, o `O t` com textos
+  longos, números e reais: os quatro alvos iguais ao byte.
+
+**4. Erros no sítio certo.**
+- **Antes:** um erro de tipo apontava o token a seguir à expressão culpada: `: f i>i x { = s Ab x = b + s 1 b }` dava
+  "esperava real (coluna 22)", o `=` seguinte; o `? c { … !f p x } 0` apontava a instrução a seguir.
+- **Agora:** cada temporário guarda o token onde começa a sua expressão, e o erro aponta-o (coluna 20, o `x`) e diz os
+  tipos: "tipos diferentes: inteiro e real", "ramos com tipos diferentes: o primeiro vale real, o segundo inteiro" (no
+  segundo ramo), "argumento com tipo errado: f espera inteiro", "tipo de variavel mudou: x era inteiro, agora real",
+  "tipo de retorno errado: o corpo vale real, a assinatura diz inteiro".
+- **Maiúsculas:** `= L 1` dava só "= precisa de nome"; agora junta "L comeca por maiuscula, e o que comeca por maiuscula
+  e um operador (os nomes comecam por minuscula ou _)" — também em "operacao desconhecida" e "nome invalido".
+- Teste: `test/erros.test.js` (16 casos, mensagem e coluna).
+
+**5. O `O t` com guarda: `Oc t n`.**
+- **Antes:** o `O t` não sabe a capacidade do texto: o que não cabe pisa o que vem a seguir na memória, sem aviso (a
+  Mercados reserva antes um máximo, o `vcap`, para cada `String(v)`).
+- **Agora:** `Oc t n` desvia a saída como o `O t`, mas o texto leva no máximo n bytes e o resto fica de fora:
+  `= t tnovo 100 Oc t 100 …`. A guarda dura até ao próximo `O` (o `Oc` deixa o desvio negativo, M[-2] = -t, e o fim
+  permitido em M[-15]; um `O` repõe o desvio): o `O` não ficou mais caro. No `-w`, `-x` e `-a/-m` (o runtime é o mesmo);
+  no C dá um erro (o C escreve pelo seu prelúdio).
+- Teste: em `test/texto.test.js`, a palavra a seguir a cada texto fica intacta, também com 8 100 bytes num texto de 8 000.
+
+**6. De caminho: o compilador mais rápido.** O `ffun` (a função de um nome) percorria as funções todas a cada nome;
+agora há uma tabela de dispersão dos nomes. Auto-compilação com o compilador nativo (mínimo de 7, varia ±10 ms entre
+corridas): `-x` ~75 → ~45 ms, C ~60 → 29 ms, `-w` ~60 → ~54 ms (já com a poda); a Mercados em `-w` 26 → 21 ms; o
+`./build.sh` inteiro 0,93 → 0,76 s.
+
+**Verificado.** Pontos fixos: WebAssembly (511 924 bytes), x86-64 (362 080, também com `--semente-x86`) e a ponte C
+(`seed/ondac.c` refeita a partir da semente WebAssembly). O arm64 conferido no qemu: o compilador em `-a` (ELF aarch64)
+compila-se a si próprio ao byte, e dá a mesma semente WebAssembly e o mesmo `-mx` que a semente WebAssembly.
+`node --test test/*.test.js`: 118 passam, 0 falham, 17 saltados (os do Mac M1); com o `qemu-aarch64-static`
+instalado, os testes do arm64 (`-a`) correm em vez de saltar. Os 45 exemplos de `ex/` dão o mesmo C ao byte, e em x86 e
+WebAssembly a mesma saída (menos os tempos que imprimem). As apps com o compilador novo, numa cópia: Mercados 79/79 (com
+o `analise-onda.js` e o `conselheiro.wasm` refeitos), Música 36/36 (com o `curador.wasm`, o `app/musica.wasm` e o
+`curador/maestro.wasm` refeitos; o `curador.c` fica igual ao byte), incluindo os testes no Chromium.
+
+**O que fica.**
+- A semente arm64 (`seed/ondac-arm64`) não foi refeita (o Mach-O não corre aqui): o `./build.sh` no Mac refá-la a partir
+  da semente WebAssembly.
+- O código WebAssembly continua grande pela forma do emissor: cada temporário vai a um local (`local.set` seguido de
+  `local.get`). Um emissor que deixasse na pilha os temporários usados uma vez encolheria todos os módulos — é o passo
+  seguinte para os módulos leves.
+- A poda vai pelos tokens: um local com o nome de uma função mantém-na viva.
+- A saída para o stdout ainda paga a cópia do anfitrião (uma palavra por byte): mudar isso é mudar o protocolo de todos
+  os anfitriões.
+- O `Oc` corta em silêncio: quem precisa de saber se cortou compara `tlen t` com n.
+- O `tpor` e o `thtml` da biblioteca ainda escrevem um byte de cada vez: com o `_ow` do runtime iriam de uma vez, mas a
+  biblioteca tem de continuar a compilar com o compilador de antes enquanto as apps não passam todas para este (uma
+  versão com o `_ow` passou nos testes das duas apps). Fica para quando passarem.
+
+---
+
+## Iteração 139: a biblioteca da Onda — o que o JavaScript traz de origem, igual ao bit, uma vez só
+
+**O pedido.** "Ter uma biblioteca que traz de origem como o JavaScript, reutilizável para futuras aplicações." As apps
+tinham cada uma as suas cópias: o `lib/app.onda` (textos, pt-PT, um JSON aproximado), a análise da Mercados (o `String(x)`
+exato, o `Math.round`, o `toFixed(1)`, os `jmax`/`jmin`), o ecrã (o `Intl` pt-PT, o sort do V8, os ícones), o conselheiro
+(573 linhas de `js.onda`: `JSON.parse`/`stringify` exatos, `Number`, `toPrecision`, UTF-16, as datas de Lisboa) e a Música
+(outra vez os hexadecimais, o JSON de um texto, o URL). O mesmo problema resolvido quatro vezes, com quatro nomes.
+
+**O que há agora: `onda/lib`, 10 módulos, 1 385 linhas, 252 funções** (`lib/LEIA.md` é o índice):
+- `memoria` (`_me_`): o bloco da biblioteca, as regiões (`_me_marca`/`_me_solta`) e listas que crescem.
+- `texto` (`_tx_`): o formato do `O t`; comparar, procurar, partir; UTF-8 ⇄ códigos; as vistas UTF-16 do JS (o `length`,
+  o `slice`, o `<`); maiúsculas e minúsculas (ASCII e Latim-1); `encodeURIComponent`, o `TextDecoder`, o `trim`, o HTML
+  escapado, o `JSON.stringify` de um texto; e `_tx_abre n`/`_tx_fecha t`, um texto novo com a guarda do `Oc` que repõe a
+  saída de antes — abrem-se uns dentro dos outros, coisa que o `O t … O 0` não deixava.
+- `numero` (`_nu_`): `String(x)` (o decimal mais curto), `Number(texto)` (arredondamento certo sempre, até 780 algarismos
+  como o V8), `toFixed` 0–100 e `toPrecision` 1–100 (pelo valor exato do real), `Math.round/max/min`, e o
+  `Intl.NumberFormat('pt-PT')` com d casas, até d casas, compacto e moedas (o ICU arredonda o decimal mais curto, não o
+  valor exato: `1.005` com 2 casas dá `1,01`).
+- `valor` + `json` (`_js_`): os valores do JS (listas, objetos com a ordem das chaves do JS), `String(v)`, `Number(v)`,
+  `===`, `includes`, `<`, `join`; `JSON.parse` e `JSON.stringify` (também indentado) ao byte.
+- `arvore` (`_ar_`): o JSON só de leitura que a ponte de uma app escreve direto na memória, com a semântica do JS.
+- `data` (`_dt_`): dia civil ⇄ dias, `toISOString`, dia da semana, Lisboa (as regras da UE).
+- `ordenar` (`_or_`): o `sort` do V8 comparação a comparação — o PowerSort do Chromium e o TimSort do Node 22.
+- `html` (`_ht_`) e `anfitriao` (`_an_`): pedaços de HTML para o ecrã e as portas dos anfitriões com nomes.
+
+**Como não colide e não pesa.** Uma só tabela de funções, sem módulos: cada nome é `_` + prefixo + `_` + nome. As apps não
+começam nomes por `_` e o runtime não usa um segundo `_`. E como no `-w` as `_` são privadas (it.138), só entra o que a app
+usa: junta-se a biblioteca toda e o módulo sai **igual ao byte** ao que se faz só com os módulos precisos
+(`test/biblioteca-poda.test.js`): uma app que não a usa paga 0 bytes; só o `String(x)` 11 961 bytes; só o `Intl` 9 414; o
+JSON 35 665; as datas 2 870; o sort 17 819; a biblioteca toda viva seriam 121 706 bytes (252 funções).
+
+**Globais.** A Onda tem 64 e a análise da Mercados usava-os todos. A biblioteca usa **só o `M[63]`**, que aponta para o seu
+bloco (1 200 palavras de trabalho, reservado na primeira vez que uma função precisa dele: os inteiros grandes e os
+algarismos dos números, a data civil, o leitor de JSON, os cursores dos textos). A app fica com `M[0..62]`.
+
+**Provado contra o próprio JavaScript** (`test/biblioteca-*.test.js`, Node 22 e Chromium 153, ~120 000 reais de toda a
+espécie por conjunto: 64 bits ao acaso, subnormais, metades no decimal e não no binário, um ulp ao lado, 2^53…2^64):
+- números: `String`, `JSON.stringify`, `toFixed` (0–2 em todos, 3–100 ao acaso), `toPrecision` (1–100) e
+  `Number(x.toPrecision(p))` ao bit, `Math.round/max/min` (o -0 e o NaN), `Number(texto)` (os meios exatos entre dois
+  reais seguidos, 0x 0o 0b, os espaços do JS), o `Intl` com 0 a 20 casas, até d casas, compacto e 27 moedas — cerca de
+  3,5 milhões de comparações, 0 diferenças;
+- JSON e valores: 6 000 valores ao acaso em três formas (compacto, indentado, escapado), 12 000 textos inválidos (cortes e
+  trocas), a árvore, `String(v)`, `Number(v)`, a verdade, `Object.keys`, `v[k]`, `includes`/`indexOf`, `<`/`>=`, `join`;
+- textos: 20 000 textos com emoji e substitutos sozinhos (`length`, `slice`, `<`, o JSON, o `encodeURIComponent`, o
+  `trim`), todos os espaços do JS, 20 000 sequências de bytes no `TextDecoder`, os 256 códigos do Latim-1 em maiúsculas e
+  minúsculas;
+- datas: todos os dias de 1600 a 2400 e 100 000 ao acaso em toda a gama do `Date`, 200 000 `toISOString`, Lisboa em
+  todas as mudanças de hora de 1996 a 2099 (minuto a minuto à volta) e 100 000 instantes ao acaso;
+- ordenar: 3 000 listas (NaN, corridas, empates, até 5 000 elementos) iguais ao Node (TimSort) e 3 000 iguais ao
+  Chromium (PowerSort, pelo Playwright); os dois algoritmos diferem em 653 delas (as chaves NaN), e a Onda acerta nos dois;
+- as três formas: 3 301 linhas de números, datas, JSON e textos dão 446 853 bytes iguais em `-w`, `-x` e `-a` (qemu);
+- o exemplo `ex/carteira/carteira.onda` (um script do anfitrião Node com sete módulos) contra o mesmo em JS, no exemplo e
+  em 300 carteiras ao acaso.
+
+**A Mercados passou para a biblioteca** (Mercados 4.9.1, cache v70), com os 87 testes dela a passar sem mudar um byte dos
+testes — a análise igual ao bit, as vistas no Chromium, os 50 cenários do conselheiro com a rede simulada:
+- a app (`mercados/onda`): 3 356 → 2 827 linhas de Onda (a análise 1 415 → 1 219, o ecrã 1 941 → 1 608); o módulo
+  341 504 → 327 378 bytes. Saíram o `Math` do JS, os inteiros grandes e o `pnz`, o `toFixed`, o `Intl` e o sort do V8, os
+  códigos UTF-8 e as maiúsculas, a semântica dos nós, duas cópias do `toLowerCase` escapado, e o TimSort à mão dos avisos
+  (um `CountAndMakeRun` + inserção binária copiado do V8 que só era igual até 64 itens: agora é o `_or_tim`, igual sempre);
+- o conselheiro (`mercados/conselheiro/onda`): 2 520 → 1 948 linhas (o `js.onda` desapareceu inteiro); o módulo
+  388 874 → 363 126 bytes;
+- os dois builds passam agora ao `ondac -w` a lista das entradas (as funções que a ponte, o anfitrião e os testes chamam
+  pelo nome; o do conselheiro deduz a lista dos textos constantes que são nomes de funções, e apanhou um `un_tique` que
+  o anfitrião chama pelo relógio): o módulo da app exporta 36 funções em vez de 558, o do conselheiro 753 em vez de 929.
+
+**O que fica diferente do JS, de propósito ou por limite** (`lib/LEIA.md`): as maiúsculas só no ASCII e no Latim-1;
+Lisboa só desde 31 de março de 1996 (antes houve outras regras, que o JS sabe); a árvore (`_ar_json`) guarda a ordem do
+texto e as chaves repetidas (o `JSON.parse` não — para isso há o `_js_parse`); os bits de um NaN (que o JS não deixa ver);
+o `Intl` e as 21 moedas com símbolo são os do CLDR do Chromium 153 e do Node 22; ordenar só por chaves reais (não há
+funções como valores: o comparador vem num código).
+
+**O que a Onda não tem e se contornou.**
+- Numa função cujo nome começa por `_`, `Lg` (e `Sn Cs Ex Pw At`) é a **primitiva** do alvo, não o `_lg` do fdlibm da Onda
+  (é a regra `mlib` do compilador, para a própria biblioteca matemática). No `-w` isso é o `Math.log` do anfitrião; no `-a`
+  não há primitiva e o compilador recusa (`funcao matematica ainda nao em -a: 6`). Repro: `: _f f>f x Lg x` com
+  `ondac -a`; com `: f f>f x Lg x` compila. A biblioteca usava o `Lg` só para estimar o `floor(log10 v)` do decimal mais
+  curto; a estimativa passou a sair dos bits do real (`_nu_e10`), que dá o mesmo e corre nas três formas. De caminho, a
+  poda do `-w` marca o `_lg` do fdlibm como vivo mal vê o token `Lg`, mesmo quando a função `_` chama a primitiva: sem o
+  `Lg`, o `String(x)` passou de 14 583 para 11 961 bytes.
+- No `-w`, uma função morta pode chamar um nome que não existe sem erro (a poda vem antes da resolução dos nomes); no `-x`
+  e no C é erro. Repro: `: _morta i>i x naoexiste x 1` com um `main` que não a usa.
+- Um local com nome em maiúscula (`L`, `K`) é um operador: a biblioteca escreve-os em minúsculas (`nl`, `kk`).
+
+**A Música** não mudou (é de outra sessão): o `lib/app.onda` fica tal e qual, e o LEIA.md diz a que nome da biblioteca
+corresponde cada função dele.
+
+**Verificado.** `node --test test/*.test.js`: 142 passam, 0 falham, 17 saltados (os do Mac; os do arm64 correram no
+qemu). Mercados: 87/87, o `ui.test.js` na pasta e no `dist/` (depois do `node build.mjs` da raiz). O compilador
+(`onda/src`, `onda/seed`) não mudou.
+
+## Iteração 140: dois defeitos apanhados pela biblioteca
+
+**De onde vêm.** Escrever a biblioteca de origem (it.139) mostrou dois comportamentos do compilador que não batiam
+certo entre as formas.
+
+**1. A matemática dentro das funções privadas.** `Sn Cs Ex Lg Pw At` são a matemática da Onda (o fdlibm do
+`9mat.onda`), igual ao bit em todas as formas. Mas a regra `mlib` desligava-a em qualquer função cujo nome começasse
+por `_` — pensada para o runtime, apanhava também as funções das bibliotecas (`_nu_…`), que ficavam com a primitiva
+do alvo: bits diferentes entre formas e, no `-a`, erro (`funcao matematica ainda nao em -a`). Agora a regra é exata:
+só o `_sn` e o `_cs` chamam a primitiva (para argumentos acima de ~1,6e6, onde a redução ainda não chega). O teste
+compara os 64 bits de cada resultado em `-w`, `-x` e `-a`, e com o `Math` do JavaScript.
+
+**2. As funções mortas no `-w`.** Desde a it.138 o `-w` só compilava as funções vivas, por isso uma função sem uso
+podia referir um nome que não existe (ou ter um erro de tipos) sem erro no `-w` e com erro no `-x` e no C. Agora
+todas as funções se compilam até à representação intermédia (nomes e tipos verificados), e só as vivas se emitem. Os
+textos constantes das mortas não entram na zona dos dados: o módulo fica igual ao byte (o teste da poda confirma-o).
+
+**Verificado.** Pontos fixos: WASM 512 196 B, x86-64 362 080 B, ponte C. `node --test test/*.test.js`: 144 passam, 0
+falham, 17 só no Mac. As apps recompiladas dão módulos iguais ao byte aos de antes (Mercados 87/87, Música 37/37).
+
+**O que fica.** A redução de argumento de Payne–Hanek para o seno e o coseno de argumentos enormes; manter na pilha os
+temporários de um só uso no WebAssembly (o próximo ganho de tamanho).
+
+## Iteração 141: a Onda fluida — moldes, o ponto, Se, L e parênteses conferidos
+
+**O pedido.** O dono quer que a Onda seja a forma mais fácil de eu programar, comunicar e criar as apps. Quem escreve
+os ecrãs da Mercados (2 800 linhas de Onda) tropeça sempre nas mesmas quatro coisas: o HTML cheio de `\"`, o
+`_ar_ps _ar_get c $"nome" 1` para ler um campo, o `? c { … 0 } 0` com o ramo vazio e o zero para acertar o tipo, e o
+contador à mão dos ciclos. E, numa linguagem prefixa sem parênteses, um argumento a mais ou a menos só dá erro muito
+depois. A regra desta iteração: tudo o que entra desce à representação intermédia que já havia, para existir em todos
+os alvos sem tocar em nenhum emissor.
+
+**1. Moldes: `` `texto { código } texto` ``.** Imprime, como o `"..."`, mas as aspas não se escapam e cada `{ }` corre
+código no sítio: `` `<li class="{ cls j }">{N j}</li>` ``. O leitor parte o molde em tokens que já existiam: cada
+pedaço de texto é um texto impresso (os delimitadores passam a ser a crase e as chavetas — os emissores já saltavam
+o primeiro e o último carácter do token sem olhar para eles) e, com interpolações, vai tudo num bloco `{ … }` que
+vale 0. `` $`…` `` é um texto constante cru (JSON e seletores com aspas).
+
+**2. O ponto: `a.b`.** O leitor troca `a.b.c` por `. . a $b $c`: cada chave é um texto constante cujo token vai do
+ponto ao carácter a seguir ao nome, e o `.` chama a função `_mb` do programa (a da `lib/arvore.onda` é o `_ar_get`).
+Os textos constantes passam a comparar-se pelo conteúdo, para `$"x"`, `` $`x` `` e `.x` darem o mesmo endereço.
+
+**3. `Se c b`.** O `? c { b 0 } 0` sem o ramo vazio: b pode ser de qualquer tipo e o `Se` vale 0. Gera a mesma RI.
+
+**4. `L i n b`.** Para i de 0 a n−1 (n uma vez). Gera a RI do `W` com o contador.
+
+**5. `( e )`.** Vale e, e o compilador confere que lá dentro está uma só expressão: "falta ): o parentese leva uma so
+expressao", com a linha e a coluna. As chavetas e os parênteses passam a ser tokens sozinhos (`{a}`, `(+ a b)`).
+
+**No compilador.** O leitor (`1lex.onda`) passou a ser recursivo (código → molde → código). A matemática e o armazém
+do x86 deixaram de se decidir a varrer o texto da fonte (que não sabia de moldes): decide-se pelos tokens já lidos, e
+a fonte da biblioteca só se lê se for precisa. No C e no JavaScript, o emissor de textos escapa as aspas cruas.
+
+**Verificado.**
+- Pontos fixos: WebAssembly (518 612 bytes), x86-64 (366 488) e a ponte C. A semente arm64 (Mach-O) não se refez aqui,
+  como na it.138: o `./build.sh` no Mac refá-la a partir da semente WebAssembly.
+- Os programas de antes dão os mesmos binários: o módulo da Mercados (383 020 bytes), o conselheiro, o gráfico, o
+  molde e os gestos saem iguais ao byte; os 56 programas de `ex/` e `test/` dão o mesmo em `-x`, `-w` e C com o
+  compilador de antes e o de agora (168 comparações).
+- `test/fluida.test.js` (6 testes): o mesmo resultado em C, WebAssembly e x86 (e arm64 no qemu, quando há); os erros
+  com a linha e a coluna; a GPU e o JavaScript; o significado (`web/significado.js`) lê a mesma sintaxe.
+- `node --test test/*.test.js`: 151 passam, 0 falham, 17 saltados (os do Mac e do arm64).
+
+## Iteração 142: a fala das apps, o molde na Onda fluida e um defeito da poda
+
+**1. `lib/fala.onda`: as palavras curtas das apps.** Nos ecrãs da Mercados, `_ar_get` aparece 383 vezes, `_ar_ps` 178
+e `_ar_verd` 175. Com o ponto da it.141 e 26 palavras sem `_` — `ha`, `eh`, `igual`, `num`, `int`, `txt`, `tipo`,
+`pri`, `seg`, `quantos`, `idx`; `esc`, `cru`, `esct`, `crut`, `plural`; `mesmo`; `fin`, `casas`, `ate`, `inteiro`,
+`moeda`; `acao`, `arg`, `eacao` — uma linha de ecrã lê-se: `` `<b>{ esc c.nome }</b> { inteiro num c.valor }` ``.
+É opcional e é o único módulo com nomes públicos; `test/biblioteca-fala.test.js` confere cada palavra contra o JS.
+
+**2. O molde reescrito.** `molde/app.onda` passa a usar moldes, o ponto, `Se`, `L` e a fala (141 linhas). O HTML de
+cada pedaço do ecrã é igual ao de antes, byte a byte, em 14 passos de uso (lista, filtro, procura, folha, favoritos,
+recarregar, sem rede): 20 985 bytes comparados com o módulo de antes. O módulo passa de 45 para 49 KB (o `esc` serve
+qualquer valor do JS e traz o `String(x)`).
+
+**3. Um defeito da poda (desde a it.140).** No `-w`, as funções mortas compilam-se até à RI e os textos constantes
+delas desfazem-se — mas ficavam na dispersão dos textos. Um texto igual numa função viva, logo a seguir, achava a
+entrada desfeita e ficava com um endereço sem dados: lia-se vazio (apanhado pelo `_ar_json` a ler `true` com a
+biblioteca junta e as entradas ditas). Agora cada entrada sabe o seu lugar na dispersão e desfaz-se com ela
+(`tdesf`). Os módulos das apps não mudam (não tinham o caso); `test/poda.test.js` ganhou o teste, que falha com o
+compilador de antes.
+
+**Verificado.** Pontos fixos: WebAssembly (519 155 bytes), x86-64 e a ponte C. `node --test test/*.test.js`.
+
+## Iteração 143: a Mercados na Onda fluida, por um conversor automático
+
+**`tools/fluir.mjs`.** Um conversor que lê o código Onda em árvore (as assinaturas vêm dos ficheiros de contexto) e
+reescreve cada função sem lhe mudar o significado: textos e código da mesma linha passam a um molde; `_ar_get c $"k"`
+passa a `c.k` (e um atalho da app, `sg $"k"` → `es.k`); os nomes da biblioteca com palavra na fala passam à palavra
+(menos onde um local tem esse nome); `? c { … 0 } 0` passa a `Se` quando o valor não conta ou é sempre 0;
+`= i 0 W < i n { … = i + i 1 }` passa a `L i n` quando n é um literal ou um local que o corpo não muda; e sai o 0 que
+sobra no fim de um bloco. Os comentários e o espaçamento ficam, e converter outra vez não muda nada
+(`test/fluir.test.js`: o programa convertido escreve o mesmo, byte a byte).
+
+**Na Mercados (`mercados/onda`, 13 ficheiros).**
+- Antes do conversor, saíram as tabelas de chaves das vistas: 159 funções `k_*`/`ka_*` e duas funções que refaziam
+  esses textos em cada desenho do ecrã. São textos constantes desde a it.138; o módulo ficou 13 KB mais pequeno.
+- O conversor fez ~725 moldes, 478 pontos, ~845 palavras da fala, 410 `Se`, 96 `L` e tirou 136 zeros. As linhas com
+  `\"` nos ecrãs passaram de 364 para 0.
+- Cinco ajudas repetidas entre vistas (`pn_ativo`/`hl_ativo`, `pn_tom`/`an_tom`…) ficaram uma vez, no `ecra.onda`.
+- De 3 244 para 2 926 linhas de Onda (−10 %); o módulo de 383 020 para 371 478 bytes.
+
+**Verificado.** Os 90 testes da Mercados (a paridade de cada vista com a referência em JavaScript, estado a estado, e a
+do motor ao bit) e o teste de interface, também na versão minificada. O conselheiro usa a mesma análise e continua
+igual ao JavaScript, byte a byte; os scripts dele (`conselheiro/onda`) ficam para a volta do conselheiro.
+
+## Iteração 144: a decisão consolidada da Mercados (o motor)
+
+**`mercados/onda/decisao.onda` (118 linhas).** Cada ativo tinha três caixas, cada uma com a sua opinião: o Claude, os
+analistas e os sinais automáticos. O motor junta-as numa só decisão, na escala que a app já usa (0–100: 50 neutro,
+≥ 58 a favor, ≤ 42 contra, ≥ 70 e ≤ 30 forte). Cada fonte dá uma pontuação, uma família (entrar, ficar, sair) e um
+peso: o Claude 3 (1,5 se a análise é de um dia anterior), os analistas 2 com 10 ou mais (a nota média de 1 a 5 passa a
+100 − 25 × (nota − 1), e vale metade se o preço já passou o alvo deles), a técnica 1,5 e as notícias 0,75. Nos prazos
+pesa mais o longo (25 %, 35 %, 40 %).
+
+Manda o Claude se a análise é de hoje; senão manda o voto (a média pelos pesos). As outras fontes ficam a favor,
+contra ou ao lado, e daí sai a confiança: alta com peso total ≥ 4, 75 % do peso a favor e ninguém contra; baixa com
+uma fonte sozinha, um terço do peso contra ou menos de metade a favor. Uma decisão do Claude contra todos sai como
+é, com a confiança em baixo e os contra à vista.
+
+**Escrito na Onda fluida de raiz.** As fontes leem-se com o ponto (`c.mean`, `x.long`), as regras com as palavras da
+fala (`eh`, `num`, `fin`) e o JSON com moldes. Compilou à primeira. O JS só junta o que cada fonte já deu
+(`decIn`, 12 linhas) e chama `AnaliseOnda.decisao`.
+
+**Verificado.** `mercados/tests/decisao.test.mjs`: as regras escritas outra vez em JS e 20 000 casos ao acaso (valores
+que faltam, tipos errados, números nas fronteiras) com resultado igual ao bit; casos feitos à mão; e as propriedades
+(manda o Claude de hoje; sem ele, mais pontuação nunca piora a decisão; forte e confiança alta só sem ninguém
+contra). Os 93 testes da Mercados e o teste de interface. A ficha do ativo passa a usá-lo na volta seguinte.
+
+## Iteração 145: a ficha do ativo com uma só decisão (Mercados 4.21.0)
+
+**Antes.** A ficha de uma ação tinha três caixas a dizer o que fazer: a do Claude (com o algoritmo lá dentro, a
+dizer se concordava), a dos analistas (com o Claude lá dentro, a dizer se concordava) e os sinais automáticos. Quem
+lia tinha de fazer a conta de cabeça.
+
+**Agora.** Um cartão, «Decisão» (`mercados/onda/ecra-decisao.onda`, 97 linhas, sobre o motor da it.144): o veredicto e
+a confiança; a média das fontes e quantas estão a favor («2 de 4 a favor · ao lado: a técnica e as notícias»); cada
+fonte numa linha (o que diz, a pontuação, de que lado fica e o pormenor: a convicção por prazo, quantos analistas e o
+alvo, as pontuações da técnica); depois os níveis, o porquê e o plano do Claude, e a agenda. O que cada fonte viu em
+pormenor fica dobrado por baixo, com os impostos.
+
+**Uma regra do motor mudou.** O Claude manda sempre que falou do ativo; quando a análise não é a última pesa metade,
+e a confiança desce com isso. Assim a ficha diz o mesmo que a lista do Painel, que mostra o último veredicto dele.
+
+**O que saiu do JS.** A linha «Algoritmo / Claude concorda» (`algLine`), a linha «Claude concorda com os analistas»,
+a variante do sinal automático em primeiro plano e uma tabela de famílias repetida. Sem o Claude, o cartão é o mesmo,
+com a média das fontes a decidir.
+
+**Verificado.** `mercados/tests/ecra-decisao.test.mjs`: o cartão escrito outra vez em JS e 4 000 instantâneos ao acaso
+(fontes que faltam, textos com HTML) iguais byte a byte. O teste de interface confere a ficha da Nvidia, da Bitcoin,
+de um índice (que fica com a leitura do Claude), de um ativo com análise antiga e de um sem análise.
+
+## Iteração 146: o Painel sem o plano repetido (Mercados 4.21.1)
+
+**O cartão «Hoje».** O plano do mês via-se duas vezes no mesmo cartão: no resumo (a próxima execução, com os valores
+por ativo) e na dobra (o plano, com os mesmos valores). O resumo passa a dizer quando é a próxima execução e quanto
+leva («quarta-feira, 2 de dezembro · 900 €»); os valores por ativo ficam num só sítio, o plano. Nos dias de agir (a
+execução e o último dia para ajustar) voltam ao resumo, que é quando contam.
+
+**«Os meus ativos» e a ficha dizem o mesmo.** Sem o Claude, a etiqueta da lista vinha só do sinal automático e a ficha
+(desde a it.145) da média das fontes. A lista passa a mostrar o veredicto da decisão consolidada. O tom das notícias
+de cada ativo calcula-se uma vez por cada lista que chega, e não em cada desenho.
+
+**Verificado.** `ecra-painel.test.mjs`: 600 estados, com o dia de agir, o total e o plano só em percentagens; 857
+linhas com a etiqueta da decisão. Os 95 testes e o teste de interface, também na versão minificada.
+
+## Iteração 147: mais duas fontes na decisão — os fundamentos e o sentimento (Mercados 4.22.0)
+
+**Fundamentos (ações).** O P/E esperado, o crescimento das vendas num ano e a margem de lucro, cada um numa tabela de
+pontos unidos por retas (P/E 10 ou menos 85 … 60 ou mais 15; vendas −10 % 25 … +25 % 80; margem 0 % 30 … 25 % 75), e
+a média dos que há (pelo menos dois). Peso 1. Vêm do Yahoo, no mesmo pedido do consenso (`/consensus`, conector
+1.7.0: mais um módulo, nenhum pedido novo). No cartão: «Fundamentos · fortes · P/E 28,4 · vendas +60% · margem 55%».
+
+**Sentimento.** O medo do mercado, lido ao contrário: na cripto o Fear & Greed (já vinha no `/cryptoglobal`), nas
+ações e fundos o VIX (já vinha nas cotações). Peso 0,75. Com medo extremo puxa para comprar; com ganância extrema,
+contra. Nas ações só ajuda ou fica neutro (o VIX baixo não conta contra).
+
+**A confiança ficou mais simples.** Com seis fontes, as que ficam ao lado (umas notícias neutras, um VIX normal)
+faziam descer a confiança sem razão. Agora só conta o peso a favor e o peso contra: alta com ninguém contra e 4 ou
+mais a favor; baixa com menos de 2 a favor ou com o contra acima de metade do favor.
+
+**Em Onda.** No motor, uma função para a reta entre dois pontos e uma linha por tabela; cada fonte nova são cinco
+linhas. No cartão, duas linhas novas e os seus pormenores. O JS só passa os números.
+
+**Verificado.** Motor: 20 000 casos ao acaso iguais ao bit, com as fontes novas. Cartão: 4 000 instantâneos iguais
+byte a byte. Conector: o consenso com e sem fundamentos, com pedidos simulados. Interface: a ficha da Nvidia com as
+seis fontes e a da Bitcoin com o Fear & Greed.
+
+## Iteração 148: o conselheiro decide com as seis fontes (Mercados 4.22.1)
+
+**As regras do Claude (`mercados/CONSELHEIRO.md`).** Uma secção nova diz-lhe o que a app faz com o veredicto dele: o
+cartão «Decisão», as seis fontes e os pesos, quem manda (ele) e como sai a confiança. Daí três regras: o veredicto
+tem de ser a decisão consolidada (vê as outras fontes antes de decidir); uma decisão por ativo, não um parecer (o
+veredicto, quanto, a que preço e o que o invalida); e a convicção tem de bater com o veredicto. O passo das outras
+fontes passa a pedir, além dos analistas, os fundamentos (no mesmo pedido) e o sentimento (Fear & Greed e VIX).
+
+**Porque discorda.** O `algWhy` era só para quando o Claude ia contra a regra automática. Passa a ser para quando vai
+contra qualquer fonte de peso (a regra, os analistas, os fundamentos). No cartão, a linha diz de quem: «Porque
+discorda dos analistas e da técnica: …». Quem decide se a linha aparece é a decisão (há quem esteja contra, ou a
+técnica ficou ao lado), e não uma conta à parte no JS, que saiu.
+
+**Verificado.** O cartão em 4 000 instantâneos (com a linha e sem ela), um caso lido à mão e a ficha da Nvidia no
+teste de interface, com a análise passada pelo validador verdadeiro do `publicar`.
+
+## Iteração 149: limpeza — o conselheiro na Onda fluida e o que ficou sem uso (Mercados 4.22.2)
+
+**Os scripts do conselheiro (`mercados/conselheiro/onda`, 7 ficheiros).** Eram o último bloco de Onda no estilo
+antigo. Em dois passos, cada um conferido pelos testes de paridade:
+- Os 291 textos fixos eram nomes `k_*` que o build gerava e criava um a um no arranque (`k_ini`). Passaram a textos
+  constantes da linguagem (`$"price"`; com aspas, `` $`["buy","scale"]` ``): 864 usos trocados, 98 linhas de `#k` e a
+  maquinaria do build fora. O bloco dos globais passou de 471 para 180 palavras e o módulo ficou 13 KB mais pequeno.
+- O conversor (`tools/fluir.mjs`) fez 191 moldes, 115 palavras da fala, 225 `Se` e 44 `L`. A configuração em JSON
+  deixou de ter `\"` em todas as linhas.
+De 1 984 para 1 844 linhas. Para o build saber que nomes o programa usa dentro dos moldes, o conversor passou a dar
+todas as palavras e todos os textos constantes de um programa (`palavras`), com o mesmo leitor do compilador.
+
+**Conferido com dados reais.** Além dos 16 testes (rede simulada), uma corrida do `dados` com a rede verdadeira
+gravada (só leitura): o JS de referência e a Onda convertida escrevem o `dados.json`, o `dados.md` e o `modelo.json`
+iguais byte a byte, com os mesmos pedidos.
+
+**O modelo do resumo.** O `modelo.json` propunha «Plano:» na segunda linha do resumo, contra as regras (que pedem
+«Hoje:» e mandam não repetir o plano). Era a origem do plano repetido no cartão «Hoje». Passa a «Hoje:».
+
+**Nas vistas.** Havia três tabelas com os veredictos e duas funções a escrever o mesmo rótulo (uma na Análise, outra
+no Painel, outra no cartão). Fica uma tabela (`dc_fam`) e um rótulo (`ln_rot`/`ln_sht`, no `ecra.onda`).
+
+**No JS e no CSS.** 24 regras de estilo sem uso (a barra de topo antiga, cartões antigos, uma animação) e um ramo
+morto na leitura dos índices. Uma varredura às funções da Onda e aos nomes de topo do JS não achou mais nada por usar.
+
+## Iteração 150: fecho das dez voltas — documentação e auditoria
+
+**Documentação.** `ARQUITETURA.md` ganhou duas secções: como se escreve a Onda fluida, e as camadas da Mercados (dados,
+motor, decisão, vistas, casca, conselheiro), cada uma com o seu teste; os tamanhos e o estado de cada app ficaram em
+dia. `APPS.md` fecha com o que estas voltas fizeram à fase D. O `SPEC.md` regista o que o conversor passou a dar a
+quem monta um programa.
+
+**Auditoria.** A bateria da Onda (173 testes: 156 passam, 17 saltam por serem do Mac), os 95 da Mercados e o teste de
+interface na fonte e na versão minificada. Nenhuma função da Onda nem nome de topo do JS por usar. O conector
+publicado está na 1.6.0: a 1.7.0 (os fundamentos no consenso) espera a publicação.
+
+**O que as dez voltas deixaram.** Na linguagem: moldes, o ponto, `Se`, `L`, a fala e um conversor. Na Mercados: uma
+decisão por ativo a partir de seis fontes, com a confiança e quem discorda à vista; a ficha com um cartão em vez de
+três caixas; o Painel sem o plano repetido; as regras do conselheiro alinhadas com isso. No código: os ecrãs e os
+scripts do conselheiro na Onda fluida, uma só tabela de veredictos, e o que não se usava fora.
+
+**Depois do fecho: o conector 1.7.0 publicado (Mercados 4.22.3).** Com o «publica» do dono, o conector passou à 1.7.0
+e o consenso traz os fundamentos em produção (conferido com a Nvidia, a Allianz, a Microsoft e a Tesla). A Cloudflare
+guarda cada resposta do consenso 6 horas por endereço, e as que já lá estavam vinham sem fundamentos: a app passa a
+pedir com `&f=1`, um endereço novo, para os receber logo.
+
+## Iteração 151: mais dados do conector no mesmo pedido (conector 1.8.0, Mercados 4.23.0)
+
+**O conector (`/consensus`).** Pedia três módulos ao Yahoo por ação; passa a pedir seis, no mesmo pedido: saem daí as
+revisões das estimativas de lucro (quantos analistas as subiram e desceram em 30 dias, e quanto a estimativa mudou em
+90), as surpresas dos últimos quatro resultados, os votos de há 3 meses e mais fundamentos (ROE, dívida, PEG, P/B,
+beta, vendas a descoberto, dividendo). Se o Yahoo recusar o pedido maior, repete com os módulos de sempre: o consenso
+não se perde por causa dos novos. Para os fundos, um segundo pedido dá o P/E e o P/B das empresas que o fundo tem, o
+custo por ano e as cinco maiores posições. As cotações ganham uma segunda tentativa quando o Yahoo recusa por excesso
+de pedidos, com um orçamento por pedido para não passar o limite da Cloudflare.
+
+**Na decisão.** As revisões entram na fonte dos analistas: com 3 ou mais em 30 dias, somam 10 × (up − down) / (up +
+down). É o sinal mais fresco que os analistas dão: a recomendação muda devagar, as estimativas mexem todas as semanas.
+No cartão: «58 analistas · alvo +17,60% · revisões 12↑ 2↓». Nos pormenores: para onde vão as recomendações em 3
+meses, as revisões, as surpresas, e num fundo o que ele tem por dentro.
+
+**Verificado.** Conector: 21 testes com pedidos simulados (os dados novos, o pedido maior recusado, um fundo, a
+segunda tentativa). Motor e cartão: as referências em JS acompanham (20 000 e 4 000 casos). Interface: a ficha da
+Nvidia e a de um fundo. Os nomes dos campos do Yahoo ficam por confirmar em produção, depois da publicação.
+
+## Iteração 152: as fontes todas no que o Claude lê (conselheiro)
+
+**O problema.** A app mostra seis fontes ao lado do veredicto do Claude, mas ele só via duas no `dados.md` (a técnica
+e as notícias). As outras tinha de as pedir à mão, ação a ação, e nada o obrigava a fazê-lo.
+
+**O que mudou no `dados`.** Dois pedidos novos ao conector, depois da agenda: o `/consensus` das ações e dos fundos
+(de 40 em 40) e o `/cryptoglobal`. Com as cotações de hoje vêm também os juros dos EUA a 10 anos e o índice do dólar.
+Cada linha de ativo acaba agora com as fontes dele:
+
+```
+| FONTES analistas buy 1.6 (53) alvo +74.9% · P/E 10.3 vendas +105.9% margem +63.7% · média 63 entrar [analistas 85, fundamentos 80, técnica 31, sentimento 49]
+```
+
+A média é o que a app decidia sem o voto do Claude: sai do mesmo motor (`mercados/onda/decisao.onda`), que o módulo
+do conselheiro já trazia compilado. A Onda monta a entrada do motor com o modelo de valores do JS (`_js_*`), escreve-a
+em JSON e lê-a para a árvore que o `dc_calc` espera. Em "Mercado" há uma linha de contexto: juros, dólar, Fear & Greed
+da cripto (hoje e antes) e domínio do Bitcoin. O `dados.json` leva o consenso inteiro por ativo (`cons`), o `fg` e a
+média (`fontes`). Se um pedido falhar, sai um aviso e o resto segue como antes.
+
+**As regras (`CONSELHEIRO.md`).** O passo 3 deixa de mandar fazer pedidos: explica como se lê o `FONTES` e pede
+`algWhy` quando a família do Claude não é a da média.
+
+**Verificado.** Paridade JS e Onda byte a byte em 59 cenários, oito novos (consenso com entradas estranhas, corpos que
+não são o esperado, `null`, Fear & Greed nos extremos, o conector antigo sem as rotas novas, e mais de 40 ações: dois
+pedidos de consenso, com um a falhar e o outro a responder). Nos novos o teste confere também o texto. Com os dados reais de
+13/11 (48 ativos, 827 KB de respostas gravadas): `dados.json`, `dados.md`, `modelo.json`, a saída e os pedidos iguais
+nos dois. O conector em produção ainda é o 1.7.0: as revisões, as surpresas e o interior dos fundos aparecem quando o
+1.8.0 for publicado. 1 988 linhas de Onda, módulo de 386 KB.
+
+## Iteração 153: o molde com nome — o texto de um molde como argumento (e a Música na Onda fluida)
+
+A Música era a última app no estilo antigo. Ao passá-la para a Onda fluida apareceu 60 vezes a mesma dança: abrir um
+texto, escrever nele, fechá-lo e dá-lo a uma função — um aviso, o URL de um pedido, o corpo de uma escrita. Com os
+moldes da it.141 ficava assim, com um local e um tamanho que não interessam a ninguém:
+
+```
+= a _tx_abre 400 `Erro { N s } do conector.` _tx_fecha a aviso a
+= r _tx_abre 400 `POST /api/playlists/{ purl id }/tidal` _tx_fecha r _an_buscar r $"lido_escrita"
+```
+
+**1. O molde com nome.** Um nome colado a um molde dá à função, como 1.º argumento, o texto que o molde escreve:
+
+```
+aviso`Erro { N s } do conector.`
+_an_buscar`POST /api/playlists/{ purl id }/tidal` $"lido_escrita"
+```
+
+O leitor (`lxw`) acaba um nome numa crase e dá três coisas: o nome, uma `` ` `` (operador) e o molde, como já o lia.
+A crase (`cmol`) chama `_ta`, corre o molde e chama `_tf`, que devolve o texto — como o ponto chama `_mb`, são as
+funções da biblioteca que o programa juntou. As de `lib/texto.onda` abrem um texto de até 2000 bytes com a guarda do
+`Oc` e repõem a saída de antes, por isso abrem-se umas dentro das outras; a fala ganha `` texto`…` `` (só o texto).
+Nada de novo desce à representação intermédia: são duas chamadas. O alcance do `-w` conta a crase como `_ta` e `_tf`,
+que só entram num módulo que a usa. Erros no sítio: um local ou uma função sem argumentos antes da crase, um nome com
+pontos, um programa sem `_ta`/`_tf`. Na GPU e no JavaScript não há (precisa de memória, como o ponto), e o
+significado lê a mesma sintaxe e recusa-a com esse erro. O `tools/fluir.mjs` lê-a também.
+
+Os outros programas não mudam um byte: a Mercados (a app, o gráfico, o protótipo e o conselheiro), a Meteo, o molde e
+os gestos compilam igual com o compilador novo.
+
+**2. As portas 111–117 com nome** (`lib/anfitriao.onda`): `_an_som`, `_an_somfim`, `_an_atocar`, `_an_guardar`,
+`_an_lembrar`, `_an_esquecer` e `_an_buscam` (o buscar com memória), que a Música usava pelo número.
+
+**3. A Música na Onda fluida** (`musica/app/musica.onda`, 1357 → 984 linhas, o mesmo comportamento, os 54 testes sem
+tocar): os 153 acessores `k_*` e a sua tabela passam a textos constantes; os nomes do `lib/app.onda` aos da
+biblioteca; o conversor põe os moldes, o ponto, a fala, `Se` e `L` (326 moldes, 266 pontos, 556 palavras da fala);
+31 avisos passam a textos constantes (`aviso $"Pedido cancelado."`) e 20 textos a moldes com nome. O build tira as
+entradas do `-w` da própria fonte (os nomes das funções que o anfitrião chama são textos constantes), por isso não
+há lista para manter. A guarda dos textos apanhou um tamanho curto que antes passava por sorte (os ids de «Juntar
+playlists» em 400 bytes).
+
+**Testes.** `test/fluida.test.js` ganha o molde com nome: em C, WebAssembly e x86 com um `_ta`/`_tf` do próprio
+programa; com a biblioteca (uns dentro dos outros, os outros argumentos, a saída reposta, o corte aos 2000 bytes); a
+poda; os seis erros; o leitor do significado. `test/biblioteca-fala.test.js` confere o `` texto`…` `` contra um
+template literal do JS. A bateria: 174 testes, 150 passam e 24 saltam (Mac e qemu).
+
+**Fica por fazer.** A ponte C do compilador (`build.sh --c`) não compila para `-a`/`-m` (já não compilava antes desta
+iteração): serve só para arrancar num CPU novo, e os testes usam o compilador nativo.
+
+## Iteração 154: rolar a página (porta 118) e a folha única da Música (2.27.0)
+
+**No anfitrião das apps.** `Y 118` (`_an_rolar sel`): rola a página até um elemento, ou até ao topo com 0. Uma app que
+troca de vista redesenhando o corpo ficava onde a vista anterior estava, se as duas fossem altas — na Música, descer
+os Ajustes e tocar em «Pedir» abria o «Pedir» descido. O `ir` passa a chamar `_an_rolar 0`. A tabela das portas do
+`SPEC.md` ganha as 111–118.
+
+**Na Música.** A playlist tinha três sítios com coisas diferentes (a folha, a vista «Abrir» e a lista dos pedidos). A
+folha passa a ser o único: os botões por cima das faixas, o «⋯» (mudar o nome, atualizar sozinha, apagar), «Sobre
+esta playlist» (o porquê, como correu e a mistura, fechado até se querer), as faixas simples e, ao tocar no título
+de uma, «Mais como esta». Segue o modelo do molde — cada pedaço com a sua função e o seu lugar, e um evento redesenha
+só os que mudam (`refolha m`, com os pedaços somados em `m`): a folha não volta a subir nem perde o sítio. A vista 2
+fica só com o afinador, até ele passar para a folha.
+
+**Testes.** O teste de interface usa a folha para tudo o que usava a vista «Abrir», confere que redesenhar um pedaço
+não fecha os outros, que a folha sobe uma vez só quando se volta do afinador (falhava: o índice e os pedidos
+redesenhavam a página um a seguir ao outro) e que um separador novo abre no topo. 54 testes na Música; no anfitrião,
+os do molde e das apps.
+
+## Iteração 155: o que se pede ao Claude — notícias lidas por ele, catalisador, risco e o que mudou (Mercados 4.24.0)
+
+**O problema.** A análise dizia o que fazer e porquê, mas não dizia o que a faria estar errada, nem se o veredicto era
+de hoje ou de há um mês. E a fonte "Notícias" da decisão contava palavras nos títulos.
+
+**Campos novos por ativo** (`CONSELHEIRO.md`, `modelo.json`, validados no `publicar`):
+
+| Campo | O que é | Regra |
+|---|---|---|
+| `news` | o que as notícias dizem do ativo, lidas pelo Claude (0–100) | opcional; passa a ser a fonte "Notícias" da decisão |
+| `cat` | o catalisador: o que pode mexer o preço, com a data | opcional, até 90 caracteres |
+| `risk` | o que faria a decisão estar errada | até 140; obrigatório quando manda entrar ou sair |
+| `since`, `was` | desde quando mantém a família do veredicto e o que dizia antes | calculados pelo `publicar`, não escritos |
+
+O `dados` dá a série de cada ativo no `prev` e na linha ("antes Comprar 60/70/80 desde 2026-11-03 (era Esperar)"). A
+série gravada em cada veredicto continua de análise em análise, por longa que seja; nas análises anteriores a esta
+versão conta-se para trás enquanto a família for a mesma. Sem isso a data andava com a janela das 45 análises.
+
+**Mais uma recusa.** O `publicar` já exigia `algWhy` a quem discorda da regra automática. Passa a exigi-lo também a
+quem manda o contrário da média das outras fontes (entrar contra sair), que vem no `dados.json` desde a it.152.
+
+**Na app** (`ecra-decisao.onda`). Por baixo do veredicto: «Mudou hoje · antes: Aguardar» (em destaque até dois dias
+depois da mudança) ou «Desde 05/11 (há 8 dias)». Por baixo do plano: «Catalisador» e «Risco». Na linha das notícias,
+«lidas pelo Claude» quando o tom é o dele. A análise guardada antes desta versão não traz nada disto e o cartão fica
+como estava.
+
+**Verificado.** Conselheiro: 69 cenários iguais em JS e Onda (dez novos: tipos e tamanhos dos campos, o risco em
+falta, as séries certas e tortas, a média das fontes contra). Com os dados reais de 13/11: o `dados` igual nos dois, e a
+última análise verdadeira recusada só pelos 12 riscos que ainda não tinha; com eles, o que se gravaria é igual ao
+byte. Cartão: a referência em JS acompanha (4 000 instantâneos). Interface: a ficha da Nvidia com as linhas novas, na
+pasta de trabalho e no site construído. 100 testes.
+
+## Iteração 156: gráficos em SVG na biblioteca (`lib/grafico.onda`) e o afinar dentro da folha (Música 2.29.0)
+
+**O módulo.** Faltava à biblioteca o que um ecrã mais pede depois do texto: uma linha. `lib/grafico.onda` (`_gr_`)
+escreve o atributo `d` de um `<path>` a partir de uma série de inteiros, à escala de uma caixa com margem:
+`_gr_linha` (quebrada) e `_gr_curva` (suave: Catmull-Rom em Bézier cúbicas, com os pontos de controlo presos à
+caixa), abertas ou fechadas até à base (para encher por baixo). Escreve-se dentro de um molde, como o resto do
+ecrã: `` `<path d="{ _gr_curva v n 320 76 8 0 1000 0 }"/>` ``. Só inteiros — as coordenadas vão em décimas e
+escrevem-se com uma casa —, por isso o WebAssembly e o x86 dão o mesmo texto, igual ao byte à mesma conta em
+JavaScript (`test/biblioteca-grafico.test.js`: 92 séries). Não precisa de mais nenhum módulo.
+
+**Quem o usa.** O afinar da Música, que passou para dentro da folha da playlist: a energia de cada faixa pela ordem (a
+linha e a área) e o arco pedido (o tracejado), redesenhados a cada mudança de estilo, de arco, de número de faixas
+ou de fixada. O motor de curadoria corre no telemóvel e o juiz dos testes confere que a ordem é a do `curador.wasm`.
+O contexto do motor passou a ser um só (`ctx_cands`) para o afinar e para a troca de uma faixa. A vista 2 da app
+desapareceu.
+
+
+## Iteração 157: mudar só o que mudou (porta 119, `_ht_muda`) — a Música sem imagens a piscar (2.30.1)
+
+**O problema.** Desenhar era `innerHTML`: a cada toque (ouvir, trocar uma faixa) a app escrevia a lista outra vez e
+o browser fazia todos os nós de novo. As capas piscavam, uma animação a meio recomeçava e perdia-se a fluidez.
+
+**A porta.** `Y 119 sel txt` (`_an_muda`; na biblioteca, `_ht_muda sel t` ao lado do `_ht_poe`) recebe o mesmo HTML,
+mas o anfitrião compara-o com o que está no ecrã e mexe só no que é diferente. Os filhos emparelham-se pela ordem e
+pelo nome; os que têm `data-chave` (ou `id`), pela chave — numa lista, tirar, trocar ou mudar um item de sítio não
+toca nos outros. Um nó que continua igual é o mesmo nó. Duas regras para o que é de quem usa a página: o valor de um
+campo é o que a app escreveu (uma app que acompanha o `input` fica com o texto e o cursor; limpar na app limpa no
+ecrã), e o `open` de um `<details>` não sai só porque o HTML novo não o traz. A app continua a escrever o ecrã
+inteiro num molde, sem saber o que lá estava: quem compara é o anfitrião.
+
+**O sinal.** Com a 119 pode não mudar nó nenhum, e uma casca que esperava por uma mudança no DOM ficava à espera.
+Depois de desenhar (100 e 119) o elemento recebe o evento `onda-desenho`.
+
+**A meio de uma atualização.** Um telemóvel pode ficar um momento com a app nova e o anfitrião antigo (sem a 119).
+O `_ht_muda` cai então no `_ht_poe`: desenha como dantes, em vez de deixar o ecrã em branco.
+
+**Os testes.** `test/mudar.test.js` (num browser a sério): o resultado é igual ao do `innerHTML` em 400 árvores ao
+acaso e nos casos difíceis (chaves repetidas, listas sem chave, SVG, campos, `<details>`), e os nós que ficam são os
+mesmos. Na Música, os testes de interface marcam as capas e as linhas e conferem que tocar no ▶, trocar e tirar uma
+faixa e atualizar a lista não as refazem — só a linha que mudou é nova.
+
+**Na Música.** A página e os pedaços da folha desenham-se com `_ht_muda`; uma vista nova desenha-se de raiz (começa
+limpa). A chave de uma linha é a faixa que se vê.
+
+## Iteração (Mercados 4.25.0, conector 1.9.0): o prazo de cada ativo e o plano que está na app
+
+**O problema (dito por ele).** O Painel dizia «1600 €/mês» e o Claude «810 + 90»: o valor dos Ajustes nunca chegava ao
+Claude, que seguia um plano fixo escrito nas regras. E num investimento de longo prazo a análise mandava vender quando
+o preço caía (stops, «vender a parte de hoje»).
+
+**O que mudou.**
+- **Carteira**: cada ativo tem um prazo (longo, médio, curto); o que ele tem conta como longo até escolher outro.
+- **Decisão** (`decisao.onda`): o prazo pesa as convicções (longo 5/25/70, médio 15/60/25, curto 60/30/10, sem prazo
+  25/35/40) e, no médio e no longo, a técnica fica do lado da sua pontuação e não do sinal de dias. O cartão diz
+  «Média das fontes · prazo longo».
+- **Conector 1.9.0**: o diário guarda o valor por mês e o prazo de cada ativo e o valor do plano dos Ajustes.
+- **Conselheiro**: `dados.md` ganha «O teu plano mensal» (Ajustes, por ativo, prazos) e «| prazo …» em cada linha; o
+  plano de partida do `modelo.json` sai da app (por ativo; sem ele, o valor dos Ajustes pela parte da cripto); a média
+  das fontes usa o prazo; o `publicar` recusa stop num ativo de longo prazo. As regras deixam de ter um valor fixo:
+  no longo prazo vende-se pela tese, nunca por uma queda.
+
+**Verificado.** Motor: a referência em JS com o prazo (20 000 casos e um caso lido à mão). Conselheiro: 75 cenários
+iguais em JS e Onda (seis novos: o plano e os prazos certos, estranhos e em falta; o stop no longo prazo). Conector:
+o valor por mês, o prazo e o plano guardados e limpos. Interface: o prazo escolhido na Carteira chega à decisão e ao
+conector, com o valor do plano.
+
+
+## Iteração (Mercados 4.29.0, conector 1.13.0): fora de horas e a estimativa para a abertura
+
+**Pedido.** «Não há futuros? Hoje antes de abrir já se sabia que ia baixar 20%. Quando não há futuros colocar
+projeções fidedignas e melhorar essas projeções.» E antes: «o gráfico podia ver os futuros com linha mais leve?»
+
+**Feito.**
+- **Conector 1.13.0**: `/ext` (o `parseExt`) dá o negócio antes da abertura e depois do fecho das ações dos EUA, à
+  parte do `/quotes` (que fica só com a sessão normal: as séries e a análise não mudam).
+- **App**: os futuros do S&P 500 e do Nasdaq nos índices; na linha, `pré −20,0%`, `pós +1,3%` ou `abre ≈ −0,8%` com a
+  cor da variação (a vista `pn_linha` lê `a.tt`); na ficha, o preço fora de horas ou a estimativa com a margem; no
+  gráfico de hoje, o fora de horas a seguir à sessão numa linha mais clara. A estimativa: os futuros desde o último
+  preço vezes a sensibilidade ao S&P 500 (120 dias; fora dos EUA com o dia anterior); aprende com cada abertura (a
+  correção com 8, o erro médio com 5 do ativo), guardado no aparelho.
+- **Conselheiro** (Onda e JS): as fases 27 e 28 pedem o `/ext`; `· pré-abertura -20.1%` na linha e nos movimentos
+  fortes (5% ou mais fora de horas).
+
+**Verificado.** Conector: o `parseExt` antes, depois e com a bolsa aberta, e o `/ext`. Conselheiro: 83 cenários
+iguais em JS e Onda (oito novos: respostas estranhas, repetidas, nos limites, o conector antigo, o tempo esgotado e
+mais de 40 ações). Interface: a Palantir a −20% antes da abertura (linha, ficha, gráfico e o toque), a estimativa da
+SAP (a sensibilidade 1,2 achada nos dados) e a aprendizagem (uma abertura registada; com 9, a correção e o erro).
+
+## Iteração (Mercados 4.30.0, conector 1.14.0): o gémeo do FTSE All-World, o Nikkei, o intervalo provável e os derivados
+
+**Pedido.** «O FTSE não tem futuros? Junta e publica, mas procura melhor como podemos ter projeções e futuro para o
+meu FTSE e os meus ativos.» Os futuros do FTSE All-World existem (FTAW, Eurex), mas sem dados grátis.
+
+**Feito.**
+- **App**: a estimativa da abertura passa a ter duas partes: o gémeo de Nova Iorque (o VT para o FTSE All-World, e um
+  para cada fundo da Xetra), em euros, até ao último negócio dele; depois, os futuros do S&P 500 e do Nikkei pela
+  sensibilidade a cada um (mínimos quadrados com 2 ou 3 regressores). Os futuros do Nikkei nos índices. Na ficha, o
+  intervalo provável (amanhã, 1 semana, 1 mês) pela volatilidade das opções (VIX × o quanto mexe face ao S&P 500; o
+  DVOL da Deribit no Bitcoin e no Ether) e, na cripto, a base dos futuros e o funding.
+- **Conector 1.14.0**: `/derivs` (Deribit, pública): o DVOL, o funding dos perpétuos (do resumo dos futuros, um pedido
+  por livro: BTC, ETH e USDC) e a base do futuro a ~3 meses, ao ano.
+- **Conselheiro** (Onda e JS): a fase 29 pede o `/derivs`; `| derivados opções … · funding … · base …` na linha da cripto.
+
+**Verificado.** Conector: 27 testes (os vencimentos da Deribit, a base, o funding de cada livro). Conselheiro: 88
+cenários iguais (cinco novos: entradas estranhas e repetidas, o `-0.000` do toFixed, o conector antigo, o tempo
+esgotado). Interface: o gémeo com o euro parado e a subir, os futuros a seguir, o FTSE All-World com a Xetra fechada
+(o VT −1,5% e os futuros), os intervalos (o VIX, a Deribit, a história) e os derivados na ficha do Bitcoin.
+
+## Iteração (Mercados 4.31.0): a carteira no topo do Painel
+
+**Pedido.** «A página inicial podia mostrar a minha carteira resumida — o ganho, a perda, o valor e um gráfico pequeno —
+mal abra.»
+
+**Feito.** O cartão `pn_carteira` no topo do Painel (o `es.pf`, do `pfSnap`): o valor de hoje (as quantidades da
+Carteira × o preço em euros), o ganho face ao investido (sem ele se falta o investido de algum ativo), o de hoje e o do
+período escolhido, e a linha do valor no período (o `pfSerie`: 80 pontos com as quantidades de hoje, desenhada pelo
+JS). Ao vivo: com os preços a mudar, o JS pede só o cartão à Onda (`ecra_pf`, no máximo a cada 2 s). Tocar abre a
+Carteira.
+
+**Verificado.** Painel: 600 estados ao acaso, 188 com o cartão (com e sem o investido, com o período, valores estranhos:
+NaN, texto, listas, o arredondamento de 123 456 789,125). Interface: o valor igual ao do instantâneo, a linha
+desenhada e o cartão a acompanhar os preços ao vivo.
+
+## Iteração (Mercados 4.32.0): a carteira com as contas da Carteira, e o «Para onde pode ir»
+
+**Pedido.** «Não dá para pôr no gráfico, ou criar um gráfico abaixo, com as previsões ou os futuros?» E a carteira
+resumida mal abre a app.
+
+**Feito.**
+- **O cartão da carteira** passa a fazer as contas na Onda com o `cr_prep` da Carteira (as compras do plano, as avulsas
+  e o que tem hoje), por isso o valor e o ganho são os mesmos dos dois lados. A linha é um SVG da Onda: o valor no
+  período com as unidades de hoje.
+- **«Para onde pode ir»** na ficha, por baixo do gráfico: o último mês e o leque das próximas 4 semanas (±1 e ±1,96
+  desvios, a crescer com a raiz do tempo), a partir do preço de agora, da abertura estimada ou, na cripto, da linha dos
+  futuros.
+
+**Verificado.** Painel: 600 estados, com uma referência em JS das contas da Carteira (as unidades pelas compras ou pelo
+que tem hoje, o investido, o de hoje, a linha). Interface: o leque desenhado no Bitcoin (o centro pelos futuros) e no
+FTSE All-World com a bolsa fechada (a partir da abertura estimada).
+
+## Iteração (Mercados 4.33.0): a carteira compacta, o Hoje no topo e o dia e a noite
+
+**Pedido.** «O que aparecia antes em cima, se era pessimista e o resumo, eu gostava; a carteira não pode ser otimizada no
+ecrã inicial para ter mais informação e ser mais pequena? E as cores, pode haver a cor do dia e da noite?»
+
+**Feito.**
+- **O cartão da carteira**, compacto: o valor na linha do título; o ganho no total, o de hoje e o do período numa linha;
+  a linha do valor baixa; e cada ativo com o peso na carteira e a variação do dia.
+- **O Hoje** (o sentimento do mercado e o resumo do Claude) logo a seguir ao cartão, antes dos meus ativos.
+- **O dia e a noite**: Ajustes → Cores (Automático, Dia, Noite; a vista `aj_pref` e a referência em JS com a mesma
+  saída). Em automático segue o iPhone e muda com ele; o `index.html` põe o tema antes do primeiro desenho.
+
+**Verificado.** Painel: 600 estados (a ordem com o Hoje, o cartão compacto e os ativos com o peso e o dia). Ajustes: a
+paridade com as Cores. Interface: Dia, Noite e Automático (com o browser a passar de escuro a claro), e o fundo e a
+cor da barra de cima em cada um.
+
+## Iteração (Mercados 4.34.0): a carteira com os grupos, os índices e o investido
+
+**Pedido.** Em vez do peso de cada ativo, os principais índices; o gráfico mais alto e com o investido numa linha; e
+separar o ganho ou a perda da cripto do do FTSE.
+
+**Feito.** No cartão da carteira: o gráfico desde a primeira compra (o `cr_vt` e o `cr_it` do gráfico da Carteira), mais
+alto, com o investido a tracejado (sem datas em todas as compras, fica o do período); os dois grupos — os fundos e as
+ações (com um só, o nome dele) e a cripto — cada um com o valor, o ganho face ao investido e o de hoje; e os principais
+índices do dia (S&P 500, Nasdaq, Euro Stoxx 50 e os futuros do S&P 500).
+
+**Verificado.** Painel: 600 estados, com a referência em JS dos grupos, dos índices e do gráfico (com e sem datas).
+Interface: o FTSE All-World e a cripto separados, os índices e o investido a tracejado.
+
+## Iteração (Mercados 4.35.0): os meus ativos antes da análise, o cartão mais curto
+
+**Pedido.** Os meus ativos antes da análise do Claude; e, com eles logo a seguir, o cartão da carteira não precisa de
+tanta coisa depois do gráfico.
+
+**Feito.** A ordem volta a ser a carteira, os meus ativos e o Hoje. No cartão, depois do gráfico, uma linha só: o ganho
+dos fundos e o da cripto face ao investido (sem os índices, que estão no Hoje e nas linhas fechadas).
+
+**Verificado.** Painel: 600 estados (a ordem e a linha dos grupos). Interface: a ordem e o cartão.
+
+## Iteração (Mercados 4.36.0): abrir mais depressa e o cartão arrumado
+
+**Pedido.** «Porque demora a carregar? As linhas antes e depois do gráfico podem ficar mais bem organizadas?»
+
+**Feito.**
+- **Mais depressa:** o ano de fechos diários (o que a análise precisa: o «do máximo», o veredicto) passa a pedir-se ao
+  mesmo tempo que os preços (antes, só depois deles), primeiro o que tenho e depois o resto; e o do que tenho (com o S&P
+  500) fica guardado no instantâneo, por isso, ao abrir outra vez, a análise dos meus ativos aparece logo.
+- **O cartão:** antes do gráfico, uma tabela pequena (no total, hoje e o período: o valor e a percentagem); depois, uma
+  linha para os fundos e outra para a cripto, em colunas (o nome, o valor e o ganho).
+
+**Verificado.** Painel: 600 estados (as casas da tabela, as cores e as linhas dos grupos). Interface: a tabela, os
+grupos em colunas e o histórico guardado no instantâneo.
+
+## Iteração (Mercados 4.37.0): o filtro do período no cartão, o botão do dia e da noite e abrir ainda mais depressa
+
+**Pedido.** «O gráfico ainda demora a carregar. Não dá para pôr o modo dia, com as cores invertidas, em branco?» E: «o
+filtro do 1D, 1S, 1A pode ir para cima e aplicar-se também ao gráfico da carteira».
+
+**Feito.**
+- **O filtro do período** passa para o cartão da carteira (sai dos meus ativos quando o cartão lá está) e vale para os
+  dois: o gráfico do cartão é o do período escolhido, com o valor (as unidades de cada instante, `pn_ut`) e o investido
+  a tracejado (`pn_et`); a percentagem do período é a do mercado, com as unidades de hoje.
+- **O dia e a noite** num botão ☀︎/☾ no topo do Painel (o Automático fica em Ajustes → Cores).
+- **Mais depressa:** o instantâneo guarda também o histórico longo (com a hora, para só se voltar a pedir 6 h depois) e
+  as séries da semana e do mês do que tenho; a ficha usa as séries do Painel, os fechos diários e o que pediu nos últimos
+  10 min; o 1D da última vez aparece logo e o de agora vem a seguir. As versões novas entram à primeira: ao voltar à app
+  procura-se uma e, quando entra, a app recarrega-se se acabou de abrir.
+
+**Verificado.** Painel: 600 estados (o filtro no sítio certo, o gráfico do período com o investido e a legenda).
+Interface: o filtro no cartão e não repetido, o botão do dia e da noite, e o histórico guardado.
+
+## Iteração (Mercados 4.37.1): o gráfico da ficha com a área toda e o 5A à vista
+
+**Pedido.** «Porque é que agora não tem 5 anos, e porque é que, ao filtrar, o gráfico fica com menos área?»
+
+**Feito.** O gráfico vivo (`grafico-onda.js`) refaz o seu tamanho também quando outro código mexeu no canvas: o «A
+carregar…» da ficha desenha com a escala do ecrã (×3 no iPhone) e o gráfico, com a dele (×2), ficava em 2/3 da área ao
+mudar de período. Os 9 períodos cabem numa linha (o 5A ficava escondido à direita, a deslizar).
+
+**Verificado.** Interface: num ecrã ×3, ao mudar para 6M, 1M e 5A, o canvas fica na escala do gráfico (com o motor
+antigo, o teste falha em 6M); e os 9 períodos dentro da linha.
+
+## Iteração (Mercados 4.37.2): sem o gráfico do «Para onde pode ir»
+
+**Pedido.** «O gráfico do "Para onde pode ir" não vale de muito.»
+
+**Feito.** Sai o leque (era só um cone à volta do preço: não dizia mais do que os três números). Fica a linha do
+intervalo provável (amanhã, 1 semana, 1 mês) com a fonte da volatilidade, por baixo dos períodos.
+
+**Verificado.** Interface: sem o gráfico e com os números (o VIX nas ações e nos fundos, a Deribit na cripto).
+
+## Iteração (Mercados 4.37.4): o dia lê-se todo
+
+**Pedido.** «Porque em cima fica mais escuro? Dá para ler tudo bem?»
+
+**Porquê.** A faixa fixa das horas era sempre preta (feita para a noite). No print do dono, de dia, o iPhone já escreve
+as horas a preto e põe um véu claro por cima da faixa: o preto ficava cinzento (≈ #868686). E várias cores eram claras
+para o fundo preto: o «Manter», os botões por escolher («↓ Desce», «Tudo»), a dica dos Destaques, a legenda do Claude, o
+«Ainda é cedo…» e o período escolhido na ficha (branco sobre cinzento) ficavam abaixo de 2:1 com o fundo.
+
+**Feito.** A barra e a faixa claras de dia vieram no 4.37.3 (#847, de outra sessão: a barra «default» de dia, a faixa da
+cor do fundo). Aqui: com o iPhone em escuro e a app de dia a faixa fica preta (se o iPhone ainda usar a barra antiga, as
+horas vêm a branco); os textos claros passam a escuros de dia; o verde (#15803d), o neutro (#636366), o âmbar (#a8650a) e o
+cinzento fraco (#7c7c80) ficam mais escuros, para se lerem ao sol.
+
+**Verificado.** O teste da app mede o contraste de todos os textos à vista nos cinco separadores e na ficha, de dia:
+nenhum abaixo de 3:1 (antes: 9 tipos de texto abaixo de 3:1, o pior a 1,1:1); e a barra e a faixa na noite, no dia com o
+iPhone em escuro e no dia com o iPhone em claro.
+
+## Iteração (Mercados 4.38.0): o investido de cada um e o total
+
+**Pedido.** «Não aparece em lado nenhum o investido em cada um e o total.»
+
+**Feito.** No cartão «A minha carteira», a tabela dos grupos passa a tabela da carteira, com as colunas Investido, Vale
+e Ganho: uma linha por ativo (os fundos e as ações primeiro, depois a cripto); um grupo com mais de um ativo, e com o
+outro grupo, leva antes a linha da soma (a «Cripto»), com as moedas debaixo dela; no fim, o Total. Em euros sem
+cêntimos, para caberem as quatro colunas no iPhone (o valor de cima continua com os cêntimos). As colunas ficam
+alinhadas em todas as linhas (cada linha é uma subgrelha da tabela). Em Onda (`pn_gtab`, `pn_gx`).
+
+**Verificado.** Painel: a tabela igual à referência em JS nos 600 estados (19 com a soma da cripto, numa carteira como a
+do dono); interface: as linhas, os formatos, o investido total (a soma do que custou cada um) e a tabela a caber no
+cartão a 390 px.
+
+## Iteração (Mercados 4.38.1): o botão do dia e da noite à mão
+
+**Pedido.** «Não consigo clicar no botão para trocar dia e noite, está escondido acima.»
+
+**Porquê.** O botão ☀︎/☾ estava a 4 px do topo do Painel, dentro da zona das horas do iPhone (a faixa fixa tapava-o).
+No browser dos testes essa zona tem 0 px, por isso não se via.
+
+**Feito.** O botão começa logo abaixo da zona das horas (`top: calc(var(--safe-t) + 4px)`).
+
+**Verificado.** Interface, com a zona das horas a 54 px (como num iPhone): o botão começa abaixo dela (antes: a 4 px).
+
+## Iteração (Mercados 4.38.2): a cripto numa linha, que abre e fecha
+
+**Pedido.** «As cripto estão a ocupar muito: podes fechar e ter o total, e se abrir vejo o detalhe; fechado é só uma
+linha.»
+
+**Feito.** Na tabela da carteira, a linha da soma da cripto (e a dos fundos, quando há mais de um com cripto) abre e
+fecha as moedas: fechada por omissão, fica como o dono a deixou (st.fold, também quando o cartão se redesenha ao vivo de
+2 em 2 s). Para se poder tocar nela, o cartão passa a ser uma caixa com o botão (o total, o de hoje e o gráfico: abre a
+Carteira) e, fora dele, a tabela. Em Onda (`pn_gtab`: `es.foldPfc`, `es.foldPff`); no JS, `pfAgora` e a ação `pf-g`.
+
+**Verificado.** Painel: em cada um dos 600 estados com somas, a tabela fechada e aberta (o Painel e o cartão sozinho)
+igual à referência; interface: fechada numa linha, tocar abre (sem sair do Painel), fica aberta com o cartão redesenhado
+ao vivo, e tocar outra vez fecha.
+
+## Iteração (Mercados 4.38.3): o botão das cores, com o automático
+
+**Pedido.** «O ícone do sol mal se vê, e onde está o modo automático?»
+
+**Feito.** O botão do topo do Painel passa a mostrar o modo das cores — ◐ automático (como o iPhone), ☀ dia, ☾ noite —,
+desenhado (nítido, na cor do texto, num círculo um pouco mais claro que o fundo) em vez do símbolo ☀︎ do tipo de letra,
+que no iPhone saía fino e cinzento. Tocar passa ao seguinte (automático → dia → noite → automático) e um aviso diz qual
+ficou; se a app se reabrir para mudar a barra das horas, o aviso aparece depois de abrir. O botão fica alinhado com o
+cartão da carteira (estava encostado à borda do ecrã). O automático continua também em Ajustes → Cores.
+
+**Verificado.** Interface: o ciclo dos três modos com o aviso de cada um, a lua a branco à noite, o botão alinhado com
+o cartão; nas imagens, o ícone com quase o dobro dos píxeis claros.
+
+## Iteração (Mercados 4.38.4): o de hoje numa linha, sem o «No total» repetido
+
+**Pedido.** «O No total já aparece em baixo e a variação de hoje não precisa de ocupar tanto.»
+
+**Feito.** No cartão da carteira sai o «No total» de cima (o ganho no total está no Total da tabela). O de hoje passa a
+uma linha — «Hoje −81,50 € (−1,96%)» — e, fora do 1D, o do período ao lado; o gráfico sobe.
+
+**Verificado.** Painel: a linha de cima igual à referência nos 600 estados; interface: só o de hoje, numa linha.
+
+## Iteração (Mercados 4.39.0): «Tudo» no filtro do Painel
+
+**Pedido.** «Porque num gráfico já passei o investido e noutro nunca?» (a Carteira desde a 1.ª compra; o 1A só os últimos
+12 meses) — «Sim, podes adicionar Tudo; ou 5A ou 10A? Tudo fica melhor?»
+
+**Feito.** «Tudo» em vez de 5A ou 10A (a carteira tem 21 meses: 5A ou 10A seriam anos a zero; o «Tudo» cresce com ela).
+No cartão, o gráfico desde a 1.ª compra, como na Carteira («desde dd/mm/aaaa»; sem compras com data, 1 ano), sem a casa
+do período (o ganho no total está no Total da tabela). Nos meus ativos, cada um desde a 1.ª compra dele (pelos fechos de
+5 anos e do último ano, como na Carteira). A ficha abre nos 5A.
+
+**Verificado.** Painel: o «Tudo» entre os estados aleatórios, igual à referência (o gráfico, a legenda e sem a casa do
+período); interface: o cartão desde a 1.ª compra, 60 pontos na linha, os cinco botões a caber no ecrã.
+
+## Iteração (Mercados 4.40.0): o saveback e o round up no «Registar»
+
+**Pedido.** «Poder inserir o saveback, sempre no dia 2 de cada mês (basta inserir o valor), e o round up com a mesma
+periodicidade da TR, para ter os mesmos valores da carteira.» (Na TR: o saveback paga-se a 2; os round ups a 2, 9, 16 e 23.)
+
+**Feito.** No «Registar» da Carteira, «Saveback e round up»: escolhe-se Saveback (dia 2) ou Round up (dias 2, 9, 16 e 23)
+e escreve-se só o valor; a data vem feita — a mais recente depois do dia em que se copiou o que tens da TR (as de antes
+já estão nessa quantidade) — e pode escolher-se outra da lista. Entra como compra marcada (`sb`/`ru`) ao preço de fecho
+desse dia; na lista aparece «saveback» ou «round up», e o ✕ apaga. Fica no iPhone, como as outras compras (o conector não
+as recebe: nada a publicar nele).
+
+**Verificado.** Interface: as datas (o dia 2 e os dias 2, 9, 16 e 23, a mais recente primeiro, depois do que copiaste e
+até hoje), o valor, a marca, a lista e o aviso sem datas; bateria 107/107.
+
+## Iteração (Mercados 4.41.0): uma barra do período para os meus ativos
+
+**Pedido.** «Tirando a carteira, posso querer ver outros períodos: faz sentido outra barra?»
+
+**Feito.** Duas barras: a do cartão da carteira (`cfg.per`, `data-per`) e a dos meus ativos (`cfg.perA`, `data-pera`, no
+título da secção), que vale para as linhas de baixo (a variação e o gráfico pequeno). Assim a carteira pode estar em
+«Tudo» e os ativos em 1D. No JS, o `perData(k, per)` recebe o período de quem pede; a ficha abre no período dos ativos.
+
+**Verificado.** Painel: as duas barras, cada uma com o seu, e as linhas pelo período dos ativos nos 600 estados;
+interface: mudar a barra dos ativos não mexe no cartão.
+
+## Iteração (Mercados 4.42.0): a poupança periódica, ajustável com botões
+
+**Pedido.** «Considerar os arredondamentos e o saveback periódicos nas análises futuras e eu ajustar com botões, de forma
+ágil, o valor poupado. Se não disser nada, considera-se que poupei os 900 € no FTSE; se disser, ajustas e fica
+materializado na data. Por norma os 900 € entram ao fim da tarde de cada dia indicado.»
+
+**Feito.** No «Registar», «Poupança periódica»: o plano (o valor por mês, repartido pelos dias do plano), o round up
+(dias 2, 9, 16 e 23) e o saveback (dia 2) contam sozinhos em cada data, ao fim da tarde (18 h) e ao preço de fecho, com
+o valor habitual — o do plano; no round up e no saveback, o que escolheres com −/+ (sem escolha, a média dos últimos
+registados). As próximas e as últimas execuções aparecem com −/+/0: o que ajustares fica nessa data (`lots.pa`, `ra`,
+`sa`); um registado nesse dia ganha. O simulador (por omissão) e a análise do Claude (o orçamento e o valor por mês do
+ativo) contam com o round up e o saveback habituais. O cartão «Hoje» continua com o plano da TR.
+
+**Verificado.** Interface: o plano no dia 2 conta sozinho; −50 € e 0 nessa execução (e sai das contas); + no round up
+habitual faz entrar os estimados; bateria 107/107.
+
+## Iteração (Mercados 4.42.1): a poupança conta por volta das 15h45
+
+**Pedido.** «Em vez das 18 h, aponta mais ou menos esta hora» (o print da TR: o plano de 900 € executado a 2/11 às 15:42).
+
+**Feito.** Cada execução da poupança periódica (o plano, o round up e o saveback) conta a partir das 15h45 desse dia (era
+às 18 h); na lista, as de hoje antes dessa hora aparecem «por volta das 15h45».
+
+**Verificado.** Interface (a poupança periódica) e bateria.
+
+## Iteração (Mercados 4.43.0): as listas do round up e do saveback, com a média
+
+**Pedido.** «Uma linha por mês para o saveback e 4 por mês para o round up; o valor sugerido vai vendo os valores
+inseridos e ajusta-se à média; quanto dá por ano o saveback (perto de 100 €?) e o round up — e considerar sempre que se
+acumula, na análise; quero ver os meus round ups e saveback em listas, para corrigir, apagar ou editar. Algo que vai
+crescer.»
+
+**Feito.** O round up e o saveback passam a ter um valor por data (`lots.ra`, `lots.sa`; os que eram compras, da 4.40,
+migram sozinhos). O habitual é a média dos últimos inseridos — 8 round ups (2 meses), 3 saveback — e vai-se ajustando;
+sem nenhum, o escolhido com −/+. Cada um tem a sua lista numa dobra (fica como a deixares): o habitual, quanto dá por
+ano (round up × 48, saveback × 12), quantos inseridos e o total, e cada data — a próxima e as feitas, a mais recente
+primeiro — com −/+/0 e ✕ (apagar volta à sugestão). O campo do valor sugere a média. As contas do futuro (o simulador e
+a análise do Claude) contam 4 round ups por mês.
+
+**Verificado.** Interface: o valor de cada data; a média de 2,24 € e 12 € (7,12 €, ~342 € por ano) e o campo a
+sugeri-la; + e ✕ numa data da lista; o plano e o round up habitual como antes; bateria 107/107.
+
+## Iteração (Mercados 4.44.0): o gráfico do cartão na escala do valor
+
+**Pedido.** «O gráfico só de hoje não devia ter outra escala?» (no 1D, a linha do valor ficava rasa em baixo: a escala ia
+do valor, 4065 €, ao investido, 6432 €).
+
+**Feito.** Quando o investido fica longe — a escala com os dois seria mais de 3 vezes a do valor —, o gráfico fica só
+com o valor (vê-se o de hoje) e o tracejado do investido não se desenha (nem a legenda); perto (ou com o valor a mexer
+muito, no 1A e no Tudo), ficam os dois. Em Onda (`pn_carteira`: `ci`, `data-esc`).
+
+**Verificado.** Painel: a escala com o investido longe (só o valor) e perto (os dois), e a legenda e o tracejado coerentes
+nos 600 estados; interface: o 1D só com o valor; bateria 108/108.
+
+## Iteração (Mercados 4.45.0): a poupança periódica, simples
+
+**Pedido.** «Não percebo isto» (o «Registar»: o formulário «Saveback e round up» com «Sem datas depois de 10/11/2026», as
+listas a ~0,00 € e os −/+/0 — duas maneiras de pôr o mesmo).
+
+**Feito.** Sai o formulário. Fica a «Poupança periódica» com três listas — Plano, Round up (dias 2, 9, 16 e 23), Saveback
+(dia 2) —, desde o dia em que copiaste da TR, abertas por omissão: a próxima data e as feitas, cada uma com um campo onde
+se escreve o valor como na TR (vazio fica a sugestão a cinzento: o plano por mês; a média dos escritos); grava ao sair do
+campo; ✕ apaga. Os pendentes escrevem-se já e só contam nesse dia às 15h45. Sem nenhum escrito, a lista diz «escreve o
+valor da TR em cada data»; com eles, a média e quanto dá por ano. O acerto passa a «Acertar com a TR (o que faltar)».
+
+**Verificado.** Interface: as datas de cada lista, a sugestão do plano e a média (7,12 €, ~342 € por ano), o pendente, o
+saveback, o plano de um dia, o ✕ e o campo vazio; bateria 108/108.
+
+## Iteração (Mercados 4.46.0): nos meus ativos, 5A em vez de «Tudo»
+
+**Pedido.** «Os meus ativos têm o Tudo? Para o FTSE faz sentido? Se eu quiser ver a mais de um ano, o Tudo engana.» (No
+FTSE, «desde a 1.ª compra» eram 3 semanas.)
+
+**Feito.** A barra dos meus ativos passa a 1D · 1S · 1M · 1A · **5A**: os últimos 5 anos do preço (pelos fechos de 5 anos;
+os que não os têm ainda pedem-nos). O «Tudo» fica só no cartão da carteira (desde a 1.ª compra), onde faz sentido; quem
+tinha «Tudo» nos ativos passa a 5A.
+
+**Verificado.** Painel: a barra dos ativos com 5A nos 600 estados; interface: o 5A na barra; bateria 108/108.
+
+## Iteração (Mercados 4.47.0, conector 1.15.0): o PPR Evoluir da Fidelidade
+
+**Pedido.** «A Trade Republic tem algum PPR? Consegues seguir a evolução dos PPR da Fidelidade?» — e as condições do PPR
+Evoluir (prémio mensal dividido pela Proteção e pelo Dinâmico).
+
+**Feito.** O conector ganha `/ppr`: o valor diário das unidades das duas componentes, públicos no site da Fidelidade
+(«Cotações e rendimento»: 7614 Proteção, 7615 Dinâmico). Na Carteira, a secção «PPR Evoluir»: vale hoje, ganho, por ano,
+o gráfico desde o 1.º prémio e as duas componentes — feitas como dois ativos (`cr_prep`, `cr_graf` e `cr_tir` da Carteira,
+os mesmos). Os prémios contam todos os meses no dia de «Desde», ao valor do dia útil seguinte (o 1.º prémio, de 07/07/2025,
+foi ao valor de 08/07: é o que as condições mostram); as unidades da MyFidelidade, se escritas, acertam a conta. O que é do
+dono (desde, € por mês, % no Dinâmico, unidades) fica só no iPhone.
+
+**Verificado.** Conector: `/ppr` com os valores da Fidelidade (testes do conector 28/28; publicado, 1.15.0); Carteira: as
+contas da secção conferidas com uma conta independente; interface: escrever o PPR, a secção e o acerto das unidades.
+
+## Iteração (Mercados 4.48.0): as entregas extra do PPR, e sem ganho falso
+
+**Pedido.** As capturas da MyFidelidade: saldo de 2431,52 € (9,87 UP na Proteção, 10,43 UP no Dinâmico) — a app dava
+1767 € só com os 100 € por mês.
+
+**Visto.** As unidades reais são 2,999 UP e 2,594 UP a mais do que as dos 17 prémios: cerca de 620 a 665 € de entregas
+extra (conforme a data), divididas quase a meias. E o acerto da 4.47 escalava as unidades sem mexer no investido: o ganho
+ficava inflacionado (+731 € em vez de cerca de +90 €).
+
+**Feito.** Em «O teu PPR», as entregas extra (data e valor; ✕ apaga, com desfazer), que entram nas contas como os prémios
+do mês (ao valor do dia útil seguinte); a divisão delas é a do plano ou, com as unidades da MyFidelidade, a que as faz
+bater (na Proteção, o que sobra depois dos prémios do mês — no exemplo, quase a meias, e cada componente fica com o seu
+ganho certo). Com as unidades da MyFidelidade a mais de 5 % do valor dos
+prémios registados, a secção diz quanto falta (ou sobra) e não mostra o ganho nem o por ano.
+
+**Verificado.** Carteira: a lista das entregas e o aviso (sem ganho); interface: juntar e apagar uma entrega (o investido e
+as unidades dela), o aviso com as unidades longe e o acerto pequeno sem aviso.
+
+## Iteração (Mercados 4.49.0): as listas da poupança periódica não crescem à vista
+
+**Pedido.** «Com o passar dos meses isto não vai crescer muito em termos de listagem?» — sim: o round up mostrava até 48
+datas e o plano e o saveback até 12 cada (com meio ano de história, 41 linhas e quase 1900 px).
+
+**Feito.** À vista, a próxima e as últimas (o round up: 4, um mês; o plano e o saveback: 2); as outras numa dobra fechada
+por omissão, «Mais antigas · N» (fica como a deixares), onde continuam a editar-se e a contar.
+
+**Verificado.** Interface: com 200 dias de história, 5 + 3 + 3 linhas à vista e o resto na dobra, fechada; abrir fica
+aberto; o teste da poupança (escrever, ✕, a média) igual.
+
+## Iteração (Mercados 4.50.0): o acerto do PPR, mais claro, e o ✕ no sítio
+
+**Visto (capturas do dono).** Nas unidades do acerto ficaram as da conta da app (6,8792 e 7,8421), não as da MyFidelidade
+(9,87 e 10,43 UP): o valor ficou nos 1767 € e a entrega de 550 € foi toda para o Dinâmico (a divisão que fazia bater
+aquelas unidades). E o ✕ da entrega extra aparecia por cima dos números (o `.dt-x` é absoluto, feito para os campos de
+data), com uma célula cinzenta vazia ao lado (3 quadros numa grelha de 2).
+
+**Feito.** Os campos passam a «UP na Proteção / no Dinâmico», com «da MyFidelidade» por dentro, e a nota diz onde estão
+(«Carteira do seguro») e que as de cima são as contas da app; o aviso fala das unidades escritas («valem mais/menos X €
+do que dão os prémios registados») e, quando valem menos, manda confirmá-las. O ✕ fica na sua linha; numa grelha de
+números ímpar, o último quadro ocupa a linha toda.
+
+**Verificado.** Interface: o ✕ dentro da linha da entrega, o último quadro com a largura da grelha, o aviso novo.
+
+## Iteração (Mercados 4.51.0, conector 1.16.0): o Fundo Viva (Futuro) na Carteira
+
+**Pedido.** «Coloca lá também para ver o gráfico do NetFuturo» — o fundo de pensões da Futuro (o plano da Roff, hoje
+Inetum), cujo portal está em baixo.
+
+**Visto.** A Futuro só publica o valor da UP do dia, num PDF (cotacoes.pdf) protegido com a palavra-passe vazia (RC4 de
+128 bits, PDF 1.4), com o texto em fontes com tabelas ToUnicode. Os relatórios anuais dão o valor da UP a 31/12.
+
+**Feito.** O conector 1.16.0 (`/futuro`, em futuro.js): MD5 e RC4 para desencriptar, DecompressionStream para
+descomprimir, as tabelas das fontes para ler o texto, e o valor da UP de cada fundo pedido; o histórico guarda-se no KV,
+um valor por dia, e começa nos fins de ano dos relatórios (2021 a 2025). Na Carteira, a secção «Fundo Viva»: vale hoje
+(as tuas UP × o valor da UP), este ano, o ano passado e o gráfico com o dedo; as UP escrevem-se em «O teu Fundo Viva».
+E o PPR: depois de uma falha do conector sem valores guardados, já não volta a pedir sem parar (5 min).
+
+**Verificado.** Conector: o PDF real (em tests/fixtures) dá o Fundo Viva a 18,3484 € para 23/11/2026, o MD5 confere
+com o do Node, a rota guarda o dia; publicado (1.16.0) e no ar. Carteira: a secção com as contas e o gráfico; interface:
+escrever as UP, o valor, este ano, o ano passado e o dedo.
+
+## Iteração (Mercados 4.51.1): o aviso do PPR a partir de 2 %
+
+**Visto (captura do dono).** Só com a entrega de 550 € (faltava a de 22/07/2025, de 100 €), as unidades da MyFidelidade
+valiam 4,7 % mais do que as contas: abaixo dos 5 % do aviso, a app mostrava +182 € (+13,9 % por ano) em vez de +82 €.
+Com as duas entregas, a diferença é de 0,05 %.
+
+**Feito.** O aviso passa a aparecer com mais de 2 % de diferença no valor: uma entrega esquecida de uns 50 € já se vê.
+
+**Verificado.** O caso do dono: com uma entrega em falta, o aviso (e sem ganho); com as duas, sem aviso e +82 €;
+interface e bateria iguais.
+
+## Iteração (Mercados 4.52.0): o simulador para os ativos, o PPR ou o Fundo Viva
+
+**Pedido.** «E uma calculadora para ver a evolução em anos? Ter a opção de simular para os ativos, para o Viva ou para
+o Fidelidade.»
+
+**Feito.** O Simulador da Carteira ganha, em cima, a escolha Ativos · PPR · Fundo Viva (estes quando estão preenchidos).
+Cada um com os seus valores (já tens: o valor de hoje dele; por mês: o prémio do PPR, ou as contribuições do Fundo Viva;
+anos e objetivo), guardados à parte (cfg.simX; os dos ativos ficam onde estavam). Na Onda, o simulador continua o mesmo:
+os cenários vêm do instantâneo (es.tx: PPR — Proteção 1/2/2,5 %, Dinâmico 2/5/8 %; Fundo Viva 1/4/6 %), o imposto também
+(es.imp: o das ações e da cripto, o do PPR — 8 % das mais-valias no resgate — ou nenhum), e as linhas de «Como é feita a
+conta».
+
+**Verificado.** Carteira: o PPR (o base com as taxas dele, a divisão, o imposto de 8 %) e o Fundo Viva (um fundo, sem
+imposto), conferidos com uma conta à parte; interface: escolher o PPR e o Fundo Viva, o «já tens» de cada um, o «por mês»
+guardado à parte, e os dos ativos iguais.
+
+## Iteração (Mercados 4.53.0): o PPR ano a ano
+
+**Pedido.** «Não diz quanto rendeu em 2025 e em 2026 separado — a parte dinâmica e a outra.»
+
+**Feito.** Na secção do PPR, por baixo das componentes, «Ano a ano»: para a Proteção, o Dinâmico e o total, o ganho em €
+em cada ano (o valor no fim do ano, menos o do início, menos o que entrou — no ano corrente, até ao último valor da
+Fidelidade) e, por baixo, a % da unidade nesse ano (no 1.º ano, desde a 1.ª compra). Somados, os anos dão o ganho todo.
+Com o aviso (unidades que não batem), a tabela não aparece.
+
+**Verificado.** Carteira: a tabela (cabeçalho, ganhos, %, total) e sem ela com aviso; interface: um ano por coluna e os
+totais somam o ganho.
+
+## Iteração (Mercados 4.54.0): o Fundo Viva ano a ano
+
+**Pedido.** «E a percentagem dos anos anteriores?» (no Fundo Viva só se via este ano e 2025.)
+
+**Feito.** Na secção do Fundo Viva, «Ano a ano (o valor da UP)»: a % de cada ano, o mais recente primeiro — 2026 (até
+hoje) +0,4 %, 2025 +7,2 %, 2024 +5,3 %, 2023 +7,6 %, 2022 −11,1 % —, dos fins de ano dos relatórios e do valor de hoje.
+O «Em 2025» dos quadros passa para a tabela.
+
+**Verificado.** Carteira: a tabela, o mais recente primeiro; interface: os anos do conector.
+
+## Iteração (Mercados 4.55.0, conector 1.17.0): o Fundo Viva desde o início, e as comissões
+
+**Pedido.** «Quero ver desde o início e considerar as comissões.»
+
+**Visto.** A Futuro só publica os relatórios dos últimos anos; o documento informativo do fundo (no site do Montepio, abril
+de 2026) tem o rendimento anual oficial de 2016 a 2025 (lido pela posição de cada valor no gráfico do PDF), o valor da UP
+no início (4,99 € a 27/11/1992) e as comissões. As da Fidelidade estão nas condições pré-contratuais do PPR Evoluir.
+
+**Feito.** Conector 1.17.0: a história do Fundo Viva começa no início do fundo (1992) e tem os fins de ano desde 2015 (para
+trás de 2021, pelos rendimentos oficiais), e vai com o rendimento anual oficial e o início. Na app: o gráfico desde 1992,
+o «Ano a ano» com os rendimentos oficiais (2016 a 2025) e este ano pela UP, «Desde 1992 (por ano)» (+3,9 %), e as
+comissões — no Fundo Viva (1,82 % em 2025 já descontados; reembolso 1 % só no 1.º ano de cada entrega; quando se pode
+reembolsar) e no PPR (a gestão do Dinâmico já descontada; o resgate a 0,5 % nos primeiros 5 anos, fora das condições
+legais, e quanto se receberia hoje).
+
+**Verificado.** Conector: os fins de ano de 2015 a 2020 dão os rendimentos oficiais; publicado (1.17.0). Carteira e
+interface: desde 1992, as comissões do Fundo Viva e do PPR (e o valor de resgate de hoje).
+
+## Iteração (Mercados 4.56.0): o «Hoje» com a bolsa fechada
+
+**Pedido.** «A percentagem bate certo com os gráficos em baixo?» (domingo: «Hoje −25,16 € (−0,61 %)», com o gráfico das
+24 h quase sem descer, e o FTSE a −4,62 %.)
+
+**Visto.** Não batia: os −4,62 % do FTSE eram a descida de sexta (face ao fecho de quinta), contada no «Hoje» de um domingo
+— o gráfico das últimas 24 h só tinha a cripto a mexer. As linhas dos ativos batiam com os seus gráficos (o do FTSE é o
+dia de sexta).
+
+**Feito.** O «Hoje» do cartão conta só os ativos cujo último preço é de hoje (a cripto sempre); com a bolsa fechada, diz
+«bolsa fechada». No 1D, a linha de um ativo cuja variação não é de hoje diz o dia («sexta», «ontem»).
+
+**Verificado.** Interface: com o último preço do FTSE de há 3 dias, o «Hoje» é a soma do que mexeu, diz «bolsa
+fechada», e a linha do FTSE diz o dia; ao voltar o preço de hoje, tudo como antes.
+
+## Iteração (Mercados 4.57.0): o Fundo Viva desde que aderiste
+
+**Pedido.** «Do Fundo Viva só me interessa desde que aderi.»
+
+**Feito.** Em «O teu Fundo Viva», o campo «Desde (quando aderiste)» (fica só no iPhone). Com a data: o gráfico começa nela
+(o valor da UP desse dia, entre os dois valores à volta, em progressão geométrica), o ano a ano vai até ao ano da adesão
+(esse ano, desde o dia), e o «Desde 1992 (por ano)» passa a «Desde mm/aaaa (por ano)» (com menos de um ano, o todo).
+Antes de 2015 só há o valor do início do fundo: aí o valor do dia é estimado, a app di-lo numa nota e não mostra esse
+1.º ano. Sem a data, como antes.
+
+**Verificado.** Carteira: o campo da data e a nota da estimativa; interface: com 15/06/2024, o ano a ano (2024 desde
+06/2024 +2,9 %), «Desde 06/2024 (por ano)» +4,3 %, o gráfico desde 06/2024; ao apagar a data, «Desde 1992» outra vez.
+
+## Iteração (Mercados 4.58.0): o Fundo Viva — o que cresceu o teu dinheiro em cada ano
+
+**Pedido.** «Só quero ver, relativo ao meu investimento, o que cresceu ao ano.»
+
+**Feito.** Em «O teu Fundo Viva», a lista dos teus anos (da Declaração de Benefícios de Reforma: o valor a 31/12 e as
+contribuições), com ✕ e a linha para juntar outro. Com ela, «Ano a ano (o teu dinheiro)»: em cada ano, o valor a 31/12,
+menos o do ano anterior, menos o que entrou, em € e em % (sobre o que lá tinhas; o que entrou conta a meio do ano); este
+ano, até hoje. Por cima, «Ganho desde …» e «Por ano» (as % encadeadas). O gráfico usa os teus valores a 31/12. Saíram o
+«Desde 1992 (por ano)», o ano a ano do valor da UP e a data de adesão da 4.57.0 (os teus anos dizem desde quando). Sem os
+teus anos, uma frase diz o que juntar.
+
+**Verificado.** Carteira: o ano a ano, o ganho e por ano, a lista dos teus anos e a linha para juntar; sem eles, a frase.
+Interface: juntam-se 2023, 2024 e 2025; o ano a ano, o ganho, por ano e «este ano» batem com as contas; o gráfico começa a
+31/12/2023; ao apagar 2023, o ano a ano começa em 2025.
+
+## Iteração (Mercados 4.59.0): o Fundo Viva desde o ano que escolhes
+
+**Pedido.** «Coloca só desde 2021.»
+
+**Visto.** Das declarações, só há as de 2024 e de 2025 (o valor a 31/12/2023, 2024 e 2025, e as contribuições de 2024 e
+2025): de 2021 a 2023 não há os valores do dono.
+
+**Feito.** Em «O teu Fundo Viva», «Desde (ano)» (fica só no iPhone): o ano a ano e o gráfico começam nesse ano. Os anos
+sem os teus valores estimam-se (≈): as tuas UP (as do 31/12 seguinte que puseste, ou as de hoje) × o que o valor da UP
+subiu nesse ano, sem as contribuições; uma nota di-lo. O ganho desde esse ano leva ≈ quando há anos estimados.
+
+**Verificado.** Carteira: os anos estimados com ≈, o ganho com ≈, a nota e o campo; interface: com «Desde» 2024 e sem o
+valor de 31/12/2023, o 2024 estima-se com as UP de 31/12/2024, o gráfico começa a 31/12/2023; sem «Desde», como antes.
+
+## Iteração (Mercados 4.60.0): a abertura estimada no cartão da carteira
+
+**Pedido.** «Às 23 h de Portugal abrem os mercados de futuros, já podemos saber. Aparece evidente na app como vai ser o
+dia?»
+
+**Visto.** A estimativa já existia (o gémeo VT e os futuros do S&P 500 e do Nikkei, corrigida pelas aberturas passadas),
+mas só na linha de cada fundo («abre ≈ +0,4%», pequeno) e na ficha.
+
+**Feito.** No cartão «A minha carteira», por baixo do «Hoje», «Abertura estimada: +0,4% (+3 €)» — a dos fundos e ações
+fora de horas, pelo valor de cada um, e o que dá em euros, a verde ou a vermelho.
+
+**Verificado.** Interface: com a bolsa fechada e o FTSE com lote, o cartão mostra a abertura estimada igual à da linha do
+FTSE (só ele fora de horas), com a cor certa.
+
+## Iteração (Mercados 4.61.0, conector 1.18.0): aberta ou fechada, e quando abre
+
+**Pedido.** «Podia perceber quando está on ou off cada objeto (ação ou assim), e quando abre, e o futuro ou a previsão
+quando está fechada.»
+
+**Feito.** O conector passa a dar, com cada cotação, a sessão normal da bolsa (a de hoje ou a última) e o fuso. Na app,
+por baixo do nome de cada ação, fundo, índice ou energia: «● aberta até 17:30» ou «○ abre seg. às 08:00» (hoje, amanhã ou o
+dia), à mesma hora local da bolsa, sem o fim de semana (pelo fim da sessão: os futuros abrem ao domingo à noite) e com a
+mudança da hora pelo meio; os futuros seguem a CME (de domingo às 18 h a sexta às 17 h de Nova Iorque, com a pausa diária
+— o Yahoo dá o dia inteiro). A previsão, fechada, continua à direita («abre ≈ +0,4%», nos teus; pré/pós nos dos EUA).
+
+**Verificado.** Conector: a sessão e o fuso (e sem eles). Painel (Onda): a linha da sessão igual à da app, e nenhuma na
+cripto. Interface: aberta, antes de abrir, depois de fechar, de sexta para segunda, a hora de verão pelo meio, os futuros ao
+domingo; na linha do FTSE, aberta até quando e fechada quando abre.
+
+## Iteração (Mercados 4.63.0): os gráficos do dia de manhã
+
+**Pedido.** «Porque os gráficos não carregam?» (segunda, às 8h08: sem gráfico o Nasdaq-100, o Europa 600 e o Xetra-Gold;
+os outros, uma linha quase direita.)
+
+**Visto.** Às 8h08 a Xetra tinha aberto há 8 minutos, e o Yahoo dá-a com 15 de atraso: sem série do dia. Os fundos com
+Munique e Düsseldorf usavam a série da bolsa com a hora mais recente — a de Düsseldorf, muitas vezes sem pontos (o
+Nasdaq-100 ficava em branco, com 3 pontos em Munique). O Europa 600 não tinha Munique; o Xetra-Gold não está lá. As linhas
+quase direitas eram verdadeiras: o fundo abriu −3 % (o tracejado é o fecho de sexta) e mexeu pouco desde as 7 h.
+
+**Feito.** A série do dia vem da bolsa com o ponto mais recente nela (o preço continua a ser o mais recente de todas); o
+Europa 600 passa a ter Munique e Düsseldorf.
+
+**Verificado.** Interface: com Düsseldorf mais recente e sem pontos, o gráfico do dia tem os de Munique e, no fim, o preço
+de Düsseldorf.
+
+## Iteração (Mercados 4.64.0): a ficha de manhã
+
+**Pedido.** (A ficha do FTSE às 8h09, com o 1D em «A carregar…».)
+
+**Visto.** A ficha só usava a série do dia guardada se a da Xetra tivesse pontos (de manhã não tem); pedia-a outra vez,
+vinha vazia, e o gráfico ficava «A carregar…» para sempre. A série juntava a de Munique pela bolsa com a hora mais recente
+(o mesmo erro da 4.63.0).
+
+**Feito.** O 1D da ficha usa a Xetra e, depois dela ou sem ela, a outra bolsa com pontos (a mesma escolha da linha); sem
+pontos nenhuns, diz «Ainda sem negócios hoje».
+
+**Verificado.** Interface: sem pontos da Xetra e com Düsseldorf mais recente e vazia, a ficha do FTSE desenha o 1D com os
+de Munique.
+
+## Iteração (Mercados 4.65.0): confirmar a poupança periódica
+
+**Pedido.** «Recebi a notificação da Trade Republic a dizer que o round up foi feito, de 5,15 €. Podia haver um pisco quando
+inserir o valor, para confirmar; se não confirmasse, assumia o valor da média e a hora da média.»
+
+**Feito.** Cada data do plano, do round up e do saveback tem um ✓: escrever não grava (o ✓ pisca e o rascunho fica no
+campo); o ✓ confirma o escrito ou, vazio, a média. Confirmado no próprio dia, guarda a hora e conta logo (antes, um escrito
+de hoje só contava às 15h45). Sem confirmar, conta a média, à hora habitual: a média das horas das confirmadas (sem
+nenhuma, as 15h45); a próxima data mostra-a. O ✕ apaga o confirmado e a hora.
+
+**Verificado.** Interface: confirmar grava e o ✓ fica verde; escrito sem confirmar não grava, o ✓ pisca e o rascunho fica
+depois de redesenhar; confirmado hoje guarda a hora e conta já; o ✓ vazio confirma a média; a hora habitual é a média
+das confirmadas (sem nenhuma, 15h45).
+
+## Iteração (Mercados 4.66.0): o fecho anterior longe do dia
+
+**Pedido.** «Porque não aparece o gráfico todo?» (a ficha da Nvidia, num dia de +31 %: a linha do dia num canto de cima.)
+
+**Visto.** A escala ia do fecho anterior (125,5 US$, a tracejado) ao máximo do dia (170,6 US$): o dia (158 a 170,6 US$)
+ficava num quarto da altura, e o mínimo a meio do gráfico.
+
+**Feito.** O fecho anterior só entra na escala se estiver a menos de 1,5 vezes o que o dia mexeu; longe, fica de fora (na
+ficha e nas linhas), e a ficha escreve no canto «↓ fecho anterior …» (ou ↑).
+
+**Verificado.** Interface: longe (abaixo e acima) fica de fora; perto e dentro, entra; sem fecho, fica como está.
+
+Também: a lista do round up só procurava a próxima data nos 8 dias seguintes; depois do de dia 23, o seguinte (dia 2) está
+a 9 ou 10 dias, e a linha «próximo» desaparecia até dia 24/25 (o teste falhou a 23/11 à noite). Passa a 11 dias.
+
+## Iteração (Mercados 4.67.0): uma compra para o futuro
+
+**Pedido.** «Digo que vou poupar 1100 € a 2/12 e ele insere hoje.»
+
+**Visto.** O «Juntar compra» trocava, sem aviso, uma data futura pela de hoje (e o campo da data tinha o máximo em hoje,
+que o iPhone não respeita).
+
+**Feito.** Com uma data futura, a compra fica agendada (sem unidades): aparece na lista como «agendada», com ✕, e conta a
+partir desse dia (às 15h45), ao preço desse dia.
+
+**Verificado.** Interface: 1100 € daqui a 8 dias ficam agendados nesse dia, sem unidades, não contam ainda, aparecem na
+lista e o ✕ apaga-os.
+
+## Iteração (Mercados 4.67.1): o ✓ de um confirmado alterado
+
+**Pedido.** «Porque pisca os 50 €?» (o plano de 02/12, confirmado com 900 €, mudado para 50 €: o ✓ verde a piscar.)
+
+**Visto.** O 50 ainda não estava confirmado (contavam os 900 €); o ✓ piscava a pedir confirmação, mas continuava verde
+cheio, como se já estivesse confirmado.
+
+**Feito.** Alterado e por confirmar, o ✓ fica só com o contorno, a piscar; com o mesmo valor do guardado, não pisca.
+
+**Verificado.** Interface: um confirmado alterado pisca sem o verde cheio; voltar ao valor guardado tira o piscar; sem
+confirmar, conta o guardado.
+
+## Iteração (Mercados 4.68.0): o «Hoje» com as compras de hoje
+
+**Pedido.** «Hoje o quanto desceu em percentagem e valor as cripto e o FTSE?» — o cartão dizia −141,80 €.
+
+**Visto.** O «Hoje» aplicava a variação do dia (−1,54% no FTSE) a todas as unidades, também às 2000 € compradas às
+19:52 (a 162,74 €, com o preço agora a 162,50 €): exagerava o FTSE em cerca de 28 €.
+
+**Feito.** A app dá a cada ativo o que mexeu hoje em euros (`dh`): as unidades de antes de hoje pela variação do dia, e
+as compradas hoje (e a poupança periódica de hoje) pelo valor de agora menos o que se pagou. O cartão (Onda) soma-o.
+
+**Verificado.** Interface: com 5 unidades antigas e uma compra de hoje de 12,289541 a 2001,04 €, o `dh` do FTSE é o
+esperado, diferente da variação do dia sobre tudo, e o «Hoje» do cartão é a soma.
+
+## Iteração (Mercados 4.69.0): a coluna «Hoje» na tabela da carteira
+
+**Pedido.** «Onde diz isto: os −109,75 € dividem-se em cerca de −92 € na cripto e −18 € no FTSE?» — «Sim, desde que
+não ocupe muito. Tem que ficar organizado.»
+
+**Visto.** O cartão já fazia as contas de hoje por grupo (a cripto e o resto), mas só mostrava o total. A tabela tem
+336 px no telemóvel: uma quinta coluna com «€ (%)» cortava o «FTSE All-World».
+
+**Feito.** A coluna «Hoje» entre o «Vale» e o «Ganho», em cada linha (os grupos, cada moeda e o Total). O «Hoje» e o
+«Ganho» passam a duas linhas estreitas — os euros e, por baixo, a % (a de hoje sobre o valor de antes) —; o «Investido»
+e o «Vale» ficam como estavam. O que cada ativo mexeu hoje (o `dh` da 4.68, ou pela variação) é uma função só,
+`pn_dv`, para o total e para as linhas.
+
+**Verificado.** Os 600 estados do Painel com a coluna nova (o de hoje de cada linha, a cor e a %); interface: o
+cabeçalho, o formato de cada casa, o Total igual ao «Hoje» de cima, a % por baixo dos euros, e a tabela cabe nos 390 px.
+
+## Iteração (Mercados 4.69.1): o de hoje por baixo do ganho
+
+**Pedido.** «Dá para organizar melhor? Eu gostava da percentagem entre parênteses ligada ao valor.»
+
+**Visto.** Com a coluna «Hoje», o ganho e o de hoje tinham a % numa linha à parte, por baixo dos euros. Com as duas
+casas em «€ (%)», cinco colunas não cabem nos 336 px da tabela no telemóvel.
+
+**Feito.** Sem a coluna «Hoje»: o ganho volta a «−44 € (−1,5%)» numa linha, e por baixo, pequeno, «hoje −18 € (−0,6%)»,
+cada um com a sua cor — o de hoje junto do ganho, na mesma coluna.
+
+**Verificado.** Os 600 estados do Painel (o texto e as duas cores de cada casa); interface: o cabeçalho de novo com
+três colunas, o formato «€ (%)» e «hoje € (%)», o de hoje do Total igual ao «Hoje» de cima, por baixo do ganho, e a
+tabela cabe nos 390 px.
+
+## Iteração (Mercados 4.70.0): por baixo do ganho, o do período escolhido
+
+**Pedido.** «Se coloco semana, devia ser semana e não hoje.»
+
+**Visto.** Com o período 1S escolhido, a tabela continuava a dizer o de hoje (o «Hoje» de cima é sempre o de hoje; o
+do período está ao lado, só em %).
+
+**Feito.** A linha pequena por baixo do ganho segue o período: «hoje» no 1D (como antes), «1S», «1M» e «1A» — o ganho
+de agora menos o de então, com as unidades e o investido desse instante, sem contar o dinheiro que entrou depois —, e
+nada no «Tudo» (é o próprio ganho). A % é sobre o valor de antes (o de agora menos o que mexeu). Os grupos e o Total
+somam as linhas.
+
+**Verificado.** Os 600 estados do Painel, com os quatro períodos (o rótulo, os euros, a % e a cor de cada linha);
+interface: 1S em todas as linhas, nada no «Tudo», e hoje outra vez no 1D.
+
+## Iteração (Mercados 4.71.0): em cima, numa linha, o do período de cada grupo
+
+**Pedido.** «Não gosto. Há forma melhor? Basta uma linha simples, até pode ficar em cima.»
+
+**Feito.** A tabela volta a ser a de antes (o investido, o valor e o ganho «€ (%)», sem linhas por baixo). Em cima, por
+baixo do «Hoje», uma linha: «FTSE −18 € (−0,6%) · Cripto −91 € (−2,8%)» — o do período escolhido de cada grupo (o nome
+curto do ativo quando o grupo é um só; senão «Fundos»), com «1 semana: » (mês, ano) à frente fora do 1D; só com os dois
+grupos, e nada no «Tudo». As contas do período são as da 4.70 (o ganho de agora menos o de então).
+
+**Verificado.** Os 600 estados do Painel (a linha, as cores, quando aparece; a tabela de novo como antes); interface:
+hoje no 1D, «1 semana: …» no 1S, nada no «Tudo».
+
+## Iteração (Mercados 4.72.0): em cima, só o período escolhido
+
+**Pedido.** «Não dá para melhorar?» (com o cartão em 1D, 1S e 1M).
+
+**Visto.** No 1S, em cima, três linhas: «Hoje … bolsa fechada», «1 semana −4,14%» (empurrada para baixo pelo «bolsa
+fechada») e «1 semana: FTSE … · Cripto …» — o período escrito duas vezes, e o de hoje quando se escolheu a semana.
+
+**Feito.** Em cima, só o período escolhido, em € e em % (como na TR): «Hoje» no 1D (com «bolsa fechada»), «1 semana»,
+«1 mês», «1 ano» (o ganho de agora menos o de então, a mesma conta da linha dos grupos) e, no «Tudo», «Desde o início»
+com o ganho todo. Por baixo, a linha dos grupos sem repetir o período, com os nomes mais leves. Duas linhas, sempre.
+
+**Verificado.** Os 600 estados do Painel (a casa de cima em cada período: o rótulo, os euros, a % e as cores; a linha dos
+grupos sem o período); interface: no 1S só a semana em cima, numa linha, e os grupos por baixo; no «Tudo», o ganho desde
+o início e sem a linha dos grupos; no 1D, de novo hoje.
+
+## Iteração (Mercados 4.72.1): no «Tudo», sem repetir o Total
+
+**Pedido.** «Desde o início já diz em baixo. Não dá para simplificar?»
+
+**Feito.** No «Tudo», nada em cima do gráfico: o ganho desde o início é o Total da tabela, logo abaixo. O rótulo «Desde o
+início» e a conta dele saem do código.
+
+**Verificado.** Os 600 estados do Painel (no «Tudo», sem casa em cima); interface: no «Tudo», nada em cima e sem a linha
+dos grupos.
+
+## Iteração (Mercados 4.73.0): mais nativa
+
+**Pedido.** «Podes fazer o que ia fazer na app da Meteo?» — na Meteo ficara combinado deixá-la mais nativa (o título
+grande que encolhe, as passagens suaves, a vibração, a versão nova sozinha, a barra de baixo com vidro e o deslizar mais
+preciso nos gráficos), parado porque a Meteo também é usada em Android. Feito primeiro nos Mercados (só no iPhone).
+
+**Feito.**
+- **O título grande encolhe ao fazer scroll:** uma barra de cima com vidro mostra-o pequeno quando sai por cima; tocar
+  nela volta ao topo.
+- **A barra de baixo com vidro (iOS 26):** a flutuar, em cápsula, translúcida, com o separador escolhido num fundo.
+- **A passagem suave ao tocar num separador:** o separador muda logo e a página nova aparece com um esbatido curto (só
+  a opacidade; nenhum com «reduzir movimento»). As View Transitions do Safari 18 mudariam o ecrã um instante depois do
+  toque (primeiro fotografam o antigo), e o resto da app conta com a página nova logo a seguir.
+- **A vibração ao tocar:** pelo interruptor do Safari (iOS 18), que vibra quando muda — escondido, mudado por um clique
+  dentro do toque, sem chegar ao resto da app; no Android, o vibrate. Nos separadores (tocar e deslizar), nas escolhas
+  (os períodos, os intervalos do gráfico), ao puxar para atualizar, ao fechar a ficha a puxar, ao apagar uma linha, ao
+  confirmar uma poupança ou uma compra e ao pôr o dedo no gráfico.
+- **O gráfico da ficha:** o ponto mais perto do dedo por procura binária, e só se redesenha quando o dedo muda de ponto.
+- **A versão nova a entrar sozinha:** os Mercados já a tinham; fica como estava.
+
+O motor de gestos comum às apps (onda/rt/gestos-onda.js) não mudou: a Meteo e a Música ficam como estavam.
+
+**Verificado.** Interface: a barra de cima aparece ao descer com o título da página e tocar nela volta ao topo; a barra
+de baixo com vidro, em cápsula, a flutuar; tocar num separador muda logo a página, com o esbatido, e vibra, e com
+«reduzir movimento» muda sem ele; no iPhone (sem o vibrate) o interruptor escondido muda a cada toque e nenhum clique chega à app.
+
+## Iteração (Mercados 4.73.1): a variação do dia antes de a Xetra abrir
+
+**Pedido.** «Porque não bate certo e a percentagem é maior e o valor maior?» — às 07:39, a app dizia o FTSE a −1,90% hoje
+(«Hoje»: FTSE −56 €) e a TR −0,73%.
+
+**Visto.** Antes de a Xetra abrir, o preço vem de Munique (161,90 €, das 07:00), e a variação do dia era face ao «fecho
+anterior» da Xetra. Sem negócios hoje na Xetra, esse é o de anteontem (165,04 €), não o de ontem (162,50 €, o último
+preço da Xetra): o dia de ontem (−1,54%) contava outra vez em hoje.
+
+**Feito.** Quando o último preço da Xetra é de um dia anterior ao do negócio em Munique (no fuso da Xetra), a variação do
+dia é face a esse último preço. Com a Xetra já aberta hoje, face ao fecho anterior dela, como antes.
+
+**O resto da diferença para a TR** (−0,37% na app, −0,73% na TR; 2885 € na app, 2873,71 € na TR) é de os preços não serem
+os mesmos: a TR mostra o preço de venda (o «bid», mais baixo, com o spread largo antes de a Xetra abrir) e ao segundo; a
+app, o último negócio em Munique, que de manhã cedo pode ter meia hora.
+
+**Verificado.** Interface: antes de a Xetra abrir, a variação é face ao fecho de ontem (161,90 face a 162,50); com a Xetra
+aberta hoje, face ao fecho anterior dela (como antes).
+
+## Iteração (Mercados 4.73.2): «ontem» uma vez e a bolsa aberta sem negócios
+
+**Pedido.** «Diz duas vezes ontem mas está a 0?» — às 10:40, com os dados das ações das 08:10 (a app acabada de abrir), a
+linha do FTSE dizia «+0,27% ontem ontem», e o cartão «bolsa fechada» e «FTSE +0 € (0,0%)», com a linha a dizer «aberta
+até 22:00».
+
+**Visto.** O primeiro «ontem» é o dia da variação (4.56); o segundo, a hora do último preço, que com um preço de ontem diz
+«ontem». O 0 do FTSE é certo para os dados que havia (das 08:10, sem negócios de hoje: com os dados atrasados 15 minutos,
+o primeiro negócio na Xetra só aparece depois das 08:15); ao voltar à app, os preços vêm logo. O «bolsa fechada» é que
+não: a bolsa estava aberta.
+
+**Feito.** A hora do último preço não aparece quando repete o dia da variação. O rótulo do cartão segue a sessão: «bolsa
+fechada» com ela fechada, «ainda sem negócios hoje» com ela aberta.
+
+**Verificado.** Interface: com o último preço de ontem, «ontem» uma vez só e nenhum rótulo repetido na linha; o rótulo do
+cartão é o da sessão do FTSE.
+
+## Iteração (Mercados 4.73.3): a variação de hoje face ao fim de ontem
+
+**Pedido.** A ficha do FTSE às 10:41 (de Berlim), sem texto: «Último preço de ontem às 21:46», «mercado aberto», +0,27%
+«hoje», e o gráfico de 1D a descer até 158,48 €.
+
+**Visto.**
+- **Os preços parados:** o conector já tinha os de hoje (163,16 € na Xetra às 09:33 UTC). A app não os pedia desde as 07:10
+  UTC: ao voltar, o pedido novo era recusado enquanto um de antes (congelado pelo iPhone com a app em segundo plano) não
+  desistisse (até 30 s).
+- **A variação de hoje:** a 25/11 a Xetra fechou a 158,72 € (o gráfico) e Düsseldorf acabou a 162,32 € às 21:46 (o S&P 500
+  subiu à noite). Com os preços de hoje, a app ia comparar com o fecho da Xetra: +2,8%, com a subida da noite a contar duas
+  vezes; a TR, face ao fim do dia: ≈ +0,5%.
+- **A ficha:** dizia «hoje» na variação de ontem.
+
+**Feito.**
+- **O fecho da véspera:** a app guarda o último preço que mostrou em cada dia (de qualquer praça; ULT e VESP, no
+  `mercados:ult`). Com o preço de hoje, a variação é face ao último preço mostrado no dia útil anterior, se for depois do
+  fecho da Xetra; senão, face ao fecho da Xetra, como antes.
+- **Ao voltar à app:** um pedido das cotações a correr há mais de 10 s não trava o novo; o antigo, se chegar, já não conta.
+- **A ficha:** a variação de um dia que não é hoje leva o dia («ontem»).
+
+**Verificado.** Interface:
+- Com a Xetra aberta e a memória das 21:46 de ontem: face a 162,32 (e não a 158,72). De manhã, antes de a Xetra abrir: face
+  a 162,32. Sem memória, ou com a de antes das 17:30: face ao fecho da Xetra.
+- A memória muda de dia ao chegar o primeiro preço de hoje.
+- Com um pedido preso, voltar à app traz as cotações logo.
+- A ficha diz «ontem».
+
+## Iteração (conector Mercados 1.18.1): a sessão de Lisboa
+
+**Pedido.** «Hoje a bolsa americana está fechada?» — sim: a 26/11 é o Dia de Ação de Graças, a app dizia certo «abre
+amanhã às 15:30». No mesmo ecrã, às 17:10 (hora de Paris), o PSI e o BCP diziam «aberta até 18:30».
+
+**Visto.** O Yahoo dá a sessão da Euronext Lisboa das 09:00 às 17:30 UTC (= da hora de Lisboa no inverno): o horário de
+Paris com o fuso de Lisboa. A Euronext Lisboa negoceia das 08:00 às 16:30 de Lisboa (= 09:00–17:30 de Paris).
+
+**Feito.** No conector, a sessão de Lisboa que venha às 09:00–17:30 da hora de Lisboa passa às 08:00–16:30, e o «aberta»
+(open) é contado com ela. Já certa, ou de outra bolsa, fica.
+
+**Verificado.** Testes do conector: 09:00–17:30 de Lisboa passa a 08:00–16:30, no inverno e no verão; já certa, fica; a de
+Paris não mexe. Publicado e conferido no /health e no /quotes do BCP.LS.
+
+## Iteração (Mercados 4.74.0): o ganho de cada compra
+
+**Pedido.** «Na Carteira dá para ver a rentabilidade de cada aplicação? Ex.: FTSE, se escrevi 900 €, depois 5 € de
+arredondamentos, depois 2000 € — em cada um, saber o ganho desde a respetiva compra.»
+
+**Feito.** Na Carteira, por baixo dos ativos, «Cada compra · o ganho desde ela». Em cada ativo, numa dobra (fica como a
+deixas), cada compra, a mais recente primeiro: a posição copiada da TR, as compras, o plano, os round ups e o saveback (os
+estimados dizem-no; os acertos de quantidade com a TR não entram). Em cada uma, a data, o tipo, quanto custou e a que preço,
+e o ganho desde ela — as unidades dela ao preço de agora, menos o que custou —, em euros com cêntimos e em %. As contas são
+em Onda (cr_cmp); a app dá as compras (comprasDe).
+
+**Verificado.** Interface: com a posição da TR (5 por 850 €) e uma compra hoje (12,289541 por 2001,04 €), a dobra aberta
+como ficou, a compra de hoje primeiro e a posição da TR no fim, cada uma com o ganho (as unidades ao preço de agora menos
+o que custou) e a cor certa.
+
+## Iteração 158 (137 no ramo claude/onda): GPU: produto matriz-vetor a partir da Onda (base do LLM na GPU)
 
 Op novo `Gm gs p`: o produto matriz x vetor na GPU (Metal), a partir da Onda. ABI (como o `Gv`): M[p]=matriz W (int32, r*c), M[p+1]=vetor x (int32, c), M[p+2]=saida y (int32, r), M[p+3]=r, M[p+4]=c. A rotina `agmv` (campo 12 = -9, em src/9arm64.onda, espelhada do `agva`) compila o kernel MSL, cria 4 buffers (W, x, y e a dimensao c como `constant uint&`), despacha uma grelha de r fios (um por linha) e copia y de volta.
 
@@ -2382,7 +3960,7 @@ Op novo `Gm gs p`: o produto matriz x vetor na GPU (Metal), a partir da Onda. AB
 
 **A seguir:** a versao de 4 bits (pesos Q4_0 + entrada de 8 bits, como o `Qe`/`Qd` do CPU) e usar a memoria unificada (bytesNoCopy sobre o mmap) para nao copiar GB; integrar em `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU.
 
-## Iteração 138: GPU: produto matriz-vetor de 4 bits (Q4_0) a partir da Onda
+## Iteração 159 (138 no ramo claude/onda): GPU: produto matriz-vetor de 4 bits (Q4_0) a partir da Onda
 
 Op novo `Gq gs p`: o produto matriz x vetor de 4 bits na GPU (Metal), o mesmo esquema que o `Qe`/`Qd` do CPU. ABI: M[p]=pesos quantizados (por linha: nibbles Q4_0 + escalas bf16), M[p+1]=entrada quantizada 8 bits (int8 por blocos de 32 + escalas float), M[p+2]=saida y (float32, r), M[p+3]=r, M[p+4]=c. A rotina `agq` (campo 12 = -10) compila um kernel MSL que, por linha, soma por blocos de 32 `escala_w * escala_x * produto(nibble-8, int8)`, igual ao CPU.
 
@@ -2392,9 +3970,9 @@ Op novo `Gq gs p`: o produto matriz x vetor de 4 bits na GPU (Metal), o mesmo es
 
 **A seguir:** usar a memoria unificada (newBufferWithBytesNoCopy sobre o mmap dos pesos) para nao copiar GB a cada token, e ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda com recurso ao CPU — a IA a correr na GPU.
 
-## Iteração 139: GPU: o matvec de 4 bits bate o Qe do CPU ao bit (escalas float64)
+## Iteração 160 (139 no ramo claude/onda): GPU: o matvec de 4 bits bate o Qe do CPU ao bit (escalas float64)
 
-O `Gq` (it.138) so batia o CPU em dados uniformes. Dois erros corrigidos no kernel/rotina `agq`: (1) as escalas da entrada sao float64 (um `!f` por palavra, 8 bytes), nao float32 — o kernel passou a le-las como 2 uint32 e a converter para float (a GPU nao tem double); (2) o buffer da entrada tinha `c + c/8` bytes (assumindo escalas float32) quando sao `c + c/4` (float64), por isso os blocos da segunda metade liam escalas fora do buffer. Agora o `Gq` bate o `Qe` do CPU em dados variados (verificado linha a linha com `Qe` e com uma referencia independente em Onda).
+O `Gq` (it.159) so batia o CPU em dados uniformes. Dois erros corrigidos no kernel/rotina `agq`: (1) as escalas da entrada sao float64 (um `!f` por palavra, 8 bytes), nao float32 — o kernel passou a le-las como 2 uint32 e a converter para float (a GPU nao tem double); (2) o buffer da entrada tinha `c + c/8` bytes (assumindo escalas float32) quando sao `c + c/4` (float64), por isso os blocos da segunda metade liam escalas fora do buffer. Agora o `Gq` bate o `Qe` do CPU em dados variados (verificado linha a linha com `Qe` e com uma referencia independente em Onda).
 
 **Como se depurou:** sonda de um peso nao-nulo mostrou o emparelhamento nibble->x correto; um bloco isolado deu `Qe==ref==Gq`; o diagnostico por bloco mostrou que o `acc` estava certo em todos mas a *contribuicao* (com escala) duplicava na segunda metade dos blocos -> tamanho do buffer da entrada errado.
 
@@ -2402,7 +3980,7 @@ O `Gq` (it.138) so batia o CPU em dados uniformes. Dois erros corrigidos no kern
 
 **A seguir:** bytesNoCopy sobre o mmap + ligar o `Gq` ao `mvb`/`mvmq` do ia/qwen.onda, com recurso ao CPU; medir tok/s.
 
-## Iteração 140: ponte para o C do sistema (H): a Onda chama qualquer biblioteca do macOS
+## Iteração 161 (140 no ramo claude/onda): ponte para o C do sistema (H): a Onda chama qualquer biblioteca do macOS
 
 Oito operações novas, so no `-mx/-mfx` (o executavel do Mac ja importa `dlopen`/`dlsym`; a importacao passa a ligar-se tambem com qualquer op `H`): `Hd p` (dlopen), `Hs h p` (dlsym; `h = -2` procura em tudo), `Hc f p n` (chama f com M[p..p+n-1] em x0..x7), `Hv f p n` (variadica com 2 fixos: os outros vao na pilha, como manda o ABI arm64 da Apple), `Ha p` (endereco real de M[p]), `Hb`/`Hw` (le byte/palavra num endereco real) e `Hp x v` (escreve um byte). Os textos sao os da Onda (um byte por palavra, ate ao 0). Rotinas `_hd _hs _hc _hv` (campo 12 = -11..-14); Ha/Hb/Hw/Hp em linha (x9/x10). As rotinas so guardam fp/lr: a Onda so guarda o que atravessa chamadas em x19..x27 e d10..d15, que o C preserva. Tabela de chamadas externas de 64 para 256 entradas.
 
@@ -2410,7 +3988,7 @@ Oito operações novas, so no `-mx/-mfx` (o executavel do Mac ja importa `dlopen
 
 **A seguir:** rede em Onda por cima da ponte (libcurl: HTTPS, redirecoes), pesquisa e leitura de paginas, ferramentas dentro do motor e a app local.
 
-## Iteração 141: conversa melhor, atualização do estado sem divisões (+10%) e a app IA Livre no Mac
+## Iteração 162 (141 no ramo claude/onda): conversa melhor, atualização do estado sem divisões (+10%) e a app IA Livre no Mac
 
 **Conversa (ia/qwen.onda):** comandos `/nova` (esquece a conversa: o historico volta as instrucoes de sistema e os estados das camadas lineares do Qwen3.5 voltam a zero), `/pensa` (liga/desliga o pensamento sem reiniciar), `/sair`, `/ajuda`; `"""` numa linha sozinha abre e fecha uma mensagem de varias linhas (colar texto); o byte 31 vale uma mudanca de linha (para programas). O 3.o argumento aceita um limite para o pensamento (`ONDA_IA_PENSA=600`). **Memoria:** antes de cada mensagem confirma que a mensagem e a resposta cabem nas 8192 posicoes; se nao, recomeca a conversa (antes passava do fim das caches). A linha final mostra a memoria ocupada, a cinzento.
 

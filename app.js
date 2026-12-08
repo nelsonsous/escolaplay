@@ -584,7 +584,9 @@ const YEAR_EXTRA_FILES = {
         { src: 'content_3_p_extra.js', varName: 'EXERCISES_3_P_EXTRA' },
         { src: 'content_3_m_extra.js', varName: 'EXERCISES_3_M_EXTRA' },
         { src: 'content_3_e_extra.js', varName: 'EXERCISES_3_E_EXTRA' },
-        { src: 'content_3_i_extra.js', varName: 'EXERCISES_3_I_EXTRA' }
+        { src: 'content_3_i_extra.js', varName: 'EXERCISES_3_I_EXTRA' },
+        { src: 'content_3_orientadores_p1t2.js', varName: 'EXERCISES_3_ORIENT_P1T2' },
+        { src: 'content_3_orientadores_mat_natal.js', varName: 'EXERCISES_3_ORIENT_MAT_NATAL' }
     ],
     5: [
         { src: 'content_5_p_extra.js', varName: 'EXERCISES_5_P_EXTRA' },
@@ -623,7 +625,7 @@ Object.keys(YEAR_BASE_FILES).forEach(y => {
 });
 
 const _yearExtrasLoaded = {};
-const APP_VERSION = 'v634';
+const APP_VERSION = 'v636';
 // NOTA: a partir da v148, todos os ficheiros _extra*.js são carregados
 // SÍNCRONAMENTE via <script> no index.html. Eliminada a função
 // _loadExtraScript e toda a categoria de bugs "tópicos com 0 exs"
@@ -1908,7 +1910,18 @@ function renderTopicList() {
         : (focus === 'active' && active.size === 0 && allTopics.length > 0)
             ? `<div class="ep-topic-banner"><i class="fas fa-circle-info"></i> Sem tópicos ativos. Ativa abaixo o que ela está a dar agora.</div>`
             : '';
-    container.innerHTML = testBanner + banner + visibleTopics.map((t, vi) => {
+    // Testes com orientadores da professora (3.º ano): cartão «Criar» na
+    // disciplina até ao dia do teste, enquanto não existir com todos os tópicos.
+    let orientBanner = '';
+    if (activeProfile()?.year === 3) {
+        const _today = todayStr();
+        const _btnColor = SUBJECTS[key]?.color || '#2563eb';
+        orientBanner = ORIENT_TESTS_3ANO
+            .filter(o => o.subject === key && _today <= o.date && !_orientTestDone(o))
+            .map(o => `<div style="background:linear-gradient(135deg,#f8fafc,#eef2ff);border:1.5px solid #c7d2fe;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:0.82rem;color:#1e1b4b;display:flex;align-items:center;gap:10px"><span style="font-size:1.2rem">📅</span><div style="flex:1"><div style="font-weight:800">${o.title}</div><div style="font-size:0.72rem;margin-top:2px">${o.sub}</div></div><button class="btn" style="background:${_btnColor};color:#fff;border:none;padding:7px 12px;font-size:0.74rem;font-weight:800;border-radius:8px;flex-shrink:0" onclick="event.stopPropagation();setupOrientTest('${o.id}')">Criar</button></div>`)
+            .join('');
+    }
+    container.innerHTML = orientBanner + testBanner + banner + visibleTopics.map((t, vi) => {
         const i = origIndex.get(t) ?? vi;
         const isActive = active.has(t);
         const isRecommended = recommendedSet.has(t);
@@ -3343,6 +3356,41 @@ function openAddTestModal(testId = null) {
     document.getElementById('test-modal').style.display = 'flex';
 }
 
+// Testes com orientadores da professora (3.º ano). Cada um tem o seu banco
+// (content_3_orientadores_*.js) com um tópico por cada ponto do orientador,
+// e um cartão «Criar» na disciplina até ao dia do teste. `also`: cria ao
+// mesmo tempo outro teste (o reforço visual no Mat+).
+const ORIENT_TESTS_3ANO = [
+    { id: 'pt-p1t2', subject: 'portugues', date: '2026-12-02',
+      title: 'Teste de Português a 2/12',
+      sub: 'Cria o teste com os 12 pontos do orientador da professora já marcados',
+      note: '1.º período · 2.º teste — texto narrativo e poético, compreensão oral, sílabas, pontuação, conectores, frases e escrita',
+      topics: [
+        'Texto narrativo', 'Texto poético', 'Compreensão oral', 'Translineação',
+        'Número de sílabas', 'Sílaba tónica e sílabas átonas', 'Agudas, graves e esdrúxulas',
+        'Pontuação e sinais auxiliares', 'Conectores discursivos', 'Tipos de frase',
+        'Frase afirmativa e negativa', 'Escrita de texto narrativo'
+      ] },
+    { id: 'mat-natal', subject: 'matematica', date: '2026-12-10', also: 'matplus-natal',
+      title: 'Teste de Matemática a 10/12',
+      sub: 'Cria o teste com os 9 pontos do orientador já marcados (e um reforço visual no Mat+)',
+      note: '1.º período (Natal) — ordinais, numeração romana, adição e subtração, problemas, números até à dezena de milhar e dados',
+      topics: [
+        'Numerais ordinais', 'Numeração romana', 'Algoritmo da adição', 'Algoritmo da subtração',
+        'Relação entre adição e subtração', 'Interpretar e resolver problemas',
+        'Ler e escrever números (ordens e classes)', 'Compor e decompor números',
+        'Dados: frequência absoluta e moda'
+      ] },
+    { id: 'matplus-natal', subject: 'mat_plus', date: '2026-12-10',
+      title: 'Reforço Mat+ para o teste de 10/12',
+      sub: 'Cria o treino visual (MAB, colunas e problemas) para o teste de Matemática',
+      note: 'Mat+ · reforço visual do teste de Matemática de 10/12',
+      topics: [
+        'Decompor até 10 000', 'Comparar números grandes', 'Linha numérica até 10 000',
+        'Adição com transporte', 'Subtração com empréstimo', 'Modelo de barra', 'Problemas em 2 passos'
+      ] }
+];
+
 // Agrupadores (presets) — selecionam vários tópicos de uma vez no picker
 const TEST_TOPIC_PRESETS = {
     // 5.º ano, Inglês — orientadores da professora
@@ -3395,6 +3443,14 @@ const TEST_TOPIC_PRESETS = {
         }
     }
 };
+// Um agrupador por cada teste com orientadores (3.º ano).
+ORIENT_TESTS_3ANO.forEach(o => {
+    TEST_TOPIC_PRESETS['orientadores-3ano-' + o.id] = {
+        label: '🎯 Orientadores · ' + o.title,
+        year: 3,
+        topicsBySubject: { [o.subject]: o.topics }
+    };
+});
 
 function applyTestTopicPreset(presetId) {
     const preset = TEST_TOPIC_PRESETS[presetId];
@@ -5645,6 +5701,7 @@ function exitSession() {
     if (currentSession.idx > 0 && currentSession.idx < currentSession.items.length) {
         if (!confirm('Queres mesmo sair? Perdes o progresso deste treino.')) return;
     }
+    try { if (currentSession.items?.[currentSession.idx]?.listen) _stopCurrentAudio(); } catch {}
     currentSession = null;
     _lessonGateOnClose = null;
     try { if (typeof _duelTimerInterval !== 'undefined' && _duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; } } catch {}
@@ -5706,6 +5763,15 @@ function _renderBaseTen(n) {
     return html;
 }
 window._renderBaseTen = _renderBaseTen;
+
+// v635: lê em voz alta a história do exercício atual (Compreensão oral).
+function _listenCurrent() {
+    const e = currentSession && currentSession.items ? currentSession.items[currentSession.idx] : null;
+    if (!e || !e.listen) return;
+    if (typeof window.ttsSpeak === 'function') window.ttsSpeak(e.listen);
+    else showToast('Este aparelho não consegue ler em voz alta — pede a um adulto para ler o texto.');
+}
+window._listenCurrent = _listenCurrent;
 
 function renderQuestion() {
     const s = currentSession;
@@ -5824,6 +5890,16 @@ function renderQuestion() {
         } else {
             qHtml += `<div class="ex-passage">${escapeHtml(e.passage).replace(/\n/g,'<br>')}</div>`;
         }
+    }
+    // v635: Compreensão oral — `e.listen` é uma história que a app LÊ em voz
+    // alta (ttsSpeak, voz pt-PT). O texto fica escondido: ouvir e responder,
+    // como no teste. Se não houver som, um adulto pode abrir o texto e lê-lo.
+    if (e.listen) {
+        qHtml += `<div class="ex-listen">
+            <button type="button" class="ex-listen-btn" onclick="_listenCurrent()">🔊 Ouvir a história</button>
+            <div class="ex-listen-note">Ouve com atenção. Podes ouvir outra vez sempre que precisares.</div>
+            <details class="ex-listen-text"><summary>Não dá para ouvir? Mostrar o texto (para um adulto ler)</summary><div>${escapeHtml(e.listen)}</div></details>
+        </div>`;
     }
     if (e.table)   qHtml += `<div class="ex-table-wrap">${e.table}</div>`;
     if (e.svg)     qHtml += `<div class="ex-svg-wrap">${e.svg}</div>`;
@@ -12825,6 +12901,7 @@ function _buildDetailedExplanationPrompt(e, yr) {
     let qContext = `Disciplina: ${subName}\nTópico: ${e.t}\nPergunta: "${e.q}"\nResposta CERTA: ${correctAns}`;
     if (e.type === 'mc' && e.opts) qContext += `\nOpções apresentadas: ${e.opts.map((o,i)=>`${String.fromCharCode(65+i)}) ${o}`).join(' | ')}`;
     if (e.passage) qContext += `\nTexto de apoio: "${e.passage.slice(0, 400)}"`;
+    if (e.listen) qContext += `\nHistória que a app leu em voz alta (o aluno ouviu-a, não a vê): "${e.listen.slice(0, 700)}"`;
     if (e.material) qContext += `\nRegra do tópico: "${e.material}"`;
     if (e.exp) qContext += `\nNota curta do exercício: "${e.exp}"`;
     if (e.solution) qContext += `\nResolução resumida: "${e.solution}"`;
@@ -13087,6 +13164,8 @@ function _maybeForceLessonAfterWrong() {
 function nextQuestion() {
     if (!currentSession) return; // sessão terminada entretanto (timer de duelo, saída)
     if (_maybeForceLessonAfterWrong()) return; // avança quando fechar o resumo
+    // v635: a história da Compreensão oral não continua a tocar na pergunta seguinte
+    try { if (currentSession.items[currentSession.idx]?.listen) _stopCurrentAudio(); } catch {}
     showEncouragement();
     currentSession.idx += 1;
     if (currentSession.idx >= currentSession.items.length) finishSession();
@@ -15524,6 +15603,51 @@ function setupCarolinaIngles5() {
 }
 window.setupCarolinaIngles5 = setupCarolinaIngles5;
 
+// Testes com orientadores (ORIENT_TESTS_3ANO): já existe com todos os tópicos
+// (ou já foi feito)? Então o cartão «Criar» deixa de aparecer.
+function _orientTestDone(o) {
+    const t = (state.tests || []).find(x => x.subject === o.subject && x.date === o.date);
+    return !!t && (t.done || o.topics.every(tp => (t.topics || []).includes(tp)));
+}
+// Cria (ou completa) o teste e ATIVA os tópicos: o treino do teste
+// (startTestPrep) só usa tópicos ativos. Devolve true se já existia.
+function _createOrientTest(o) {
+    setActiveTopicsFor(o.subject, [...new Set([...activeTopicsFor(o.subject), ...o.topics])]);
+    if (!state.tests) state.tests = [];
+    const existing = state.tests.find(x => x.date === o.date && x.subject === o.subject);
+    if (existing) {
+        // Já havia um teste nesse dia (criado à mão): junta-lhe os tópicos do orientador.
+        existing.topics = [...new Set([...(existing.topics || []), ...o.topics])];
+        return true;
+    }
+    state.tests.push({
+        id: uid(), subject: o.subject, date: o.date, note: o.note, topics: o.topics.slice(),
+        done: false, targetGrade: null, actualGrade: null
+    });
+    return false;
+}
+function setupOrientTest(id) {
+    const o = ORIENT_TESTS_3ANO.find(x => x.id === id);
+    const p = activeProfile();
+    if (!o || !p) return 0;
+    if (p.year !== 3) {
+        if (!confirm(`O perfil ativo (${p.name}) é do ${p.year}.º ano. Continuar mesmo assim?`)) return 0;
+    }
+    const existed = _createOrientTest(o);
+    const extra = o.also ? ORIENT_TESTS_3ANO.find(x => x.id === o.also) : null;
+    if (extra && SUBJECTS[extra.subject]) _createOrientTest(extra);
+    saveState();
+    if (typeof renderTests === 'function') renderTests();
+    if (typeof renderHome === 'function') renderHome();
+    if (typeof updateAll === 'function') updateAll();
+    if (typeof renderTopicList === 'function' && currentSubjectView === o.subject) renderTopicList();
+    showToast(existed
+        ? `✅ ${o.title}: juntei os tópicos do orientador ao teste.`
+        : `✅ ${o.title} — criado${extra && SUBJECTS[extra.subject] ? ' (com reforço no Mat+)' : ''}. Bom estudo!`);
+    return 1;
+}
+window.setupOrientTest = setupOrientTest;
+
 // ===== ABRIR DUELO RECEBIDO via URL =====
 function _checkIncomingDuel() {
     try {
@@ -15859,6 +15983,11 @@ function _buildShareText(e) {
         lines.push('— Texto de apoio —');
         lines.push(String(e.passage));
     }
+    if (e.listen) {
+        lines.push('');
+        lines.push('— História para ler em voz alta —');
+        lines.push(String(e.listen));
+    }
 
     lines.push('');
     lines.push('—');
@@ -16130,6 +16259,7 @@ function _buildProfessorIAPrompt(e, yr) {
     if (e.type === 'order') qContext += `\nTipo: ordenar elementos\nElementos a ordenar (baralhados): ${(e.items||[]).join(', ')}`;
     if (e.type === 'match' && e.pairs) qContext += `\nTipo: associar pares de elementos`;
     if (e.passage) qContext += `\nTexto de apoio: "${e.passage.slice(0, 300)}"`;
+    if (e.listen) qContext += `\nHistória que a app leu em voz alta (o aluno ouviu-a, não a vê): "${e.listen.slice(0, 700)}"`;
     if (e.material) qContext += `\nRegra/conteúdo do tópico: "${e.material}"`;
     if (e.hint) qContext += `\nPista do exercício (podes inspirar-te nela mas reformula): "${e.hint}"`;
 
@@ -19291,7 +19421,9 @@ const _WRITE_PLANS = [
     { titulo: 'O meu fim de semana', emoji: '🏖️', pontos: ['eu (personagem)', 'onde foste', 'no sábado ou domingo', 'o que fizeste', 'com quem estiveste', 'como te sentiste no fim'] },
     { titulo: 'Uma aventura na floresta', emoji: '🌲', pontos: ['o Tomás (personagem)', 'a floresta (onde)', 'numa manhã de sol', 'um animal que encontrou', 'uma surpresa', 'como acabou a aventura'] },
     { titulo: 'A festa de anos', emoji: '🎂', pontos: ['a Ana (personagem)', 'em casa (onde)', 'no domingo', 'os amigos e os jogos', 'o bolo de chocolate', 'uma festa inesquecível (fim)'] },
-    { titulo: 'Um dia de chuva', emoji: '🌧️', pontos: ['tu e a família', 'em casa (onde)', 'num dia de chuva', 'o que fizeram dentro de casa', 'um jogo ou um filme', 'como passou o dia'] }
+    { titulo: 'Um dia de chuva', emoji: '🌧️', pontos: ['tu e a família', 'em casa (onde)', 'num dia de chuva', 'o que fizeram dentro de casa', 'um jogo ou um filme', 'como passou o dia'] },
+    { titulo: 'O presente misterioso', emoji: '🎁', pontos: ['a Rita e o irmão (personagens)', 'em casa (onde)', 'na manhã de Natal (quando)', 'uma caixa que se mexia', 'o que estava lá dentro', 'como acabou o dia (fim)'] },
+    { titulo: 'O dia em que nevou', emoji: '❄️', pontos: ['tu e um amigo (personagens)', 'a tua rua (onde)', 'numa manhã de inverno (quando)', 'a surpresa ao abrir a janela', 'o boneco de neve', 'como se sentiram no fim'] }
 ];
 function _writePick() {
     const i = Math.floor(Math.random() * _WRITE_PLANS.length);

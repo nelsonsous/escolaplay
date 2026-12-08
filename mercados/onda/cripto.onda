@@ -1,0 +1,100 @@
+# Mercados — cripto em Portugal: mais-valias isentas com 365 dias ou mais (planLots e cryptoTax de analise.js).
+# As datas chegam como texto UTF-16 e as comparações (<, <=, >=) são as do JS. O addDaysISO do JS
+# (Date.parse(iso + 'T12:00:00Z') + 365 dias → toISOString().slice(0, 10)) faz-se em dias: o Date.parse do V8 aceita
+# o mês 01–12 e o dia 01–31 (o 31 de abril é 1 de maio) e dá NaN no resto (o toISOString lança então RangeError).
+
+# o texto s (UTF-16) é /^\d{4}-\d{2}-\d{2}$/?
+: isoq i>i s {
+  ? != @ s 10 0 {
+    = ok 1 = j 0
+    W && ok < j 10 { = c @ + + s 1 j = ok ? || == j 4 == j 7 == c 45 && >= c 48 <= c 57 = j + j 1 }
+    ok } }
+# o número de k algarismos de s a partir da posição j
+: sdig iii>i s j k { = v 0 L i k = v + * v 10 - @ + + s 1 + j i 48 v }
+# os dias desde 1970 e de volta (_dt_dias, _dt_civil), o toISOString().slice(0, 10) (_dt_piso10) e os algarismos com
+# zeros à esquerda (_nu_pzk) são os da biblioteca (onda/lib/data.onda, numero.onda)
+
+# ---------- planLots(since, days, today) ----------
+# si, to: textos (String(since || '') e String(today || '')); dd: [n, reais] (os Number(x) de days, sem buracos)
+: lotes iii>i si to dd {
+  ? || ~ isoq si ~ isoq to "[]" {
+    = n @ dd = d A + n 1 = k 0
+    L j n { = x @f + + dd 1 j Se && >= x 1. <= x 28. { !f + d k x = k + k 1 } }
+    # sort((a, b) => a - b), estável
+    = i 1 W < i k { = x @f + d i = j - i 1 W && >= j 0 > @f + d j x { !f + d + j 1 @f + d j = j - j 1 } !f + d + j 1 x = i + i 1 }
+    = y sdig si 0 4 = m sdig si 5 2
+    = ym A 40 = iso A 80
+    P '[ = c 0
+    = i 0
+    W && < i 360 k {
+      ! ym + ym 1 O ym N y P '- Se < m 10 P '0 N m O 0
+      = ly - - @ ym ym 1
+      ? > _tx_c16 + ym 1 ly + to 1 7 0 = i 360 {
+        L j k {
+          = x @f + d j
+          ! iso + iso 1 O iso
+          = q + ym 1 W < q @ ym { P @ q = q + q 1 }
+          P '- ? == Fl x x { Se < x 10. P '0 N I x } pnum x
+          O 0
+          = li - - @ iso iso 1
+          Se && >= _tx_c16 + iso 1 li + si 1 10 0 <= _tx_c16 + iso 1 li + to 1 @ to 0 {
+              Se c P ', = c + c 1
+              `\{"d":"` = q + iso 1 W < q @ iso { P @ q = q + q 1 } `","plan":1\}` } }
+        = m + m 1 Se > m 12 { = m 1 = y + y 1 }
+        = i + i 1 } }
+    P '] } }
+
+# ---------- cryptoTax(lots, today) ----------
+# b: [T (o Date.parse(today) do JS, real), today é texto (0/1), today (texto), n] e n compras seguidas:
+#    [verdadeira (0/1), e (o +x.e do JS, real), plan (0/1), d (texto)]
+# JSON igual ao do JS; se uma compra tem uma data que o Date.parse recusa, M[61] = 1 e não escreve nada (o JS lança)
+: imposto i>i b {
+  = tt @f b = tst @ + b 1 = to + b 2
+  = n @ + + to 1 @ to
+  # as compras que passam o filtro (x && ISO.test(x.d) && x.d <= today)
+  = l A + n 1 = k 0
+  = q + + + to 1 @ to 1 L j n {
+    Se && && @ q isoq + q 3 && tst <= _tx_cmp16 + q 3 to 0 { ! + l k q = k + k 1 }
+    = q + + q 4 @ + q 3 }
+  # sort por data, estável: inserção binária (cada compra vai para depois das da mesma data); já por ordem, 1 comparação
+  = i 1
+  W < i k {
+    = x @ + l i
+    Se > _tx_cmp16 + @ + l - i 1 3 + x 3 0 {
+        = lo 0 = hi - i 1
+        W < lo hi { = md >> + lo hi 1 ? > _tx_cmp16 + @ + l md 3 + x 3 0 = hi md = lo + md 1 }
+        = j i W > j lo { ! + l j @ + l - j 1 = j - j 1 }
+        ! + l lo x }
+    = i + i 1 }
+  # datas válidas para o Date.parse do V8 (mês 1–12, dia 1–31)?
+  = ok 1 = j 0
+  W && ok < j k { = s + @ + l j 3 = mm sdig s 5 2 = dd sdig s 8 2 = ok && && >= mm 1 <= mm 12 && >= dd 1 <= dd 31 = j + j 1 }
+  ? ~ ok { ! 61 1 0 } {
+    # 1.ª passagem: free, days, ok e somas (pela ordem do JS)
+    = fz A + k 1 = dz A + k 1
+    = ex 0 = eur 0. = eux 0. = nx -1
+    L j k {
+      = x @ + l j = s + x 3
+      = z + _dt_dias sdig s 0 4 sdig s 5 2 sdig s 8 2 365
+      ! + fz j z
+      # o Date.parse(free), em dias: o '+0AAAAA-MM' é o dia 1 desse mês
+      _dt_civil z = fy @ _dt_cv = fm @ + _dt_cv 1
+      = pz ? && >= fy 0 <= fy 9999 z _dt_dias fy fm 1
+      = dy _nu_round / - * F pz 86400000. tt 86400000.
+      !f + dz j dy
+      = e ? > @f + x 1 0. @f + x 1 0.
+      = eur + eur e
+      ? <= dy 0. { = ex + ex 1 = eux + eux e 0 } Se < nx 0 = nx j }
+    `\{"n":{ N k },"exempt":{ N ex },"eur":{ pj eur },"eurExempt":{ pj eux }`
+    `,"first":{ ? k _tx_pj16 + @ l 3 "null" }`
+    `,"next":` ? >= nx 0 {
+        = x @ + l nx
+        `\{"d":{ _tx_pj16 + x 3 },"free":"{ _dt_piso10 @ + fz nx }","days":{ pj @f + dz nx }\}` } "null"
+    `,"all":{ pbool && > k 0 == ex k }`
+    `,"lots":[`
+    L j k {
+      = x @ + l j = dy @f + dz j
+      Se j P ',
+      `\{"d":{ _tx_pj16 + x 3 },"e":{ pj ? > @f + x 1 0. @f + x 1 0. }`
+      `,"free":"{ _dt_piso10 @ + fz j }","days":{ pj _nu_max 0. dy },"ok":{ pbool <= dy 0. },"plan":{ pbool @ + x 2 }\}` }
+    "]}" } }

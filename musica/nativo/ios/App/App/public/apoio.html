@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0713">
+    <meta name="color-scheme" content="dark light">
+    <script>try { var t = localStorage.getItem('musica:tema'); if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.setAttribute('content', t === 'light' ? 'default' : 'black-translucent'); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', t === 'light' ? '#ffffff' : '#0b0713'); } catch (e) { /* fica o escuro */ }</script>
+    <title>Música — Apoio</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="musica.css">
+    <style>
+        .mu-doc h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 18px 0 4px; }
+        .mu-doc h2 { font-size: 19px; line-height: 1.3; margin: 28px 0 6px; }
+        .mu-doc p, .mu-doc li { color: var(--mut); font-size: 15.5px; }
+        .mu-doc ul { padding-left: 20px; margin: 6px 0; }
+        .mu-doc li { margin: 4px 0; }
+        .mu-doc b { color: var(--fg); font-weight: 600; }
+        .mu-doc .voltar { display: inline-block; padding: 8px 0; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main class="mu-body mu-doc">
+        <a class="voltar" href="./">← Voltar à Música</a>
+        <h1>Apoio</h1>
+        <p>A Música cria playlists de qualidade na tua conta do Tidal. Precisas de uma conta do Tidal.</p>
+
+        <h2>Como funciona</h2>
+        <ul>
+            <li><b>Pedir</b>: escreve o que queres ouvir. O Maestro é chamado logo que fazes um pedido (costuma
+                demorar uns minutos) e a playlist aparece na app e no teu Tidal. Se quiseres ouvir já, em «Começar por uma música»
+                escolhe uma (procura pelo artista e pelo título; cada canção aparece uma vez, com a capa e ▶ para a
+                ouvires): a playlist nasce logo no Tidal com as parecidas dela e abre-se; se quiseres, «Rever com o
+                Claude» revê-a com o teu pedido (e dá-lhe nome). Com a <b>playlist na hora</b> ligada (em «Pedir» ou nos
+                Ajustes), tens dois caminhos iguais: «⚡ Já» — a IA escolhe 4 músicas de partida e o Tidal junta as
+                parecidas, em segundos — ou «✦ Com o Claude» — o Maestro pesquisa e escolhe todas as faixas, em minutos.
+                A playlist feita abre-se logo, com um cartão que diz quem a fez e porquê, e o botão «Rever com o Claude».
+                Nos Ajustes podes deixar a IA ver os artistas que ouves, para escolher mais à tua medida. Com o visto «A IA
+                melhora o texto do pedido antes de criar» (desligado por omissão: liga-o em «Pedir»), a IA sugere o teu texto mais apurado (o momento, a energia, o género, exemplos): «Criar com esta», «Ajustar»
+                (fica no texto para mexeres) ou «Manter o meu». Cada pedido ao Maestro tem a sua
+                corrida, ao mesmo tempo que as outras. A IA escolhe-se em Ajustes → A tua conta: a da Cloudflare (não treina com os teus
+                pedidos), a Mistral avançada, com a tua conta Mistral (console.mistral.ai, plano grátis «Experiment»,
+                «API Keys»), ou o Gemini, com a tua conta Google (aistudio.google.com, «Create API key»). A chave cria-se
+                lá e cola-se na app, uma vez.</li>
+            <li><b>Rever</b>: abre a playlist. Em cada faixa podes ouvir 30 segundos (▶) e trocá-la por outra (⇄).
+                «Afinar» muda o estilo, a energia e o número de faixas. Fica tudo gravado no Tidal.</li>
+            <li><b>«Mais como esta»</b>: toca no título de uma faixa. A playlist nasce logo com as faixas parecidas
+                do Tidal; se quiseres, «Rever com o Claude» pede ao Maestro que a reveja. Depois, em «Pedidos desta playlist», vês quantas das do
+                Tidal ficaram e quantas entraram, e podes ouvir as que saíram e voltar a pô-las (+).</li>
+        </ul>
+
+        <h2>Arrumar as playlists</h2>
+        <ul>
+            <li>Cada playlist diz, por baixo do nome, de onde veio (o teu pedido, «Mais como esta», a que se atualiza
+                sozinha, uma juntada ou uma escolha do Maestro) e quem a fez: Claude (o Maestro), a IA da playlist na
+                hora (Gemini, Mistral…), o Tidal ou tu.</li>
+            <li><b>Novas</b>: as criadas, revistas ou afinadas nos últimos dois dias (as que não estão numa pasta) ficam
+                juntas no cimo da lista. Tocar num aviso do telemóvel abre a playlist dele.</li>
+            <li><b>Propostas por escolher</b> (as antigas, várias versões do mesmo pedido): ficam juntas no cimo da lista.
+                «Ficar com esta» põe-na no Tidal e apaga as outras; «Apagar todas» apaga-as.</li>
+            <li><b>Pastas</b>: em «As tuas pastas», por baixo dos filtros, crias as tuas (mesmo vazias; com os mesmos nomes
+                das do Tidal, se lá as tiveres) e «Arrumar nas minhas pastas» põe cada playlist numa delas. Sem pastas,
+                «Sugerir pastas» propõe-as. Precisa da playlist na hora ligada. Para mudar uma de pasta, usa o «⋯» dela. As pastas são da app: o
+                Tidal não deixa as apps de fora mexer nas dele. No fim da lista, «Fazer as mesmas pastas no Tidal»
+                diz-te que pastas criar lá e o que pôr em cada uma. Na lista, as pastas ficam fechadas: toca no nome
+                para abrir (uma de cada vez); o nome diz quantas novas tem. Os filtros (no cimo) também mostram só uma
+                pasta.</li>
+            <li><b>Agrupar</b>: escolhe 2 ou mais e agrupa-as numa nova, no Tidal. «Agrupar e apagar as originais»
+                apaga-as depois, na app e no Tidal.</li>
+            <li><b>O teu perfil musical</b> (Ajustes): só toques, sem escrever — para quem é a música, onde ouves, se há
+                crianças e de que idades, os momentos e os géneros. A IA e o Claude usam-no em todos os pedidos, junto com o
+                que vais pedindo, apagando e ouvindo (o mais recente pesa mais). Com o Gemini, escolhes a prioridade:
+                rapidez (Flash-Lite, segundos) ou qualidade (o melhor modelo da tua conta).</li>
+        </ul>
+
+        <p><b>Cores.</b> Em Ajustes → «Cores» escolhes «Automático» (segue o telemóvel: claro ou escuro), «Dia» ou «Noite». No
+            iPhone, a barra das horas só muda ao abrir a app: na app do ecrã principal, ao mudares, a Música volta a abrir-se.</p>
+
+        <h2>Perguntas comuns</h2>
+        <p><b>Pedi e ainda não tenho a playlist.</b> O pedido fica no cimo da lista, «À espera do Maestro», até à
+            corrida seguinte. Podes cancelá-lo aí.</p>
+        <p><b>No iPhone, a app do ecrã principal pede um código.</b> No iPhone, o Safari e a app do ecrã principal não
+            partilham nada. Põe a Música no ecrã principal (Safari → Partilhar → «Adicionar ao ecrã principal») antes de
+            ligares o Tidal e liga-o lá: cola o código (ou o link) do convite em «Código do convite ou de ligação». Se já
+            tinhas ligado o Tidal no Safari, vai lá a Ajustes → «Ligar outro aparelho» e cola, na app do ecrã principal,
+            o código que aparece.</p>
+        <p><b>Este aparelho perdeu o acesso.</b> Num aparelho onde ainda entras, vai a Ajustes → «Ligar outro
+            aparelho» e cola o código no aparelho novo. Ou liga o Tidal outra vez.</p>
+        <p><b>Não recebo avisos.</b> Liga-os em Ajustes → Avisos. No iPhone, a app tem de estar no ecrã principal
+            (Safari → Partilhar → «Adicionar ao ecrã principal»).</p>
+        <p><b>Diz que o Tidal está desligado.</b> A autorização caducou: Ajustes → Tidal → «Ligar outra vez».</p>
+        <p><b>Quero apagar tudo.</b> Ajustes → A tua conta → «Apagar a minha conta». Vê a
+            <a href="privacidade.html">privacidade</a>.</p>
+
+        <h2>Falar connosco</h2>
+        <p>Escreve o que aconteceu em
+            <a href="https://github.com/nelsonsous/escolaplay/issues" target="_blank" rel="noopener">github.com/nelsonsous/escolaplay/issues</a>.
+            Diz o que fizeste, o que esperavas e a versão da app (está no fim dos Ajustes).</p>
+    </main>
+</body>
+</html>

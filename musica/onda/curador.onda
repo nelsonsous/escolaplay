@@ -1,0 +1,69 @@
+# curador: o motor de curadoria da app Musica, como programa de linha de comando (junta-se a motor.onda:
+# cat motor.onda curador.onda | ondac). Usam-no a tarefa agendada (publicar.mjs) e os testes (o juiz).
+#
+# Le inteiros do stdin, escolhe K faixas entre N candidatas e ordena-as para uma audicao seguida.
+# Escolha: pontuacao pesada (gosto, qualidade do som, tendencia, nota do Claude, novidade) menos
+# penalizacoes de diversidade (mesmo artista, genero e decada ja muito presentes); no maximo MX por artista.
+# Ordem: vizinho mais proximo e depois 2-opt, a minimizar o custo das transicoes (bpm com meio e dobro do
+# tempo, tom na roda de Camelot, salto de epoca, energia, mesmo artista seguido, mudanca de genero) mais a
+# distancia a um arco de energia. So inteiros: o WASM, o JS do browser e o binario nativo dao o mesmo, ao bit.
+#
+# Entrada (inteiros separados por espacos ou linhas):
+#   1                                versao do formato
+#   N K MX                           candidatas, faixas a escolher, max. por artista (0 = sem limite)
+#   WG WQ WT WC WN                   pesos 0..1000: gosto, qualidade, tendencia, claude, novidade
+#   LA LG LD                         penalizacoes 0..1000: artista, genero, decada
+#   ARCO                             0 sem arco, 1 sobe-pico-desce, 2 sobe, 3 desce
+#   N linhas: artista genero ano gosto qual tend claude novo energia bpm tom fixa
+#     artista, genero: ids densos 0..N (genero 0 = desconhecido); ano 0 = desconhecido;
+#     sinais 0..1000; bpm 0 = desconhecido; tom Camelot 1..12 (A, menor) ou 13..24 (B, maior), 0 = desconhecido;
+#     fixa 1 = entra sempre.
+# Saida:
+#   M                                faixas escolhidas
+#   M linhas: idx motivo pontos      pela ordem final; idx da entrada (0..N-1); motivo 1 gosto, 2 qualidade,
+#                                    3 tendencia, 4 claude, 5 novidade, 6 fixa; pontos 0..1000 ao escolher
+#   custo                            custo total da ordem (diagnostico)
+
+# le o proximo inteiro nao negativo; -1 no fim
+: rd >i { = c R W && >= c 0 || < c 48 > c 57 { = c R } ? < c 0 -1 { = n 0 W && >= c 48 <= c 57 { = n + * n 10 - c 48 = c R } n } }
+
+: le ii>i c i {
+  = n cg c 0
+  ap c 12 i lim rd 0 n
+  ap c 13 i lim rd 0 n
+  = ano rd
+  ap c 14 i decada ano
+  ap c 29 i lim rd 0 1000
+  ap c 30 i lim rd 0 1000
+  ap c 31 i lim rd 0 1000
+  ap c 32 i lim rd 0 1000
+  ap c 33 i lim rd 0 1000
+  ap c 15 i lim rd 0 1000
+  ap c 16 i lim rd 0 400
+  ap c 17 i lim rd 0 24
+  ap c 18 i ? == rd 1 1 0
+  0 }
+
+: escreve ii>i c custo {
+  = m cg c 27
+  N m "\n"
+  = p 0 W < p m {
+    = i ag c 28 p
+    N i " " N ag c 20 i " " N ag c 26 i "\n"
+    = p + p 1 }
+  N custo "\n"
+  0 }
+
+: main >i {
+  = ver rd
+  ? != ver 1 { "erro: formato desconhecido\n" 2 } {
+    = n lim rd 0 5000
+    = k lim rd 0 n
+    = mx rd
+    = c ctx_novo n k mx
+    = q 3 W <= q 10 { cs c q lim rd 0 1000 = q + q 1 }
+    cs c 11 lim rd 0 3
+    = i 0 W < i n { le c i = i + i 1 }
+    = custo curar c
+    escreve c custo
+    0 } }

@@ -1,0 +1,18 @@
+# Mercados — peças comuns às funções da fase C (tudo o que o analise.js tem além do analyse). Junta-se depois do
+# analise.onda (o build.mjs concatena os ficheiros). O resto do que a fase C usa é da biblioteca (onda/lib): os textos
+# UTF-16 e a ordem do < do JS (texto.onda: _tx_cmp16, _tx_c16, _tx_pj16), o v[i] e o slice do JS (numero.onda: _nu_at,
+# _nu_toint, _nu_relidx) e as datas (data.onda).
+#
+# Globais da fase C (o motor usa M[0..54]; o M[63] é da biblioteca; os textos literais começam em M[64]):
+# 55 tabela da normalização (656 letras)  56 palavras (5 por palavra: início, comprimento, sinal, seguinte, marca)
+# 57 cabeças das listas de palavras por primeira letra (26)  58 contador de textos (para as marcas)
+# 59 resultado real de uma função (o anfitrião lê-o)  60 houve NaN no JSON (o anfitrião passa então um reviver)
+# 61 erro (1: data inválida no cryptoTax, o JS lança RangeError; 2: o passo do backtestAsset não avança)
+# 62 índice da referência (benchFn)
+#
+# TEXTOS UTF-16 (o que vem do JS): M[s] = n e as n unidades UTF-16 em M[s+1 .. s+n], uma por palavra. Assim as
+# comparações (<, <=) e o JSON (pares substitutos sozinhos incluídos) ficam iguais aos do JS.
+
+# um real no JSON, exato: o -0 sai "-0" e ±Infinity sai ±1e999 (o JSON.parse devolve-os); o NaN não tem forma em JSON:
+# sai o texto "\u0000NaN" e M[60] = 1, para o anfitrião o trocar por NaN
+: pj f>i x ? != x x { ! 60 1 `"\\u0000NaN"` } ? ~ fin x { `{ Se < x 0. P '- }1e999` } pnum x

@@ -1,0 +1,18 @@
+{
+  "name": "musica-nativo",
+  "version": "2.47.0",
+  "private": true,
+  "description": "A Música como app nativa (Capacitor): leva os ficheiros da app lá dentro (montar.mjs), para o simulador do Xcode, o iPhone e a loja.",
+  "type": "module",
+  "scripts": {
+    "montar": "node montar.mjs",
+    "ios": "node montar.mjs && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

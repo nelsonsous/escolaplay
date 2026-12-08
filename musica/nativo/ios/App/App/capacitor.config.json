@@ -1,0 +1,17 @@
+{
+	"appId": "io.github.nelsonsous.musica",
+	"appName": "Música",
+	"webDir": "www",
+	"backgroundColor": "#0b0713",
+	"server": {
+		"allowNavigation": [
+			"musica.mercados-proxy.workers.dev",
+			"login.tidal.com"
+		]
+	},
+	"ios": {
+		"contentInset": "never",
+		"backgroundColor": "#0b0713"
+	},
+	"packageClassList": []
+}
