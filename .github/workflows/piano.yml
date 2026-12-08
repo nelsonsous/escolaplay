@@ -1,0 +1,42 @@
+name: Piano (iOS)
+
+on:
+  push:
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  pull_request:
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  workflow_dispatch:
+
+jobs:
+  nucleo:
+    name: Núcleo (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do PianoCore
+        working-directory: piano/PianoCore
+        run: swift test
+
+  app:
+    name: App iOS (Xcode)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - name: Testes do PianoCore no macOS
+        working-directory: piano/PianoCore
+        run: swift test
+      - name: Compilar a app para iPhone
+        run: |
+          xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || true
+          grep -E "error:|warning: .*Piano/" build.log | sort -u | head -80 || true
+          tail -5 build.log
+          grep -q "BUILD SUCCEEDED" build.log

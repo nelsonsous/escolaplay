@@ -1,0 +1,298 @@
+import AVFoundation
+import Foundation
+import QuartzCore
+import os
+
+/// Um sintetizador simples com som de piano (parciais com decaimento) e o clique do metrónomo.
+/// Os eventos chegam com o instante em segundos e tocam na amostra certa.
+final class Sintetizador {
+    struct Evento {
+        /// Instante em segundos (relógio do sistema); 0 = já.
+        var tempo: Double
+        /// 0 ligar, 1 desligar, 2 clique fraco, 3 clique forte, 4 silenciar, -1 vazio
+        var tipo: Int32
+        var tom: Int32
+        var forca: Float
+    }
+
+    static let vozes = 32
+    static let parciais = 4
+    static let tamanhoTabela = 4096
+    static let capacidade = 512
+    static let pesos: [Float] = [1, 0.45, 0.25, 0.12]
+
+    var taxa: Float = 48_000
+    let fator: Double
+
+    private let tabela = UnsafeMutablePointer<Float>.allocate(capacity: tamanhoTabela + 1)
+    private let fila = UnsafeMutablePointer<Evento>.allocate(capacity: capacidade)
+    private let lote = UnsafeMutablePointer<Evento>.allocate(capacity: 128)
+    private let deslocamentos = UnsafeMutablePointer<Int>.allocate(capacity: 128)
+    private let trinco = UnsafeMutablePointer<os_unfair_lock>.allocate(capacity: 1)
+
+    private let ativa = UnsafeMutablePointer<Bool>.allocate(capacity: vozes)
+    private let tomVoz = UnsafeMutablePointer<Int32>.allocate(capacity: vozes)
+    private let incremento = UnsafeMutablePointer<Float>.allocate(capacity: vozes)
+    private let ganho = UnsafeMutablePointer<Float>.allocate(capacity: vozes)
+    private let ataque = UnsafeMutablePointer<Float>.allocate(capacity: vozes)
+    private let largada = UnsafeMutablePointer<Bool>.allocate(capacity: vozes)
+    private let idade = UnsafeMutablePointer<Int>.allocate(capacity: vozes)
+    private let fase = UnsafeMutablePointer<Float>.allocate(capacity: vozes * parciais)
+    private let envolvente = UnsafeMutablePointer<Float>.allocate(capacity: vozes * parciais)
+    private let queda = UnsafeMutablePointer<Float>.allocate(capacity: vozes * parciais)
+    private var relogio = 0
+
+    init() {
+        var info = mach_timebase_info_data_t()
+        mach_timebase_info(&info)
+        fator = Double(info.numer) / Double(info.denom) / 1_000_000_000
+        for i in 0...Self.tamanhoTabela {
+            tabela[i] = Float(sin(2 * Double.pi * Double(i) / Double(Self.tamanhoTabela)))
+        }
+        trinco.initialize(to: os_unfair_lock())
+        for i in 0..<Self.capacidade { fila[i] = Evento(tempo: 0, tipo: -1, tom: 0, forca: 0) }
+        for v in 0..<Self.vozes {
+            ativa[v] = false
+            tomVoz[v] = -1
+            incremento[v] = 0
+            ganho[v] = 0
+            ataque[v] = 1
+            largada[v] = false
+            idade[v] = 0
+        }
+        for i in 0..<(Self.vozes * Self.parciais) {
+            fase[i] = 0
+            envolvente[i] = 0
+            queda[i] = 1
+        }
+    }
+
+    /// Chamado fora da thread de áudio.
+    func agendar(_ e: Evento) {
+        os_unfair_lock_lock(trinco)
+        for i in 0..<Self.capacidade where fila[i].tipo < 0 {
+            fila[i] = e
+            break
+        }
+        os_unfair_lock_unlock(trinco)
+    }
+
+    func limpar() {
+        os_unfair_lock_lock(trinco)
+        for i in 0..<Self.capacidade { fila[i].tipo = -1 }
+        fila[0] = Evento(tempo: 0, tipo: 4, tom: 0, forca: 0)
+        os_unfair_lock_unlock(trinco)
+    }
+
+    /// Thread de áudio: preenche `frames` amostras a partir do instante `inicio` (se se souber).
+    func render(frames: Int, saida: UnsafeMutablePointer<Float>, inicio: Double?) {
+        let fim = inicio.map { $0 + Double(frames) / Double(taxa) }
+        var n = 0
+        os_unfair_lock_lock(trinco)
+        for i in 0..<Self.capacidade where fila[i].tipo >= 0 && n < 128 {
+            let e = fila[i]
+            if let fim, e.tempo > 0, e.tempo >= fim { continue }
+            var d = 0
+            if let inicio, e.tempo > inicio { d = min(frames - 1, Int((e.tempo - inicio) * Double(taxa))) }
+            lote[n] = e
+            deslocamentos[n] = d
+            n += 1
+            fila[i].tipo = -1
+        }
+        os_unfair_lock_unlock(trinco)
+        // por ordem de chegada dentro do bloco
+        if n > 1 {
+            for a in 1..<n {
+                var b = a
+                while b > 0 && deslocamentos[b - 1] > deslocamentos[b] {
+                    let d = deslocamentos[b - 1]
+                    deslocamentos[b - 1] = deslocamentos[b]
+                    deslocamentos[b] = d
+                    let t = lote[b - 1]
+                    lote[b - 1] = lote[b]
+                    lote[b] = t
+                    b -= 1
+                }
+            }
+        }
+        var i = 0
+        var k = 0
+        while i < frames {
+            while k < n && deslocamentos[k] <= i {
+                aplicar(lote[k])
+                k += 1
+            }
+            let ate = k < n ? max(i + 1, min(frames, deslocamentos[k])) : frames
+            sintetizar(saida + i, ate - i)
+            i = ate
+        }
+    }
+
+    private func aplicar(_ e: Evento) {
+        switch e.tipo {
+        case 0:
+            // a mesma tecla outra vez: a anterior larga
+            for v in 0..<Self.vozes where ativa[v] && tomVoz[v] == e.tom && !largada[v] { largar(v, tau: 0.05) }
+            let v = vozLivre()
+            let tom = Int(e.tom)
+            let f = 440 * pow(2, Float(tom - 69) / 12)
+            let tau = max(0.4, min(4, 2.5 * pow(2, -Float(tom - 48) / 18)))
+            iniciar(v, tom: e.tom, frequencia: f, ganho: 0.22 * max(0.15, e.forca), tau: tau, parciais: Self.parciais)
+        case 1:
+            for v in 0..<Self.vozes where ativa[v] && tomVoz[v] == e.tom && !largada[v] { largar(v, tau: 0.12) }
+        case 2, 3:
+            let v = vozLivre()
+            iniciar(v, tom: -1, frequencia: e.tipo == 3 ? 2_200 : 1_600, ganho: e.tipo == 3 ? 0.35 : 0.22, tau: 0.015, parciais: 1)
+        case 4:
+            for v in 0..<Self.vozes { ativa[v] = false }
+        default:
+            break
+        }
+    }
+
+    private func vozLivre() -> Int {
+        var melhor = 0
+        var maisVelha = Int.max
+        for v in 0..<Self.vozes {
+            if !ativa[v] { return v }
+            if idade[v] < maisVelha { maisVelha = idade[v]; melhor = v }
+        }
+        return melhor
+    }
+
+    private func iniciar(_ v: Int, tom: Int32, frequencia: Float, ganho g: Float, tau: Float, parciais: Int) {
+        relogio += 1
+        ativa[v] = true
+        tomVoz[v] = tom
+        incremento[v] = frequencia * Float(Self.tamanhoTabela) / taxa
+        ganho[v] = g
+        ataque[v] = 0
+        largada[v] = false
+        idade[v] = relogio
+        for p in 0..<Self.parciais {
+            let i = v * Self.parciais + p
+            fase[i] = 0
+            envolvente[i] = p < parciais ? Self.pesos[p] : 0
+            let t = tau / (1 + 0.6 * Float(p))
+            queda[i] = exp(-1 / (t * taxa))
+        }
+    }
+
+    private func largar(_ v: Int, tau: Float) {
+        largada[v] = true
+        let q = exp(-1 / (tau * taxa))
+        for p in 0..<Self.parciais { queda[v * Self.parciais + p] = min(queda[v * Self.parciais + p], q) }
+    }
+
+    private func sintetizar(_ saida: UnsafeMutablePointer<Float>, _ frames: Int) {
+        let tamanho = Float(Self.tamanhoTabela)
+        for j in 0..<frames {
+            var s: Float = 0
+            for v in 0..<Self.vozes where ativa[v] {
+                var a = ataque[v]
+                if a < 1 {
+                    a = min(1, a + 1 / 64)
+                    ataque[v] = a
+                }
+                var x: Float = 0
+                var vivo = false
+                for p in 0..<Self.parciais {
+                    let i = v * Self.parciais + p
+                    let env = envolvente[i]
+                    if env < 0.0002 { continue }
+                    vivo = true
+                    let ordem = Float(p + 1)
+                    var f = fase[i] + incremento[v] * ordem * (1 + 0.0004 * ordem * ordem)
+                    if f >= tamanho { f -= tamanho * Float(Int(f / tamanho)) }
+                    fase[i] = f
+                    x += tabela[Int(f)] * env
+                    envolvente[i] = env * queda[i]
+                }
+                if !vivo {
+                    ativa[v] = false
+                    continue
+                }
+                s += x * ganho[v] * a
+            }
+            saida[j] = s / (1 + abs(s))
+        }
+    }
+}
+
+/// O som da app: demonstrações, acompanhamento, metrónomo e o teclado do ecrã.
+final class Som {
+    private let motor = AVAudioEngine()
+    private let sint = Sintetizador()
+    private var configurado = false
+    /// Quanto o som demora a sair (segundos).
+    private(set) var latenciaSaida: Double = 0.01
+
+    init() {
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: motor, queue: .main) { [weak self] _ in
+            self?.arrancarMotor()
+        }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            let bruto = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let tipo = bruto.flatMap { AVAudioSession.InterruptionType(rawValue: $0) }
+            if tipo == .ended { self?.arrancarMotor() }
+        }
+    }
+
+    func iniciar(microfone: Bool) {
+        let sessao = AVAudioSession.sharedInstance()
+        do {
+            if microfone {
+                try sessao.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
+            } else {
+                try sessao.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            }
+            try? sessao.setPreferredIOBufferDuration(0.005)
+            try sessao.setActive(true)
+        } catch {
+            print("Sessão de áudio: \(error)")
+        }
+        latenciaSaida = sessao.outputLatency + sessao.ioBufferDuration
+        if !configurado {
+            let taxa = sessao.sampleRate > 0 ? sessao.sampleRate : 48_000
+            sint.taxa = Float(taxa)
+            guard let formato = AVAudioFormat(standardFormatWithSampleRate: taxa, channels: 1) else { return }
+            let s = sint
+            let no = AVAudioSourceNode(format: formato) { _, quando, frames, lista -> OSStatus in
+                let abl = UnsafeMutableAudioBufferListPointer(lista)
+                guard abl.count > 0, let dados = abl[0].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
+                let hora: Double? = quando.pointee.mFlags.contains(.hostTimeValid) ? Double(quando.pointee.mHostTime) * s.fator : nil
+                s.render(frames: Int(frames), saida: dados, inicio: hora)
+                if abl.count > 1 {
+                    for k in 1..<abl.count {
+                        if let d = abl[k].mData { memcpy(d, dados, Int(frames) * MemoryLayout<Float>.size) }
+                    }
+                }
+                return noErr
+            }
+            motor.attach(no)
+            motor.connect(no, to: motor.mainMixerNode, format: formato)
+            configurado = true
+        }
+        arrancarMotor()
+    }
+
+    private func arrancarMotor() {
+        guard configurado, !motor.isRunning else { return }
+        motor.prepare()
+        do { try motor.start() } catch { print("Motor de áudio: \(error)") }
+    }
+
+    func tocar(tom: Int, velocidade: Int, em t: Double?) {
+        sint.agendar(.init(tempo: t ?? 0, tipo: 0, tom: Int32(tom), forca: Float(velocidade) / 127))
+    }
+
+    func largar(tom: Int, em t: Double?) {
+        sint.agendar(.init(tempo: t ?? 0, tipo: 1, tom: Int32(tom), forca: 0))
+    }
+
+    func clique(forte: Bool, em t: Double?) {
+        sint.agendar(.init(tempo: t ?? 0, tipo: forte ? 3 : 2, tom: 0, forca: 1))
+    }
+
+    func silenciar() { sint.limpar() }
+}
