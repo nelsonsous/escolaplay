@@ -189,11 +189,21 @@
   #espera .msg { max-width: 80%; text-align: center; }
   #maisopcoes { display: none; }
   /* o painel "No iPhone" (so na janela do Mac): ligar a rede de casa e o codigo QR */
-  #painel { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
-  #painel[hidden] { display: none; }
-  #painel .cartao { background: var(--cartao); border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw);
+  #painel, #arquivo { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  #painel[hidden], #arquivo[hidden] { display: none; }
+  #painel .cartao, #arquivo .cartao { background: var(--cartao); border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw);
     max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,.25); font-size: 14px; }
-  #painel h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  #painel h2, #arquivo h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  /* as conversas gravadas: gravar a que esta aberta, retomar ou apagar as outras */
+  #lista { list-style: none; margin: 14px 0 0; padding: 0; }
+  #lista li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--linha, rgba(128,128,128,.25)); }
+  #lista .txt { flex: 1; min-width: 0; }
+  #lista .titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #lista .quando, #arquivo .estado, #arquivo .aviso { color: var(--suave); font-size: 12.5px; }
+  #lista .apaga[data-certo] { color: var(--aviso); border-color: var(--aviso); }
+  #arquivo .erro { color: var(--aviso); margin: 8px 0 0; }
+  #arquivo .aviso { margin: 12px 0 0; }
+  #arquivo .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
   #painel .interruptor { font-size: 14px; }
   #painel .qr { display: block; width: 220px; height: 220px; margin: 16px auto 6px; padding: 10px; background: #fff;
     border-radius: 12px; image-rendering: pixelated; }
@@ -241,10 +251,11 @@
   <label class="interruptor" title="Pensar antes de responder: respostas melhores, mas mais lentas">
     <input type="checkbox" id="pensa"><span class="trilho"></span><span>Pensar</span>
   </label>
-  <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova). A conversa nunca se grava.">
+  <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova) e a conversa não se pode gravar.">
     <input type="checkbox" id="anonimo"><span class="trilho"></span><span>Anónimo</span>
   </label>
   <button class="botao-leve" id="telemovel" hidden title="Usar a IA Livre no iPhone, pela rede de casa">iPhone</button>
+  <button class="botao-leve" id="conversas" title="Gravar esta conversa, ou retomar uma gravada">Conversas</button>
   <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova<span class="longo"> conversa</span></button>
   <button class="botao-leve" id="maisopcoes" title="Texto, desempenho e imagens">⋯</button>
  </div>
@@ -329,10 +340,20 @@
     <button class="botao-leve" id="redefecha">Fechar</button>
   </div>
 </div></div>
+<div id="arquivo" hidden><div class="cartao">
+  <h2>Conversas</h2>
+  <button class="botao-leve" id="grava">Gravar esta conversa</button>
+  <div class="erro" id="gravaerro" hidden></div>
+  <ul id="lista"></ul>
+  <p class="aviso">Uma conversa gravada grava-se sozinha a cada resposta e fica neste Mac. Ao retomá-la, a IA lê o que se
+    disse antes junto com a tua mensagem seguinte. No modo anónimo nada se grava.</p>
+  <div class="botoes"><button class="botao-leve" id="arquivofecha">Fechar</button></div>
+</div></div>
 <div id="espera"><div class="roda"></div><div class="msg" id="esperamsg">A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
 <script>
 "use strict";
 const CHAVE = new URLSearchParams(location.search).get("k") || "";
+let gravada = null;     // o nome da conversa gravada que esta aberta (grava-se sozinha a cada resposta)
 const $ = (id) => document.getElementById(id);
 const conversa = $("conversa"), rolo = $("rolo"), caixa = $("caixa"), botao = $("enviar"), pensaEl = $("pensa");
 const txtEl = $("txtmodelo"), desEl = $("desempenho");
@@ -518,9 +539,13 @@ function liga() {
   // se a ligacao cair o EventSource tenta outra vez sozinho; so desiste (CLOSED) se o servidor a recusar
   es.onerror = () => { if (es.readyState === EventSource.CLOSED) religa(); };
   es.onmessage = (m) => {
-    const e = JSON.parse(m.data);
+    let e = JSON.parse(m.data);
     switch (e.t) {
+      case "retomada":      // retomou-se uma conversa gravada (aqui ou noutro aparelho): tudo de novo, como ao ligar
+        e = Object.assign({}, e, { local }); tiraBase();
+      // falls through
       case "estado": {
+        gravada = e.gravada || null; botaoGrava();
         $("telemovel").hidden = !e.local;
         $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho);
         pronto = e.pronto; gerando = e.gerando; aPensar = false; atual = null;
@@ -578,8 +603,9 @@ function liga() {
         $("prog").textContent = ""; $("espera").classList.remove("fora"); estadoBotao(); break;
       case "imagem_escolha": imgEl.value = e.imagem.modelo + ":" + e.imagem.bits; break;
       case "imagem": desenhaImagem(e.item); break;
-      case "nova": atual = null; tiraBase(); vazio(); break;
-      case "anonimo": anonEl.checked = e.ligado; localStorage.setItem("anonimo", e.ligado ? "1" : "0"); rodape(); break;
+      case "nova": atual = null; tiraBase(); vazio(); gravada = null; botaoGrava(); break;
+      case "gravada": gravada = e.id; botaoGrava(); if (!$("arquivo").hidden) arquivo(); break;
+      case "anonimo": anonEl.checked = e.ligado; localStorage.setItem("anonimo", e.ligado ? "1" : "0"); rodape(); botaoGrava(); break;
       case "parou":
         gerando = false; aPensar = false; if (atual) atual.no.querySelector(".texto").classList.remove("cursor"); atual = null;
         nota("O motor parou. A próxima mensagem volta a arrancá-lo."); pronto = true; $("espera").classList.add("fora");
@@ -607,6 +633,48 @@ function semLigacao(t, fim) {
 }
 // o iPhone suspende a pagina em segundo plano: ao voltar, se a ligacao morreu, liga outra vez
 document.addEventListener("visibilitychange", () => { if (!document.hidden && es && es.readyState === EventSource.CLOSED) religa(); });
+
+// ---------- as conversas gravadas ----------
+function botaoGrava() {
+  const b = $("grava");
+  b.textContent = gravada ? "✓ Esta conversa está gravada" : "Gravar esta conversa";
+  b.disabled = !!gravada || anonEl.checked;
+  b.title = anonEl.checked ? "No modo anónimo as conversas não se gravam" : gravada ? "Grava-se sozinha a cada resposta" : "";
+}
+async function arquivo() {
+  let r = null;
+  try { r = await (await fetch("/conversas", { headers: { "X-Chave": CHAVE } })).json(); } catch (_) {}
+  const ul = $("lista"); ul.innerHTML = "";
+  if (!r) { ul.innerHTML = '<li class="estado">Não consegui ler as conversas gravadas.</li>'; return; }
+  gravada = r.gravada || null; botaoGrava();
+  if (!r.lista.length) { ul.innerHTML = '<li class="estado">Ainda não há conversas gravadas.</li>'; return; }
+  for (const c of r.lista) {
+    const li = document.createElement("li"), txt = document.createElement("div");
+    const t = document.createElement("div"), q = document.createElement("div");
+    txt.className = "txt"; t.className = "titulo"; q.className = "quando";
+    t.textContent = c.titulo; t.title = c.titulo;
+    q.textContent = new Date(c.quando * 1000).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" }) +
+      " · " + c.n + (c.n === 1 ? " mensagem" : " mensagens");
+    txt.append(t, q);
+    const ret = document.createElement("button"), apa = document.createElement("button");
+    ret.className = "botao-leve"; ret.textContent = c.id === gravada ? "Aberta" : "Retomar"; ret.disabled = c.id === gravada;
+    ret.onclick = () => { post("/retoma", { id: c.id }); $("arquivo").hidden = true; };
+    apa.className = "botao-leve apaga"; apa.textContent = "Apagar";
+    apa.onclick = () => {      // dois cliques: o primeiro so pergunta
+      if (!apa.dataset.certo) { apa.dataset.certo = "1"; apa.textContent = "Apagar mesmo?"; return; }
+      post("/apaga", { id: c.id }).then(arquivo);
+    };
+    li.append(txt, ret, apa); ul.appendChild(li);
+  }
+}
+$("conversas").addEventListener("click", () => { $("gravaerro").hidden = true; $("arquivo").hidden = false; arquivo(); });
+$("arquivofecha").addEventListener("click", () => ($("arquivo").hidden = true));
+$("arquivo").addEventListener("click", (e) => { if (e.target === $("arquivo")) $("arquivo").hidden = true; });
+$("grava").addEventListener("click", async () => {
+  const r = await post("/grava").then((x) => x.json()).catch(() => null);
+  $("gravaerro").textContent = (r && r.erro) || ""; $("gravaerro").hidden = !(r && r.erro);
+  arquivo();
+});
 
 // ---------- o iPhone na rede de casa (painel do Mac) ----------
 let redeIp = false;
@@ -724,6 +792,7 @@ caixa.addEventListener("keydown", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("ampliada").hidden) { e.preventDefault(); $("ampliada").hidden = true; return; }
   if (e.key === "Escape" && !$("painel").hidden) { e.preventDefault(); $("painel").hidden = true; return; }
+  if (e.key === "Escape" && !$("arquivo").hidden) { e.preventDefault(); $("arquivo").hidden = true; return; }
   if (e.key === "Escape" && gerando) { e.preventDefault(); post("/parar"); }
   if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("nova").click(); }
 });

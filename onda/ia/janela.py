@@ -156,10 +156,82 @@ ESTADO = os.path.join(PASTA, 'janela.json')
 REDE = os.path.join(PASTA, 'rede.json')     # o iPhone: {"ligada": ..., "fora": ..., "codigo": ...}, so o dono o le
 TUNEL = os.path.join(PASTA, 'tunel.token')  # fora de casa: o token do Cloudflare Tunnel (privado, so o dono o le)
 PORTA_REDE = int(os.environ.get('ONDA_IA_PORTA_REDE') or 47650)   # fixa: o atalho no ecra do iPhone guarda-a
+CONVERSAS = os.path.join(PASTA, 'conversas')    # as conversas gravadas, uma por ficheiro (so o dono as le)
+NOME_CONVERSA = re.compile(r'\d{8}-\d{6}(-\d+)?')
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 # um ciclo sem fim na resposta: o mesmo pedaco (1 a 40 caracteres, com uma letra) 10 vezes seguidas no fim
 CICLO = re.compile(r'([\s\S]{1,40}?)\1{9,}$')
 PARAR = b'\x18'   # o motor (ia/qwen.onda) le-o entre tokens: no pensamento passa a responder, na resposta acaba
+
+
+def le_conversa(nome):
+    """Uma conversa gravada ({'id', 'titulo', 'criada', 'mudada', 'modelo', 'conversa'}), ou None."""
+    if not NOME_CONVERSA.fullmatch(nome or ''):
+        return None
+    try:
+        with open(os.path.join(CONVERSAS, nome + '.json'), encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d.get('conversa'), list) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def lista_conversas():
+    """As conversas gravadas, a mais recente primeiro."""
+    try:
+        nomes = [n[:-5] for n in os.listdir(CONVERSAS) if n.endswith('.json')]
+    except OSError:
+        nomes = []
+    lista = []
+    for n in nomes:
+        d = le_conversa(n)
+        if d:
+            lista.append({'id': n, 'titulo': d.get('titulo') or 'Conversa', 'quando': d.get('mudada') or 0,
+                          'n': sum(1 for x in d['conversa'] if isinstance(x, dict) and x.get('papel') == 'eu')})
+    return sorted(lista, key=lambda c: -c['quando'])
+
+
+def contexto(conversa, limite=6000):
+    """O que se disse numa conversa retomada, para ir com a mensagem seguinte (so o fim, se for comprida: tem de caber
+    na memoria do modelo com a resposta)."""
+    linhas = []
+    for x in conversa:
+        if x.get('papel') == 'eu':
+            linhas.append('Utilizador: ' + x.get('texto', '').strip())
+        elif x.get('papel') == 'ia' and x.get('texto', '').strip():
+            linhas.append('Tu: ' + x['texto'].strip())
+        elif x.get('papel') == 'imagem':
+            linhas.append('(fizeste uma imagem: %s)' % (x.get('texto') or x.get('legenda') or ''))
+    t = ''.join(c for c in '\n'.join(linhas).replace('\r', '') if c == '\n' or c >= ' ')
+    if len(t) > limite:
+        t = '…' + t[-limite:]
+    return ('(Esta conversa foi gravada e retomada agora. O que se disse antes, para teres o contexto:)\n' + t +
+            '\n(Fim do que se disse antes. A mensagem nova:)\n')
+
+
+def repoe_imagens(conversa):
+    """Numa conversa retomada, as imagens que ja nao existem (do modo anonimo, carregadas, ou apagadas da pasta) ou que
+    nao chegaram a acabar ficam com um erro, em vez de um quadro a pulsar para sempre."""
+    def ve(i):
+        if not isinstance(i, dict):
+            return
+        u = i.get('url') or ''
+        if (u and imagens.le(u[len('/imagens/'):]) is None) or (not u and not i.get('erro')):
+            i.update(url='', estado='', erro=i.get('erro') or 'já não está no Mac')
+    for x in conversa:
+        if x.get('papel') == 'imagem':
+            ve(x)
+        for i in x.get('imagens') or []:
+            ve(i)
+        if x.get('anexo') and imagens.le(x['anexo'][len('/imagens/'):]) is None:
+            x.pop('anexo')
+
+
+def estado_geral():
+    """O estado que cada pagina (e a app) recebe ao ligar e, ao retomar uma conversa gravada, todas outra vez."""
+    return {'t': 'estado', 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa,
+            'pensa': motor.pensa, 'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
+            'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo, 'gravada': motor.gravada}
 
 
 class Motor:
@@ -185,6 +257,9 @@ class Motor:
         self.voltas, self.pendentes, self.parado = 0, None, False
         self.modelo, self.desempenho, self.a_trocar = MODELO, DESEMPENHO, False
         self.pendurado = 0      # chamadas sem resposta (parou-se a pesquisa): a mensagem seguinte responde-lhes
+        # a conversa gravada (o nome do ficheiro em CONVERSAS: grava-se de novo a cada resposta) e, depois de retomar
+        # uma, o que se disse antes: o motor novo nao se lembra, por isso vai com a mensagem seguinte
+        self.gravada, self.contexto, self.trava_grava = None, None, threading.Lock()
         threading.Thread(target=self._trabalha, daemon=True).start()
 
     # --- o processo ---
@@ -197,8 +272,8 @@ class Motor:
         antes, extra = DESEMPENHOS[self.desempenho]
         env.update(extra)
         self.pensa = pensa
-        if self.conversa:       # um motor novo nao se lembra da conversa de antes
-            self.conversa = []
+        if self.conversa and self.contexto is None:     # um motor novo nao se lembra da conversa de antes
+            self.conversa, self.gravada = [], None
             self.emite({'t': 'nova'})
         self.modo, self.dim, self.esc, self.escbuf = 'arranque', False, False, ''
         self.tipo, self.seg, self.normal, self.viu_dica, self.depois_contas = None, '', '', False, False
@@ -480,11 +555,24 @@ class Motor:
             if pedido[0] == 'pensa':
                 self._muda_pensa(pedido[1])
             elif pedido[0] == 'nova':
+                self.grava()
                 self.pronto.clear(); self.modo = 'cmd'
                 if self._escreve(b'/nova\n'):
                     self._espera()
-                self.conversa, self.pendurado = [], 0
+                self.conversa, self.pendurado, self.gravada, self.contexto = [], 0, None, None
                 self.emite({'t': 'nova'})
+            elif pedido[0] == 'retoma':
+                d = le_conversa(pedido[1])
+                if not d:
+                    continue
+                self.grava()
+                self.pronto.clear(); self.modo = 'cmd'
+                if self._escreve(b'/nova\n'):
+                    self._espera()
+                repoe_imagens(d['conversa'])
+                self.conversa, self.pendurado, self.gravada = d['conversa'], 0, pedido[1]
+                self.contexto = contexto(self.conversa)
+                self.emite(dict(estado_geral(), t='retomada'))
             elif pedido[0] == 'msg':
                 texto, pensa = pedido[1], pedido[2]
                 anexo = pedido[3] if len(pedido) > 3 else None
@@ -502,6 +590,8 @@ class Motor:
                 self.emite({'t': 'inicio', 'pensa': self.pensa, 'eu': texto, 'anexo': anexo['url'] if anexo else ''})
                 if anexo:
                     texto = ''.join(c for c in anexo['lido'] if c == '\n' or c >= ' ') + texto
+                if self.contexto:
+                    texto, self.contexto = self.contexto + texto, None
                 self.cru, self.mostrado, self.separa = '', 0, False
                 self.voltas, self.pendentes, self.parado = 0, None, False
                 self.pronto.clear(); self.modo, self.depois_contas, self.gerando = 'turno', False, True
@@ -510,6 +600,7 @@ class Motor:
                 if self._escreve('\n'.join(envio).replace('\n', '\x1f').encode('utf-8') + b'\n'):
                     self._espera()
                     self._ferramentas(ia)
+                self.grava()
 
     def _troca(self, qual, valor):
         """Outro modelo de texto ou outro desempenho: fecha o motor (a conversa perde-se) e arranca o novo ja, para se
@@ -517,6 +608,7 @@ class Motor:
         validos, ficheiro = {'modelo': (MODELOS, ESCOLHA), 'desempenho': (DESEMPENHOS, ESCOLHA_DES)}[qual]
         if valor == getattr(self, qual) or valor not in validos:
             return
+        self.grava()
         self.a_trocar = True
         self.fecha()
         try:
@@ -531,11 +623,47 @@ class Motor:
         except OSError:
             pass
         self.conversa, self.pendurado, self.gerando, self.vivo = [], 0, False, False
+        self.gravada, self.contexto = None, None
         self.progresso = 'a arrancar o motor...'
         self.emite({'t': 'nova'})
         self.emite({'t': 'modelo', 'modelo': self.modelo, 'desempenho': self.desempenho})
         self.inicia(self.pensa)
         self.a_trocar = False
+
+    def grava(self, pedida=False):
+        """Grava a conversa em CONVERSAS: a primeira vez a pedido (o botao Gravar), depois sozinha a cada resposta.
+        Nunca no modo anonimo. Devolve o nome dela (ou None)."""
+        if imagens.anonimo or not self.conversa or not (self.gravada or pedida):
+            return None
+        with self.trava_grava:
+            nova = not self.gravada
+            if nova:
+                base = time.strftime('%Y%m%d-%H%M%S')
+                nome, i = base, 1
+                while os.path.exists(os.path.join(CONVERSAS, nome + '.json')):
+                    i += 1
+                    nome = '%s-%d' % (base, i)
+                self.gravada = nome
+            caminho = os.path.join(CONVERSAS, self.gravada + '.json')
+            titulo = next((' '.join(x['texto'].split()) for x in self.conversa
+                           if x.get('papel') == 'eu' and x.get('texto', '').strip()), 'Conversa')
+            antes = (le_conversa(self.gravada) or {}).get('criada')
+            try:
+                dados = json.dumps({'id': self.gravada, 'titulo': titulo[:90], 'criada': antes or time.time(),
+                                    'mudada': time.time(), 'modelo': self.modelo, 'conversa': self.conversa},
+                                   ensure_ascii=False)
+                os.makedirs(CONVERSAS, mode=0o700, exist_ok=True)
+                fd = os.open(caminho + '.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # so o dono as le
+                with os.fdopen(fd, 'w', encoding='utf-8') as f:
+                    f.write(dados)
+                os.replace(caminho + '.tmp', caminho)
+            except (OSError, ValueError, TypeError, RuntimeError):
+                if nova:
+                    self.gravada = None
+                return None
+        if nova:
+            self.emite({'t': 'gravada', 'id': self.gravada})
+        return self.gravada
 
     def pede(self, *pedido):
         self.fila.put(pedido)
@@ -1008,7 +1136,15 @@ CHAVE = secrets.token_urlsafe(18)
 rede = Rede()
 clientes = Clientes()
 motor = Motor(clientes.emite)
-imagens = Imagens(clientes.emite)
+def emite_imagem(ev):
+    """Uma imagem que acaba (ou falha) numa conversa gravada grava-a outra vez (o /imagem nao passa pelo motor)."""
+    clientes.emite(ev)
+    i = ev.get('item') if ev.get('t') == 'imagem' else None
+    if i and (i.get('url') or i.get('erro')) and motor.gravada:
+        motor.grava()
+
+
+imagens = Imagens(emite_imagem)
 
 
 class Pedido(http.server.BaseHTTPRequestHandler):
@@ -1077,6 +1213,8 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         if caminho.startswith('/imagens/'):
             dados = imagens.le(caminho[len('/imagens/'):])
             return self._envia(200, dados, 'image/png') if dados is not None else self._envia(404, '{}')
+        if caminho == '/conversas':
+            return self._envia(200, json.dumps({'lista': lista_conversas(), 'gravada': motor.gravada}))
         if caminho == '/eventos':
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
@@ -1086,9 +1224,7 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             if self._rede():
                 rede.ligacoes.add(self.connection)
             try:
-                estado = {'t': 'estado', 'local': not self._rede(), 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa, 'pensa': motor.pensa,
-                          'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
-                          'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo}
+                estado = dict(estado_geral(), local=not self._rede())
                 self.wfile.write(('data: %s\n\n' % json.dumps(estado)).encode()); self.wfile.flush()
                 while True:
                     try:
@@ -1163,6 +1299,29 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         elif caminho == '/nova':
             imagens.limpa()
             motor.pede('nova')
+        elif caminho == '/grava':
+            if imagens.anonimo:
+                return self._envia(400, json.dumps({'erro': 'No modo anónimo as conversas não se gravam.'}))
+            nome = motor.grava(True)
+            return self._envia(200 if nome else 400, json.dumps({'id': nome} if nome else {'erro': 'Ainda não há nada para gravar.'}))
+        elif caminho == '/retoma':
+            nome = str(dados.get('id', ''))
+            if not le_conversa(nome):
+                return self._envia(404, json.dumps({'erro': 'Essa conversa já não existe.'}))
+            if nome != motor.gravada:
+                imagens.limpa()
+                motor.pede('retoma', nome)
+        elif caminho == '/apaga':
+            nome = str(dados.get('id', ''))
+            if NOME_CONVERSA.fullmatch(nome):
+                if motor.gravada == nome:
+                    motor.gravada = None
+                    clientes.emite({'t': 'gravada', 'id': None})
+                try:
+                    os.remove(os.path.join(CONVERSAS, nome + '.json'))
+                except OSError:
+                    pass
+            return self._envia(200, json.dumps({'lista': lista_conversas(), 'gravada': motor.gravada}))
         elif caminho == '/pensa':
             motor.pede('pensa', bool(dados.get('ligado')))
         elif caminho == '/modelo':
