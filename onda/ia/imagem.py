@@ -33,16 +33,24 @@ MODELOS = {
             'vae/diffusion_pytorch_model.fp16.safetensors', 'unet/diffusion_pytorch_model.fp16.safetensors')]},
     # um SDXL da comunidade (SG161222, openrail++): fotorealista e sem filtro de conteudo, 5 passos (Lightning), feito
     # para 1024x1024 (abaixo disso perde muito)
+    # CyberRealistic Z-Image Turbo v4 (Cyberdelia, creativeml-openrail-m; em 4 bits para o mflux por avlp12): o
+    # Z-Image-Turbo da Tongyi (2025, uma geracao depois do SDXL: maos, pele e texto muito melhores) afinado para
+    # fotorrealismo. Corre pelo mflux (o ambiente .ia-modelos/py), 9 passos sem guia; ja vem em 4 bits
+    'realista': {'repo': 'avlp12/CyberRealistic-Z-Image-Turbo-v4-mflux-4bit', 'tipo': 'zimage', 'passos': 9, 'lado': 1024, 'ficheiros': [
+        ('avlp12/CyberRealistic-Z-Image-Turbo-v4-mflux-4bit', f, f) for f in ('config.json', 'text_encoder/0.safetensors', 'text_encoder/1.safetensors',
+                               'text_encoder/model.safetensors.index.json', 'tokenizer/chat_template.jinja',
+                               'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'transformer/0.safetensors',
+                               'transformer/1.safetensors', 'transformer/model.safetensors.index.json',
+                               'vae/0.safetensors', 'vae/model.safetensors.index.json')]},
+    # ArtisanXL (ArtisanLabs, openrail++): um SDXL treinado com 200 mil pinturas a oleo de alta resolucao, para quadros
+    # e telas. Nao e destilado: muitos passos e com guia (cfg). Os pesos do repositorio ja sao float16 (sem .fp16)
+    'quadros': {'repo': 'ArtisanLabs/ArtisanXL', 'xl': True, 'passos': 25, 'lado': 1024, 'cfg': 6.0,
+                'negativo': 'photo, photograph, blurry, low quality, deformed, text, watermark, signature, frame',
+                'ficheiros': [('ArtisanLabs/ArtisanXL', f.replace('.fp16', ''), f) for f in XL] + VAE_FIX},
     'realvis': {'repo': 'SG161222/RealVisXL_V5.0_Lightning', 'xl': True, 'passos': 5, 'lado': 1024, 'ficheiros': [
         ('SG161222/RealVisXL_V5.0_Lightning', f, f) for f in XL] + VAE_FIX},
-    # LUSTIFY GGWP v7 (coyotte, creativeml-openrail-m; copia em diffusers do John6666): um SDXL da comunidade treinado
-    # com nus explicitos (anatomia completa), fotorealista. Nao e destilado: muitos passos e com guia (cfg), por isso
-    # e bem mais lento. Os pesos do repositorio ja sao float16 (sem o .fp16 no nome)
-    'lustify': {'repo': 'John6666/lustify-sdxl-nsfw-checkpoint-ggwp-v7-sdxl', 'xl': True, 'passos': 25, 'lado': 1024, 'cfg': 4.0,
-                'negativo': 'low quality, worst quality, blurry, deformed, bad anatomy, extra limbs', 'ficheiros': [
-        ('John6666/lustify-sdxl-nsfw-checkpoint-ggwp-v7-sdxl', f.replace('.fp16', ''), f) for f in XL] + VAE_FIX},
 }
-MODELO = os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realvis'
+MODELO = os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realista'
 BITS = int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)
 ESPERA = int(os.environ.get('ONDA_IA_IMAGEM_ESPERA') or 300)   # o servidor sai (e devolve a memoria) ao fim de 5 min parado
 
@@ -129,8 +137,20 @@ class Gerador:
         descarrega(pasta, m['ficheiros'], avisa)
         sys.path.insert(0, D)
         import mlx.core as mx, mlx.nn as nn
+        self.mx, self.z, self.sd = mx, None, None
+        if m.get('tipo') == 'zimage':     # o mflux (no ambiente .ia-modelos/py): ja vem quantizado, os bits nao contam
+            t0 = time.time()
+            avisa({'t': 'estado', 'x': 'a carregar o modelo'})
+            from mflux.models.z_image.variants import ZImageTurbo
+            self.z = ZImageTurbo(model_path=pasta)
+
+            class Passo:     # o mflux avisa em cada passo: a barra de progresso da janela
+                def call_in_loop(s, t, seed, prompt, latents, config, time_steps):
+                    avisa({'t': 'passo', 'i': t + 1, 'n': config.num_inference_steps})
+            self.z.callbacks.register(Passo())
+            self.carregar = time.time() - t0
+            return
         from difusao import StableDiffusion, StableDiffusionXL, model_io
-        self.mx = mx
         # sem cache de buffers: o MLX guardava o que o VAE liberta e o processo chegava a 11 GB (com 5 GB em uso);
         # assim fica nos ~5 GB e ate e mais rapido (menos swap num Mac de 16 GB)
         (getattr(mx, 'set_cache_limit', None) or mx.metal.set_cache_limit)(0)
@@ -163,6 +183,8 @@ class Gerador:
         semente = random.randrange(1 << 31) if semente is None else int(semente)
         (getattr(mx, 'reset_peak_memory', None) or mx.metal.reset_peak_memory)()
         t0 = time.time()
+        if self.z is not None:
+            return self._gera_z(texto, saida, passos or self.passos, semente, base, forca, t0)
         if base is None:
             passos = int(passos or self.passos)
             lado = MODELOS[self.modelo]['lado'] // 8
@@ -202,6 +224,37 @@ class Gerador:
         r = {'t': 'feita', 'modelo': self.modelo, 'bits': self.bits, 'semente': semente, 'passos': passos, 'lado': w,
              'alto': h, 'editada': base is not None, 'difusao_s': round(t1 - t0, 2), 'vae_s': round(t2 - t1, 2),
              'total_s': round(time.time() - t0, 2), 'carregar_s': round(self.carregar, 2), 'memoria_gb': round(memoria, 2)}
+        return self._resultado(r, feita, base, forca, saida)
+
+    def _gera_z(self, texto, saida, passos, semente, base, forca, t0):
+        """O Z-Image (mflux): a imagem toda de uma vez; a editar, o mflux le a base de um ficheiro e o image_strength
+        diz quanto fica dela (o contrario da forca)."""
+        lado = MODELOS[self.modelo]['lado']
+        kw = dict(seed=semente, prompt=texto, num_inference_steps=passos, width=lado, height=lado)
+        tmp = None
+        if base is not None:
+            rgb, w, h = le_png(base)
+            if max(w, h) * 2 <= lado:
+                w, h = w * 2, h * 2
+            kw.update(width=w, height=h, image_strength=max(0.05, min(0.95, 1 - forca)))
+            tmp = os.path.join(os.path.dirname(pasta_modelo(MODELOS[self.modelo]['repo'])), '.base-%d.png' % os.getpid())
+            with open(tmp, 'wb') as f:
+                f.write(base)
+            kw['image_path'] = tmp
+        try:
+            im = self.z.generate_image(**kw).image.convert('RGB')
+        finally:
+            if tmp:
+                os.remove(tmp)
+        w, h = im.size
+        feita = png(im.tobytes(), w, h)
+        r = {'t': 'feita', 'modelo': self.modelo, 'bits': 4, 'semente': semente, 'passos': passos, 'lado': w, 'alto': h,
+             'editada': base is not None, 'difusao_s': round(time.time() - t0, 2), 'vae_s': 0,
+             'total_s': round(time.time() - t0, 2), 'carregar_s': round(self.carregar, 2),
+             'memoria_gb': round(self.memoria(), 2)}
+        return self._resultado(r, feita, base, forca, saida)
+
+    def _resultado(self, r, feita, base, forca, saida):
         if base is not None:
             r['forca'] = forca
         if saida is None:

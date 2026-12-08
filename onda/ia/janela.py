@@ -17,6 +17,58 @@ SISTEMA = os.environ.get('ONDA_IA_SISTEMA', 'És um assistente útil, direto e h
 # a internet (ia/net.py: noticias, bolsa, paginas, Wikipedia): o modelo pede as ferramentas e a janela corre-as
 sys.path.insert(0, D)
 import net
+
+
+_LER = threading.Lock()
+
+
+def _ler():
+    """O executavel do ia/ler.swift (o Vision do macOS le o texto da imagem): compila-o da primeira vez (swiftc). O
+    trinco: o aquecimento ao arrancar e uma imagem anexada logo a seguir nao compilam os dois ao mesmo tempo."""
+    fonte, pasta = os.path.join(D, 'ler.swift'), os.path.expanduser('~/Library/Caches/IA Livre')
+    b = os.path.join(pasta, 'ler')
+    with _LER:
+        if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(fonte):
+            os.makedirs(pasta, exist_ok=True)
+            subprocess.run(['swiftc', '-O', '-module-cache-path', os.path.join(pasta, 'mc'), fonte, '-o', b + '.tmp'],
+                           capture_output=True, timeout=600, check=True)
+            os.replace(b + '.tmp', b)
+    return b
+
+
+def aquece_ler():
+    """Ao arrancar, em segundo plano: compila o leitor (da 1.a vez leva minutos) e le uma imagem pequena (o Vision
+    prepara os modelos dele), para a primeira imagem anexada ser lida logo."""
+    try:
+        anexo_lido(gerador.png(bytes([255]) * (64 * 64 * 3), 64, 64))
+    except Exception:
+        pass
+
+
+def anexo_lido(dados):
+    """Uma imagem anexada a uma mensagem, lida pelo Mac, em texto para o Qwen (que nao ve imagens)."""
+    try:
+        caminho = os.path.join(os.path.expanduser('~/Library/Caches/IA Livre'), 'anexo-' + secrets.token_hex(4))
+        os.makedirs(os.path.dirname(caminho), exist_ok=True)
+        with open(caminho, 'wb') as f:
+            f.write(dados)
+        try:
+            r = json.loads(subprocess.run([_ler(), caminho], capture_output=True, timeout=300, check=True).stdout)
+        finally:
+            os.remove(caminho)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return ('[O utilizador anexou uma imagem, mas o Mac não a conseguiu ler (%s). Diz-lhe isso e não inventes o '
+                'que a imagem mostra.]\n\n' % e)
+    partes = ['[O utilizador anexou uma imagem. Tu não a vês: o Mac leu-a por ti com o reconhecimento de texto.']
+    if r.get('texto'):
+        partes.append('Texto na imagem, de cima para baixo (‹ = encostado à esquerda, › = à direita; numa conversa '
+                      'de mensagens, › é normalmente quem tirou a captura e ‹ a outra pessoa):\n' + r['texto'][:8000])
+    else:
+        partes.append('A imagem não tem texto legível.')
+    if r.get('etiquetas'):
+        partes.append('O que se vê (etiquetas automáticas, em inglês): ' + ', '.join(r['etiquetas']))
+    partes.append('Responde ao que o utilizador pergunta sobre a imagem, sem fazer nenhuma imagem nova.]')
+    return '\n'.join(partes) + '\n\n'
 import imagem as gerador     # so o png(): o mlx so se importa no processo do gerador
 WEB = os.environ.get('ONDA_IA_WEB', '1') != '0'
 VOLTAS = 5      # rondas de ferramentas por mensagem, no maximo
@@ -63,7 +115,7 @@ def resposta(r):
 
 # os modelos de texto que a janela deixa escolher (os dois Qwen3.5 sem censura: pensam e usam as ferramentas); a
 # escolha fica guardada. O 1.o uso de um modelo descarrega-o e prepara-o (minutos).
-MODELOS = {'livre9': 'Qwen3.5 9B sem censura', 'livre': 'Qwen3.5 4B sem censura'}
+MODELOS = {'livre9': 'Qwen3.5 9B sem censura'}     # o 4B saiu em 2026-12-08 (o 9B corre bem em 16 GB)
 ESCOLHA = os.path.expanduser('~/Library/Application Support/IA Livre/modelo')
 
 
@@ -429,6 +481,7 @@ class Motor:
                 self.emite({'t': 'nova'})
             elif pedido[0] == 'msg':
                 texto, pensa = pedido[1], pedido[2]
+                anexo = pedido[3] if len(pedido) > 3 else None
                 self._muda_pensa(pensa)
                 # sem bytes de controlo; as mudancas de linha vao como o byte 31; nao pode comecar por / (comando)
                 texto = ''.join(c for c in texto.replace('\r', '') if c == '\n' or c >= ' ').strip()
@@ -436,11 +489,13 @@ class Motor:
                     texto = ' ' + texto
                 if not texto:
                     continue
-                self.conversa.append({'papel': 'eu', 'texto': texto})
+                self.conversa.append(dict({'papel': 'eu', 'texto': texto}, **({'anexo': anexo['url']} if anexo else {})))
                 ia = {'papel': 'ia', 'texto': '', 'pensamento': '', 'contas': {}, 'pensa': self.pensa, 'ferramentas': [],
                       'pergunta': texto}
                 self.conversa.append(ia)
-                self.emite({'t': 'inicio', 'pensa': self.pensa, 'eu': texto})
+                self.emite({'t': 'inicio', 'pensa': self.pensa, 'eu': texto, 'anexo': anexo['url'] if anexo else ''})
+                if anexo:
+                    texto = ''.join(c for c in anexo['lido'] if c == '\n' or c >= ' ') + texto
                 self.cru, self.mostrado, self.separa = '', 0, False
                 self.voltas, self.pendentes, self.parado = 0, None, False
                 self.pronto.clear(); self.modo, self.depois_contas, self.gerando = 'turno', False, True
@@ -494,11 +549,13 @@ class Motor:
 
 # /imagem: o ia/imagem.py (o SDXL-Turbo na GPU pelo MLX) num processo a parte, com um python3 que tenha o mlx
 IMAGENS = os.environ.get('ONDA_IA_IMAGENS') or os.path.expanduser('~/Pictures/IA Livre')
-PY_IMAGEM = os.environ.get('ONDA_IA_PYTHON') or next((p for p in ('/opt/homebrew/bin/python3', '/usr/local/bin/python3')
+# o python das imagens: o do ambiente .ia-modelos/py (com o mflux, para o Z-Image), senao um que tenha o mlx
+PY_IMAGEM = os.environ.get('ONDA_IA_PYTHON') or next((p for p in (os.path.join(D, '..', '.ia-modelos', 'py', 'bin', 'python'),
+                                                                  '/opt/homebrew/bin/python3', '/usr/local/bin/python3')
                                                       if os.path.exists(p)), 'python3')
 
 
-MODELOS_IMAGEM = {'realvis': 'RealVisXL', 'lustify': 'LUSTIFY'}   # os Turbo (mais leves) sairam em 2026-12-08
+MODELOS_IMAGEM = {'realista': 'CyberRealistic Z-Image', 'quadros': 'ArtisanXL'}   # 2026-12-08: so estes dois
 # a ferramenta do Qwen: ele escreve a descricao em ingles (o CLIP dos modelos de imagem so percebe bem ingles)
 net.FERRAMENTAS.append({'type': 'function', 'function': {
     'name': 'imagem', 'description': 'Faz uma imagem (desenho, fotografia, ilustracao, pintura) a partir de uma descricao '
@@ -521,8 +578,9 @@ class Imagens:
     def __init__(self, emite):
         self.emite, self.p, self.trinco, self.itens, self.acabou = emite, None, threading.Lock(), {}, {}
         self.anonimo, self.memoria, self.base = False, {}, None    # memoria: nome -> PNG; base: a editar pelo Qwen
+        self.originais = {}     # os ficheiros originais das imagens carregadas (para ler o texto)
         self.textos = {}    # nome -> a descricao em ingles com que se fez: o Qwen precisa dela para a editar
-        self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realvis',
+        self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realista',
                         'bits': int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)}
 
     def escolhe(self, e):
@@ -545,6 +603,14 @@ class Imagens:
             return None
         nome = time.strftime('%Y%m%d-%H%M%S-') + secrets.token_hex(2) + '-carregada.png'
         self.memoria[nome] = gerador.png(rgb, w, h)
+        try:    # o ficheiro original, so para ler o texto (a 512 px nao se le uma captura de ecra)
+            original = base64.b64decode(str(dados.get('original') or ''))
+        except ValueError:
+            original = b''
+        if 0 < len(original) <= 30 << 20:
+            self.originais[nome] = original
+            for velho in list(self.originais)[:-5]:
+                del self.originais[velho]
         return {'nome': nome, 'url': '/imagens/' + nome}
 
     def le(self, nome):
@@ -808,7 +874,12 @@ class Pedido(http.server.BaseHTTPRequestHandler):
                     imagens.pede(motor.conversa, d, base)
             else:
                 imagens.base = None
-                motor.pede('msg', texto, bool(dados.get('pensa')))
+                nome = str(dados.get('le') or '')
+                png = imagens.originais.get(nome) or imagens.le(nome) if nome else None
+                if png:
+                    motor.pede('msg', texto, bool(dados.get('pensa')), {'url': '/imagens/' + nome, 'lido': anexo_lido(png)})
+                else:
+                    motor.pede('msg', texto, bool(dados.get('pensa')))
         elif caminho == '/carrega':
             r = imagens.carrega(dados)
             return self._envia(200 if r else 400, json.dumps(r or {'erro': 'imagem inválida'}))
@@ -897,6 +968,7 @@ def main():
     url = 'http://127.0.0.1:%d/?k=%s' % (PORTA, CHAVE)
     motor.pede('pensa', os.environ.get('ONDA_IA_PENSA', '0') not in ('', '0'))   # arranca ja o motor
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=aquece_ler, daemon=True).start()     # o leitor das imagens anexadas, pronto
     if '--sem-janela' in sys.argv:
         print(url, flush=True)
     else:

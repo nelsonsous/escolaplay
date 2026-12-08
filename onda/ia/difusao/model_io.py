@@ -83,9 +83,6 @@ _MODELS = {
         "tokenizer_merges": "tokenizer/merges.txt",
     },
 }
-# Onda: o LUSTIFY GGWP v7 (SDXL com nus explicitos) usa os mesmos ficheiros que o RealVisXL (o ia/imagem.py grava os
-# pesos float16 do repositorio com os nomes .fp16) e o VAE fp16-fix
-_MODELS["John6666/lustify-sdxl-nsfw-checkpoint-ggwp-v7-sdxl"] = _MODELS["SG161222/RealVisXL_V5.0_Lightning"]
 
 
 def map_unet_weights(key, value):
@@ -373,3 +370,7 @@ def load_tokenizer(
     bpe_ranks = dict(map(reversed, enumerate(bpe_merges)))
 
     return Tokenizer(bpe_ranks, vocab)
+
+# Onda: o ArtisanXL (quadros) usa os mesmos ficheiros que o RealVisXL (o ia/imagem.py grava os float16 do repositorio
+# com os nomes .fp16)
+_MODELS["ArtisanLabs/ArtisanXL"] = _MODELS["SG161222/RealVisXL_V5.0_Lightning"]

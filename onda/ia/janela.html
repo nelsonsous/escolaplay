@@ -71,6 +71,7 @@
     margin: 18px 0 14px auto; max-width: 82%; width: fit-content; background: var(--eu); padding: 9px 14px;
     border-radius: 16px 16px 4px 16px; white-space: pre-wrap; word-wrap: break-word;
   }
+  .eu img.anexo { display: block; max-width: 220px; max-height: 220px; border-radius: 10px; margin-bottom: 6px; }
   .ia { margin: 6px 0 22px; }
   .ia .texto { word-wrap: break-word; }
   .ia .texto > :first-child { margin-top: 0; }
@@ -193,10 +194,9 @@
   <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
  </div>
  <div class="linha">
-  <label class="seletor" title="O modelo de texto: o 4B é mais rápido e leve, o 9B mais inteligente. Trocar começa uma conversa nova; a 1.ª vez descarrega o modelo.">Texto
+  <label class="seletor" title="O modelo de texto: o Qwen3.5 9B sem censura.">Texto
     <select id="txtmodelo">
       <option value="livre9">Qwen3.5 9B</option>
-      <option value="livre">Qwen3.5 4B</option>
     </select>
   </label>
   <label class="seletor" title="Quanto do Mac a IA usa. Máximo: a GPU e os núcleos todos do CPU (o mais rápido). Leve: a GPU e só os núcleos de eficiência, em segundo plano (o Mac fica livre para o resto, a IA lê mais devagar). Só CPU: sem GPU. Trocar começa uma conversa nova.">Desempenho
@@ -206,12 +206,10 @@
       <option value="cpu">Só CPU</option>
     </select>
   </label>
-  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem), 1024 px. RealVisXL: fotorrealista, sem filtro. LUSTIFY: nus explícitos, mais lento. Menos bits gastam menos memória.">Imagens
+  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem), 1024 px. Realista: CyberRealistic Z-Image, fotografias (~3 min por imagem). Quadros: ArtisanXL, pinturas a óleo para telas (~1,5 min).">Imagens
     <select id="imgmodelo">
-      <option value="realvis:4">RealVisXL · 4 bits</option>
-      <option value="realvis:8">RealVisXL · 8 bits</option>
-      <option value="lustify:4">LUSTIFY (nus) · 4 bits</option>
-      <option value="lustify:8">LUSTIFY (nus) · 8 bits</option>
+      <option value="realista:4">Realista · CyberRealistic</option>
+      <option value="quadros:4">Quadros · ArtisanXL</option>
     </select>
   </label>
  </div>
@@ -245,7 +243,7 @@ const conversa = $("conversa"), rolo = $("rolo"), caixa = $("caixa"), botao = $(
 const txtEl = $("txtmodelo"), desEl = $("desempenho");
 const poeDes = d => { if (d) desEl.value = desEl.dataset.atual = d; };
 const botaoImg = $("imagem"), imgEl = $("imgmodelo"), anonEl = $("anonimo"), forcaEl = $("forca");
-const NOMES = { livre9: "Qwen3.5 9B sem censura", livre: "Qwen3.5 4B sem censura" };
+const NOMES = { livre9: "Qwen3.5 9B sem censura" };
 
 let pronto = false, gerando = false, aPensar = false;
 let atual = null;            // a resposta a ser escrita: {no, texto, pensamento, nPensa, nTexto, t0}
@@ -327,9 +325,11 @@ function desce(forca) { if (forca || pertoDoFim()) rolo.scrollTop = rolo.scrollH
 function vazio() {
   conversa.innerHTML = `<div class="vazio"><h1>Olá.</h1><div>Pergunta o que quiseres. Liga o <b>Pensar</b> para as perguntas difíceis.<br>Para uma imagem, descreve-a e carrega em <b>Imagem</b>; para editar uma tua, carrega-a no <b>＋</b>.</div></div>`;
 }
-function bolhaEu(texto) {
+function bolhaEu(texto, anexo) {
   const v = conversa.querySelector(".vazio"); if (v) v.remove();
-  const d = document.createElement("div"); d.className = "eu"; d.textContent = texto; conversa.appendChild(d);
+  const d = document.createElement("div"); d.className = "eu";
+  if (anexo) { const i = document.createElement("img"); i.className = "anexo"; i.alt = ""; i.src = comChave(anexo); d.appendChild(i); }
+  d.appendChild(document.createTextNode(texto)); conversa.appendChild(d);
 }
 function bolhaIa(pensou) {
   const v = conversa.querySelector(".vazio"); if (v) v.remove();
@@ -423,7 +423,7 @@ function liga() {
         conversa.innerHTML = "";
         if (!e.conversa.length) vazio();
         for (const x of e.conversa) {
-          if (x.papel === "eu") { bolhaEu(x.texto); continue; }
+          if (x.papel === "eu") { bolhaEu(x.texto, x.anexo); continue; }
           if (x.papel === "imagem") { desenhaImagem(x); continue; }
           const b = bolhaIa(!!x.pensamento || (gerando && x.pensa && !x.texto)); b.texto = x.texto; b.pensamento = x.pensamento || "";
           for (const f of x.ferramentas || []) ferramenta(b.no, f);
@@ -447,7 +447,7 @@ function liga() {
         if (pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
         estadoBotao(); caixa.focus(); break;
       case "inicio":
-        if (meu) meu = false; else bolhaEu(e.eu);       // a mensagem veio de outra janela
+        if (meu) meu = false; else bolhaEu(e.eu, e.anexo);       // a mensagem veio de outra janela
         gerando = true; aPensar = e.pensa; atual = bolhaIa(e.pensa); estadoBotao(); desce(true); break;
       case "pensa": if (atual) { atual.pensamento += e.x; pedeDesenho(); } break;
       case "pensa_fim": fechaPensamento(); break;
@@ -480,7 +480,7 @@ function liga() {
 // ---------- o que o utilizador faz ----------
 function poeBase(b) {
   base = b; $("baseimg").src = comChave(b.url); $("base").hidden = false;
-  caixa.placeholder = "Diz como mudar a imagem (ex.: em aguarela, à noite, com neve)…"; caixa.focus(); estadoBotao();
+  caixa.placeholder = "Pergunta algo sobre a imagem (ou escreve a mudança e carrega em Imagem)…"; caixa.focus(); estadoBotao();
 }
 function tiraBase() { base = null; $("base").hidden = true; caixa.placeholder = "Escreve uma mensagem…"; estadoBotao(); }
 async function carrega(f) {   // a imagem vai ja reduzida (lado maior 512, lados multiplos de 64) e em RGB
@@ -497,14 +497,24 @@ async function carrega(f) {   // a imagem vai ja reduzida (lado maior 512, lados
   for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
   let bin = "";
   for (let i = 0; i < rgb.length; i += 32768) bin += String.fromCharCode.apply(null, rgb.subarray(i, i + 32768));
-  const r = await post("/carrega", { w: W, h: H, rgb: btoa(bin) });
+  // o ficheiro original tambem vai: e por ele que o Mac le o texto (a 512 px uma captura de ecra nao se le)
+  const original = f.size <= 30e6 ? await new Promise(ok => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(",")[1] || ""); l.onerror = () => ok(""); l.readAsDataURL(f); }) : "";
+  const r = await post("/carrega", { w: W, h: H, rgb: btoa(bin), original });
   if (!r.ok) { nota("Não consegui carregar a imagem."); return; }
   poeBase(await r.json());
 }
 function envia(comoImagem) {
   if (gerando) { post("/parar"); return; }
-  if (base) comoImagem = true;               // com uma imagem a editar, o que se escreve e a mudanca
+  // com uma imagem anexada: o Enter pergunta sobre ela (o Mac le-a e o Qwen responde); o botao Imagem muda-a
   let t = caixa.value.trim();
+  if (base && !comoImagem && !/^\/imagem\b/.test(t)) {
+    if (!pronto) return;
+    t = t || "O que diz e mostra esta imagem?";
+    bolhaEu(t, base.url); desce(true); meu = true; caixa.value = ""; ajusta();
+    gerando = true; aPensar = pensaEl.checked; estadoBotao();
+    post("/msg", { texto: t, pensa: pensaEl.checked, le: base.nome });
+    tiraBase(); return;
+  }
   if (comoImagem === true && t && !/^\/imagem\b/.test(t)) t = "/imagem " + t;
   const img = /^\/imagem\b/.test(t);     // /imagem vai para o gerador de imagens: nao ocupa o motor de texto
   if (!t || (!pronto && !img)) return;
