@@ -134,6 +134,15 @@
   }
   @keyframes pulsa { 50% { opacity: .55; } }
   .imagem .legenda { color: var(--suave); font-size: 12px; margin-top: 6px; }
+  .imagem img.final { cursor: zoom-in; }
+  .imagem .guardar { color: var(--acento); font-weight: 600; text-decoration: none; padding-left: 6px; }
+  #ampliada { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: flex; align-items: center;
+    justify-content: center; cursor: zoom-out; }
+  #ampliada[hidden] { display: none; }
+  #ampliada img { max-width: 96vw; max-height: 96vh; object-fit: contain; border-radius: 6px; }
+  body.largar::after { content: "Larga a imagem para a editar"; position: fixed; inset: 10px; z-index: 40; display: flex;
+    align-items: center; justify-content: center; border: 3px dashed var(--acento); border-radius: 16px;
+    background: rgba(0,0,0,.35); color: #fff; font-size: 18px; pointer-events: none; }
   .imagem .erro { color: var(--aviso); font-size: 13px; }
   footer { padding: 10px 18px 16px; }
   .compositor {
@@ -182,16 +191,19 @@
       <option value="livre">Qwen3.5 4B</option>
     </select>
   </label>
+  <label class="seletor" title="Quanto do Mac a IA usa. Máximo: a GPU e os núcleos todos do CPU (o mais rápido). Leve: a GPU e só os núcleos de eficiência, em segundo plano (o Mac fica livre para o resto, a IA lê mais devagar). Só CPU: sem GPU. Trocar começa uma conversa nova.">Desempenho
+    <select id="desempenho">
+      <option value="max">Máximo · GPU + CPU</option>
+      <option value="leve">Leve · GPU + pouco CPU</option>
+      <option value="cpu">Só CPU</option>
+    </select>
+  </label>
   <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem): menos bits gastam menos memória">Imagens
     <select id="imgmodelo">
-      <option value="sdxl-turbo:4">SDXL-Turbo · 4 bits</option>
-      <option value="sdxl-turbo:8">SDXL-Turbo · 8 bits</option>
-      <option value="sdxl-turbo:16">SDXL-Turbo · 16 bits</option>
-      <option value="sd-turbo:4">SD-Turbo · 4 bits</option>
-      <option value="sd-turbo:8">SD-Turbo · 8 bits</option>
-      <option value="sd-turbo:16">SD-Turbo · 16 bits</option>
       <option value="realvis:4">RealVisXL (sem filtro, 1024) · 4 bits</option>
       <option value="realvis:8">RealVisXL (sem filtro, 1024) · 8 bits</option>
+      <option value="lustify:4">LUSTIFY (nus explícitos, 1024, lento) · 4 bits</option>
+      <option value="lustify:8">LUSTIFY (nus explícitos, 1024, lento) · 8 bits</option>
     </select>
   </label>
   <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
@@ -221,7 +233,8 @@
 const CHAVE = new URLSearchParams(location.search).get("k") || "";
 const $ = (id) => document.getElementById(id);
 const conversa = $("conversa"), rolo = $("rolo"), caixa = $("caixa"), botao = $("enviar"), pensaEl = $("pensa");
-const txtEl = $("txtmodelo");
+const txtEl = $("txtmodelo"), desEl = $("desempenho");
+const poeDes = d => { if (d) desEl.value = desEl.dataset.atual = d; };
 const botaoImg = $("imagem"), imgEl = $("imgmodelo"), anonEl = $("anonimo"), forcaEl = $("forca");
 const NOMES = { livre9: "Qwen3.5 9B sem censura", livre: "Qwen3.5 4B sem censura" };
 
@@ -232,7 +245,7 @@ let meu = false;             // a mensagem que esta janela acabou de enviar (ja 
 let base = null;             // a imagem a editar: {nome, url}
 
 pensaEl.checked = localStorage.getItem("pensa") === "1";
-if (localStorage.getItem("imagem")) imgEl.value = localStorage.getItem("imagem");
+if ([...imgEl.options].some(o => o.value === localStorage.getItem("imagem"))) imgEl.value = localStorage.getItem("imagem");
 anonEl.checked = localStorage.getItem("anonimo") === "1";
 function rodape() {
   $("rodape").textContent = anonEl.checked ? "Modo anónimo: nada se grava no Mac; as imagens ficam só na memória até à conversa nova."
@@ -359,11 +372,12 @@ function desenhaImagem(x, onde) {   // um pedido de imagem: o quadro a pulsar co
   if (x.url) {
     d.dataset.url = x.url;
     if (!d.querySelector("img.final")) {
-      d.innerHTML = origem(x) + `<img class="final" alt=""><div class="legenda"><span></span><button class="editar" title="Usar esta imagem como base de uma nova">Editar</button></div>`;
+      d.innerHTML = origem(x) + `<img class="final" alt=""><div class="legenda"><span></span><button class="editar" title="Usar esta imagem como base de uma nova">Editar</button><a class="guardar" title="Guardar a imagem no Mac">Guardar</a></div>`;
       const img = d.querySelector("img.final");
       img.alt = x.texto; img.title = x.texto;
       img.addEventListener("load", () => { if (fim) desce(true); });
       img.src = comChave(x.url);
+      const g = d.querySelector(".guardar"); g.href = img.src; g.download = (x.id || "imagem") + ".png";
     }
     d.querySelector(".legenda span").textContent = x.legenda;
   } else if (x.erro) {
@@ -395,7 +409,7 @@ function liga() {
     const e = JSON.parse(m.data);
     switch (e.t) {
       case "estado": {
-        $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo;
+        $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho);
         pronto = e.pronto; gerando = e.gerando; aPensar = false; atual = null;
         conversa.innerHTML = "";
         if (!e.conversa.length) vazio();
@@ -420,7 +434,7 @@ function liga() {
       }
       case "progresso": $("prog").textContent = e.x; break;
       case "pronto":
-        pronto = true; $("espera").classList.add("fora"); $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo;
+        pronto = true; $("espera").classList.add("fora"); $("modelo").textContent = NOMES[e.modelo] || e.modelo; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho);
         if (pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
         estadoBotao(); caixa.focus(); break;
       case "inicio":
@@ -440,7 +454,7 @@ function liga() {
         else desenhaImagem(e.item, atual ? atual.no.querySelector(".imgs") : null);      // a ferramenta do Qwen
         desce(true); break;
       case "modelo":
-        pronto = false; gerando = false; atual = null; txtEl.value = txtEl.dataset.atual = e.modelo; $("modelo").textContent = NOMES[e.modelo] || e.modelo;
+        pronto = false; gerando = false; atual = null; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho); $("modelo").textContent = NOMES[e.modelo] || e.modelo;
         $("prog").textContent = ""; $("espera").classList.remove("fora"); estadoBotao(); break;
       case "imagem_escolha": imgEl.value = e.imagem.modelo + ":" + e.imagem.bits; break;
       case "imagem": desenhaImagem(e.item); break;
@@ -462,7 +476,7 @@ function poeBase(b) {
 function tiraBase() { base = null; $("base").hidden = true; caixa.placeholder = "Escreve uma mensagem…"; estadoBotao(); }
 async function carrega(f) {   // a imagem vai ja reduzida (lado maior 512, lados multiplos de 64) e em RGB
   let im;
-  try { im = await createImageBitmap(f); } catch (e) { nota("Não consegui abrir essa imagem (o Chrome não lê HEIC: usa JPEG ou PNG)."); return; }
+  try { im = await createImageBitmap(f); } catch (e) { nota("Não consegui abrir essa imagem (usa JPEG ou PNG)."); return; }
   const s = 512 / Math.max(im.width, im.height);
   const W = Math.max(256, Math.round(im.width * s / 64) * 64), H = Math.max(256, Math.round(im.height * s / 64) * 64);
   let sw = im.width, sh = im.height;          // corta ao centro para a proporcao W:H
@@ -507,6 +521,7 @@ caixa.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!gerando) envia(); }
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("ampliada").hidden) { e.preventDefault(); $("ampliada").hidden = true; return; }
   if (e.key === "Escape" && gerando) { e.preventDefault(); post("/parar"); }
   if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("nova").click(); }
 });
@@ -516,6 +531,10 @@ txtEl.addEventListener("change", () => {
   if (gerando && !confirm("Trocar de modelo para a resposta e começa uma conversa nova. Trocar?")) { txtEl.value = txtEl.dataset.atual; return; }
   post("/modelo", { modelo: txtEl.value });
 });
+desEl.addEventListener("change", () => {
+  if (gerando && !confirm("Trocar o desempenho para a resposta e começa uma conversa nova. Trocar?")) { desEl.value = desEl.dataset.atual; return; }
+  post("/desempenho", { desempenho: desEl.value });
+});
 imgEl.addEventListener("change", () => { localStorage.setItem("imagem", imgEl.value); post("/imagem", escolhaImg()); });
 anonEl.addEventListener("change", () => { localStorage.setItem("anonimo", anonEl.checked ? "1" : "0"); rodape(); post("/anonimo", { ligado: anonEl.checked }); });
 $("carregar").addEventListener("click", () => $("ficheiro").click());
@@ -524,6 +543,7 @@ $("tirabase").addEventListener("click", tiraBase);
 pensaEl.addEventListener("change", () => { localStorage.setItem("pensa", pensaEl.checked ? "1" : "0"); post("/pensa", { ligado: pensaEl.checked }); });
 $("nova").addEventListener("click", () => { if (!gerando) post("/nova"); caixa.focus(); });
 conversa.addEventListener("click", (e) => {
+  if (e.target.matches("img.final")) { $("ampliada").querySelector("img").src = e.target.src; $("ampliada").hidden = false; return; }
   const ed = e.target.closest(".editar");
   if (ed) { const d = ed.closest(".imagem"); poeBase({ nome: d.dataset.id, url: d.dataset.url }); return; }
   const b = e.target.closest(".copiar"); if (!b) return;
@@ -531,7 +551,24 @@ conversa.addEventListener("click", (e) => {
   b.textContent = "copiado"; setTimeout(() => (b.textContent = "copiar"), 1200);
 });
 
+// abrir imagens: arrastar um ficheiro para a janela ou colar (cmd-V) uma imagem copiada; ela fica como base a editar
+$("ampliada").addEventListener("click", () => ($("ampliada").hidden = true));
+const temFicheiro = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+document.addEventListener("dragover", (e) => { if (temFicheiro(e)) { e.preventDefault(); document.body.classList.add("largar"); } });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("largar"); });
+document.addEventListener("drop", (e) => {
+  if (!temFicheiro(e)) return;
+  e.preventDefault(); document.body.classList.remove("largar");
+  const f = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+  if (f) carrega(f); else nota("Isso não é uma imagem.");
+});
+document.addEventListener("paste", (e) => {
+  const f = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith("image/"));
+  if (f) { e.preventDefault(); carrega(f); }
+});
+
 vazio(); liga();
 </script>
+<div id="ampliada" hidden><img alt=""></div>
 </body>
 </html>

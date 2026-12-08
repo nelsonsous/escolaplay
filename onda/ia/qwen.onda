@@ -1449,7 +1449,7 @@ kernel void at(device const uint* Q [[buffer(0)]], device const uint* K [[buffer
   ti "ONDA_IA_DN" P 0 O 0 = a @ 600103 ! a tc = vn Hc fg a 1
   ! 600156 && && && && @ 600129 @ 600150 >= ? @ 600150 ms0 @ 600150 smt 0 512 && == @ 600030 128 == @ 600031 128 ~ && vn == Hb vn '0
   # a atencao completa na GPU (@600163; @600164 pronta quando a cache k/v tiver o buffer dela, ver gkv): cabecas de
-  # 256 e 256 fios por threadgroup. ONDA_IA_ATN=0 deixa-a no CPU
+  # 256 e 256 fios por threadgroup. ONDA_IA_ATN=0 desliga (volta ao CPU)
   ti "at" P 0 O 0 = fat ms1 lib sf nss
   ! 600163 ? fat ms2 dev sp fat Ha er 0
   ti "ONDA_IA_ATN" P 0 O 0 = a @ 600103 ! a tc = va Hc fg a 1
@@ -1719,7 +1719,8 @@ kernel void at(device const uint* Q [[buffer(0)]], device const uint* K [[buffer
   # (com a atencao na GPU a cache k/v comeca numa pagina de 16 KiB e tem um buffer da GPU so dela: gkv)
   ? @ 600164 { = ex2 % Ha @ -1 16384 ? ex2 { ! -1 + @ -1 / - 16384 ex2 8 } 0 } 0
   ! 24 A * * nf mt kvd ! 25 A * * nf mt kvd ! 28 A * * pm nh mt ! 45 A * * pm nh mt
-  ? @ 600164 gkv @ 24 * * * 2 nf mt kvd 8 0
+  ? @ 600164 gkv @ 24 * * * * 2 nf mt kvd 8 0
+  ? && dg @ 600117 { "(atencao na GPU: " N @ 600164 ", buffer " N @ 600165 ", alinhamento " N % Ha @ 24 16384 ")\n" 0 } 0
   ? dg diag == Av 2 4 'l 0
   # diagnostico --tok: os tokens de cada linha do stdin
   ? && && mp > Ac 2 && == Av 2 0 '- == Av 2 2 't {

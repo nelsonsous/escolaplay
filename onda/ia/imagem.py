@@ -35,8 +35,14 @@ MODELOS = {
     # para 1024x1024 (abaixo disso perde muito)
     'realvis': {'repo': 'SG161222/RealVisXL_V5.0_Lightning', 'xl': True, 'passos': 5, 'lado': 1024, 'ficheiros': [
         ('SG161222/RealVisXL_V5.0_Lightning', f, f) for f in XL] + VAE_FIX},
+    # LUSTIFY GGWP v7 (coyotte, creativeml-openrail-m; copia em diffusers do John6666): um SDXL da comunidade treinado
+    # com nus explicitos (anatomia completa), fotorealista. Nao e destilado: muitos passos e com guia (cfg), por isso
+    # e bem mais lento. Os pesos do repositorio ja sao float16 (sem o .fp16 no nome)
+    'lustify': {'repo': 'John6666/lustify-sdxl-nsfw-checkpoint-ggwp-v7-sdxl', 'xl': True, 'passos': 25, 'lado': 1024, 'cfg': 4.0,
+                'negativo': 'low quality, worst quality, blurry, deformed, bad anatomy, extra limbs', 'ficheiros': [
+        ('John6666/lustify-sdxl-nsfw-checkpoint-ggwp-v7-sdxl', f.replace('.fp16', ''), f) for f in XL] + VAE_FIX},
 }
-MODELO = os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'sdxl-turbo'
+MODELO = os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realvis'
 BITS = int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)
 ESPERA = int(os.environ.get('ONDA_IA_IMAGEM_ESPERA') or 300)   # o servidor sai (e devolve a memoria) ao fim de 5 min parado
 
@@ -56,22 +62,28 @@ def descarrega(pasta, ficheiros, avisa):
             continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         parte = dest + '.part'
-        feito = os.path.getsize(parte) if os.path.exists(parte) else 0
-        pedido = urllib.request.Request('https://huggingface.co/%s/resolve/main/%s' % (repo, f),
-                                        headers={'Range': 'bytes=%d-' % feito} if feito else {})
-        with urllib.request.urlopen(pedido, timeout=60) as r, open(parte, 'ab' if r.status == 206 else 'wb') as o:
-            total = feito + int(r.headers.get('Content-Length') or 0) if r.status == 206 else int(r.headers.get('Content-Length') or 0)
-            feito = feito if r.status == 206 else 0
-            t = 0
-            while True:
-                b = r.read(1 << 20)
-                if not b:
-                    break
-                o.write(b)
-                feito += len(b)
-                if time.time() - t > 1:
-                    t = time.time()
-                    avisa({'t': 'descarga', 'ficheiro': f, 'feito': feito, 'total': total})
+        # a ligacao as vezes acaba antes do fim sem erro nenhum (ficheiros cortados): retoma ate ter o tamanho todo
+        for tentativa in range(20):
+            feito = os.path.getsize(parte) if os.path.exists(parte) else 0
+            pedido = urllib.request.Request('https://huggingface.co/%s/resolve/main/%s' % (repo, f),
+                                            headers={'Range': 'bytes=%d-' % feito} if feito else {})
+            with urllib.request.urlopen(pedido, timeout=60) as r, open(parte, 'ab' if r.status == 206 else 'wb') as o:
+                total = feito + int(r.headers.get('Content-Length') or 0) if r.status == 206 else int(r.headers.get('Content-Length') or 0)
+                feito = feito if r.status == 206 else 0
+                t = 0
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    o.write(b)
+                    feito += len(b)
+                    if time.time() - t > 1:
+                        t = time.time()
+                        avisa({'t': 'descarga', 'ficheiro': f, 'feito': feito, 'total': total})
+            if not total or feito >= total:
+                break
+        else:
+            raise IOError('a descarga de %s ficou incompleta' % f)
         os.rename(parte, dest)
 
 
@@ -112,6 +124,7 @@ class Gerador:
             raise ValueError('modelo %s a %s bits nao existe (ha: %s; 4, 8 ou 16 bits)' % (modelo, bits, ', '.join(MODELOS)))
         m = MODELOS[modelo]
         self.avisa, self.modelo, self.bits, self.passos = avisa, modelo, bits, m['passos']
+        self.cfg, self.negativo = m.get('cfg', 0.0), m.get('negativo', '')   # so os modelos nao destilados usam guia
         pasta = pasta_modelo(m['repo'])
         descarrega(pasta, m['ficheiros'], avisa)
         sys.path.insert(0, D)
@@ -153,8 +166,8 @@ class Gerador:
         if base is None:
             passos = int(passos or self.passos)
             lado = MODELOS[self.modelo]['lado'] // 8
-            latentes = sd.generate_latents(texto, n_images=1, num_steps=passos, cfg_weight=0.0, seed=semente,
-                                           latent_size=(lado, lado))
+            latentes = sd.generate_latents(texto, n_images=1, num_steps=passos, cfg_weight=self.cfg, seed=semente,
+                                           negative_text=self.negativo, latent_size=(lado, lado))
         else:
             rgb, w, h = le_png(base)
             if w % 64 or h % 64 or not 64 <= w <= 1024 or not 64 <= h <= 1024:
@@ -167,8 +180,8 @@ class Gerador:
                 import mlx.nn as nn
                 img = nn.Upsample(scale_factor=2, mode='linear')(img[None])[0]
             latentes = sd.generate_latents_from_image(img.astype(sd.dtype), texto, n_images=1, strength=forca,
-                                                      num_steps=math.ceil(passos / forca - 1e-9), cfg_weight=0.0,
-                                                      seed=semente)
+                                                      num_steps=math.ceil(passos / forca - 1e-9), cfg_weight=self.cfg,
+                                                      negative_text=self.negativo, seed=semente)
         x = None
         for i, x in enumerate(latentes):
             mx.eval(x)

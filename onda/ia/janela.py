@@ -78,6 +78,23 @@ def modelo_guardado():
 
 MODELO = (next((a for a in sys.argv[1:] if not a.startswith('--')), '') or os.environ.get('ONDA_IA_MODELO') or
           modelo_guardado() or 'livre9')
+
+# o desempenho: quanto do Mac o motor usa. max = GPU + os nucleos todos; leve = GPU + so os nucleos de eficiencia
+# (prioridade de fundo: o Mac fica livre, a pergunta demora mais); cpu = sem GPU. Fica guardado; trocar reinicia o motor.
+DESEMPENHOS = {'max': ([], {}), 'leve': (['/usr/sbin/taskpolicy', '-b'], {}), 'cpu': ([], {'ONDA_IA_GPU': '0'})}
+ESCOLHA_DES = os.path.join(os.path.dirname(ESCOLHA), 'desempenho')
+
+
+def desempenho_guardado():
+    try:
+        with open(ESCOLHA_DES) as f:
+            d = f.read().strip()
+        return d if d in DESEMPENHOS else ''
+    except OSError:
+        return ''
+
+
+DESEMPENHO = next((d for d in (os.environ.get('ONDA_IA_DESEMPENHO'), desempenho_guardado()) if d in DESEMPENHOS), 'max')
 PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
 PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
 ESTADO = os.path.join(PASTA, 'janela.json')
@@ -106,7 +123,7 @@ class Motor:
         self.modo = 'arranque'
         self.cru, self.mostrado, self.separa = '', 0, False     # a resposta da ronda, ja mostrada ate, e as rondas
         self.voltas, self.pendentes, self.parado = 0, None, False
-        self.modelo, self.a_trocar = MODELO, False
+        self.modelo, self.desempenho, self.a_trocar = MODELO, DESEMPENHO, False
         self.pendurado = 0      # chamadas sem resposta (parou-se a pesquisa): a mensagem seguinte responde-lhes
         threading.Thread(target=self._trabalha, daemon=True).start()
 
@@ -117,6 +134,8 @@ class Motor:
             env['ONDA_IA'] = os.path.join(O, '.ia-modelos')
         env['ONDA_IA_PENSA'] = '1' if pensa else '0'
         env['PATH'] = env.get('PATH', '') + ':/usr/bin:/bin:/usr/sbin:/sbin'
+        antes, extra = DESEMPENHOS[self.desempenho]
+        env.update(extra)
         self.pensa = pensa
         if self.conversa:       # um motor novo nao se lembra da conversa de antes
             self.conversa = []
@@ -125,7 +144,7 @@ class Motor:
         self.tipo, self.seg, self.normal, self.viu_dica, self.depois_contas = None, '', '', False, False
         self.pendurado = 0
         self.pronto.clear()
-        self.p = subprocess.Popen([os.path.join(D, 'ia'), self.modelo, sistema()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen(antes + [os.path.join(D, 'ia'), self.modelo, sistema()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, env=env, cwd=O, start_new_session=True)
         self.vivo = True
         threading.Thread(target=self._le, daemon=True).start()
@@ -311,7 +330,7 @@ class Motor:
             self.pronto.set()
         elif tipo == 'arrancou':
             self.progresso = ''
-            self.emite({'t': 'pronto', 'pensa': self.pensa, 'modelo': self.modelo})
+            self.emite({'t': 'pronto', 'pensa': self.pensa, 'modelo': self.modelo, 'desempenho': self.desempenho})
             self.pronto.set()
 
     def _mostra(self, ia, x):
@@ -386,8 +405,8 @@ class Motor:
     def _trabalha(self):
         while True:
             pedido = self.fila.get()
-            if pedido[0] == 'modelo':
-                self._troca(pedido[1])
+            if pedido[0] in ('modelo', 'desempenho'):
+                self._troca(*pedido)
                 continue
             if not self.vivo:
                 self.inicia(pedido[-1] if pedido[0] in ('msg', 'pensa') else False)
@@ -424,9 +443,11 @@ class Motor:
                     self._espera()
                     self._ferramentas(ia)
 
-    def _troca(self, modelo):
-        """Outro modelo de texto: fecha o motor (a conversa perde-se) e arranca o novo ja, para se ir preparando."""
-        if modelo == self.modelo or modelo not in MODELOS:
+    def _troca(self, qual, valor):
+        """Outro modelo de texto ou outro desempenho: fecha o motor (a conversa perde-se) e arranca o novo ja, para se
+        ir preparando."""
+        validos, ficheiro = {'modelo': (MODELOS, ESCOLHA), 'desempenho': (DESEMPENHOS, ESCOLHA_DES)}[qual]
+        if valor == getattr(self, qual) or valor not in validos:
             return
         self.a_trocar = True
         self.fecha()
@@ -434,16 +455,17 @@ class Motor:
             self.p.wait(timeout=15)
         except Exception:
             pass
-        self.modelo = modelo
+        setattr(self, qual, valor)
         try:
-            with open(ESCOLHA, 'w') as f:
-                f.write(modelo)
+            os.makedirs(os.path.dirname(ficheiro), exist_ok=True)
+            with open(ficheiro, 'w') as f:
+                f.write(valor)
         except OSError:
             pass
         self.conversa, self.pendurado, self.gerando, self.vivo = [], 0, False, False
         self.progresso = 'a arrancar o motor...'
         self.emite({'t': 'nova'})
-        self.emite({'t': 'modelo', 'modelo': modelo})
+        self.emite({'t': 'modelo', 'modelo': self.modelo, 'desempenho': self.desempenho})
         self.inicia(self.pensa)
         self.a_trocar = False
 
@@ -469,7 +491,7 @@ PY_IMAGEM = os.environ.get('ONDA_IA_PYTHON') or next((p for p in ('/opt/homebrew
                                                       if os.path.exists(p)), 'python3')
 
 
-MODELOS_IMAGEM = {'sdxl-turbo': 'SDXL-Turbo', 'sd-turbo': 'SD-Turbo', 'realvis': 'RealVisXL'}
+MODELOS_IMAGEM = {'realvis': 'RealVisXL', 'lustify': 'LUSTIFY'}   # os Turbo (mais leves) sairam em 2026-12-08
 # a ferramenta do Qwen: ele escreve a descricao em ingles (o CLIP dos modelos de imagem so percebe bem ingles)
 net.FERRAMENTAS.append({'type': 'function', 'function': {
     'name': 'imagem', 'description': 'Faz uma imagem (desenho, fotografia, ilustracao, pintura) a partir de uma descricao '
@@ -493,7 +515,7 @@ class Imagens:
         self.emite, self.p, self.trinco, self.itens, self.acabou = emite, None, threading.Lock(), {}, {}
         self.anonimo, self.memoria, self.base = False, {}, None    # memoria: nome -> PNG; base: a editar pelo Qwen
         self.textos = {}    # nome -> a descricao em ingles com que se fez: o Qwen precisa dela para a editar
-        self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'sdxl-turbo',
+        self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realvis',
                         'bits': int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)}
 
     def escolhe(self, e):
@@ -723,7 +745,7 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             f = clientes.junta()
             try:
-                estado = {'t': 'estado', 'modelo': motor.modelo, 'conversa': motor.conversa, 'pensa': motor.pensa,
+                estado = {'t': 'estado', 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa, 'pensa': motor.pensa,
                           'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
                           'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo}
                 self.wfile.write(('data: %s\n\n' % json.dumps(estado)).encode()); self.wfile.flush()
@@ -797,6 +819,10 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             if dados.get('modelo') in MODELOS and dados.get('modelo') != motor.modelo:
                 imagens.limpa()
                 motor.pede('modelo', dados['modelo'])
+        elif caminho == '/desempenho':
+            if dados.get('desempenho') in DESEMPENHOS and dados.get('desempenho') != motor.desempenho:
+                imagens.limpa()
+                motor.pede('desempenho', dados['desempenho'])
         else:
             return self._envia(404, '{}')
         self._envia(200, '{}')
@@ -813,8 +839,11 @@ PERFIL = os.path.join(PASTA, 'chrome')
 def abre_janela(url):
     """Uma janela do Chrome sem barras, com um perfil so dela; sem Chrome, o navegador por omissao. O Chrome abre-se
     pelo macOS (open -n), como se fosse aberto a mao: lancado diretamente por este processo (que a app deixa a correr
-    sozinho) ficava parado sem nunca mostrar a janela."""
-    if os.path.exists(CHROME):
+    sozinho) ficava parado sem nunca mostrar a janela. Com --url (a janela nativa, ia/janela.swift) so escreve o
+    endereco no stdout: e ela que o mostra."""
+    if '--url' in sys.argv:
+        print(url, flush=True)
+    elif os.path.exists(CHROME):
         os.makedirs(PERFIL, exist_ok=True)
         subprocess.call(['open', '-n', '-a', os.path.dirname(os.path.dirname(os.path.dirname(CHROME))), '--args',
                          '--app=' + url, '--user-data-dir=' + PERFIL, '--no-first-run', '--no-default-browser-check',
