@@ -2,6 +2,7 @@ name: Piano (iOS)
 
 on:
   push:
+    branches: [main]
     paths:
       - 'piano/**'
       - '.github/workflows/piano.yml'
@@ -10,6 +11,11 @@ on:
       - 'piano/**'
       - '.github/workflows/piano.yml'
   workflow_dispatch:
+
+# um só lote por branch: uma versão nova cancela a anterior
+concurrency:
+  group: piano-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   nucleo:
