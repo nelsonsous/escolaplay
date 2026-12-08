@@ -7,7 +7,8 @@ import Cocoa
 import UniformTypeIdentifiers
 import WebKit
 
-final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
+final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate,
+                 WKScriptMessageHandler {
     var janela: NSWindow!
     var web: WKWebView!
     var servidor: Process?
@@ -15,7 +16,14 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate
 
     func applicationDidFinishLaunching(_ n: Notification) {
         menus()
-        web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        // os erros da pagina vao para o registo (~/Library/Logs/IA Livre.log): sem isto nao ha como os ver
+        let cfg = WKWebViewConfiguration()
+        let js = "addEventListener('error', e => webkit.messageHandlers.registo.postMessage('erro: ' + e.message + ' (' + " +
+                 "e.filename + ':' + e.lineno + ')')); addEventListener('unhandledrejection', e => " +
+                 "webkit.messageHandlers.registo.postMessage('promessa: ' + e.reason));"
+        cfg.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController.add(self, name: "registo")
+        web = WKWebView(frame: .zero, configuration: cfg)
         web.uiDelegate = self
         web.navigationDelegate = self
         web.allowsMagnification = true
@@ -148,7 +156,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate
         }
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { regista("o WebKit da pagina caiu: a recarregar"); w.reload() }
+    func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { regista("nao abriu: \(e)") }
+    func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { regista("falhou: \(e)") }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { regista("pagina: \(m.body)") }
+
+    func regista(_ texto: String) {
+        let linha = Data("janela nativa: \(texto)\n".utf8)
+        FileHandle.standardError.write(linha)
+        let log = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/IA Livre.log")
+        if let f = try? FileHandle(forWritingTo: log) { f.seekToEndOfFile(); f.write(linha); try? f.close() }
+    }
 
     // --- os menus (sem o menu Editar o cmd-C/V/A nao chega a pagina) ---
     func menus() {

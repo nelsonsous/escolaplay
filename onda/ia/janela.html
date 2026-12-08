@@ -23,12 +23,16 @@
     -webkit-font-smoothing: antialiased;
   }
   header {
-    display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--linha);
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--linha);
     background: var(--fundo); -webkit-app-region: drag;
   }
+  /* duas linhas: em cima o nome e os interruptores, em baixo os seletores; nada parte a meio */
+  header .linha { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
+  header .linha > * { white-space: nowrap; }
   header .nome { font-weight: 650; letter-spacing: -0.01em; }
-  header .modelo { color: var(--suave); font-size: 13px; }
+  header .modelo { color: var(--suave); font-size: 13px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   header .esp { flex: 1; }
+  header #nova { margin-left: auto; }
   header button, header label { -webkit-app-region: no-drag; }
   .interruptor { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); cursor: pointer; user-select: none; }
   .interruptor input { display: none; }
@@ -176,6 +180,7 @@
 </head>
 <body>
 <header>
+ <div class="linha">
   <span class="nome">IA Livre</span>
   <span class="modelo" id="modelo"></span>
   <span class="esp"></span>
@@ -185,6 +190,9 @@
   <label class="interruptor" title="Modo anónimo: as imagens não se gravam no Mac (ficam só na memória até à conversa nova). A conversa nunca se grava.">
     <input type="checkbox" id="anonimo"><span class="trilho"></span><span>Anónimo</span>
   </label>
+  <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
+ </div>
+ <div class="linha">
   <label class="seletor" title="O modelo de texto: o 4B é mais rápido e leve, o 9B mais inteligente. Trocar começa uma conversa nova; a 1.ª vez descarrega o modelo.">Texto
     <select id="txtmodelo">
       <option value="livre9">Qwen3.5 9B</option>
@@ -198,15 +206,15 @@
       <option value="cpu">Só CPU</option>
     </select>
   </label>
-  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem): menos bits gastam menos memória">Imagens
+  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem), 1024 px. RealVisXL: fotorrealista, sem filtro. LUSTIFY: nus explícitos, mais lento. Menos bits gastam menos memória.">Imagens
     <select id="imgmodelo">
-      <option value="realvis:4">RealVisXL (sem filtro, 1024) · 4 bits</option>
-      <option value="realvis:8">RealVisXL (sem filtro, 1024) · 8 bits</option>
-      <option value="lustify:4">LUSTIFY (nus explícitos, 1024, lento) · 4 bits</option>
-      <option value="lustify:8">LUSTIFY (nus explícitos, 1024, lento) · 8 bits</option>
+      <option value="realvis:4">RealVisXL · 4 bits</option>
+      <option value="realvis:8">RealVisXL · 8 bits</option>
+      <option value="lustify:4">LUSTIFY (nus) · 4 bits</option>
+      <option value="lustify:8">LUSTIFY (nus) · 8 bits</option>
     </select>
   </label>
-  <button class="botao-leve" id="nova" title="Começar uma conversa nova (⌘K)">Nova conversa</button>
+ </div>
 </header>
 <main id="rolo"><div id="conversa"></div></main>
 <footer>
@@ -227,6 +235,7 @@
   </div>
   <div class="rodape" id="rodape">Corre no teu Mac, no motor em Onda. Nada sai da máquina.</div>
 </footer>
+<div id="ampliada" hidden><img alt=""></div>
 <div id="espera"><div class="roda"></div><div>A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
 <script>
 "use strict";
@@ -578,6 +587,5 @@ setInterval(() => {
 
 vazio(); liga();
 </script>
-<div id="ampliada" hidden><img alt=""></div>
 </body>
 </html>
