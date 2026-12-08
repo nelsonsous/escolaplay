@@ -23,6 +23,26 @@ servidor, sem assinatura.
 - **Curso**: 8 unidades e 30 lições (teclado, melodias, mão esquerda, duas mãos, ritmo, acordes, escalas, peças de
   Bach, Beethoven e Petzold, em arranjos da app sobre melodias do domínio público).
 
+## O som
+
+O som da app (teclado do ecrã, «Ouvir», acompanhamento, treino de ouvido) é de amostras gravadas, num banco
+SoundFont tocado pelo amostrador do iOS. Em *Ajustes → Som da app* escolhe-se o instrumento: **Piano de concerto**
+(por omissão), Piano de cauda, Piano elétrico, Cravo, Vibrafone, Órgão elétrico, Órgão de igreja, Guitarra clássica,
+Harpa ou Cordas. Com «O piano toca as demonstrações», sai antes no som do teu piano.
+
+- Piano de concerto: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), de Alexander
+  Holm (CC BY 3.0), uma camada de força, em mono, cortada a 2,5–7 s.
+- Os outros: [GeneralUser GS](https://schristiancollins.com/generaluser.php) v1.471, de S. Christian Collins (uso livre
+  em software, também comercial).
+
+O banco (`Piano/Sons/Instrumentos.sf2`, 16 MB) faz-se com `ferramentas/fazer-sons.py` (precisa do `ffmpeg` e do
+`numpy`):
+
+```bash
+npm pack generaluser @audio-samples/piano-velocity10      # numa pasta à parte; desfazer os .tgz
+python3 piano/ferramentas/fazer-sons.py <GeneralUser.sf2> <pasta dos .ogg da Salamander> piano/Piano/Sons/Instrumentos.sf2
+```
+
 ## No Mac (só precisas do Xcode 16 ou mais recente)
 
 1. Traz o repositório para o Mac (`git clone https://github.com/nelsonsous/escolaplay.git` ou *Code → Download ZIP*).

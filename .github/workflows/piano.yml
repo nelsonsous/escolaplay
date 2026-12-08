@@ -57,7 +57,9 @@ jobs:
           xcrun simctl boot "$UDID"
           xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
             -destination "id=$UDID" -derivedDataPath build-sim build > sim.log 2>&1 || { grep -E "error:" sim.log | head -40; tail -20 sim.log; exit 1; }
-          xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/Piano.app
+          APP=build-sim/Build/Products/Debug-iphonesimulator/Piano.app
+          find "$APP" -name Instrumentos.sf2 | grep -q . || { echo "Falta o banco de sons na app"; exit 1; }
+          xcrun simctl install "$UDID" "$APP"
           mkdir -p capturas
           captura() {
             xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano "$@"
