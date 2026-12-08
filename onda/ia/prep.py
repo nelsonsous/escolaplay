@@ -69,19 +69,25 @@ if q35:
                   'linear_attn.conv1d.weight': 4, 'linear_attn.out_proj.weight': 5, 'linear_attn.A_log': 6,
                   'linear_attn.dt_bias': 7, 'linear_attn.in_proj_b.weight': 12, 'linear_attn.in_proj_a.weight': 13})
 w('%d' % len(shards))
+# o que sobra no fim de um ficheiro (tensores que nao se usam, como a visao do Qwen3.5 9B) soma-se ao cabecalho do
+# seguinte: o motor salta-o junto, e os inicios dos tensores contam a partir dai
+sobra = 0
 for sf in shards:
     f = open(sf, 'rb')
     hl = struct.unpack('<Q', f.read(8))[0]
     hdr = json.loads(f.read(hl))
     ts = []
+    fim = 0
     for name, t in hdr.items():
         if name == '__metadata__': continue
         if q35:
             # a torre de visao e a previsao de varios tokens (mtp) nao se usam
             if name.startswith('model.visual.') or name.startswith('mtp.'): continue
             name = name.replace('model.language_model.', 'model.', 1)
-        assert t['dtype'] == 'BF16', (name, t['dtype'])
         sh = t['shape']; r = sh[0]; c = sh[1] if len(sh) > 1 else 1
+        # bf16; vetores em F32 tambem (o Qwen3.5 9B traz assim o A_log e a norma da atencao linear): tipo + 100
+        assert t['dtype'] == 'BF16' or (t['dtype'] == 'F32' and len(sh) == 1), (name, t['dtype'])
+        f32 = 100 if t['dtype'] == 'F32' else 0
         # a convolucao [canais, 1, k] vai como um vetor (canal a canal, k pesos seguidos)
         if name.endswith('linear_attn.conv1d.weight'): r = sh[0] * sh[1] * sh[2]; c = 1
         s, e = t['data_offsets']
@@ -91,9 +97,11 @@ for sf in shards:
         elif name == 'model.norm.weight': k, l = 21, 0
         elif name == 'lm_head.weight': k, l = 22, 0
         else: raise SystemExit('tensor desconhecido: ' + name)
-        ts.append((s, k, l, r, c))
+        ts.append((s, k + f32, l, r, c))
+        fim = max(fim, e)
     ts.sort()
-    w('%d %d' % (8 + hl, len(ts)))
+    w('%d %d' % (sobra + 8 + hl, len(ts)))
+    sobra = os.path.getsize(sf) - 8 - hl - fim
     for s, k, l, r, c in ts: w('%d %d %d %d %d' % (k, l, s, r, c))
 
 # vocabulario: bytes de cada token (os tokens normais vem na codificacao byte-a-unicode do GPT-2)

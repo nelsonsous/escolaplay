@@ -1,10 +1,11 @@
 #!/bin/sh
-# app: instala a "IA Livre" no Mac, uma app que se abre como outra qualquer (Launchpad, Spotlight, Dock) e abre uma
-# janela do Terminal a conversar com o modelo livre (ia/ia livre: Qwen3.5 4B sem censura, a correr no motor em Onda).
+# app: instala no Mac a "IA Livre", uma app que se abre como outra qualquer (Launchpad, Spotlight, Dock) e mostra a
+# conversa com o modelo livre numa janela propria (ia/janela.py: o motor em Onda, so no proprio Mac).
 #   ia/app [pasta]          (por omissao ~/Applications)
-# O icone e desenhado pela Onda (ia/icone.onda). Na conversa: /ajuda mostra os comandos (/nova, /pensa, """ ...).
-# O pensamento comeca desligado (respostas muito mais rapidas); /pensa liga-o. ONDA_IA_PENSA e ONDA_IA_MODELO
-# (livre, livre9, 3b, ...) mudam o arranque; os modelos ficam em ONDA_IA (ou onda/.ia-modelos, se existir).
+# O icone e desenhado pela Onda (ia/icone.onda). Na janela: o interruptor "Pensar" liga ou desliga o pensamento, o botao
+# de enviar passa a "Responder ja" (acaba o pensamento) e a "Parar" (acaba a resposta); Esc faz o mesmo, cmd-K comeca
+# uma conversa nova. ONDA_IA_MODELO (livre9, livre, ...) muda o modelo; os modelos ficam em ONDA_IA (ou onda/.ia-modelos,
+# se existir). Fechar a janela fecha o motor.
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 O=$(cd "$D/.." && pwd)
@@ -30,25 +31,15 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$T/icone.iconset" -o "$A/Contents/Resources/icone.icns"
 
-# a conversa: o Terminal corre este .command (titulo da janela, modelo, pensamento desligado por omissao)
+# a app arranca a janela (python3 do macOS, so a biblioteca padrao) e sai; a janela fica com o servidor e o motor
 LM=""; [ -n "$M" ] && LM="export ONDA_IA='$M'"
-cat > "$A/Contents/Resources/conversa.command" <<EOF
+rm -f "$A/Contents/Resources/conversa.command"
+cat > "$A/Contents/MacOS/ia-livre" <<EOF
 #!/bin/sh
-printf '\033]0;IA Livre\007'
-clear
 $LM
-export ONDA_IA_PENSA="\${ONDA_IA_PENSA:-0}"
-echo "IA Livre - \${ONDA_IA_MODELO:-livre}, no motor em Onda, no proprio Mac (sem internet nem servidor)"
-"$D/ia" "\${ONDA_IA_MODELO:-livre}"
-echo
-echo "(conversa terminada: podes fechar esta janela)"
-EOF
-chmod +x "$A/Contents/Resources/conversa.command"
-
-# o executavel da app so pede ao Terminal que abra a conversa
-cat > "$A/Contents/MacOS/ia-livre" <<'EOF'
-#!/bin/sh
-exec open -a Terminal "$(dirname "$0")/../Resources/conversa.command"
+export ONDA_IA_MODELO="\${ONDA_IA_MODELO:-livre9}"
+mkdir -p "\$HOME/Library/Logs"
+nohup /usr/bin/python3 "$D/janela.py" >> "\$HOME/Library/Logs/IA Livre.log" 2>&1 &
 EOF
 chmod +x "$A/Contents/MacOS/ia-livre"
 
@@ -63,7 +54,7 @@ cat > "$A/Contents/Info.plist" <<'EOF'
   <key>CFBundleExecutable</key><string>ia-livre</string>
   <key>CFBundleIconFile</key><string>icone</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>2.0</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
 </dict>
 </plist>

@@ -1756,8 +1756,9 @@ sum+=wsc*xsc*(float)acc; } y[r]=sum; }
   O 0 }
 # --- _pr (paralelo, so -m): x0 = condutora, x1 = n, x2 = modo (bit 0: E ou S; bits 1..8: n de inteiros; bit 9: S; bits 10..: limiar). Em serie se for
 # pouco (E com menos de 4096, D com menos de 2 linhas), se o destino do E for um dos argumentos inteiros (pode ler o
-# que escreve) ou se houver 1 cpu. Senao cria cpus-1 threads (pthread_create) e todas correm _pwk: blocos de max(1,
-# n/64) tirados de um contador com ldaddal, ate acabar; depois pthread_join. As chamadas a libSystem vao para @66.
+# que escreve) ou se houver 1 cpu. Senao acorda o conjunto de cpus-1 threads persistentes (_pwt, criadas com
+# pthread_create so na 1a chamada, nunca juntadas) e todas correm _pwk: blocos de max(1, n/64) tirados de um contador
+# com ldaddal, ate acabar; a principal espera so pelas que entraram. As chamadas a libSystem vao para @66.
 : apair iiii>i op a b o x4 | | | | op << & / o 8 0x7F 15 << b 10 << 31 5 a
 : aasri iii>i rd rn sh x4 | | | 0x9340FC00 << sh 16 << rn 5 rd
 : aldsl ii>i r s { aimm 10 pjs s aldrx r 28 10 }
