@@ -202,6 +202,11 @@
     background: var(--codigo); padding: 8px 10px; border-radius: 8px; user-select: all; }
   #painel .aviso { color: var(--suave); font-size: 12.5px; margin: 12px 0 0; }
   #painel .erro { color: var(--aviso); margin: 10px 0 0; }
+  #painel .estado { color: var(--suave); font-size: 13px; margin: 6px 0; }
+  #foratoken p { font-size: 13px; color: var(--suave); margin: 10px 0 6px; }
+  #foratoken .linha { display: flex; gap: 8px; }
+  #foratexto { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid var(--linha, #ccc); background: transparent; color: inherit; }
   #painel .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
   #painel button.ligacao { border: 0; background: none; color: var(--acento); font: inherit; font-size: 12.5px; padding: 0; cursor: pointer; }
   /* no iPhone (ecra estreito): o cabecalho numa linha, os seletores no botao ⋯, letra de 16 px na caixa (o Safari
@@ -288,17 +293,37 @@
   <h2>No iPhone</h2>
   <label class="interruptor"><input type="checkbox" id="redeliga"><span class="trilho"></span><span>Abrir na rede de casa (Wi-Fi)</span></label>
   <div class="erro" id="redeerro" hidden></div>
+  <div id="forabloco" hidden>
+    <label class="interruptor" id="foralinha" hidden><input type="checkbox" id="foraliga"><span class="trilho"></span><span>Abrir também fora de casa (túnel Cloudflare)</span></label>
+    <div id="foratoken" hidden>
+      <p>Fora de casa: cola aqui o token do túnel (Cloudflare Zero Trust → Networks → Tunnels; pode ser o comando
+        inteiro que o painel mostra). Fica só neste Mac.</p>
+      <div class="linha"><input type="password" id="foratexto" placeholder="eyJ…" autocomplete="off" spellcheck="false">
+        <button class="botao-leve" id="foraguarda">Guardar</button></div>
+    </div>
+    <div class="estado" id="forasem" hidden>Para abrir fora de casa falta o cloudflared no Mac (brew install cloudflared).</div>
+    <div class="erro" id="foraerro" hidden></div>
+    <button class="ligacao" id="foratroca" hidden>Trocar o token do túnel</button>
+  </div>
   <div id="redeinfo" hidden>
     <img class="qr" id="qr" alt="Código QR do endereço">
-    <ol>
+    <ol id="passoscasa">
       <li>No iPhone, no mesmo Wi-Fi, aponta a Câmara a este código e abre o link.</li>
       <li>No Safari: <b>Partilhar</b> → <b>Adicionar ao ecrã principal</b>. Fica com o ícone da IA Livre.</li>
     </ol>
+    <ol id="passosfora" hidden>
+      <li>No iPhone, na app <b>Cloudflare One</b>, entra na tua equipa com o teu email (PIN) e liga-a.</li>
+      <li>Aponta a Câmara a este código e abre o link (o do IP: serve em casa e fora, com a app ligada).</li>
+      <li>No Safari: <b>Partilhar</b> → <b>Adicionar ao ecrã principal</b>.</li>
+    </ol>
+    <div class="estado" id="foraestado" hidden></div>
     <div class="url" id="redeurl"></div>
     <button class="ligacao" id="redeip">Não abre? Mostra o endereço pelo IP</button>
   </div>
   <p class="aviso">Quem tiver o link e estiver na tua rede usa a IA (a conversa é a mesma do Mac). Só funciona com o Mac
-    ligado, acordado e com a IA Livre aberta. <b>Trocar o código</b> corta logo os aparelhos que tinham o antigo.</p>
+    ligado, acordado e com a IA Livre aberta. <b>Trocar o código</b> corta logo os aparelhos que tinham o antigo.
+    <span id="foraaviso" hidden>Fora de casa, as conversas e as imagens passam pela Cloudflare (o link é http: a
+    Cloudflare pode vê-las) e só entra quem a tua equipa Zero Trust deixar.</span></p>
   <div class="botoes">
     <button class="botao-leve" id="redetroca" hidden>Trocar o código</button>
     <button class="botao-leve" id="redefecha">Fechar</button>
@@ -585,16 +610,33 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && es
 
 // ---------- o iPhone na rede de casa (painel do Mac) ----------
 let redeIp = false;
+let foraVigia = 0, trocaToken = false;
 function mostraRede(e) {
   $("redeliga").checked = e.ligada;
   $("redeerro").hidden = !e.erro; $("redeerro").textContent = e.erro || "";
-  const u = (redeIp && e.url_ip) || e.url;
+  // fora de casa (o tunel privado da Cloudflare + a app Cloudflare One no iPhone): precisa da rede de casa ligada
+  $("forabloco").hidden = !e.ligada;
+  $("forasem").hidden = e.cloudflared;
+  $("foralinha").hidden = !e.fora_pode; $("foraliga").checked = e.fora;
+  $("foratoken").hidden = !e.cloudflared || (e.fora_pode && !trocaToken);
+  $("foratroca").hidden = !e.fora_pode || !$("foratoken").hidden;
+  $("foraerro").hidden = !e.erro_fora; $("foraerro").textContent = e.erro_fora || "";
+  $("foraaviso").hidden = !e.fora;
+  // pelo tunel so o IP chega ao Mac (o nome.local e so da rede de casa): o QR passa a ser o do IP
+  const fora = e.fora && e.fora_pode && !!e.url_ip, u = fora ? e.url_ip : (redeIp && e.url_ip) || e.url;
   $("redeinfo").hidden = $("redetroca").hidden = !(e.ligada && u);
+  $("passoscasa").hidden = fora; $("passosfora").hidden = !fora;
+  $("foraestado").hidden = !fora;
+  $("foraestado").textContent = !fora ? "" : e.fora_pronto
+    ? "Túnel ligado. Na Cloudflare, a rota privada do túnel é " + e.ip + "/32 (se o router der outro IP ao Mac, muda-a)."
+    : "A ligar o túnel à Cloudflare…";
+  clearTimeout(foraVigia);
+  if (fora && !e.fora_pronto && !$("painel").hidden) foraVigia = setTimeout(() => rede(), 2000);
   if (!u) return;
   $("redeurl").textContent = u;
-  $("redeip").hidden = !e.url_ip || e.url_ip === e.url;
+  $("redeip").hidden = fora || !e.url_ip || e.url_ip === e.url;
   $("redeip").textContent = redeIp ? "Mostra o endereço pelo nome do Mac" : "Não abre? Mostra o endereço pelo IP";
-  $("qr").src = comChave("/qr.png") + "&ip=" + (redeIp ? 1 : 0) + "&v=" + Date.now();
+  $("qr").src = comChave("/qr.png") + "&qual=" + (fora || redeIp ? "ip" : "") + "&v=" + Date.now();
 }
 async function rede(dados) {
   const r = dados ? await post("/rede", dados) : await fetch(comChave("/rede"), { cache: "no-store" });
@@ -604,6 +646,12 @@ $("telemovel").addEventListener("click", () => { $("painel").hidden = false; red
 $("redefecha").addEventListener("click", () => ($("painel").hidden = true));
 $("painel").addEventListener("click", (e) => { if (e.target === $("painel")) $("painel").hidden = true; });
 $("redeliga").addEventListener("change", () => rede({ ligada: $("redeliga").checked }));
+$("foraliga").addEventListener("change", () => rede({ fora: $("foraliga").checked }));
+$("foratroca").addEventListener("click", () => { trocaToken = true; rede(); });
+$("foraguarda").addEventListener("click", () => {
+  const t = $("foratexto").value; $("foratexto").value = ""; trocaToken = false;
+  if (t.trim()) rede({ token: t });
+});
 $("redeip").addEventListener("click", () => { redeIp = !redeIp; rede(); });
 $("redetroca").addEventListener("click", () => {
   if (confirm("Trocar o código? O link e o atalho que já estão no iPhone deixam de funcionar (lês o código novo).")) rede({ troca: true });

@@ -153,7 +153,8 @@ DESEMPENHO = next((d for d in (os.environ.get('ONDA_IA_DESEMPENHO'), desempenho_
 PORTA = int(os.environ.get('ONDA_IA_PORTA') or 47615)
 PASTA = os.path.expanduser('~/Library/Application Support/IA Livre')
 ESTADO = os.path.join(PASTA, 'janela.json')
-REDE = os.path.join(PASTA, 'rede.json')     # o iPhone na rede de casa: {"ligada": ..., "codigo": ...}, so o dono o le
+REDE = os.path.join(PASTA, 'rede.json')     # o iPhone: {"ligada": ..., "fora": ..., "codigo": ...}, so o dono o le
+TUNEL = os.path.join(PASTA, 'tunel.token')  # fora de casa: o token do Cloudflare Tunnel (privado, so o dono o le)
 PORTA_REDE = int(os.environ.get('ONDA_IA_PORTA_REDE') or 47650)   # fixa: o atalho no ecra do iPhone guarda-a
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 # um ciclo sem fim na resposta: o mesmo pedaco (1 a 40 caracteres, com uma letra) 10 vezes seguidas no fim
@@ -781,7 +782,10 @@ class Rede:
     """O iPhone (ou outro aparelho) na rede de casa. Desligada por omissao; ligada, um segundo servidor escuta em
     0.0.0.0:PORTA_REDE e so responde a quem trouxer o codigo. O codigo e gerado aqui e fica no Mac (rede.json, so o
     dono o le), para o link e o atalho no ecra principal do iPhone continuarem a valer depois de fechar e abrir a app.
-    Trocar o codigo (ou desligar) corta logo quem o tinha, ate as paginas abertas. Ligar e trocar so desta maquina."""
+    Trocar o codigo (ou desligar) corta logo quem o tinha, ate as paginas abertas. Ligar e trocar so desta maquina.
+    Fora de casa: um Cloudflare Tunnel privado (o cloudflared, que esta janela arranca e para, com o token do TUNEL)
+    leva ate ao IP do Mac na rede de casa o iPhone com a app Cloudflare One ligada (so entra quem a equipa Zero Trust
+    deixar); o codigo continua a ser preciso. Precisa da rede de casa ligada: o tunel chega ao Mac pelo IP dela."""
 
     def __init__(self):
         try:
@@ -792,7 +796,10 @@ class Rede:
         c = d.get('codigo')
         self.codigo = c if isinstance(c, str) and re.fullmatch(r'[\w-]{24,}', c) else ''
         self.ligada = bool(d.get('ligada')) and bool(self.codigo)
-        self.srv, self.erro = None, ''
+        self.fora = self.ligada and bool(d.get('fora'))
+        self.srv, self.host, self.erro = None, None, ''
+        self.tunel, self.erro_fora = None, ''
+        self._para_velho()
         self.ligacoes = set()       # as paginas abertas pela rede (os /eventos): fecham-se quando o codigo deixa de valer
         self.trinco = threading.Lock()
 
@@ -800,16 +807,31 @@ class Rede:
         c = self.codigo
         return self.ligada and bool(c) and secrets.compare_digest(k.encode(), c.encode())
 
-    def muda(self, ligada=None, troca=False):
+    def muda(self, ligada=None, troca=False, fora=None, token=None):
         with self.trinco:
+            antes, self.erro_fora = self.ligada, ''
             if ligada is not None:
                 self.ligada = bool(ligada)
+            if fora is not None:
+                self.fora = bool(fora)
+            if not self.ligada:
+                self.fora = False
+            if isinstance(token, str):
+                t = _token(token)
+                if t:
+                    os.makedirs(PASTA, exist_ok=True)
+                    with open(os.open(TUNEL, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+                        f.write(t)
+                    self.fecha()        # um token novo: o tunel volta a arrancar ja com ele
+                    self.fora, self.erro_fora = self.ligada, ''
+                else:
+                    self.erro_fora = 'Isso não parece o token do túnel (é um texto comprido que começa por eyJ).'
             if troca or (self.ligada and not self.codigo):
                 self.codigo = secrets.token_urlsafe(24)
             os.makedirs(PASTA, exist_ok=True)
             with open(os.open(REDE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
-                json.dump({'ligada': self.ligada, 'codigo': self.codigo}, f)
-            if troca or not self.ligada:
+                json.dump({'ligada': self.ligada, 'fora': self.fora, 'codigo': self.codigo}, f)
+            if troca or (antes and not self.ligada):
                 for c in list(self.ligacoes):
                     try:
                         c.shutdown(socket.SHUT_RDWR)
@@ -822,25 +844,97 @@ class Rede:
 
     def aplica(self):
         """Abre ou fecha o servidor da rede conforme a escolha (tambem ao arrancar, com a escolha guardada)."""
-        if self.ligada and not self.srv:
+        quer = '0.0.0.0' if self.ligada else None
+        if self.srv and self.host != quer:
+            self.srv.shutdown()
+            self.srv.server_close()
+            self.srv = self.host = None
+        self.erro = ''
+        if quer and not self.srv:
             try:
-                self.srv = Servidor(('0.0.0.0', PORTA_REDE), Pedido)
+                self.srv = Servidor((quer, PORTA_REDE), Pedido)
             except OSError as e:
                 self.erro = 'A porta %d já está ocupada (%s).' % (PORTA_REDE, e.strerror or e)
-                return
-            self.srv.rede, self.erro = True, ''
-            threading.Thread(target=self.srv.serve_forever, daemon=True).start()
-        elif not self.ligada:
-            self.erro = ''
-            if self.srv:
-                self.srv.shutdown()
-                self.srv.server_close()
-                self.srv = None
+            else:
+                self.srv.rede, self.host = True, quer
+                threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self._tunel()
+
+    @staticmethod
+    def tem_tunel():
+        return os.path.exists(TUNEL) and bool(_cloudflared())
+
+    def _tunel(self):
+        """Arranca ou para o cloudflared conforme o interruptor (vive com esta janela; o pid fica em tunel.pid)."""
+        liga = bool(self.fora and self.ligada and self.srv and self.tem_tunel())
+        vivo = self.tunel is not None and self.tunel.poll() is None
+        if liga and not vivo:
+            self.erro_fora = ''
+            with open(os.path.join(PASTA, 'tunel.log'), 'wb') as log:
+                try:
+                    self.tunel = subprocess.Popen([_cloudflared(), 'tunnel', '--no-autoupdate', 'run', '--token-file', TUNEL],
+                                                  stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+                except OSError as e:
+                    self.tunel, self.erro_fora = None, 'Não consegui arrancar o cloudflared (%s).' % e
+                    return
+            with open(os.path.join(PASTA, 'tunel.pid'), 'w') as f:
+                f.write(str(self.tunel.pid))
+        elif not liga:
+            self.fecha()
+
+    def fecha(self):
+        if self.tunel is not None and self.tunel.poll() is None:
+            self.tunel.terminate()
+            try:
+                self.tunel.wait(5)
+            except subprocess.TimeoutExpired:
+                self.tunel.kill()
+        self.tunel = None
+        try:
+            os.remove(os.path.join(PASTA, 'tunel.pid'))
+        except OSError:
+            pass
+
+    @staticmethod
+    def _para_velho():
+        """Um cloudflared que ficou de uma janela que nao fechou bem (forcada a sair) deixaria o tunel aberto mesmo
+        com o interruptor desligado: para-se ao arrancar."""
+        try:
+            with open(os.path.join(PASTA, 'tunel.pid')) as f:
+                pid = int(f.read().strip())
+            cmd = subprocess.run(['ps', '-p', str(pid), '-o', 'command='], capture_output=True, text=True).stdout
+            if 'cloudflared' in cmd and TUNEL in cmd:
+                os.kill(pid, signal.SIGTERM)
+        except (OSError, ValueError):
+            pass
+
+    def _fora(self):
+        """O ponto do tunel, pelo registo do cloudflared."""
+        e = {'fora': self.fora, 'fora_pode': self.tem_tunel(), 'cloudflared': bool(_cloudflared()),
+             'erro_fora': self.erro_fora, 'fora_pronto': False}
+        if not (self.fora and e['fora_pode'] and self.srv):
+            return e
+        try:
+            with open(os.path.join(PASTA, 'tunel.log'), errors='replace') as f:
+                log = f.read()[-20000:]
+        except OSError:
+            log = ''
+        if self.tunel is not None and self.tunel.poll() is not None:
+            ult = [l for l in log.splitlines() if ' ERR ' in l] or log.splitlines() or ['']
+            e['erro_fora'] = 'O túnel parou: ' + ult[-1][-200:]
+            return e
+        e['fora_pronto'] = 'Registered tunnel connection' in log
+        err = [l for l in log.splitlines() if ' ERR ' in l]
+        if not e['fora_pronto'] and err and not e['erro_fora']:       # o cloudflared tenta para sempre (um token de um tunel apagado, sem rede)
+            m = re.search(r'error="([^"]+)"', err[-1])
+            e['erro_fora'] = 'O túnel ainda não ligou: ' + (m.group(1) if m else err[-1].split(' ERR ', 1)[1])[:200]
+        return e
 
     def estado(self):
         """Os enderecos para o iPhone: pelo nome do Mac na rede (Bonjour, nome.local: nao muda quando o router da
-        outro IP ao Mac) e pelo IP (se o nome nao abrir)."""
-        e = {'ligada': self.ligada, 'erro': self.erro, 'url': '', 'url_ip': ''}
+        outro IP ao Mac) e pelo IP (se o nome nao abrir; fora de casa, pelo tunel, so o IP serve)."""
+        e = {'ligada': self.ligada, 'erro': self.erro, 'url': '', 'url_ip': '', 'ip': ''}
+        e.update(self._fora())
         if not (self.ligada and self.srv):
             return e
 
@@ -852,16 +946,38 @@ class Rede:
         nome = corre('scutil', '--get', 'LocalHostName')
         ip = corre('ipconfig', 'getifaddr', 'en0') or corre('ipconfig', 'getifaddr', 'en1')
         fim = ':%d/?k=%s' % (PORTA_REDE, self.codigo)
+        e['ip'] = ip
         e['url_ip'] = 'http://' + ip + fim if ip else ''
         e['url'] = 'http://%s.local%s' % (nome, fim) if nome else e['url_ip']
         if not e['url']:
             e['erro'] = 'O Mac não está ligado a nenhuma rede.'
         return e
 
-    def qr(self, ip=False):
+    def qr(self, qual=''):
         e = self.estado()
-        u = e['url_ip'] if ip else e['url']
+        u = e['url_ip'] if qual == 'ip' else e['url']
         return subprocess.run([_swift('qr'), u], capture_output=True, timeout=600, check=True).stdout if u else None
+
+
+def _token(texto):
+    """O token do tunel no que o Nelson colou (o token sozinho ou o comando "cloudflared service install eyJ..." do
+    painel da Cloudflare): base64 de um JSON com a conta (a), o tunel (t) e o segredo (s)."""
+    for m in re.findall(r'eyJ[A-Za-z0-9+/=_-]{40,4000}', texto or ''):
+        try:
+            d = json.loads(base64.urlsafe_b64decode(m.replace('+', '-').replace('/', '_') + '=' * (-len(m) % 4)))
+        except ValueError:
+            continue
+        if isinstance(d, dict) and all(d.get(k) for k in ('a', 't', 's')):
+            return m
+    return ''
+
+
+def _cloudflared():
+    """O cloudflared do Homebrew (a app aberta pelo Finder nao tem o /opt/homebrew/bin no PATH)."""
+    for c in (shutil.which('cloudflared'), '/opt/homebrew/bin/cloudflared', '/usr/local/bin/cloudflared'):
+        if c and os.access(c, os.X_OK):
+            return c
+    return ''
 
 
 def icone_png(n):
@@ -954,7 +1070,7 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             return self._envia(200, json.dumps(rede.estado()))
         if caminho == '/qr.png' and not self._rede():
             try:
-                dados = rede.qr(self._q('ip') == '1')
+                dados = rede.qr(self._q('qual'))
             except (OSError, subprocess.SubprocessError):
                 dados = None
             return self._envia(200, dados, 'image/png') if dados else self._envia(404, '{}')
@@ -1042,7 +1158,8 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         elif caminho == '/acorda':
             motor.acorda()
         elif caminho == '/rede' and not self._rede():
-            return self._envia(200, json.dumps(rede.muda(dados['ligada'] if 'ligada' in dados else None, bool(dados.get('troca')))))
+            return self._envia(200, json.dumps(rede.muda(dados.get('ligada'), bool(dados.get('troca')), dados.get('fora'),
+                                                                 dados.get('token'))))
         elif caminho == '/nova':
             imagens.limpa()
             motor.pede('nova')
@@ -1128,6 +1245,7 @@ def main():
         abre_janela(url)
 
     def acaba(*_):
+        rede.fecha()        # o tunel (fora de casa) nao fica aberto sem a janela
         motor.fecha()
         imagens.fecha()
         try: os.remove(ESTADO)
