@@ -2,7 +2,8 @@
 // para a app ao lado de cada produto escolhido. Os sites das cadeias são a fingir (cadeias.mjs).
 import { test, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { UA } from '../proxy/src/worker.js';
+import worker from '../proxy/src/worker.js';
+import { UA } from '../proxy/src/rede.js';
 import { pecaAoPeso } from '../proxy/src/precos.js';
 import { precisa, refrescar, medida, porUnidade, normaliza, rotulo, tamanho, VALE_H } from '../proxy/src/precos.js';
 import { kv } from './kv.mjs';

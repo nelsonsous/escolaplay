@@ -2,7 +2,11 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import worker, { VERSION, UA, hostPermitido } from '../proxy/src/worker.js';
+import worker, { hostPermitido } from '../proxy/src/worker.js';
+import { UA } from '../proxy/src/rede.js';
+
+// o Worker já não exporta a versão (o runtime só aceita funções): lê-se do código, como no versao.test.mjs
+const VERSION = readFileSync(new URL('../proxy/src/worker.js', import.meta.url), 'utf8').match(/VERSION = '([\d.]+)'/)[1];
 
 const ORIGIN = 'https://compras.example.workers.dev';
 const TOKEN = 'segredo-da-sonda-' + 'x'.repeat(32);

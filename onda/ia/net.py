@@ -1,7 +1,8 @@
 """As ferramentas da IA Livre para a atualidade: noticias, pesquisa, Wikipedia, leitura de paginas e cotacoes da bolsa.
 So fontes publicas e sem conta: os RSS dos jornais e do Google Noticias, a Wikipedia e o Yahoo Finance. A pesquisa na
-web toda usa a API do Brave Search se houver uma chave (gratuita, em brave.com/search/api) em ONDA_IA_BRAVE ou no
-ficheiro ~/.config/onda/brave; sem chave, pesquisa nas noticias e na Wikipedia. Cada funcao devolve
+web toda vai, por ordem: ao Worker das compras (GET /pesquisa, compras/proxy/src/pesquisa.js, com a chave do Tavily), se o
+ficheiro ~/.config/onda/pesquisa tiver {"url", "token"} (ou ONDA_IA_PESQUISA_URL e ONDA_IA_PESQUISA_TOKEN); a API do
+Brave Search, com a chave em ONDA_IA_BRAVE ou em ~/.config/onda/brave; senao, as noticias e a Wikipedia. Cada funcao devolve
 texto curto (o motor le ~50 tokens/s, por isso os resultados vao cortados) e nunca levanta excecoes: um erro volta
 como texto, para o modelo o explicar ou tentar outra coisa. Uso a partir da linha de comandos, para testar:
   python3 ia/net.py pesquisa "inflacao portugal"
@@ -61,7 +62,38 @@ def _corta(t, n=MAX):
     return t if len(t) <= n else t[:n].rsplit(' ', 1)[0] + ' [...]'
 
 
-# --- pesquisa: o Brave Search (com chave); sem chave, as noticias e a Wikipedia ---
+# --- pesquisa: o Worker das compras (/pesquisa), o Brave Search (com chave); sem nenhum, as noticias e a Wikipedia ---
+def _worker():
+    """O endereco e o token do Worker da pesquisa, ou (None, None)."""
+    url, tok = os.environ.get('ONDA_IA_PESQUISA_URL', ''), os.environ.get('ONDA_IA_PESQUISA_TOKEN', '')
+    f = os.path.expanduser('~/.config/onda/pesquisa')
+    if not url and os.path.exists(f):
+        try:
+            c = json.load(open(f))
+            url, tok = c.get('url', ''), c.get('token', '')
+        except Exception:
+            pass
+    return (url.rstrip('/'), tok) if url and tok else (None, None)
+
+
+def _pelo_worker(url, tok, consulta, n):
+    try:
+        j = json.loads(_get(url + '/pesquisa?' + urllib.parse.urlencode({'q': consulta, 'n': n}), tempo=20,
+                            cab={'Authorization': 'Bearer ' + tok, 'Accept': 'application/json'}))
+    except urllib.error.HTTPError as e:
+        try:
+            j = json.loads(e.read().decode('utf-8', 'replace'))
+        except Exception:
+            j = {'erro': 'o Worker respondeu %s' % e.code}
+    except Exception as e:
+        j = {'erro': str(e)}
+    if j.get('erro'):
+        return 'erro na pesquisa: %s' % j['erro']
+    res = ['- %s%s\n  %s\n  %s' % (r.get('titulo', ''), ' (%s)' % r['idade'] if r.get('idade') else '', r.get('url', ''),
+                                   _corta(r.get('resumo', ''), 400)) for r in j.get('resultados', [])[:n]]
+    return _corta('\n'.join(res)) if res else 'sem resultados para: %s' % consulta
+
+
 def _chave():
     k = os.environ.get('ONDA_IA_BRAVE', '')
     f = os.path.expanduser('~/.config/onda/brave')
@@ -71,6 +103,9 @@ def _chave():
 
 
 def pesquisa(consulta, n=8):
+    url, tok = _worker()
+    if url:
+        return _pelo_worker(url, tok, consulta, n)
     k = _chave()
     if not k:
         return ('(pesquisa geral sem chave: noticias e Wikipedia)\n' + noticias(consulta, n=8) + '\n\n' +

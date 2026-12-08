@@ -36,3 +36,8 @@ APP_URL = "https://nelsonsous.github.io/escolaplay/compras/"
 # O segredo da sonda (volta 1), longo e ao acaso:
 #   openssl rand -hex 24 | npx wrangler secret put SONDA_TOKEN
 # Sem ele a sonda fica desligada (503); a app não precisa dele.
+#
+# A pesquisa na web da IA Livre (GET /pesquisa, src/pesquisa.js): a chave do Tavily e o token que o Mac guarda em
+# ~/.config/onda/pesquisa ({"url", "token"}). Sem eles a pesquisa fica desligada (503):
+#   npx wrangler secret put TAVILY_KEY
+#   npx wrangler secret put PESQUISA_TOKEN
