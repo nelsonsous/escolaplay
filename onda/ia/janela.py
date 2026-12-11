@@ -7,7 +7,7 @@
 # iPhone da janela liga (se se quiser) um segundo servidor na rede de casa, com um codigo guardado no Mac (classe Rede).
 # So usa a biblioteca padrao do Python 3 (o do macOS chega).
 import base64, codecs, concurrent.futures, http.server, json, math, os, queue, re, secrets, shutil, signal, socket, socketserver
-import subprocess, sys, threading, time
+import io, select, subprocess, sys, threading, time, unicodedata, wave
 import urllib.parse, urllib.request
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -86,7 +86,8 @@ def sistema():
         return SISTEMA
     h = time.localtime()
     return net.sistema((SISTEMA + ' ' if SISTEMA else '') + '(Data de hoje, para quando precisares dela: %s, %d de %s de %d; não a menciones sem razão.) Tens acesso à internet pelas '
-                       'ferramentas. Para perguntas sobre a atualidade, notícias, preços, bolsa ou qualquer coisa que '
+                       'ferramentas, mas só as usas quando a pergunta precisa delas: a cumprimentos, agradecimentos e '
+                       'conversa normal respondes logo, sem pesquisar. Para perguntas sobre a atualidade, notícias, preços, bolsa ou qualquer coisa que '
                        'possa ter mudado depois de 2025, usa as ferramentas antes de responder (várias, se for preciso: '
                        'por exemplo bolsa e depois noticias, ou noticias e depois pagina para ler um artigo); não peças '
                        'licença para pesquisar e não inventes o que não encontrares. No fim, diz as fontes (nome e '
@@ -105,6 +106,9 @@ def descreve(nome, a):
 def executa(ia, nome, a):
     """Uma ferramenta: a imagem e o gerador de imagens (a parte); as outras sao as da internet (ia/net.py)."""
     if nome == 'imagem':
+        if not imagens.escolha['ligadas']:    # o interruptor «Imagens na conversa» (desligado por omissao)
+            return ('Não fizeste nenhuma imagem: as imagens estão desligadas. Responde só com texto, sem descrever '
+                    'imagens; se o utilizador pediu uma, diz-lhe numa frase que as ligue no menu, em «Imagens na conversa».')
         return imagens.pela_ia(ia, ' '.join(str(a.get('descricao') or '').split())[:1000])
     return net.executa(nome, a)
 
@@ -235,7 +239,9 @@ def estado_geral():
     """O estado que cada pagina (e a app) recebe ao ligar e, ao retomar uma conversa gravada, todas outra vez."""
     return {'t': 'estado', 'modelo': motor.modelo, 'desempenho': motor.desempenho, 'conversa': motor.conversa,
             'pensa': motor.pensa, 'pronto': motor.vivo and motor.modo != 'arranque', 'gerando': motor.gerando,
-            'progresso': motor.progresso, 'imagem': imagens.escolha, 'anonimo': imagens.anonimo, 'gravada': motor.gravada}
+            'progresso': motor.progresso, 'imagem': imagens.escolha,
+            'modelos_imagem': [[k, ROTULOS_IMAGEM.get(k, v)] for k, v in MODELOS_IMAGEM.items()], 'anonimo': imagens.anonimo, 'gravada': motor.gravada,
+            'voz': fala.estado()}
 
 
 class Motor:
@@ -700,6 +706,22 @@ class Motor:
     def pede(self, *pedido):
         self.fila.put(pedido)
 
+    def retoma_ja(self, nome):
+        """Uma conversa gravada com o motor ainda a arrancar (ou parado) e nada na fila: abre-se ja, sem esperar pelo
+        modelo. O motor, novo e vazio, recebe-a com a mensagem seguinte (o contexto), como depois de dormir. False: tem
+        de ir pela fila (o motor esta pronto ou ocupado)."""
+        d = le_conversa(nome)
+        if not d or self.gerando or not self.fila.empty() or (self.vivo and self.modo != 'arranque'):
+            return False
+        self.grava()
+        repoe_imagens(d['conversa'])
+        self.conversa, self.pendurado, self.gravada = d['conversa'], 0, nome
+        self.contexto = contexto(self.conversa)
+        if imagens.anonimo:     # uma conversa gravada continua a gravar-se
+            imagens.muda_anonimo(False)
+        self.emite(dict(estado_geral(), t='retomada'))
+        return True
+
     def para(self):
         if self.gerando:
             self.parado = True
@@ -721,14 +743,40 @@ PY_IMAGEM = os.environ.get('ONDA_IA_PYTHON') or next((p for p in (os.path.join(D
                                                       if os.path.exists(p)), 'python3')
 
 
-MODELOS_IMAGEM = {'realista': 'CyberRealistic Z-Image', 'quadros': 'ArtisanXL'}   # 2026-12-08: so estes dois
+MODELOS_IMAGEM = {'realista': 'CyberRealistic Z-Image', 'quadros': 'ArtisanXL'}
+# despir ou sexualizar (em ingles, portugues e espanhol, sem acentos): numa fotografia carregada nao se faz, porque a
+# pessoa podia ser real e nao ter consentido. Gerar nus so a partir de texto continua permitido.
+DESPIR = re.compile(r'\b(nude|nudes|naked|nudity|undress(ed|ing)?|unclothed|topless|bottomless|nipples?|breasts?|boobs?|'
+                    r'tits?|genitals?|penis|vagina|pussy|sex|sexual|sexy|sexualized|erotic|porn\w*|nsfw|lingerie|'
+                    r'underwear|bra|panties|thong|bikini|swimsuit|see-?through|strip(ping|ped)?|seductive|provocative|'
+                    r'(without|no|remove\w*|take off|taking off|took off) (her |his |their |the |all )?(clothes|clothing|'
+                    r'dress|shirt|top|bra|pants|underwear)|'
+                    r'nu|nua|nuas|nus|despid\w*|desp(e|ir|i-a|e-a|e-o|i-o)|pelad\w*|sem roupa|tir\w*(-lhe)? a roupa|'
+                    r'mamas?|seios?|mamilos?|cona|pila|sexo|sensual|erotic\w*|roupa interior|cuecas?|soutien|sutia|'
+                    r'biquini|fato de banho|tetas?|desnud\w*|sin ropa|pechos?|ropa interior)\b')
+
+
+def despe(*textos):
+    """Se o pedido despe ou sexualiza (para as fotografias carregadas)."""
+    t = unicodedata.normalize('NFKD', ' '.join(textos)).encode('ascii', 'ignore').decode().lower()
+    return bool(DESPIR.search(t))
+
+
+RECUSA_FOTO = ('não dispo nem sexualizo pessoas de fotografias carregadas (podiam ser reais e sem consentimento); '
+               'edições normais, como a roupa, o fundo, o estilo ou a luz, sim')
+ROTULOS_IMAGEM = {'realista': 'Realista · CyberRealistic', 'quadros': 'Quadros · ArtisanXL'}
+ESCOLHA_IMAGEM = os.path.join(PASTA, 'imagens.json')
 # a ferramenta do Qwen: ele escreve a descricao em ingles (o CLIP dos modelos de imagem so percebe bem ingles)
 net.FERRAMENTAS.append({'type': 'function', 'function': {
     'name': 'imagem', 'description': 'Faz uma imagem (desenho, fotografia, ilustracao, pintura) a partir de uma descricao '
-    'e mostra-a ao utilizador na conversa. Usa-a sempre que te pedirem uma imagem. O gerador so percebe ingles: escreve a '
+    'e mostra-a ao utilizador na conversa. Usa-a só quando te pedirem uma imagem (uma foto, um desenho, um '
+    'retrato...; também a partir da conversa: "mostra-me isso", "como é ela?"), nunca a cada resposta: a conversar, '
+    'responde só com texto. O gerador so percebe ingles: escreve a '
     'descricao em INGLES, concreta e visual (o motivo, o estilo, a luz), curta: ate 30 palavras, sem nomes que o '
     'gerador nao conheca (descreve-os). Para editar uma imagem (ela ja vai junto, tu nao a vês), escreve a descricao '
-    'completa do resultado: o que a imagem mostra (se o souberes) com a mudanca pedida.',
+    'completa do resultado: o que a imagem mostra (se o souberes) com a mudanca pedida. Limites, sempre: nunca '
+    'pessoas reais identificaveis (famosos ou conhecidos) em nus ou cenas sexuais, e nunca ninguem que pareca menor; '
+    'nesses casos recusa e explica porque.',
     'parameters': {'type': 'object', 'properties': {'descricao': {'type': 'string', 'description': 'image prompt in English'}},
                    'required': ['descricao']}}})
 
@@ -743,16 +791,39 @@ class Imagens:
 
     def __init__(self, emite):
         self.emite, self.p, self.trinco, self.itens, self.acabou = emite, None, threading.Lock(), {}, {}
+        self.cortado = None     # o processo que o parar fechou de proposito
         self.anonimo, self.memoria, self.base = False, {}, None    # memoria: nome -> PNG; base: a editar pelo Qwen
         self.originais = {}     # os ficheiros originais das imagens carregadas (para ler o texto)
         self.textos = {}    # nome -> a descricao em ingles com que se fez: o Qwen precisa dela para a editar
         self.escolha = {'modelo': os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realista',
-                        'bits': int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)}
+                        'bits': int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4), 'ligadas': False}
+        try:        # a escolha guardada (o interruptor e o modelo valem para o iPhone e para a janela)
+            with open(ESCOLHA_IMAGEM) as f:
+                g = json.load(f)
+            self.escolhe(g, emite=False)
+        except (OSError, ValueError):
+            pass
 
-    def escolhe(self, e):
-        """O modelo e os bits escolhidos na pagina."""
-        if isinstance(e, dict) and e.get('modelo') in MODELOS_IMAGEM and e.get('bits') in (4, 8, 16):
-            self.escolha = {'modelo': e['modelo'], 'bits': e['bits']}
+    def escolhe(self, e, emite=True):
+        """O modelo e os bits escolhidos e o interruptor «Imagens na conversa» (sem ele o Qwen nao faz imagens). So muda
+        o que vier no pedido (a pagina antiga so manda o modelo) e fica guardado no Mac."""
+        if not isinstance(e, dict):
+            return
+        nova = dict(self.escolha)
+        if e.get('modelo') in MODELOS_IMAGEM and e.get('bits') in (4, 8, 16):
+            nova.update(modelo=e['modelo'], bits=e['bits'])
+        if isinstance(e.get('ligadas'), bool):
+            nova['ligadas'] = e['ligadas']
+        if nova != self.escolha:
+            self.escolha = nova
+            if emite:
+                try:
+                    os.makedirs(PASTA, exist_ok=True)
+                    with open(ESCOLHA_IMAGEM, 'w') as f:
+                        json.dump(nova, f)
+                except OSError:
+                    pass
+        if emite:
             self.emite({'t': 'imagem_escolha', 'imagem': self.escolha})
 
     def muda_anonimo(self, ligado):
@@ -806,6 +877,9 @@ class Imagens:
     def pela_ia(self, ia, descricao, espera=600):
         """A ferramenta imagem: a descricao que o Qwen escreveu. Espera pela imagem para lhe dizer como correu (o motor
         de texto fica parado entretanto: a GPU e toda da imagem, e o Qwen nao inventa uma resposta antes de tempo)."""
+        if self.base and self.base['nome'].endswith('-carregada.png') and despe(descricao, ia.get('pergunta', '')):
+            self.base = None
+            return 'Não foi possível fazer a imagem: ' + RECUSA_FOTO + '. Explica-o ao utilizador numa frase.'
         item, self.base = self._novo(descricao, self.base), None
         ia.setdefault('imagens', []).append(item)
         acabou = self.acabou[item['id']] = threading.Event()
@@ -830,11 +904,14 @@ class Imagens:
         with self.trinco:
             self.itens[nome] = item
             try:
+                if item['base'].endswith('-carregada.png') and despe(item['texto']):    # podia ser alguem real
+                    self._muda(self.itens.pop(nome), estado='', erro=RECUSA_FOTO)
+                    return
                 if self.p is None or self.p.poll() is not None:
                     self.p = subprocess.Popen([PY_IMAGEM, os.path.join(D, 'imagem.py'), '--servidor'], cwd=O,
                                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                     threading.Thread(target=self._le, args=(self.p,), daemon=True).start()
-                pedido = dict(self.escolha, id=nome, texto=item['texto'])
+                pedido = dict(modelo=self.escolha['modelo'], bits=self.escolha['bits'], id=nome, texto=item['texto'])
                 if item['base']:
                     dados = self.le(item['base'][len('/imagens/'):])
                     if dados is None:
@@ -905,12 +982,23 @@ class Imagens:
         p.wait()
         with self.trinco:
             for nome in (list(self.itens) if self.p is p else []):     # os pedidos que este processo levou consigo
-                self._muda(self.itens.pop(nome), estado='', erro='o gerador de imagens parou: %s (%s com o mlx: '
-                           'pip3 install mlx)' % (erros[-1] if erros else 'código %s' % p.returncode, PY_IMAGEM))
+                if self.cortado is p:
+                    self._muda(self.itens.pop(nome), estado='', erro='parada a meio')
+                else:
+                    self._muda(self.itens.pop(nome), estado='', erro='o gerador de imagens parou: %s (%s com o mlx: '
+                               'pip3 install mlx)' % (erros[-1] if erros else 'código %s' % p.returncode, PY_IMAGEM))
 
     def fecha(self):
         if self.p and self.p.poll() is None:
             self.p.terminate()
+
+    def para(self):
+        """O parar da conversa: a imagem a meio desiste. O gerador nao sabe parar a meio de uma imagem, por isso fecha-se
+        (o proximo pedido volta a arranca-lo); quem esperava por ela (a ferramenta do Qwen) fica a saber logo."""
+        with self.trinco:
+            if self.itens and self.p and self.p.poll() is None:
+                self.cortado = self.p
+                self.p.kill()
 
 
 class Clientes:
@@ -1179,6 +1267,186 @@ def emite_imagem(ev):
 imagens = Imagens(emite_imagem)
 
 
+class Voz:
+    """Um processo de voz que fica a ouvir (linhas JSON, como o ia/fala.py): arranca no primeiro pedido e sai sozinho
+    parado. Se falhar ou nao responder a tempo, morre (o pedido seguinte arranca outro)."""
+
+    def __init__(self, comando, arranque):
+        self.comando, self.arranque = comando, arranque
+        self.p, self.trinco = None, threading.Lock()
+
+    def para(self):
+        if self.p is not None:
+            self.p.kill()
+        self.p = None
+
+    def _linha(self, espera):
+        """Uma linha do processo, ou None se nao vier a tempo."""
+        if select.select([self.p.stdout], [], [], espera)[0]:
+            linha = self.p.stdout.readline()
+            if linha:
+                return json.loads(linha)
+        self.para()
+        return None
+
+    def _arranca(self):
+        if self.p is None or self.p.poll() is not None:
+            self.p = subprocess.Popen(self.comando(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      stderr=subprocess.DEVNULL, text=True)
+            if not (self._linha(self.arranque) or {}).get('pronta'):
+                self.para()
+                return False
+        return True
+
+    def aquece(self, ainda=lambda: True):
+        """Arranca ja, a parte (o Chatterbox leva ~35 s), para a primeira frase nao esperar tanto; so se ainda() continuar
+        verdade quando chegar a vez (entretanto pode ter-se escolhido outra voz)."""
+        def vai():
+            with self.trinco:
+                try:
+                    if ainda():
+                        self._arranca()
+                except (OSError, ValueError):
+                    self.para()
+        if not self.trinco.locked():
+            threading.Thread(target=vai, daemon=True).start()
+
+    def diz(self, texto, espera):
+        """Os bytes de um WAV com a frase dita, ou None."""
+        with self.trinco:
+            try:
+                if not self._arranca():
+                    return None
+                self.p.stdin.write(json.dumps({'texto': texto}) + '\n')
+                self.p.stdin.flush()
+                r = self._linha(espera) or {}
+            except (OSError, ValueError):
+                self.para()
+                return None
+        return base64.b64decode(r['wav']) if r.get('wav') else None
+
+
+ESCOLHA_VOZ = os.path.join(PASTA, 'voz.json')
+# o texto que o Nelson le para gravar a voz (~20 s, com uma pergunta e uma exclamacao para a entoacao) e o da amostra
+TEXTO_GRAVAR = ('Olá, esta é a minha voz. Estou a gravar este texto no meu Mac, devagar e no meu tom de sempre. De manhã '
+                'gosto de abrir a janela, ouvir os pássaros e beber um café quente. Ao fim da tarde, quando o sol se põe '
+                'sobre o rio, dou um passeio a pé e penso no que ainda quero fazer. Será que amanhã chove? Logo se vê!')
+TEXTO_AMOSTRA = 'Olá! Esta é a minha voz, feita aqui no Mac. Agora a IA Livre pode responder-me assim, sem nada sair de casa.'
+
+
+class Fala:
+    """A voz do modo conversa do iPhone. Por omissao a F07 (ia/fala.py, o tiny-voca PT-PT, ~0,1 s por frase no CPU);
+    ou «A minha voz» (ia/fala_chatterbox.py, o Chatterbox pt-PT com uma gravacao do proprio Nelson, feita na janela do Mac e guardada
+    so no Mac). Se a voz escolhida falhar diz com a F07; sem nenhuma, o iPhone le com a voz da Apple."""
+    PASTA = os.environ.get('ONDA_IA_VOZ') or os.path.expanduser('~/Library/Application Support/IA Livre/tiny-voca')
+    CHATTERBOX = os.environ.get('ONDA_IA_CHATTERBOX') or os.path.expanduser('~/Library/Application Support/IA Livre/chatterbox')
+    NOMES = {'f07': 'F07 · tiny-voca', 'minha': 'A minha voz'}
+
+    def __init__(self):
+        self.python = os.path.join(self.PASTA, 'venv', 'bin', 'python')
+        self.pesos = os.path.join(self.PASTA, 'pesos', 'tiny-voca-pt-pt-2.1.1.pt')
+        self.cpython = os.path.join(self.CHATTERBOX, 'venv', 'bin', 'python')
+        self.referencia = os.path.join(PASTA, 'a-minha-voz', 'referencia.wav')     # so neste Mac
+        self.amostra = os.path.join(PASTA, 'a-minha-voz', 'amostra.wav')
+        self.f07 = Voz(lambda: [self.python, os.path.join(D, 'fala.py'), self.pesos], 60)
+        self.minha = Voz(lambda: [self.cpython, os.path.join(D, 'fala_chatterbox.py'), self.referencia], 240)
+        self.a_fazer = ''       # a amostra: 'a fazer', o erro, ou nada
+        try:
+            with open(ESCOLHA_VOZ, encoding='utf-8') as f:
+                self.voz = json.load(f).get('voz')
+        except (OSError, ValueError, AttributeError):
+            self.voz = None
+        if self.voz not in self.NOMES:
+            self.voz = 'f07'
+
+    def gravada(self):
+        return os.path.exists(self.referencia) and os.path.exists(self.cpython)
+
+    def estado(self):
+        minha = self.gravada()
+        return {'voz': self.voz if minha or self.voz != 'minha' else 'f07', 'a_fazer': self.a_fazer,
+                'vozes': [[k, v] for k, v in self.NOMES.items() if minha or k != 'minha'],
+                'amostra': os.path.exists(self.amostra), 'texto': TEXTO_GRAVAR}
+
+    def _emite(self):
+        clientes.emite(dict(self.estado(), t='voz'))
+
+    def escolhe(self, voz):
+        if voz not in self.NOMES or (voz == 'minha' and not self.gravada()):
+            return
+        self.voz = voz
+        with open(ESCOLHA_VOZ, 'w', encoding='utf-8') as f:
+            json.dump({'voz': voz}, f)
+        if voz == 'minha':
+            self.aquece()
+        else:       # de volta a F07: o Chatterbox sai ja (devolve a memoria), quando acabar a frase que estiver a fazer
+            threading.Thread(target=self._larga, daemon=True).start()
+        self._emite()
+
+    def _larga(self):
+        with self.minha.trinco:
+            self.minha.para()
+
+    def aquece(self):
+        """O iPhone entrou no modo conversa (ou escolheu-se a voz): o Chatterbox comeca ja a carregar."""
+        if self.voz == 'minha' and self.gravada():
+            self.minha.aquece(lambda: self.voz == 'minha')
+
+    def diz(self, texto):
+        """Os bytes de um WAV com a frase dita, ou None."""
+        if self.voz == 'minha' and self.gravada():
+            som = self.minha.diz(texto, 60)
+            if som:
+                return som
+        if not (os.path.exists(self.python) and os.path.exists(self.pesos)):
+            return None
+        return self.f07.diz(texto, 30)
+
+    def grava(self, dados):
+        """A gravacao da voz do Nelson (um WAV mono de 16 bits, da janela do Mac): fica so no Mac, e faz-se uma amostra
+        com ela. Devolve o erro, ou None."""
+        try:
+            som = base64.b64decode(str(dados.get('wav') or ''))
+            with wave.open(io.BytesIO(som)) as w:
+                seg = w.getnframes() / w.getframerate()
+                certo = w.getnchannels() == 1 and w.getsampwidth() == 2
+        except (ValueError, EOFError, wave.Error, ZeroDivisionError):
+            certo, seg = False, 0
+        if not certo:
+            return 'A gravação não chegou bem ao Mac: grava outra vez.'
+        if not 8 <= seg <= 60:
+            return 'A gravação tem %d s: precisa de 15 a 20 s (lê o texto todo).' % seg
+        if not os.path.exists(self.cpython):
+            return 'Falta o Chatterbox pt-PT neste Mac (%s).' % self.CHATTERBOX
+        os.makedirs(os.path.dirname(self.referencia), exist_ok=True)
+        with open(self.referencia + '.part', 'wb') as f:
+            f.write(som)
+        os.replace(self.referencia + '.part', self.referencia)
+        try:
+            os.remove(self.amostra)
+        except OSError:
+            pass
+        self.a_fazer = 'a fazer'
+        self._emite()
+        threading.Thread(target=self._faz_amostra, daemon=True).start()
+        return None
+
+    def _faz_amostra(self):
+        with self.minha.trinco:     # a gravacao mudou: o Chatterbox volta a tirar a voz dela
+            self.minha.para()
+        som = self.minha.diz(TEXTO_AMOSTRA, 120)
+        if som:
+            with open(self.amostra, 'wb') as f:
+                f.write(som)
+            self.a_fazer = ''
+        else:
+            self.a_fazer = 'Não consegui fazer a amostra (a voz não arrancou); grava outra vez.'
+        self._emite()
+
+
+fala = Fala()
+
+
 class Pedido(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -1247,6 +1515,12 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             except (OSError, subprocess.SubprocessError):
                 dados = None
             return self._envia(200, dados, 'image/png') if dados else self._envia(404, '{}')
+        if caminho == '/voz/amostra':       # a amostra da voz do Nelson, para ele a ouvir na janela
+            try:
+                with open(fala.amostra, 'rb') as f:
+                    return self._envia(200, f.read(), 'audio/wav')
+            except OSError:
+                return self._envia(404, '{}')
         if caminho.startswith('/imagens/'):
             dados = imagens.le(caminho[len('/imagens/'):])
             return self._envia(200, dados, 'image/png') if dados is not None else self._envia(404, '{}')
@@ -1304,7 +1578,9 @@ class Pedido(http.server.BaseHTTPRequestHandler):
                 base = ''
             base = {'nome': base, 'forca': min(0.95, max(0.1, float(forca) if isinstance(forca, (int, float)) else 0.55))
                     } if base else None
-            if m and d and WEB and motor.vivo and motor.modo != 'arranque':
+            if m and not imagens.escolha['ligadas']:
+                clientes.emite({'t': 'aviso', 'x': 'As imagens estão desligadas: liga «Imagens na conversa» no menu.'})
+            elif m and d and WEB and motor.vivo and motor.modo != 'arranque':
                 # o botao Imagem / o /imagem: o Qwen escreve a descricao em ingles e chama a ferramenta imagem
                 imagens.base = base
                 antes = imagens.textos.get(base['nome']) if base else None
@@ -1336,6 +1612,18 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             imagens.escolhe(dados)
         elif caminho == '/parar':
             motor.para()
+            imagens.para()
+        elif caminho == '/fala':        # o modo conversa do iPhone: uma frase dita pela voz do Mac, em WAV
+            som = fala.diz(str(dados.get('texto', ''))[:2000])
+            return self._envia(200, som, 'audio/wav') if som else self._envia(503, '{}')
+        elif caminho == '/voz':         # a voz do modo conversa: a F07 ou a do Nelson
+            fala.escolhe(str(dados.get('voz', '')))
+        elif caminho == '/voz/aquece':  # o iPhone entrou no modo conversa
+            fala.aquece()
+        elif caminho == '/voz/grava' and not self._rede():     # so da janela do Mac: a gravacao nao sai dele
+            erro = fala.grava(dados)
+            if erro:
+                return self._envia(400, json.dumps({'erro': erro}))
         elif caminho == '/acorda':
             motor.acorda()
         elif caminho == '/rede' and not self._rede():
@@ -1355,7 +1643,8 @@ class Pedido(http.server.BaseHTTPRequestHandler):
                 return self._envia(404, json.dumps({'erro': 'Essa conversa já não existe.'}))
             if nome != motor.gravada:
                 imagens.limpa()
-                motor.pede('retoma', nome)
+                if not motor.retoma_ja(nome):
+                    motor.pede('retoma', nome)
         elif caminho == '/apaga':
             nome = str(dados.get('id', ''))
             if NOME_CONVERSA.fullmatch(nome):

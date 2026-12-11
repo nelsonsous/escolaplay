@@ -10,7 +10,7 @@
 # ONDA_IA_IMAGEM_BITS) o SDXL-Turbo com a UNet e o texto a 4 bits (a imagem quase nao muda) e o VAE em float16 (o
 # fp16-fix): ~5 GB no pico em vez de 11,6; no M1 Pro ~1,5 s por imagem 512x512. Numeros e plano: docs/IMAGENS.md.
 # Licencas: SDXL-Turbo e SD-Turbo, Stability AI Community License (uso pessoal livre); VAE fp16-fix, MIT.
-import base64, json, math, os, random, select, struct, sys, time, urllib.request, zlib
+import base64, json, math, os, random, re, select, struct, sys, time, unicodedata, urllib.request, zlib
 
 D = os.path.dirname(os.path.abspath(__file__))
 FIX = 'madebyollin/sdxl-vae-fp16-fix'
@@ -50,6 +50,26 @@ MODELOS = {
     'realvis': {'repo': 'SG161222/RealVisXL_V5.0_Lightning', 'xl': True, 'passos': 5, 'lado': 1024, 'ficheiros': [
         ('SG161222/RealVisXL_V5.0_Lightning', f, f) for f in XL] + VAE_FIX},
 }
+# o que nenhum modelo faz (o Realista tambem faz nus): menores, em ingles, portugues e espanhol, e idades abaixo dos 18
+# (sem acentos, em minusculas)
+MENORES = re.compile(r'\b(child|children|childlike|childish|kids?|kiddie|minors?|under-?age|teens?|teenage|teenagers?|'
+                     r'pre-?teens?|tweens?|adolescents?|juvenile|pubescent|prepubescent|puberty|lol(i|is|icon|ita)|'
+                     r'shota(con)?|bab(y|ies)|toddlers?|infants?|school ?(girl|boy|kid)s?|school uniform|high ?school|'
+                     r'middle school|elementary school|(young|little|small) (girl|boy)s?|jailbait|barely legal|'
+                     r'(step)?daughters?|(step)?sons?|crianc(a|as)|infantil|infancia|menin(a|as|o|os)|miud(a|as|o|os)|'
+                     r'garot(a|as|o|os)|rapariguinhas?|adolescentes?|menor(es)?|bebes?|novinh(a|as|o|os)|colegia(l|is)|'
+                     r'puberdade|filh(a|as|o|os)|entead(a|as|o|os)|nin(a|as|o|os))\b'
+                     r'|\b([1-9]|1[0-7])\s*-?\s*(years?|yrs?|yo|y/o|anos?)\b')
+
+
+def limites(modelo, texto, base=None):
+    """Os limites de todos os modelos: ninguem que pareca menor. Levanta ValueError com a razao. As fotografias
+    carregadas (podiam ser de pessoas reais) nao se editam: e a janela que o garante, porque so ela sabe de onde vem a
+    imagem (as que a IA fez podem editar-se)."""
+    t = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode().lower()
+    if MENORES.search(t):
+        raise ValueError('pedido recusado: as imagens so podem mostrar adultos e o pedido fala de menores ou de idades '
+                         'abaixo dos 18')
 MODELO = os.environ.get('ONDA_IA_IMAGEM_MODELO') or 'realista'
 BITS = int(os.environ.get('ONDA_IA_IMAGEM_BITS') or 4)
 ESPERA = int(os.environ.get('ONDA_IA_IMAGEM_ESPERA') or 300)   # o servidor sai (e devolve a memoria) ao fim de 5 min parado
@@ -179,6 +199,7 @@ class Gerador:
         """Uma imagem a partir do texto ou, com base (os bytes de um PNG do png()), a editar essa imagem: o texto diz o
         resultado e a forca (0,1 a 0,95) quanto pode mudar. Com saida grava o PNG; sem ela devolve-o em base64 ('png'),
         e e a janela que decide se o grava (no modo anonimo fica so na memoria)."""
+        limites(self.modelo, texto, base)
         mx, sd = self.mx, self.sd
         semente = random.randrange(1 << 31) if semente is None else int(semente)
         (getattr(mx, 'reset_peak_memory', None) or mx.metal.reset_peak_memory)()
@@ -287,6 +308,7 @@ def servidor():
         try:
             p = json.loads(linha)
             quer = (p.get('modelo') or MODELO, int(p.get('bits') or BITS))
+            limites(quer[0], p.get('texto') or '', p.get('base'))   # antes de carregar (ou descarregar) o modelo
             if g is None or (g.modelo, g.bits) != quer:
                 if g is not None:   # larga o modelo anterior antes de carregar o novo
                     mx = g.mx

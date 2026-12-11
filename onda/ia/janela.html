@@ -191,11 +191,11 @@
   #espera .msg { max-width: 80%; text-align: center; }
   #maisopcoes { display: none; }
   /* o painel "No iPhone" (so na janela do Mac): ligar a rede de casa e o codigo QR */
-  #painel, #arquivo { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
-  #painel[hidden], #arquivo[hidden] { display: none; }
-  #painel .cartao, #arquivo .cartao { background: var(--cartao); border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw);
+  #painel, #arquivo, #vozpainel { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  #painel[hidden], #arquivo[hidden], #vozpainel[hidden] { display: none; }
+  #painel .cartao, #arquivo .cartao, #vozpainel .cartao { background: var(--cartao); border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw);
     max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,.25); font-size: 14px; }
-  #painel h2, #arquivo h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  #painel h2, #arquivo h2, #vozpainel h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
   /* as conversas gravadas: gravar a que esta aberta, retomar ou apagar as outras */
   #lista { list-style: none; margin: 14px 0 0; padding: 0; }
   #lista li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--linha, rgba(128,128,128,.25)); }
@@ -205,7 +205,14 @@
   #lista .apaga[data-certo] { color: var(--aviso); border-color: var(--aviso); }
   #arquivo .erro { color: var(--aviso); margin: 8px 0 0; }
   #arquivo .aviso { margin: 12px 0 0; }
-  #arquivo .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  #arquivo .botoes, #vozpainel .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  /* a minha voz: o texto para ler em voz alta, gravar e ouvir a amostra */
+  #vozpainel .aviso, #vozpainel .estado { color: var(--suave); font-size: 12.5px; }
+  #vozler { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: var(--fundo, rgba(128,128,128,.12));
+    font-size: 16px; line-height: 1.55; }
+  #vozpainel .botoes.gravar { justify-content: flex-start; align-items: center; }
+  #vozgrava[data-a-gravar] { color: var(--aviso); border-color: var(--aviso); }
+  #vozamostra { width: 100%; margin-top: 10px; }
   #painel .interruptor { font-size: 14px; }
   #painel .qr { display: block; width: 220px; height: 220px; margin: 16px auto 6px; padding: 10px; background: #fff;
     border-radius: 12px; image-rendering: pixelated; }
@@ -274,12 +281,19 @@
       <option value="cpu">Só CPU</option>
     </select>
   </label>
-  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem), 1024 px. Realista: CyberRealistic Z-Image, fotografias (~3 min por imagem). Quadros: ArtisanXL, pinturas a óleo para telas (~1,5 min).">Imagens
+  <label class="interruptor" title="Imagens na conversa: deixar a IA fazer imagens (também a partir da conversa). Desligado, não se faz nenhuma.">
+    <input type="checkbox" id="imgliga"><span class="trilho"></span><span>Imagens</span>
+  </label>
+  <label class="seletor" title="O modelo das imagens (botão Imagem ou /imagem), 1024 px. Realista: CyberRealistic Z-Image, fotografias (~3 min por imagem). Quadros: ArtisanXL, pinturas a óleo para telas (~1,5 min).">
     <select id="imgmodelo">
       <option value="realista:4">Realista · CyberRealistic</option>
       <option value="quadros:4">Quadros · ArtisanXL</option>
     </select>
   </label>
+  <label class="seletor" title="A voz com que o iPhone lê as respostas no modo conversa. F07: a voz portuguesa do tiny-voca (rápida). A minha voz: o Chatterbox pt-PT com a tua gravação (depois de gravares; leva ~35 s a arrancar).">Voz
+    <select id="voz"><option value="f07">F07 · tiny-voca</option></select>
+  </label>
+  <button class="botao-leve" id="gravavoz" hidden title="Gravar 15 a 20 s da tua voz para a IA Livre falar como tu (fica só neste Mac)">Gravar a minha voz</button>
  </div>
 </header>
 <main id="rolo"><div id="conversa"></div></main>
@@ -350,6 +364,16 @@
     disse antes junto com a tua mensagem seguinte. A conversa anónima (o ícone dos óculos) não se grava.</p>
   <div class="botoes"><button class="botao-leve" id="arquivofecha">Fechar</button></div>
 </div></div>
+<div id="vozpainel" hidden><div class="cartao">
+  <h2>A minha voz</h2>
+  <p class="aviso">Grava só a tua própria voz. Num sítio calmo, carrega em Gravar e lê o texto em voz alta, devagar e no
+    teu tom de sempre (15 a 20 s; para sozinho aos 25 s). A gravação fica só neste Mac.</p>
+  <div id="vozler"></div>
+  <div class="botoes gravar"><button class="botao-leve" id="vozgrava">Gravar</button><span class="estado" id="voztempo"></span></div>
+  <p class="estado" id="vozestado"></p>
+  <audio id="vozamostra" controls hidden></audio>
+  <div class="botoes"><button class="botao-leve" id="vozfecha">Fechar</button></div>
+</div></div>
 <div id="espera"><div class="roda"></div><div class="msg" id="esperamsg">A preparar o modelo…</div><div class="prog" id="prog"></div><div class="prog" id="relogio"></div></div>
 <script>
 "use strict";
@@ -359,6 +383,7 @@ const $ = (id) => document.getElementById(id);
 const conversa = $("conversa"), rolo = $("rolo"), caixa = $("caixa"), botao = $("enviar"), pensaEl = $("pensa");
 const txtEl = $("txtmodelo"), desEl = $("desempenho");
 const poeDes = d => { if (d) desEl.value = desEl.dataset.atual = d; };
+const imgLiga = $("imgliga");
 const botaoImg = $("imagem"), imgEl = $("imgmodelo"), anonEl = $("anonimo"), forcaEl = $("forca");
 const NOMES = { livre9: "Qwen3.5 9B sem censura" };
 const ESTREITO = matchMedia("(max-width: 640px)").matches;    // no iPhone o texto da caixa vazia e curto (cabe numa linha)
@@ -373,14 +398,20 @@ let meu = false;             // a mensagem que esta janela acabou de enviar (ja 
 let base = null;             // a imagem a editar: {nome, url}
 
 pensaEl.checked = localStorage.getItem("pensa") === "1";
-if ([...imgEl.options].some(o => o.value === localStorage.getItem("imagem"))) imgEl.value = localStorage.getItem("imagem");
 let anonimo = false;          // a conversa aberta e anonima (o icone): nao se grava
 function rodape() {
   $("rodape").textContent = anonimo ? "Conversa anónima: nada se grava no Mac; as imagens ficam só na memória até à conversa nova."
     : "Corre no teu Mac, no motor em Onda. Nada sai da máquina.";
 }
 rodape();
-function escolhaImg() { const [modelo, bits] = imgEl.value.split(":"); return { modelo, bits: +bits }; }
+function escolhaImg() { const [modelo, bits] = imgEl.value.split(":"); return { modelo, bits: +bits, ligadas: imgLiga.checked }; }
+function mostraImg(i) {      // a escolha guardada no Mac: o interruptor e o modelo
+  if (!i) return;
+  imgLiga.checked = !!i.ligadas;
+  if ([...imgEl.options].some(o => o.value === i.modelo + ":" + i.bits)) imgEl.value = i.modelo + ":" + i.bits;
+  imgEl.disabled = !imgLiga.checked;
+  estadoBotao();
+}
 
 function post(caminho, dados) {
   return fetch(caminho, { method: "POST", headers: { "Content-Type": "application/json", "X-Chave": CHAVE },
@@ -529,7 +560,7 @@ function estadoBotao() {
     botao.classList.remove("parar"); botao.textContent = "Enviar"; botao.title = "Enviar (Enter)";
     botao.disabled = !pronto || !caixa.value.trim();
   }
-  botaoImg.disabled = gerando || !caixa.value.trim().replace(/^\/imagem\b/, "").trim();
+  botaoImg.disabled = gerando || !imgLiga.checked || !caixa.value.trim().replace(/^\/imagem\b/, "").trim();
 }
 
 // ---------- os eventos do servidor ----------
@@ -568,12 +599,13 @@ function liga() {
         local = e.local;
         if (local) {      // a janela do Mac traz as escolhas guardadas nela; o iPhone segue-as (nao as desfaz ao religar)
           if (pronto && pensaEl.checked !== e.pensa) post("/pensa", { ligado: pensaEl.checked });
-          if (e.imagem && imgEl.value !== e.imagem.modelo + ":" + e.imagem.bits) post("/imagem", escolhaImg());
+          mostraImg(e.imagem);
         } else {
           pensaEl.checked = e.pensa;
-          if (e.imagem) imgEl.value = e.imagem.modelo + ":" + e.imagem.bits;
+          mostraImg(e.imagem);
         }
         anonimo = !!e.anonimo; marcaAnon();
+        mostraVoz(e.voz);
         estadoBotao(); desce(true);
         break;
       }
@@ -601,7 +633,8 @@ function liga() {
       case "modelo":
         pronto = false; gerando = false; atual = null; txtEl.value = txtEl.dataset.atual = e.modelo; poeDes(e.desempenho); $("modelo").textContent = NOMES[e.modelo] || e.modelo;
         $("prog").textContent = ""; $("espera").classList.remove("fora"); estadoBotao(); break;
-      case "imagem_escolha": imgEl.value = e.imagem.modelo + ":" + e.imagem.bits; break;
+      case "imagem_escolha": mostraImg(e.imagem); break;
+      case "voz": mostraVoz(e); break;
       case "imagem": desenhaImagem(e.item); break;
       case "nova": atual = null; tiraBase(); vazio(); gravada = null; botaoGrava(); break;
       case "gravada": gravada = e.id; botaoGrava(); if (!$("arquivo").hidden) arquivo(); break;
@@ -673,6 +706,82 @@ async function arquivo() {
   }
 }
 $("conversas").addEventListener("click", () => { $("arquivo").hidden = false; arquivo(); });
+
+// ---------- a minha voz: gravar 15-20 s na janela do Mac (fica so no Mac) e escolher a voz do modo conversa ----------
+const vozEl = $("voz");
+let gravacao = null;          // a gravar: {ctx, fonte, no, fluxo, pedacos, t0, relogio}
+function mostraVoz(v) {
+  if (!v) return;
+  vozEl.innerHTML = "";
+  for (const [k, nome] of v.vozes) vozEl.add(new Option(nome, k));
+  vozEl.value = v.voz;
+  $("gravavoz").hidden = !local;
+  $("vozler").textContent = v.texto;
+  if (gravacao) return;
+  $("vozestado").textContent = v.a_fazer === "a fazer" ? "A fazer uma amostra com a tua voz (da primeira vez ~1 min)…"
+    : v.a_fazer || (v.amostra ? "Ouve a amostra. Para o iPhone falar assim, escolhe «A minha voz» em Voz (no menu ⋯)." : "");
+  const a = $("vozamostra");
+  if (v.amostra && !v.a_fazer) {
+    if (a.hidden) { a.src = comChave("/voz/amostra") + "&t=" + Date.now(); a.hidden = false; }
+  } else { a.hidden = true; a.removeAttribute("src"); }
+}
+vozEl.addEventListener("change", () => post("/voz", { voz: vozEl.value }));
+$("gravavoz").addEventListener("click", () => { $("vozpainel").hidden = false; });
+$("vozfecha").addEventListener("click", () => fechaVoz());
+$("vozpainel").addEventListener("click", (e) => { if (e.target === $("vozpainel")) fechaVoz(); });
+function fechaVoz() { if (gravacao) paraVoz(false); $("vozamostra").pause(); $("vozpainel").hidden = true; }
+$("vozgrava").addEventListener("click", () => (gravacao ? paraVoz(true) : gravaVoz()));
+async function gravaVoz() {
+  let fluxo;
+  try {
+    fluxo = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false,
+      noiseSuppression: false, autoGainControl: false } });
+  } catch (_) {
+    $("vozestado").textContent = "Sem microfone: deixa o Chrome usá-lo (Definições do Sistema › Privacidade e segurança › Microfone).";
+    return;
+  }
+  const ctx = new AudioContext(), fonte = ctx.createMediaStreamSource(fluxo), no = ctx.createScriptProcessor(4096, 1, 1);
+  const pedacos = [];
+  no.onaudioprocess = (e) => pedacos.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  fonte.connect(no); no.connect(ctx.destination);
+  gravacao = { ctx, fonte, no, fluxo, pedacos, t0: Date.now() };
+  gravacao.relogio = setInterval(() => {
+    const s = (Date.now() - gravacao.t0) / 1000;
+    $("voztempo").textContent = Math.floor(s) + " s";
+    if (s >= 25) paraVoz(true);
+  }, 200);
+  $("vozamostra").pause();
+  $("vozgrava").textContent = "Parar"; $("vozgrava").dataset.aGravar = "";
+  $("vozestado").textContent = "A gravar: lê o texto em voz alta.";
+}
+async function paraVoz(guarda) {
+  const g = gravacao; gravacao = null;
+  clearInterval(g.relogio); g.no.disconnect(); g.fonte.disconnect(); g.fluxo.getTracks().forEach(t => t.stop());
+  const taxa = g.ctx.sampleRate; g.ctx.close();
+  $("vozgrava").textContent = "Gravar outra vez"; delete $("vozgrava").dataset.aGravar; $("voztempo").textContent = "";
+  if (!guarda) { $("vozestado").textContent = ""; return; }
+  const n = g.pedacos.reduce((a, p) => a + p.length, 0);
+  if (n / taxa < 8) { $("vozestado").textContent = "Ficou curta: grava pelo menos 15 s (lê o texto todo)."; return; }
+  $("vozestado").textContent = "A guardar no Mac…";
+  let r;
+  try { r = await post("/voz/grava", { wav: base64(wav16(g.pedacos, n, taxa)) }); } catch (_) { r = null; }
+  if (!r || !r.ok) $("vozestado").textContent = (r && (await r.json().catch(() => ({}))).erro) || "Não consegui guardar a gravação.";
+}
+function wav16(pedacos, n, taxa) {     // float32 -> WAV mono de 16 bits
+  const b = new DataView(new ArrayBuffer(44 + n * 2));
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) b.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); s(8, "WAVE"); s(12, "fmt "); b.setUint32(16, 16, true);
+  b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, taxa, true); b.setUint32(28, taxa * 2, true);
+  b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, "data"); b.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const p of pedacos) for (const x of p) { b.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; }
+  return new Uint8Array(b.buffer);
+}
+function base64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 $("arquivofecha").addEventListener("click", () => ($("arquivo").hidden = true));
 $("arquivo").addEventListener("click", (e) => { if (e.target === $("arquivo")) $("arquivo").hidden = true; });
 
@@ -793,6 +902,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("ampliada").hidden) { e.preventDefault(); $("ampliada").hidden = true; return; }
   if (e.key === "Escape" && !$("painel").hidden) { e.preventDefault(); $("painel").hidden = true; return; }
   if (e.key === "Escape" && !$("arquivo").hidden) { e.preventDefault(); $("arquivo").hidden = true; return; }
+  if (e.key === "Escape" && !$("vozpainel").hidden) { e.preventDefault(); fechaVoz(); return; }
   if (e.key === "Escape" && gerando) { e.preventDefault(); post("/parar"); }
   if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("nova").click(); }
 });
@@ -806,7 +916,8 @@ desEl.addEventListener("change", () => {
   if (gerando && !confirm("Trocar o desempenho para a resposta e começa uma conversa nova. Trocar?")) { desEl.value = desEl.dataset.atual; return; }
   post("/desempenho", { desempenho: desEl.value });
 });
-imgEl.addEventListener("change", () => { localStorage.setItem("imagem", imgEl.value); post("/imagem", escolhaImg()); });
+imgEl.addEventListener("change", () => post("/imagem", escolhaImg()));
+imgLiga.addEventListener("change", () => { imgEl.disabled = !imgLiga.checked; estadoBotao(); post("/imagem", escolhaImg()); });
 anonEl.addEventListener("click", () => { if (!gerando) post("/anonimo", { ligado: !anonimo }); caixa.focus(); });
 $("carregar").addEventListener("click", () => $("ficheiro").click());
 $("ficheiro").addEventListener("change", () => { const f = $("ficheiro").files[0]; $("ficheiro").value = ""; if (f) carrega(f); });
