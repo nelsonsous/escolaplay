@@ -141,6 +141,13 @@ O KV continua a ser o que a app lê. A evolução fica numa base SQL **D1** da C
   da app do dono). Pode correr-se mais de uma vez.
 - Se a D1 falhar, a resposta segue na mesma (o KV já está gravado).
 
+## O P/E dos fundos (4.79.0)
+
+A ficha de um fundo mostra o P/E esperado das empresas que tem — o do gémeo americano do mesmo índice (VWCE → VT,
+EUNL → URTH, SXR8 → IVV, SXRV → QQQ, IS3N → IEMG, EXSA → VGK), porque o Yahoo o dá errado nos fundos europeus (11,8 no FTSE
+All-World; 1.24.0). Nos números da ficha («P/E esperado (VT)») e no «O fundo por dentro». As ações já o tinham; a cripto e
+o ouro não têm lucros.
+
 ## O ganho de cada compra (4.74.0)
 
 Na Carteira, por baixo dos ativos, «Cada compra · o ganho desde ela»: em cada ativo, numa dobra, cada compra — a posição

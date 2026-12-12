@@ -3950,3 +3950,17 @@ em Onda (cr_cmp); a app dá as compras (comprasDe).
 como ficou, a compra de hoje primeiro e a posição da TR no fim, cada uma com o ganho (as unidades ao preço de agora menos
 o que custou) e a cor certa.
 
+## Iteração (Mercados 4.79.0): o P/E dos fundos
+
+**Pedido.** «Põe o P/E na ficha de cada ativo.»
+
+**Visto.** As ações já o tinham («P/E esperado», do Yahoo). Os fundos não: o Yahoo dá-o errado nos fundos europeus (11,8 no
+FTSE All-World), e o conector 1.24.0 deixou de o mandar. Nos fundos americanos do mesmo índice vem coerente (≈ 18 no VT,
+21 no SPY), e a app já conhece o gémeo de cada fundo.
+
+**Feito.** Num fundo, o consenso pede também o gémeo (VWCE → VT, EUNL → URTH, SXR8 → IVV, SXRV → QQQ, IS3N → IEMG, EXSA →
+VGK); o P/E dele aparece nos números da ficha («P/E esperado (VT)») e no «O fundo por dentro», a dizer de onde vem. A
+cripto e o ouro (o gémeo dele são os futuros) não têm.
+
+**Verificado.** Interface: na ficha do FTSE, o P/E do VT nos números e no «O fundo por dentro».
+
