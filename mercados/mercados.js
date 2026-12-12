@@ -27,7 +27,7 @@
         isQuiet: (h, from, to) => aoOk && AO.isQuiet(h, from, to),
         decisao: (d) => (aoOk ? AO.decisao(d) : null),
     };
-    const VERSION = '4.78.1';
+    const VERSION = '4.79.0';
     // 4.78.1: os símbolos por pedido ao conector, nas cotações e no /ext (eram 40). Com 40, o Cloudflare cortava o
     // conector às vezes («error code: 1102», HTTP 503: passa o limite de processador do plano grátis a ler as séries,
     // que crescem ao longo do dia); os pedidos vão em paralelo, como antes
@@ -2498,8 +2498,13 @@
         try {
             // &f=2: um endereço novo a cada versão do conector que junta dados ao consenso (1.7.0: fundamentos; 1.8.0:
             // revisões, surpresas, fundos; 1.24.0: fundos sem o P/E), para não vir da cache da Cloudflare uma resposta antiga
-            const r = await px(`/consensus?symbols=${encodeURIComponent(k)}&f=3`, 15000);
+            // 4.79: num fundo, também o gémeo americano do mesmo índice (VWCE → VT…), pelo P/E esperado do fundo: o Yahoo dá-o
+            // errado nos fundos europeus (11,8 no FTSE All-World) e certo nos americanos (≈ 18 no VT)
+            const tw = REG[k].kind === 'fund' && TWIN[k] && !/=F$/.test(TWIN[k]) ? TWIN[k] : null;
+            const r = await px(`/consensus?symbols=${encodeURIComponent(tw ? k + ',' + tw : k)}&f=3`, 15000);
             CONS[k] = (r.items || []).find((x) => x.symbol === k) || null;
+            const t = tw && (r.items || []).find((x) => x.symbol === tw);
+            if (CONS[k] && t && t.f && fin(t.f.pe) && t.f.pe > 0) CONS[k] = { ...CONS[k], twinPe: { s: tw, pe: t.f.pe } };
         } catch { CONS[k] = null; }
         if (sheetKey === k) renderSheet(true);
     }
@@ -2607,12 +2612,13 @@
     }
     // um fundo por dentro (o conector 1.8.0): quanto valem as empresas que tem, o custo por ano e as maiores posições
     function fundBox(k) {
-        const fd = CONS[k] && !CONS[k].error ? CONS[k].fund : null;
-        if (!fd) return '';
+        const fd = CONS[k] && !CONS[k].error ? CONS[k].fund : null, tp = CONS[k] && !CONS[k].error ? CONS[k].twinPe : null;
+        if (!fd && !tp) return '';
         // as 5 maiores (o conector 1.24.0 manda até 10 e já não manda o P/E nem o P/B, que vinham errados nos fundos)
-        const n1 = (x) => NF({ maximumFractionDigits: 1 }).format(x), top = Array.isArray(fd.top) ? fd.top.filter((x) => Array.isArray(x) && fin(x[1])).slice(0, 5) : [];
+        const n1 = (x) => NF({ maximumFractionDigits: 1 }).format(x), top = fd && Array.isArray(fd.top) ? fd.top.filter((x) => Array.isArray(x) && fin(x[1])).slice(0, 5) : [];
         return `<div class="box fund-box"><h3>O fundo por dentro <small>Yahoo Finance</small></h3>
-            ${fin(fd.ter) ? `<div class="adv-meta">Custo: <b>${NF({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(fd.ter * 100)} %</b> por ano.</div>` : ''}
+            ${tp ? `<div class="adv-meta">As empresas do fundo valem <b>${n1(tp.pe)}</b> vezes os lucros esperados (P/E, pelo ${esc(tp.s)}, o mesmo índice em Nova Iorque).</div>` : ''}
+            ${fd && fin(fd.ter) ? `<div class="adv-meta">Custo: <b>${NF({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(fd.ter * 100)} %</b> por ano.</div>` : ''}
             ${top.length ? `<div class="adv-meta">Maiores posições: ${top.map(([n, w]) => `${esc(n)} ${n1(w * 100)} %`).join(' · ')}.</div>` : ''}</div>`;
     }
     // o sinal automático (regras fixas de analise.js), nos pormenores: a ação, o plano em preços e quando a ideia falha
@@ -3169,6 +3175,7 @@
         const k = sheetKey; if (!k) return;
         const a = REG[k], q = qv(k), r = AN[k], n = NEWS[k], cl = claudeFor(k), dec = decOf(k);
         const fu = CONS[k] && !CONS[k].error ? CONS[k].f : null; // os fundamentos da empresa (vêm com o consenso)
+        const tpe = a.kind === 'fund' && CONS[k] && !CONS[k].error ? CONS[k].twinPe : null; // 4.79: o P/E de um fundo, pelo gémeo
         const following = cfg.watch.includes(k) || cfg.funds.includes(k);
         const stat = (l, v) => `<div><small>${l}</small><b class="num">${v}</b></div>`;
         const box = $('#mk-sheet-card');
@@ -3191,7 +3198,7 @@
                 ${a.kind === 'crypto' ? stat('Variação 24 h', fmtPct(q.changePct)) : stat('Volume', fmtBig(q.volume))}
                 ${fin(q.high52) ? stat('Máx. 52 sem.', fmtPx(q.high52, a, q.currency)) + stat('Mín. 52 sem.', fmtPx(q.low52, a, q.currency)) : ''}
                 ${r ? stat('RSI (14)', fin(r.metrics.rsi) ? Math.round(r.metrics.rsi) : '—') + stat('Volatilidade', fin(r.metrics.vol) ? Math.round(r.metrics.vol * 100) + '%/ano' : '—') : ''}
-                ${fu && fin(fu.pe) && fu.pe > 0 ? stat('P/E esperado', NF({ maximumFractionDigits: 1 }).format(fu.pe)) : ''}${fu && fin(fu.cr) ? stat('Vendas num ano', fmtPct1(fu.cr * 100)) : ''}${fu && fin(fu.mg) ? stat('Margem de lucro', fmtPct1(fu.mg * 100).replace('+', '')) : ''}
+                ${fu && fin(fu.pe) && fu.pe > 0 ? stat('P/E esperado', NF({ maximumFractionDigits: 1 }).format(fu.pe)) : tpe ? stat(`P/E esperado (${esc(tpe.s)})`, NF({ maximumFractionDigits: 1 }).format(tpe.pe)) : ''}${fu && fin(fu.cr) ? stat('Vendas num ano', fmtPct1(fu.cr * 100)) : ''}${fu && fin(fu.mg) ? stat('Margem de lucro', fmtPct1(fu.mg * 100).replace('+', '')) : ''}
             </div>
             ${cl || dec ? '' : techBox(k)}
             ${a.kind === 'energy' || k === 'GC=F' ? '<p class="note" style="margin:-4px 2px 14px">Contrato de futuros (referência). Na Trade Republic não se compra diretamente; existem ETC, com custos de rolagem a prazo.</p>' : ''}
