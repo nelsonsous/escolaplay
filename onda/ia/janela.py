@@ -1047,7 +1047,6 @@ class Rede:
         self.fora = self.ligada and bool(d.get('fora'))
         self.srv, self.host, self.erro = None, None, ''
         self.tunel, self.erro_fora = None, ''
-        self._para_velho()
         self.ligacoes = set()       # as paginas abertas pela rede (os /eventos): fecham-se quando o codigo deixa de valer
         self.trinco = threading.Lock()
 
@@ -1144,9 +1143,10 @@ class Rede:
             pass
 
     @staticmethod
-    def _para_velho():
+    def para_velho():
         """Um cloudflared que ficou de uma janela que nao fechou bem (forcada a sair) deixaria o tunel aberto mesmo
-        com o interruptor desligado: para-se ao arrancar."""
+        com o interruptor desligado: para-se ao arrancar. So o main() o chama, quando este processo ja vai ser o servidor:
+        com outro a correr (a app, com o de fundo a espera ou uma segunda janela), o tunel e o dele."""
         try:
             with open(os.path.join(PASTA, 'tunel.pid')) as f:
                 pid = int(f.read().strip())
@@ -1736,6 +1736,7 @@ def main():
             continue
     if srv is None:
         sys.exit('janela: nenhuma porta livre')
+    rede.para_velho()       # antes de aceitar pedidos: daqui para a frente o tunel.pid e o deste processo
     with open(os.open(ESTADO, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
         json.dump({'porta': PORTA, 'chave': CHAVE}, f)
     url = 'http://127.0.0.1:%d/?k=%s' % (PORTA, CHAVE)
