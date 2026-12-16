@@ -18,7 +18,7 @@ import { renderHourly, renderNowcast } from './charts.js';
 import { skyHtml, startRain, rainFrames, startSky, skyGL, pauseSky } from './sky.js';
 import { waterFeel, seaState } from './lib/marine.js';
 
-const VERSION = '1.32.0';
+const VERSION = '1.32.1';
 const SCHEDULE = ['07:34', '17:34']; // igual ao conector (/api/status)
 const REFRESH_MIN = 15;
 const LAYERS = [
@@ -85,7 +85,7 @@ let ownerJust = ''; // 'set' | 'cleared': o código do dono acabou de chegar pel
 setProxy(cfg.proxy || DEFAULT_PROXY);
 
 const st = {
-    fc: null, savedAt: 0, loading: false, error: '', offline: false, lastFetch: 0,
+    fc: null, stale: null, savedAt: 0, loading: false, loadingLoc: null, loadingSince: 0, seq: 0, error: '', offline: false, lastFetch: 0,
     analysis: undefined, places: [], status: null, statusErr: '', usage: null, usageErr: '', // usage = painel do dono
     pulling: false, sheet: null, installEvt: null, iosHint: false, updateReady: false, analyzing: false,
     report: api.loadReport(), reports: [], // aviso deste telemóvel e avisos recentes do conector
@@ -135,6 +135,17 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const todayOf = (fc) => fc?.now?.time?.slice(0, 10) || fc?.daily?.[0]?.date || '';
+// dia de hoje no local (pelo relógio do telefone e o fuso do local), não o dia em que a previsão foi feita
+const realToday = (fc) => { const o = fc?.location?.utcOffsetSeconds; return o == null ? '' : new Date(Date.now() + o * 1000).toISOString().slice(0, 10); };
+const fcOldDay = (fc) => { const t = realToday(fc), d = todayOf(fc); return !!(t && d && d < t); };
+// para os rótulos: uma previsão de outro dia (só sem rede) nunca chama «Hoje» a um dia que já passou
+const showToday = (fc) => (fcOldDay(fc) ? realToday(fc) : todayOf(fc));
+/** Uma previsão guardada de outro dia não se mostra como «Hoje»: fica de reserva até chegar a nova (ou se não houver rede). */
+function hideOldDay() {
+    if (!st.fc || !fcOldDay(st.fc)) return false;
+    st.stale = { fc: st.fc, savedAt: st.savedAt }; st.fc = null; st.savedAt = 0; st.offline = false;
+    return true;
+}
 const localGen = (fc) => F.localFromUtc(fc.generatedAt, fc.location?.utcOffsetSeconds);
 const sig = (c, lab = true) => ui(c === 'alta' ? 'signal3' : c === 'media' ? 'signal2' : 'signal1', '', lab ? F.CONF[c] || '' : '');
 function haversineKm(a, b, c, d) {
@@ -229,7 +240,10 @@ function init() {
     }
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') watchNav();
-        if (document.visibilityState === 'visible' && cfg.loc && Date.now() - st.lastFetch > REFRESH_MIN * 60e3) refresh();
+        if (document.visibilityState !== 'visible' || !cfg.loc) return;
+        const oldDay = hideOldDay();
+        if (oldDay) render();
+        if (oldDay || Date.now() - st.lastFetch > REFRESH_MIN * 60e3) refresh();
     });
     watchNav();
     window.addEventListener('pageshow', (e) => { if (e.persisted) watchNav(); });
@@ -273,7 +287,8 @@ function setLocation(loc, { save = true } = {}) {
     if (save) saveCfg();
     st.analysis = undefined; st.offline = false; st.error = ''; st.reports = []; stopRadar(); st.rv = null;
     const saved = api.loadSavedForecast(cfg.loc.lat, cfg.loc.lon);
-    st.fc = saved?.fc || null; st.savedAt = saved?.savedAt || 0;
+    st.fc = saved?.fc || null; st.savedAt = saved?.savedAt || 0; st.stale = null;
+    hideOldDay();
     st.memory = api.loadLearning(cfg.loc.lat, cfg.loc.lon);
     render();
     refresh();
@@ -297,10 +312,14 @@ function locate() {
 }
 
 // ---------- dados ----------
+
 async function refresh() {
-    if (!cfg.loc || st.loading) return;
+    if (!cfg.loc) return;
     const loc = cfg.loc;
-    st.loading = true; renderStatus();
+    // um pedido de outro local, ou preso há mais de 90 s, não impede um novo (antes ficava «a atualizar» para sempre)
+    if (st.loading && st.loadingLoc === loc && Date.now() - st.loadingSince < 90e3) return;
+    const seq = ++st.seq;
+    st.loading = true; st.loadingLoc = loc; st.loadingSince = Date.now(); renderStatus();
     const an = loadAnalysis(loc);
     // aprendizagem: a memória deste telemóvel e a do conector (a do local com a análise, ≤ 3 km)
     const local = api.loadLearning(loc.lat, loc.lon);
@@ -308,16 +327,18 @@ async function refresh() {
     try {
         const fc = await loadForecast({ lat: loc.lat, lon: loc.lon, name: loc.name || undefined,
             memory: remote.then((m) => [local, m].filter(Boolean)), reports: st.reports });
-        if (cfg.loc !== loc) return;
-        st.fc = fc; st.savedAt = Date.now(); st.lastFetch = Date.now(); st.offline = false; st.error = '';
+        if (seq !== st.seq || cfg.loc !== loc) return;
+        st.fc = fc; st.stale = null; st.savedAt = Date.now(); st.lastFetch = Date.now(); st.offline = false; st.error = '';
         learnSave(loc, fc, local, remote);
         api.saveForecast(loc.lat, loc.lon, fc);
     } catch (e) {
-        if (cfg.loc !== loc) return;
+        if (seq !== st.seq || cfg.loc !== loc) return;
         st.error = /failed to fetch|networkerror|load failed|network/i.test(e?.message || '') ? 'Sem ligação à Internet.' : (e?.message || 'Não foi possível obter a previsão.');
+        // sem rede: a previsão antiga volta, mas marcada como «sem ligação · dados de <dia>»
+        if (!st.fc && st.stale) { st.fc = st.stale.fc; st.savedAt = st.stale.savedAt; st.stale = null; }
         if (st.fc) { st.offline = true; toast(st.error); }
     } finally {
-        if (cfg.loc === loc) { st.loading = false; scheduleRender(); }
+        if (seq === st.seq) { st.loading = false; scheduleRender(); }
     }
     await an;
 }
@@ -425,7 +446,7 @@ function renderStatus() {
     if (st.loading) a = '<span><span class="dot busy"></span>A atualizar…</span>';
     else if (!fc) a = st.error ? '<span><span class="dot off"></span>Sem previsão</span>' : '<span><span class="dot busy"></span>A calcular…</span>';
     else {
-        const g = localGen(fc), today = todayOf(fc);
+        const g = localGen(fc), today = realToday(fc) || todayOf(fc);
         const when = g ? `${F.dayDiff(g.slice(0, 10), today) === 0 ? '' : F.dayLabel(g.slice(0, 10), today).toLowerCase() + ' '}${F.hhmm(g)}` : '';
         const old = Date.now() - st.savedAt > 45 * 60e3;
         a = st.offline ? `<span><span class="dot off"></span>Sem ligação · dados de ${esc(when)}</span>`
@@ -453,7 +474,7 @@ function mount() {
     const fc = viewFc();
     if (cfg.tab === 'agora' && fc) {
         const nc = $('#nc-chart'); if (nc) renderNowcast(nc, fc.nowcast, { onda: cfg.anim !== false });
-        const hc = $('#h-chart'); if (hc) renderHourly(hc, fc.hourly, { todayIso: todayOf(fc) });
+        const hc = $('#h-chart'); if (hc) renderHourly(hc, fc.hourly, { todayIso: showToday(fc) });
     }
     const img = $('#sat-img');
     if (img) {
@@ -578,7 +599,7 @@ function analysedPoint() {
 const forTxt = (ap) => `Para ${ap.name} · ${F.num(ap.lat, 4)}, ${F.num(ap.lon, 4)} · ${ap.d < 0.05 ? 'no ponto selecionado' : `a ${F.km(ap.d)} do ponto selecionado`}`;
 const forLine = (ap) => `<div class="cl-for${ap.far ? ' far' : ''}">${ui(ap.far ? 'alert' : 'pin')}<span>${esc(forTxt(ap))}</span></div>`;
 function alertsHtml(fc) {
-    const today = todayOf(fc);
+    const today = showToday(fc);
     let h = '';
     const W = fc.warnings || [], M = fc.warnMissing || [];
     if (W.length || M.length) {
@@ -663,7 +684,7 @@ const uvWord = (u) => (!F.isNum(u) ? '' : u < 3 ? 'baixo' : u < 6 ? 'moderado' :
 function seaSec(fc) {
     const m = fc.marine;
     if (!m?.now || !F.isNum(m.now.sst)) return '';
-    const n = m.now, uv = fc.daily?.[0]?.uvMax, today = todayOf(fc);
+    const n = m.now, uv = fc.daily?.[0]?.uvMax, today = showToday(fc);
     const tile = (lab, val, sub) => `<div class="sea-t"><small>${esc(lab)}</small><b class="num">${val}</b><em>${esc(sub)}</em></div>`;
     const days = (m.days || []).slice(0, 7).map((d) => `<div class="row sea-d"><span class="r-name">${esc(cap1(F.dayDiff(today, d.date) <= 1 ? F.dayLabel(d.date, today) : `${F.wdShort(d.date)} ${Number(d.date.slice(8, 10))}`))}</span>
         <span class="num">água ${esc(F.num((d.sstMin + d.sstMax) / 2, 1))}°</span><span class="num muted">${F.isNum(d.waveMax) ? `ondas até ${esc(F.num(d.waveMax, 1))} m` : ''}</span></div>`).join('');
@@ -699,7 +720,7 @@ function daysMini(fc) {
 
 function tilesSec(fc) {
     const n = fc.now || {}, d0 = fc.daily?.[0] || {}, ind = fc.indicators || {}, H = fc.hourly || [];
-    const today = todayOf(fc);
+    const today = showToday(fc);
     const tile = (icon, label, val, sub, extra = '', cls = '') => `<div class="tile${cls ? ' ' + cls : ''}"><div class="tile-top">${icon}<span>${label}</span></div><div class="tile-val num">${val}</div>${sub ? `<div class="tile-sub">${sub}</div>` : ''}${extra}</div>`;
     const lvl = (key, icon, label) => {
         const it = ind[key] || { level: 0 };
@@ -762,7 +783,7 @@ function aiMark(date, k, fmt) {
 }
 // uma linha de dia (separador Dias e próximos dias do Agora): nome, ícone, chuva, mín., barra, máx.
 function dayRow(d, i, fc, S, { extras = true } = {}) {
-    const today = todayOf(fc);
+    const today = showToday(fc);
     const wLo = F.isNum(d.tminP10) ? d.tminP10 : d.tmin, wHi = F.isNum(d.tmaxP90) ? d.tmaxP90 : d.tmax;
     let rng = '';
     if (F.isNum(wLo) && F.isNum(wHi)) rng += `<i class="wh" style="left:${S.pos(wLo)}%;width:${S.wid(wLo, wHi)}%"></i>`;
@@ -868,7 +889,7 @@ function riskRow(day, lv, label) {
 }
 function fireHtml(fc) {
     const fire = fc.fire || {};
-    const today = todayOf(fc);
+    const today = showToday(fc);
     let h = `<section class="sec"><div class="sec-h"><h2>Incêndios</h2><span class="sub">IPMA · NASA FIRMS · ANEPC</span></div>`;
     h += fire.risk
         ? `<div class="box risk">${riskRow('Hoje', fire.risk.today, fire.risk.label)}${F.isNum(fire.risk.tomorrow) ? riskRow('Amanhã', fire.risk.tomorrow, fire.risk.labelTomorrow) : ''}<p class="note" style="margin:0">Risco de incêndio rural do IPMA · concelho de ${esc(fire.risk.concelho)}</p></div>`
@@ -919,7 +940,7 @@ function viewAnalysis() {
     const sched = r?.schedule || st.status?.schedule || SCHEDULE;
     const onDemand = !!(r?.onDemand ?? st.status?.onDemand);
     const fc = st.fc;
-    const today = fc ? todayOf(fc) : '';
+    const today = fc ? showToday(fc) : '';
     let h = '<section class="sec">';
     if (r === undefined) h += `<div class="today"><div class="adv-src">Análise${IA_AN}</div><div class="skel skel-l"></div><div class="skel skel-l"></div><div class="skel skel-l s"></div></div>`;
     else if (a && oldAnalysis(r)) h += `<p class="note an-old">${esc(r.refreshing ? 'A preparar a análise de hoje: aparece aqui daqui a uns minutos.' : `A última análise tem mais de um dia: não se mostra. A próxima chega ${nextRun()}.`)}</p>`;
@@ -975,7 +996,7 @@ const officialTxt = (fc) => {
 function compareHtml(fc) {
     const C = fc.compare;
     if (!C?.rows?.length) return '';
-    const today = todayOf(fc), ref = C.rows[0].days;
+    const today = showToday(fc), ref = C.rows[0].days;
     const dev = (x, k, key) => { const r = ref[k]?.[key]; if (!F.isNum(x?.[key]) || !F.isNum(r)) return ''; const d = x[key] - r; return d >= 2 ? ' hot' : d <= -2 ? ' cold' : ''; };
     const cell = (r, x, k) => {
         if (!x) return '<td class="na">–</td>';
@@ -1442,7 +1463,7 @@ function renderSheet() {
     if (s.kind === 'day') {
         const fc = numFc(), d = fc?.daily?.[s.arg];
         if (!d) { closeSheet(); return; }
-        const today = todayOf(fc);
+        const today = showToday(fc);
         const pr = (a, b) => (F.isNum(a) && F.isNum(b) ? `80% entre ${F.num(a, 1)} e ${F.num(b, 1)}°` : '');
         let hours = (fc.hourly || []).filter((x) => x.time.slice(0, 10) === d.date);
         const next12 = d.date === today && hours.length < 12;
