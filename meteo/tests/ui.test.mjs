@@ -1157,6 +1157,18 @@ const nominatim = () => ({ name: RAW.place.name, address: { city: RAW.place.name
     assert.match(await page.locator('.banner.warn').textContent(), /última previsão guardada/);
     assert.match(await page.locator('#mt-status').textContent(), /Sem ligação · dados de 15:45/);
     await shot('08-sem-rede.png');
+    // 8b) abrir a app dias depois e ainda sem rede: a previsão guardada aparece com o dia, e nunca chama «Hoje» a um dia passado
+    await page.clock.setFixedTime(new Date(Date.parse(NOW) + 2 * 86400e3));
+    await page.goto(url);
+    await page.waitForSelector('.banner.warn');
+    assert.match(await page.locator('#mt-status').textContent(), /Sem ligação · dados de sex 6 15:45/);
+    assert.doesNotMatch(await page.locator('[data-day="0"] .d-n b').first().textContent(), /hoje/i, 'o dia 6 já não é «Hoje» a 8');
+    // com rede outra vez: ao voltar à app vai buscar a previsão nova (a guardada é de outro dia)
+    failModels = false;
+    await page.clock.setFixedTime(new Date(NOW));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(() => /Atualizado às/.test(document.querySelector('#mt-status')?.textContent || ''));
+    console.log('✓ previsão guardada de outro dia: sem «Hoje» falso; atualiza ao voltar à app');
     failModels = false;
     console.log('✓ puxar para atualizar sem rede: mantém a previsão com aviso');
 

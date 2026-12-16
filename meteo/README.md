@@ -241,6 +241,11 @@ que a chuva começa ou pára são o início do quarto de hora. Com chuva no rada
 entre a imagem — que tem sempre uns minutos — e o quarto de hora em curso (o radar deslocado até agora e os modelos): em
 Santo Tirso, a 25/11 às 01:00, a imagem dava 0,3 mm/h e já chovia forte (10 mm/h no quarto de hora em curso).
 
+**Nunca presa num dia antigo** (1.32.1, pedido do dono: «está preso no domingo e já é quarta»): se o local mudava a meio de uma
+atualização (por exemplo, o GPS), a app ficava «a atualizar» para sempre e não voltava a ir buscar a previsão enquanto não fosse
+fechada (no iPhone fica dias em memória). Agora cada atualização tem um número e a última manda; um pedido preso há mais de 90 s
+não impede outro. Uma previsão guardada de outro dia já não se mostra como «Hoje»: ao abrir, ou ao voltar à app, vai logo
+buscar a nova; só sem rede volta a antiga, com «Sem ligação · dados de sex 6 15:45» e os dias com o nome (nunca «Hoje»).
 **Os dois gráficos da chuva dizem o mesmo** (1.31, pedido do dono): as horas do «Próximas horas» que as «Próximas 2
 horas» cobrem somam os passos de 15 min (radar e modelos, ou o aviso de quem lá está) — antes a mesma hora dava 0,6 mm
 em 15 min (~2,4 mm/h) num e 3,6 mm no outro. Cada valor é o do período que acaba à sua hora (como no Open-Meteo); a parte
