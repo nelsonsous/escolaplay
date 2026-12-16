@@ -246,6 +246,12 @@ atualização (por exemplo, o GPS), a app ficava «a atualizar» para sempre e n
 fechada (no iPhone fica dias em memória). Agora cada atualização tem um número e a última manda; um pedido preso há mais de 90 s
 não impede outro. Uma previsão guardada de outro dia já não se mostra como «Hoje»: ao abrir, ou ao voltar à app, vai logo
 buscar a nova; só sem rede volta a antiga, com «Sem ligação · dados de sex 6 15:45» e os dias com o nome (nunca «Hoje»).
+
+**Ao abrir, logo na hora em curso** (1.32.2, pedido do dono: «quero entrar e ter sempre a hora atualizada»): uma app web
+não se atualiza com a app fechada no iPhone (o Safari não deixa), por isso a previsão nova pede-se ao abrir e demora 3–6 s.
+Nesse intervalo, a guardada (se tiver mais de 20 min) já aparece avançada: o «agora» passa para a hora em curso (valores da
+previsão horária), as horas que passaram saem do gráfico, o radar fica só com os passos que vêm e a observação antiga não
+se mostra. Nunca se guarda assim; quando chega a nova, troca.
 **Os dois gráficos da chuva dizem o mesmo** (1.31, pedido do dono): as horas do «Próximas horas» que as «Próximas 2
 horas» cobrem somam os passos de 15 min (radar e modelos, ou o aviso de quem lá está) — antes a mesma hora dava 0,6 mm
 em 15 min (~2,4 mm/h) num e 3,6 mm no outro. Cada valor é o do período que acaba à sua hora (como no Open-Meteo); a parte

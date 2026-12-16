@@ -1169,6 +1169,21 @@ const nominatim = () => ({ name: RAW.place.name, address: { city: RAW.place.name
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await page.waitForFunction(() => /Atualizado às/.test(document.querySelector('#mt-status')?.textContent || ''));
     console.log('✓ previsão guardada de outro dia: sem «Hoje» falso; atualiza ao voltar à app');
+    // 8c) abrir 2 h depois (no mesmo dia): enquanto a nova não chega (aqui, sem rede), o «agora» já é a hora em curso
+    const nHours = async () => Number((await page.locator('#h-chart [aria-label^="Gráfico das próximas"]').getAttribute('aria-label')).match(/próximas (\d+) horas/)[1]);
+    const n0 = await nHours();
+    failModels = true;
+    await page.clock.setFixedTime(new Date(Date.parse(NOW) + 2 * 3600e3));
+    await page.goto(url);
+    await page.waitForSelector('.banner.warn');
+    assert.equal(await nHours(), n0 - 2, 'as 2 horas que passaram saem do gráfico');
+    assert.doesNotMatch(await page.locator('main').textContent(), /Observado .* há /, 'a observação de há 2 h não se mostra como de agora');
+    failModels = false;
+    await page.clock.setFixedTime(new Date(NOW));
+    await page.goto(url);
+    await page.waitForFunction(() => /Atualizado às/.test(document.querySelector('#mt-status')?.textContent || ''));
+    assert.equal(await nHours(), n0);
+    console.log('✓ abrir horas depois: o «agora» passa logo para a hora em curso, antes de chegar a previsão nova');
     failModels = false;
     console.log('✓ puxar para atualizar sem rede: mantém a previsão com aviso');
 

@@ -18,7 +18,7 @@ import { renderHourly, renderNowcast } from './charts.js';
 import { skyHtml, startRain, rainFrames, startSky, skyGL, pauseSky } from './sky.js';
 import { waterFeel, seaState } from './lib/marine.js';
 
-const VERSION = '1.32.1';
+const VERSION = '1.32.2';
 const SCHEDULE = ['07:34', '17:34']; // igual ao conector (/api/status)
 const REFRESH_MIN = 15;
 const LAYERS = [
@@ -140,6 +140,28 @@ const realToday = (fc) => { const o = fc?.location?.utcOffsetSeconds; return o =
 const fcOldDay = (fc) => { const t = realToday(fc), d = todayOf(fc); return !!(t && d && d < t); };
 // para os rótulos: uma previsão de outro dia (só sem rede) nunca chama «Hoje» a um dia que já passou
 const showToday = (fc) => (fcOldDay(fc) ? realToday(fc) : todayOf(fc));
+/**
+ * Ao abrir (ou voltar à app) com uma previsão de há mais de 20 min, enquanto a nova não chega (3–6 s):
+ * o «agora» passa logo para a hora em curso (a hora da previsão horária), as horas que já passaram saem
+ * e o radar dos próximos minutos fica só com os passos que ainda vêm. Nunca se guarda: é só para mostrar.
+ */
+const NOW_KEYS = ['temp', 'feels', 'dew', 'rh', 'wind', 'gust', 'dir', 'cloud', 'precip', 'code', 'isDay', 'uv', 'visibility', 'pressure'];
+function rollForward(fc, now = Date.now()) {
+    const o = fc?.location?.utcOffsetSeconds;
+    if (!fc?.now?.time || o == null || !fc.hourly?.length) return fc;
+    const loc = new Date(now + o * 1000).toISOString().slice(0, 16);
+    const age = (Date.parse(loc + 'Z') - Date.parse(fc.now.time + 'Z')) / 6e4;
+    if (!(age > 20) || loc.slice(0, 10) !== fc.now.time.slice(0, 10)) return fc;
+    const hour = loc.slice(0, 13) + ':00';
+    const hourly = fc.hourly.filter((h) => h.time >= hour);
+    if (!hourly.length) return fc;
+    const h0 = hourly[0], n = { ...fc.now, time: loc, obs: null, correction: null, pressureTrend3h: null, rolled: true };
+    for (const k of NOW_KEYS) if (h0[k] != null) n[k] = h0[k];
+    const q = new Date(Date.parse(loc + 'Z') - 15 * 6e4).toISOString().slice(0, 16);
+    const steps = (fc.nowcast?.steps || []).filter((x) => x.time > q);
+    const nowcast = fc.nowcast ? { ...fc.nowcast, steps, text: steps.length === fc.nowcast.steps?.length ? fc.nowcast.text : '' } : fc.nowcast;
+    return { ...fc, now: n, hourly, nowcast };
+}
 /** Uma previsão guardada de outro dia não se mostra como «Hoje»: fica de reserva até chegar a nova (ou se não houver rede). */
 function hideOldDay() {
     if (!st.fc || !fcOldDay(st.fc)) return false;
@@ -242,6 +264,7 @@ function init() {
         if (document.visibilityState === 'visible') watchNav();
         if (document.visibilityState !== 'visible' || !cfg.loc) return;
         const oldDay = hideOldDay();
+        if (!oldDay && st.fc && !st.loading) { const r = rollForward(st.fc); if (r !== st.fc) { st.fc = r; render(); } }
         if (oldDay) render();
         if (oldDay || Date.now() - st.lastFetch > REFRESH_MIN * 60e3) refresh();
     });
@@ -288,7 +311,7 @@ function setLocation(loc, { save = true } = {}) {
     st.analysis = undefined; st.offline = false; st.error = ''; st.reports = []; stopRadar(); st.rv = null;
     const saved = api.loadSavedForecast(cfg.loc.lat, cfg.loc.lon);
     st.fc = saved?.fc || null; st.savedAt = saved?.savedAt || 0; st.stale = null;
-    hideOldDay();
+    if (!hideOldDay()) st.fc = rollForward(st.fc);
     st.memory = api.loadLearning(cfg.loc.lat, cfg.loc.lon);
     render();
     refresh();
