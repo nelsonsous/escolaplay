@@ -41,6 +41,18 @@ final class Sintetizador {
     private let envolvente = UnsafeMutablePointer<Float>.allocate(capacity: vozes * parciais)
     private let queda = UnsafeMutablePointer<Float>.allocate(capacity: vozes * parciais)
     private var relogio = 0
+    // o clique do metrónomo: um «toc» de madeira (duas parciais inarmónicas e um sopro de ruído no ataque)
+    private var cliqueAtivo = false
+    private var cliqueFase1: Float = 0
+    private var cliqueFase2: Float = 0
+    private var cliqueInc1: Float = 0
+    private var cliqueInc2: Float = 0
+    private var cliqueEnv: Float = 0
+    private var cliqueRuido: Float = 0
+    private var cliqueGanho: Float = 0
+    private var cliqueQueda: Float = 1
+    private var cliqueQuedaRuido: Float = 1
+    private var semente: UInt32 = 0x9E37_79B9
 
     init() {
         var info = mach_timebase_info_data_t()
@@ -141,10 +153,21 @@ final class Sintetizador {
         case 1:
             for v in 0..<Self.vozes where ativa[v] && tomVoz[v] == e.tom && !largada[v] { largar(v, tau: 0.12) }
         case 2, 3:
-            let v = vozLivre()
-            iniciar(v, tom: -1, frequencia: e.tipo == 3 ? 2_200 : 1_600, ganho: e.tipo == 3 ? 0.35 : 0.22, tau: 0.015, parciais: 1)
+            let forte = e.tipo == 3
+            let f: Float = forte ? 1_750 : 1_250
+            cliqueInc1 = f * Float(Self.tamanhoTabela) / taxa
+            cliqueInc2 = cliqueInc1 * 2.43
+            cliqueFase1 = 0
+            cliqueFase2 = 0
+            cliqueEnv = 1
+            cliqueRuido = 1
+            cliqueGanho = forte ? 0.45 : 0.30
+            cliqueQueda = exp(-1 / (0.013 * taxa))
+            cliqueQuedaRuido = exp(-1 / (0.0025 * taxa))
+            cliqueAtivo = true
         case 4:
             for v in 0..<Self.vozes { ativa[v] = false }
+            cliqueAtivo = false
         default:
             break
         }
@@ -213,6 +236,23 @@ final class Sintetizador {
                     continue
                 }
                 s += x * ganho[v] * a
+            }
+            if cliqueAtivo {
+                var f1 = cliqueFase1 + cliqueInc1
+                if f1 >= tamanho { f1 -= tamanho * Float(Int(f1 / tamanho)) }
+                var f2 = cliqueFase2 + cliqueInc2
+                if f2 >= tamanho { f2 -= tamanho * Float(Int(f2 / tamanho)) }
+                cliqueFase1 = f1
+                cliqueFase2 = f2
+                // ruído branco barato (xorshift)
+                semente ^= semente << 13
+                semente ^= semente >> 17
+                semente ^= semente << 5
+                let ruido = Float(semente) / Float(UInt32.max) * 2 - 1
+                s += ((tabela[Int(f1)] * 0.7 + tabela[Int(f2)] * 0.3) * cliqueEnv + ruido * cliqueRuido * 0.45) * cliqueGanho
+                cliqueEnv *= cliqueQueda
+                cliqueRuido *= cliqueQuedaRuido
+                if cliqueEnv < 0.0005 { cliqueAtivo = false }
             }
             saida[j] = s / (1 + abs(s))
         }
