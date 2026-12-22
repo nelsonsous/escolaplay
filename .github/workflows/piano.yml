@@ -85,10 +85,8 @@ jobs:
           done
           captura tocar-pauta -ecra tocar -vista pauta
           captura tocar-cascata -ecra tocar -vista cascata
-          # o robô toca a lição: a meio e no resultado (a peça dura uns 20 s)
+          # o robô toca a lição: a meio (logo que a app aparece; a peça dura uns 20 s) e no resultado
           captura robo-a-meio -ecra tocar -vista pauta -robo
-          sleep 8
-          fotografar robo-a-meio
           sleep 30
           fotografar robo-resultado
           # uma lição em passos e a primeira vez
