@@ -1,0 +1,117 @@
+name: Piano (iOS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  pull_request:
+    paths:
+      - 'piano/**'
+      - '.github/workflows/piano.yml'
+  workflow_dispatch:
+
+# um só lote por branch: uma versão nova cancela a anterior
+concurrency:
+  group: piano-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nucleo:
+    name: Núcleo (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do PianoCore
+        working-directory: piano/PianoCore
+        run: swift test
+
+  app:
+    name: App iOS (Xcode)
+    # os Mac ARM do GitHub estão sem capacidade («not acquired by Runner»); os Intel não
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - name: Testes do PianoCore no macOS
+        working-directory: piano/PianoCore
+        run: swift test
+      - name: Compilar a app para iPhone
+        run: |
+          xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || true
+          grep -E "error:|warning: .*Piano/" build.log | sort -u | head -80 || true
+          tail -5 build.log
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Abrir no simulador e tirar capturas
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          ios = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(sorted(ios, key=lambda x: x['name'])[-1]['udid'])")
+          echo "Simulador: $UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build-sim build > sim.log 2>&1 || { grep -E "error:" sim.log | head -40; tail -20 sim.log; exit 1; }
+          APP=build-sim/Build/Products/Debug-iphonesimulator/Piano.app
+          find "$APP" -name Instrumentos.sf2 | grep -q . || { echo "Falta o banco de sons na app"; exit 1; }
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p capturas
+          # O simulador do CI é lento: uma captura em branco é a app ainda a abrir. Repete-se até ter conteúdo
+          # (em JPEG reduzido, um ecrã branco tem ~12 KB e um ecrã a sério mais de 40 KB).
+          fotografar() {
+            for i in $(seq 1 15); do
+              xcrun simctl io "$UDID" screenshot "capturas/$1.png" >/dev/null 2>&1
+              sips -s format jpeg -s formatOptions 55 -Z 1000 "capturas/$1.png" --out /tmp/teste.jpg >/dev/null 2>&1
+              [ "$(stat -f%z /tmp/teste.jpg)" -gt 20000 ] && { echo "$1: pronta à $i.ª"; return 0; }
+              sleep 4
+            done
+            echo "$1: continua em branco"
+          }
+          captura() {
+            nome=$1; shift
+            xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano "$@" >/dev/null
+            sleep 4
+            fotografar "$nome"
+          }
+          for ecra in hoje curso pecas treinos ajustes; do
+            captura "$ecra" -ecra "$ecra"
+          done
+          captura tocar-pauta -ecra tocar -vista pauta
+          captura tocar-cascata -ecra tocar -vista cascata
+          # o robô toca a lição: a meio (logo que a app aparece; a peça dura uns 20 s) e no resultado
+          captura robo-a-meio -ecra tocar -vista pauta -robo
+          sleep 30
+          fotografar robo-resultado
+          # uma lição em passos e a primeira vez
+          captura licao -ecra licao
+          captura apresentacao -ecra apresentacao
+          ls -la capturas
+      - name: Testes de interface (o robô toca, os separadores, a primeira vez)
+        run: |
+          xcodebuild test -project piano/Piano.xcodeproj -scheme Piano -destination "id=$UDID" -derivedDataPath build-sim \
+            > testes.log 2>&1 || { grep -E "error:|failed|Failing|XCTAssert|Restarting" testes.log | head -60; tail -40 testes.log; exit 1; }
+          grep -E "Test Case .*(passed|failed)|Executed|TEST SUCCEEDED" testes.log | tail -20
+      - name: Capturas no registo (JPEG em base64)
+        if: always()
+        run: |
+          mkdir -p capturas-jpg
+          for f in capturas/*.png; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f" .png)
+            sips -s format jpeg -s formatOptions 55 -Z 1000 "$f" --out "capturas-jpg/$n.jpg" >/dev/null
+            echo "CAPTURA $n $(base64 -i "capturas-jpg/$n.jpg" | tr -d '\n')"
+          done
+      - name: Guardar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-simulador
+          path: capturas
+          if-no-files-found: ignore
