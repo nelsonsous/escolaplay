@@ -90,6 +90,8 @@ public enum PlanoDoDia {
         var atrasos: [(String, Double)] = []
         for item in progresso.values where item.estrelas > 0 {
             guard let ultima = item.ultimaVez, item.id != proxima?.id else { continue }
+            // só o que se sabe abrir (as lições e as peças da app; as leituras geradas e os MIDI importados não)
+            guard Curso.licao(item.id) != nil || Repertorio.peca(item.id) != nil else { continue }
             let dias = hoje.timeIntervalSince(ultima) / 86_400
             let prazo = intervalo(estrelas: item.estrelas, vezes: item.vezes)
             if dias >= prazo { atrasos.append((item.id, dias - prazo + Double(3 - item.estrelas))) }

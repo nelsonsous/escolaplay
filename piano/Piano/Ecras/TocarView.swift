@@ -26,9 +26,12 @@ struct TocarView: View {
     @State private var recordeAnterior = 0
     @State private var escolherTrecho = false
     @State private var opcoes = false
+    /// Quando o ecrã vem de uma lição: a seguinte abre nos seus passos (explicar, ler), não direto a tocar.
+    var aoSeguinte: ((Licao) -> Void)?
 
-    init(config: ConfigTocar) {
+    init(config: ConfigTocar, aoSeguinte: ((Licao) -> Void)? = nil) {
         _config = State(initialValue: config)
+        self.aoSeguinte = aoSeguinte
     }
 
     var body: some View {
@@ -71,7 +74,16 @@ struct TocarView: View {
                     praticarCompasso: config.trecho == nil ? { n in praticar([n]) } : nil,
                     praticarTrecho: r.compassosDificeis.isEmpty ? nil : { praticar(r.compassosDificeis) },
                     passarATocar: config.modo == .aprender && r.estrelas >= 2 ? { passarATocar() } : nil,
-                    seguinte: seguinte(r) == nil ? nil : { if let l = seguinte(r) { irPara(l) } },
+                    seguinte: seguinte(r) == nil ? nil : {
+                        guard let l = seguinte(r) else { return }
+                        if let aoSeguinte {
+                            resultado = nil
+                            aoSeguinte(l)
+                            fecharEcra()
+                        } else {
+                            irPara(l)
+                        }
+                    },
                     fechar: {
                         resultado = nil
                         fecharEcra()

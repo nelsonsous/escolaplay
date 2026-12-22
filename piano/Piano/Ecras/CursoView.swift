@@ -184,11 +184,15 @@ struct NoLicao: View {
 
 /// Uma lição, passo a passo: explicar, ler e tocar.
 struct LicaoView: View {
-    let licao: Licao
     @Environment(\.dismiss) private var fechar
     @Query private var progressos: [Progresso]
+    @State private var licao: Licao
     @State private var passo = 0
     @State private var tocar: ConfigTocar?
+
+    init(licao: Licao) {
+        _licao = State(initialValue: licao)
+    }
 
     private var passos: [PassoLicao] { licao.passos }
     private var indiceUnidade: Int { Curso.unidade(da: licao).flatMap { u in Curso.unidades.firstIndex { $0.id == u.id } } ?? 0 }
@@ -209,15 +213,17 @@ struct LicaoView: View {
                     }
                 }
                 .animation(.spring(response: 0.4), value: passo)
+                Text("Lição \(licao.id)").font(.arredondada(.caption, .bold)).foregroundStyle(.secondary)
             }
             .padding()
             Group {
                 switch passos[min(passo, passos.count - 1)] {
                 case let .explicar(titulo, texto, ilustracao):
                     PassoExplicar(titulo: titulo, texto: texto, ilustracao: ilustracao, continuar: avancar)
+                        .id("\(licao.id)-\(passo)")
                 case let .ler(titulo, tons, clave):
                     PassoLer(titulo: titulo, tons: tons, clave: clave, continuar: avancar)
-                        .id(passo)
+                        .id("\(licao.id)-\(passo)")
                 case .tocar:
                     PassoTocar(licao: licao, indiceUnidade: indiceUnidade, estrelas: estrelas) { modo in
                         if var c = ConfigTocar.de(licao) {
@@ -230,7 +236,13 @@ struct LicaoView: View {
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .fullScreenCover(item: $tocar) { c in TocarView(config: c) }
+        .fullScreenCover(item: $tocar) { c in
+            TocarView(config: c) { proxima in
+                // a lição seguinte começa nos seus passos
+                licao = proxima
+                passo = 0
+            }
+        }
     }
 
     private func avancar() {

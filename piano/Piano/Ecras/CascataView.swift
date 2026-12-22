@@ -49,8 +49,9 @@ struct CascataView: View {
                          at: CGPoint(x: 6, y: y - 2), anchor: .bottomLeading)
             }
         }
-        // as notas
-        for (i, n) in peca.notas.enumerated() {
+        // as notas à vista (estão por ordem de início; uma nota longa começa no máximo 8 tempos antes)
+        for i in faixa(peca.notas, \.inicio, batida - 8, batida + Double(tam.height / px) + 1) {
+            let n = peca.notas[i]
             let fundo = tam.height - CGFloat(n.inicio - batida) * px
             let topo = fundo - CGFloat(n.duracao) * px
             guard fundo >= 0, topo <= tam.height, let k = layout.tecla(n.tom, largura: tam.width) else { continue }

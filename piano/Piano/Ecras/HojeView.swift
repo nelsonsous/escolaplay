@@ -185,7 +185,13 @@ struct HojeView: View {
     }
 
     private func peca(_ id: String) -> Peca? {
-        Repertorio.peca(id) ?? importadas.first { $0.pecaId == id }?.peca
+        if let p = Repertorio.peca(id) ?? importadas.first(where: { $0.pecaId == id })?.peca { return p }
+        // uma leitura à primeira vista: «leitura-<nível>-<semente>» volta a dar a mesma melodia
+        let partes = id.split(separator: "-")
+        if partes.count == 3, partes[0] == "leitura", let nivel = Int(partes[1]), let semente = UInt64(partes[2]) {
+            return LeituraAPrimeiraVista.gerar(nivel: nivel, semente: semente)
+        }
+        return nil
     }
 
     private func abrir(_ t: Tarefa) {

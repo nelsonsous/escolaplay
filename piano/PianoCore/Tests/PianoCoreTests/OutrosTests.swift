@@ -94,6 +94,17 @@ final class PlanoTests: XCTestCase {
         XCTAssertEqual(PlanoDoDia.diasSeguidos([], hoje: hoje, calendario: cal), 0)
     }
 
+    func testReverIgnoraOQueNaoSeAbre() {
+        let antigo = hoje.addingTimeInterval(-60 * 86_400)
+        let progresso: [String: ProgressoItem] = [
+            "leitura-2": ProgressoItem(id: "leitura-2", estrelas: 1, ultimaVez: antigo, vezes: 1),
+            "midi-abc": ProgressoItem(id: "midi-abc", estrelas: 1, ultimaVez: antigo, vezes: 1),
+            "minueto-sol": ProgressoItem(id: "minueto-sol", estrelas: 3, ultimaVez: hoje.addingTimeInterval(-30 * 86_400), vezes: 1),
+        ]
+        let t = PlanoDoDia.gerar(progresso: progresso, hoje: hoje, tudo: true, calendario: cal)
+        XCTAssertEqual(t.first { $0.tipo == .revisao }?.referencia, "minueto-sol")
+    }
+
     func testDesbloquearEEscalas() {
         let l2 = Curso.licoes[1]
         XCTAssertFalse(PlanoDoDia.desbloqueada(l2, progresso: [:], tudo: false))
