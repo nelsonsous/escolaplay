@@ -169,6 +169,16 @@ struct TocarView: View {
                     .frame(height: 6)
                 }
             }
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+                if let p = s.pulso() {
+                    Circle()
+                        .fill(p.aceso ? (p.forte ? Tema.ambar : Color.white) : Color.white.opacity(0.15))
+                        .frame(width: 12, height: 12)
+                        .shadow(color: p.aceso ? (p.forte ? Tema.ambar : .white) : .clear, radius: 6)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(width: 14)
             if s.sequencia >= 3 {
                 Etiqueta(texto: "×\(s.sequencia)", icone: "flame.fill", cor: Tema.ambar)
                     .transition(.scale.combined(with: .opacity))

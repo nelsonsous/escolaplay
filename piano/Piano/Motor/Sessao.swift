@@ -112,6 +112,18 @@ final class Sessao {
     /// Onde acaba a contagem (0 ao começar; o sítio da pausa ao retomar).
     var fimContagem: Double { pausadoEm }
 
+    /// O tempo do metrónomo agora: se está a bater (no início do tempo) e se é o primeiro do compasso.
+    func pulso(_ agora: Double = CACurrentMediaTime()) -> (aceso: Bool, forte: Bool)? {
+        guard modo == .tocar, estado == .contagem || estado == .aTocar else { return nil }
+        let b = (agora - t0) / spb
+        let barra = peca.compasso.batidas
+        let noCompasso = ((b - peca.anacrusa).truncatingRemainder(dividingBy: barra) + barra).truncatingRemainder(dividingBy: barra)
+        let pulsos = peca.compasso.pulsos
+        guard let atual = pulsos.last(where: { $0 <= noCompasso + 1e-9 }) else { return nil }
+        let duracaoPulso = pulsos.count > 1 ? pulsos[1] - pulsos[0] : barra
+        return (noCompasso - atual < duracaoPulso * 0.22, atual == 0)
+    }
+
     // MARK: - O que se mostra
 
     /// A batida que está debaixo do cursor.
