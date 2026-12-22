@@ -24,19 +24,33 @@ CI) e um commit seu no PR.
 
 | # | O que muda para ti | Por dentro |
 |---|---|---|
-| **1** | Nada à vista, ainda: as bases. Ícone novo, reverberação no som. | `Gravura` no núcleo (figuras, divisão em valores escritos, ligaduras, pausas, barras e hastes, acidentes e segundas), com testes. Fonte Bravura na app e os glifos desenhados por CoreText. Tema (`Tema.swift`): cores, tipos, cartões, botões. |
-| **2** | **A pauta nova**: Bravura, barras, pausas, ligaduras, números de compasso, dedos e nomes arrumados, papel creme. Cascata e teclado novos. | `PautaView` passa a desenhar a `Gravura` (só o que está à vista); `TecladoView` e `CascataView` refeitos; glifos em cache. |
-| **3** | **O ecrã de tocar novo**: HUD com progresso, pontos e sequência; «Perfeito/Bom/Cedo/Tarde»; pausa e retomar; controlos rápidos; «Ver a demonstração». | `Sessao` com pausa, classificação de cada nota, combo e gravação; o robô (demonstração) entra pelo mesmo caminho que as teclas. |
-| **4** | **O resultado novo**: estrelas animadas, anel, gráfico do ritmo, mapa dos compassos, recorde, ouvir o que tocaste. | `Resultado` guarda o erro de cada nota; a gravação toca no amostrador. |
-| **5** | **O início novo**: saudação, semana, objetivo, «Continuar», plano em cartões. | Componentes do tema; cálculo da semana no núcleo. |
-| **6** | **O curso novo**: mapa com caminho; lições em passos (explicar, ler, tocar); mais lições. | `PassoLicao` no núcleo; `LicaoView` corre os passos; ilustrações com o teclado e a pauta da app. |
-| **7** | **Mais repertório** e a biblioteca nova (capas, pesquisa, favoritas); leitura à primeira vista gerada. | Peças novas na notação curta (os testes conferem cada compasso); gerador de melodias por nível. |
-| **8** | **Primeira vez** e **lembretes**; conquistas. | Fluxo de boas-vindas com o teste da tecla; `UNUserNotificationCenter`; conquistas calculadas no núcleo. |
-| **9** | Nada à vista: mais solidez. | Testes de interface no CI (com o robô), acessibilidade, manifesto de privacidade, esquema SwiftData com versões, desempenho. |
-| **10** | Nada à vista: auditoria e limpeza; o que a loja pede. | Revisão de todo o código e textos; `LEIA.md` e notas para a App Store. |
+| **1** ✔ | Nada à vista, ainda: as bases. Ícone novo, reverberação no som. | `Gravura` no núcleo (figuras, divisão em valores escritos, ligaduras, pausas, barras e hastes, acidentes e segundas), com testes. Fonte Bravura na app e os glifos desenhados por CoreText. Tema (`Tema.swift`): cores, tipos, cartões, botões. |
+| **2** ✔ | **A pauta nova**: Bravura, barras, pausas, ligaduras, números de compasso, dedos e nomes arrumados, papel creme. Cascata e teclado novos. | `PautaView` passa a desenhar a `Gravura` (só o que está à vista); `TecladoView` e `CascataView` refeitos; glifos em cache. |
+| **3** ✔ | **O ecrã de tocar novo**: HUD com progresso, pontos e sequência; «Perfeito/Bom/Cedo/Tarde»; pausa e retomar; controlos rápidos; «Ver a demonstração». | `Sessao` com pausa, classificação de cada nota, combo e gravação; o robô (demonstração) entra pelo mesmo caminho que as teclas. |
+| **4** ✔ | **O resultado novo**: estrelas animadas, anel, gráfico do ritmo, mapa dos compassos, recorde, ouvir o que tocaste. | `Resultado` guarda o erro de cada nota; a gravação toca no amostrador. |
+| **5** ✔ | **O início novo**: saudação, semana, objetivo, «Continuar», plano em cartões. | Componentes do tema; cálculo da semana no núcleo. |
+| **6** ✔ | **O curso novo**: mapa com caminho; lições em passos (explicar, ler, tocar); mais lições. | `PassoLicao` no núcleo; `LicaoView` corre os passos; ilustrações com o teclado e a pauta da app. |
+| **7** ✔ | **Mais repertório** e a biblioteca nova (capas, pesquisa, favoritas); leitura à primeira vista gerada. | Peças novas na notação curta (os testes conferem cada compasso); gerador de melodias por nível. |
+| **8** ✔ | **Primeira vez** e **lembretes**; conquistas. | Fluxo de boas-vindas com o teste da tecla; `UNUserNotificationCenter`; conquistas calculadas no núcleo. |
+| **9** ✔ | Nada à vista: mais solidez. | Testes de interface no CI (com o robô), acessibilidade, manifesto de privacidade, esquema SwiftData com versões, desempenho. |
+| **10** ✔ | Nada à vista: auditoria e limpeza; o que a loja pede. | Revisão de todo o código e textos; `LEIA.md` e notas para a App Store. |
 
 ## Como se confere
 
 - O núcleo (`PianoCore`) tem testes em Linux e macOS; o CI compila a app, confirma o banco de sons e abre cada ecrã no
   simulador, a tirar capturas.
 - Aqui não há Mac nem iPhone: o que se vê e ouve na app tem de ser confirmado por ti (ou numa sessão no Mac).
+
+## O que ficou por fazer
+
+As dez voltas estão no PR (#924), com o núcleo testado (51 testes), a app compilada pelo CI num Mac, aberta no
+simulador (capturas de cada ecrã e do robô a tocar) e os testes de interface. Fica isto, por ordem do que mais importa:
+
+| O quê | Porquê ficou | O que é preciso |
+|---|---|---|
+| **Experimentar num iPhone com o piano** (USB e Bluetooth), ouvir o som e afinar a latência | aqui não há Mac, iPhone nem piano | abrir `piano/Piano.xcodeproj` no Xcode e instalar no iPhone (ver `LEIA.md`) |
+| **Ver o aspeto de cada ecrã com calma** (tamanhos, cores, iPad, horizontal) | as capturas do CI são só em vertical e num iPhone; esta sessão não consegue abrir imagens (o plugin de poupança de tokens bloqueia-as) | olhar para as capturas do CI (ou para a app) e dizer o que mudar |
+| **MusicXML** (importar partituras com dedos, ligaduras e vozes escritas) | o MIDI chega para tocar, mas perde a escrita | um leitor de MusicXML no núcleo, com testes, e a gravura a respeitar o que vem escrito |
+| **Mais conteúdo**: lições de teoria (intervalos, tonalidades), mais peças clássicas | cada peça tem de ser escrita e conferida à mão | ir acrescentando em `Repertorio.swift` e `Curso.swift` (os testes conferem os compassos) |
+| **iCloud** (o progresso entre iPhone e iPad) | precisa da conta de programador | ligar o CloudKit no projeto; o esquema já está preparado |
+| **App Store** | conta de programador, capturas finais, página de apoio | ver «Para a App Store» no `LEIA.md` |
