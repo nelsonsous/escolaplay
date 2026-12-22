@@ -74,7 +74,23 @@ jobs:
           xcrun simctl io "$UDID" screenshot capturas/tocar-pauta.png
           captura -ecra tocar -vista cascata
           xcrun simctl io "$UDID" screenshot capturas/tocar-cascata.png
+          # o robô toca a lição: a meio e no resultado
+          xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano -ecra tocar -vista pauta -robo
+          sleep 4
+          xcrun simctl io "$UDID" screenshot capturas/robo-a-meio.png
+          sleep 14
+          xcrun simctl io "$UDID" screenshot capturas/robo-resultado.png
           ls -la capturas
+      - name: Capturas no registo (JPEG em base64)
+        if: always()
+        run: |
+          mkdir -p capturas-jpg
+          for f in capturas/*.png; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f" .png)
+            sips -s format jpeg -s formatOptions 55 -Z 1000 "$f" --out "capturas-jpg/$n.jpg" >/dev/null
+            echo "CAPTURA $n $(base64 -i "capturas-jpg/$n.jpg" | tr -d '\n')"
+          done
       - name: Guardar as capturas
         if: always()
         uses: actions/upload-artifact@v4

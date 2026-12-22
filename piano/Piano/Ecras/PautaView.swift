@@ -1,28 +1,29 @@
 import SwiftUI
 import PianoCore
 
-/// Desenho da pauta, partilhado pela peça a correr e pelos treinos.
+/// As peças fixas de uma pauta (linhas, claves, armação, compasso, cabeças simples), em glifos da Bravura.
 struct DesenhoPauta {
-    /// Espaço entre linhas.
+    /// Pontos por espaço da pauta.
     let s: CGFloat
+    var tinta: Color = Tema.tintaPauta
+    let glifos = Glifos.partilhados
 
-    func y(_ degrau: Int, base: CGFloat) -> CGFloat { base - CGFloat(degrau) * s / 2 }
+    func y(_ degrau: Double, _ base: CGFloat) -> CGFloat { base - CGFloat(degrau) * s / 2 }
 
-    func linhas(_ ctx: GraphicsContext, base: CGFloat, de x0: CGFloat, ate x1: CGFloat, cor: Color = .primary) {
+    func linhas(_ ctx: GraphicsContext, base: CGFloat, de x0: CGFloat, ate x1: CGFloat) {
         var p = Path()
-        for d in stride(from: 0, through: 8, by: 2) {
-            let yy = y(d, base: base)
-            p.move(to: CGPoint(x: x0, y: yy))
-            p.addLine(to: CGPoint(x: x1, y: yy))
+        for d in stride(from: 0.0, through: 8, by: 2) {
+            let yy = y(d, base)
+            p.addRect(CGRect(x: x0, y: yy - SMuFL.espessuraLinha * s / 2, width: x1 - x0, height: SMuFL.espessuraLinha * s))
         }
-        ctx.stroke(p, with: .color(cor.opacity(0.55)), lineWidth: max(0.8, s * 0.09))
+        ctx.fill(p, with: .color(tinta.opacity(0.75)))
     }
 
     func clave(_ ctx: GraphicsContext, _ clave: Clave, base: CGFloat, x: CGFloat) {
         if clave == .sol {
-            ctx.draw(Text("𝄞").font(.system(size: s * 6.6)), at: CGPoint(x: x, y: y(3, base: base) + s * 0.25), anchor: .center)
+            glifos.desenhar(SMuFL.claveSol, ctx, em: CGPoint(x: x, y: y(2, base)), s: s, cor: tinta)
         } else {
-            ctx.draw(Text("𝄢").font(.system(size: s * 3.3)), at: CGPoint(x: x, y: y(5, base: base) + s * 0.15), anchor: .center)
+            glifos.desenhar(SMuFL.claveFa, ctx, em: CGPoint(x: x, y: y(6, base)), s: s, cor: tinta)
         }
     }
 
@@ -31,191 +32,346 @@ struct DesenhoPauta {
     func armacao(_ ctx: GraphicsContext, _ armacao: Int, clave: Clave, base: CGFloat, x: CGFloat) -> CGFloat {
         let itens = Pauta.armacao(armacao, clave: clave)
         for (k, item) in itens.enumerated() {
-            ctx.draw(Text(item.acidente.simbolo).font(.system(size: s * 2)),
-                     at: CGPoint(x: x + CGFloat(k) * s * 0.95, y: y(item.degrau, base: base)), anchor: .center)
+            glifos.desenhar(SMuFL.acidente(item.acidente), ctx, em: CGPoint(x: x + CGFloat(k) * s * 1.0, y: y(Double(item.degrau), base)),
+                            s: s, cor: tinta)
         }
-        return CGFloat(itens.count) * s * 0.95
+        return CGFloat(itens.count) * s * 1.0
     }
 
-    func compasso(_ ctx: GraphicsContext, _ c: Compasso, base: CGFloat, x: CGFloat) {
-        let fonte = Font.system(size: s * 2.1, weight: .heavy)
-        ctx.draw(Text("\(c.numerador)").font(fonte), at: CGPoint(x: x, y: y(6, base: base)), anchor: .center)
-        ctx.draw(Text("\(c.denominador)").font(fonte), at: CGPoint(x: x, y: y(2, base: base)), anchor: .center)
+    /// Desenha a fórmula de compasso e devolve a largura.
+    @discardableResult
+    func compasso(_ ctx: GraphicsContext, _ c: Compasso, base: CGFloat, x: CGFloat) -> CGFloat {
+        func numero(_ n: Int, _ degrau: Double) -> CGFloat {
+            let algarismos = String(n).compactMap(\.wholeNumberValue)
+            let largura = CGFloat(algarismos.count) * 1.8 * s
+            for (k, a) in algarismos.enumerated() {
+                glifos.desenhar(SMuFL.compasso(a), ctx, em: CGPoint(x: x + CGFloat(k) * 1.8 * s, y: y(degrau, base)), s: s, cor: tinta)
+            }
+            return largura
+        }
+        return max(numero(c.numerador, 6), numero(c.denominador, 2))
     }
 
-    /// As cabeças, linhas suplementares, acidentes, pontos e a haste de um grupo de notas (mesma mão e início).
-    func cabecas(_ ctx: GraphicsContext, posicoes: [PosicaoPauta], cores: [Color], figura: Figura, base: CGFloat, x: CGFloat) {
-        for (k, pos) in posicoes.enumerated() {
-            let yy = y(pos.degrau, base: base)
-            var sup = Path()
-            for d in pos.suplementares {
-                let ly = y(d, base: base)
-                sup.move(to: CGPoint(x: x - s * 1.05, y: ly))
-                sup.addLine(to: CGPoint(x: x + s * 1.05, y: ly))
+    func linhasSuplementares(_ ctx: GraphicsContext, degrau: Int, base: CGFloat, x0: CGFloat, x1: CGFloat, cor: Color) {
+        var p = Path()
+        let espessura = SMuFL.espessuraSuplementar * s
+        if degrau <= -2 {
+            for d in stride(from: -2, through: degrau, by: -2) {
+                p.addRect(CGRect(x: x0, y: y(Double(d), base) - espessura / 2, width: x1 - x0, height: espessura))
             }
-            ctx.stroke(sup, with: .color(.primary.opacity(0.6)), lineWidth: max(0.8, s * 0.09))
-            let r = CGRect(x: x - s * 0.68, y: yy - s * 0.5, width: s * 1.36, height: s)
-            let cabeca = Path(ellipseIn: r)
-            if figura.cheia {
-                ctx.fill(cabeca, with: .color(cores[k]))
-            } else {
-                ctx.stroke(cabeca, with: .color(cores[k]), lineWidth: max(1.2, s * 0.17))
-            }
-            if let a = pos.acidente {
-                ctx.draw(Text(a.simbolo).font(.system(size: s * 1.7)).foregroundColor(cores[k]),
-                         at: CGPoint(x: x - s * 1.6, y: yy), anchor: .center)
-            }
-            if figura.pontuada {
-                let py = pos.degrau % 2 == 0 ? yy - s * 0.5 : yy
-                ctx.fill(Path(ellipseIn: CGRect(x: x + s * 0.95, y: py - s * 0.15, width: s * 0.3, height: s * 0.3)),
-                         with: .color(cores[k]))
+        } else if degrau >= 10 {
+            for d in stride(from: 10, through: degrau, by: 2) {
+                p.addRect(CGRect(x: x0, y: y(Double(d), base) - espessura / 2, width: x1 - x0, height: espessura))
             }
         }
-        guard figura.temHaste, let menor = posicoes.map(\.degrau).min(), let maior = posicoes.map(\.degrau).max() else { return }
-        let media = Double(menor + maior) / 2
-        let sobe = media < 4
-        let hx = sobe ? x + s * 0.62 : x - s * 0.62
-        let y0 = sobe ? y(menor, base: base) : y(maior, base: base)
-        let y1 = sobe ? y(maior, base: base) - s * 3.4 : y(menor, base: base) + s * 3.4
-        var haste = Path()
-        haste.move(to: CGPoint(x: hx, y: y0))
-        haste.addLine(to: CGPoint(x: hx, y: y1))
-        for b in 0..<figura.bandeiras {
-            let by = sobe ? y1 + CGFloat(b) * s * 0.8 : y1 - CGFloat(b) * s * 0.8
-            haste.move(to: CGPoint(x: hx, y: by))
-            haste.addLine(to: CGPoint(x: hx + s * 0.9, y: sobe ? by + s * 1.2 : by - s * 1.2))
+        ctx.fill(p, with: .color(cor))
+    }
+
+    /// Uma semibreve (treinos e tocar livre), com acidente e linhas suplementares.
+    func semibreve(_ ctx: GraphicsContext, _ pos: PosicaoPauta, base: CGFloat, centro: CGFloat, cor: Color, deslocada: Bool = false) {
+        let w = SMuFL.larguraSemibreve * s
+        let x0 = centro - w / 2 + (deslocada ? w : 0)
+        linhasSuplementares(ctx, degrau: pos.degrau, base: base, x0: x0 - SMuFL.extensaoSuplementar * s,
+                            x1: x0 + w + SMuFL.extensaoSuplementar * s, cor: tinta)
+        glifos.desenhar(SMuFL.cabecaSemibreve, ctx, em: CGPoint(x: x0, y: y(Double(pos.degrau), base)), s: s, cor: cor)
+        if let a = pos.acidente {
+            glifos.desenhar(SMuFL.acidente(a), ctx, em: CGPoint(x: centro - w / 2 - (0.25 + SMuFL.largura(a)) * s, y: y(Double(pos.degrau), base)),
+                            s: s, cor: cor)
         }
-        ctx.stroke(haste, with: .color(cores.first ?? .primary), lineWidth: max(1, s * 0.12))
     }
 }
 
-/// A pauta a andar: as notas passam pelo cursor.
+/// A geometria da pauta a correr: o espaço, as pautas, a parte fixa e o eixo do tempo.
+struct GeometriaPauta {
+    let s: CGFloat
+    /// (mão, clave, y da linha de baixo)
+    let pautas: [(mao: Mao, clave: Clave, base: CGFloat)]
+    let esquerda: CGFloat
+    let cursorX: CGFloat
+    let px: CGFloat
+    let batida: Double
+
+    init(tamanho: CGSize, peca: Peca, gravura: Gravura, batida: Double) {
+        let maos = Mao.allCases.filter { peca.maos.contains($0) }
+        let duas = maos.count == 2
+        let altura: CGFloat = duas ? 22.5 : 13.5
+        let s = max(6, min(15, tamanho.height / altura))
+        self.s = s
+        let topo = (tamanho.height - altura * s) / 2
+        if duas {
+            pautas = [(.direita, .sol, topo + 8.5 * s), (.esquerda, .fa, topo + 17.5 * s)]
+        } else {
+            let m = maos.first ?? .direita
+            pautas = [(m, gravura.claves[m] ?? Pauta.clave(para: m), topo + 8.5 * s)]
+        }
+        let digitos = CGFloat(max(String(peca.compasso.numerador).count, String(peca.compasso.denominador).count))
+        esquerda = s * (duas ? 1.6 : 0.6) + s * 3.4 + CGFloat(abs(peca.armacao)) * s + s * (1.8 * digitos + 1.2)
+        cursorX = esquerda + (tamanho.width - esquerda) * 0.24
+        let menor = max(peca.notas.map(\.duracao).min() ?? 1, 0.125)
+        px = min(s * 12, max(s * 7, s * 2.6 / CGFloat(menor)))
+        self.batida = batida
+    }
+
+    func y(_ degrau: Double, _ base: CGFloat) -> CGFloat { base - CGFloat(degrau) * s / 2 }
+    /// O centro de uma cabeça na batida `b`.
+    func x(_ b: Double) -> CGFloat { cursorX + CGFloat(b - batida) * px }
+    func base(_ m: Mao) -> CGFloat? { pautas.first { $0.mao == m }?.base ?? pautas.first?.base }
+    var topo: CGFloat { (pautas.first?.base ?? 0) - 4 * s }
+    var fundo: CGFloat { pautas.last?.base ?? 0 }
+}
+
+/// O intervalo de índices de uma lista ordenada cujo valor está em [lo, hi].
+func faixa<T>(_ lista: [T], _ chave: (T) -> Double, _ lo: Double, _ hi: Double) -> Range<Int> {
+    var a = 0, b = lista.count
+    while a < b {
+        let m = (a + b) / 2
+        if chave(lista[m]) < lo { a = m + 1 } else { b = m }
+    }
+    var fim = a
+    while fim < lista.count && chave(lista[fim]) <= hi { fim += 1 }
+    return a..<fim
+}
+
+/// A pauta a andar: as notas passam pelo cursor. Desenha a `Gravura` da sessão, só o que está à vista.
 struct PautaView: View {
     let sessao: Sessao
     let batida: Double
     var nomes: Nomes = .latinos
     var mostrarNomes = true
+    var mostrarDedos = true
 
     var body: some View {
         let _ = sessao.versao
         Canvas { ctx, tam in desenhar(ctx, tam) }
+            .background(Tema.papel)
+            .accessibilityLabel("Pauta de \(sessao.peca.titulo)")
     }
 
     private func cor(_ c: CorNota) -> Color {
         switch c {
-        case .normal: return .primary
-        case .proxima: return .accentColor
-        case .certa: return .green
-        case .falhada: return .red
-        case .inativa: return .secondary.opacity(0.35)
+        case .normal: return Tema.tintaPauta
+        case .proxima: return Tema.azul
+        case .certa: return Tema.verde
+        case .falhada: return Tema.vermelho
+        case .inativa: return Tema.tintaPauta.opacity(0.28)
         }
     }
 
     private func desenhar(_ ctx: GraphicsContext, _ tam: CGSize) {
         let peca = sessao.peca
-        let duas = peca.maos.count == 2
-        let s = max(6, min(15, tam.height / (duas ? 20 : 11)))
+        let g = sessao.gravura
+        let geo = GeometriaPauta(tamanho: tam, peca: peca, gravura: g, batida: batida)
+        let s = geo.s
         let d = DesenhoPauta(s: s)
-        // as pautas: (mão, clave, y da linha de baixo)
-        var pautas: [(Mao, Clave, CGFloat)] = []
-        if duas {
-            let topo = (tam.height - 20 * s) / 2
-            pautas = [(.direita, .sol, topo + 8 * s), (.esquerda, .fa, topo + 16 * s)]
-        } else {
-            let mao = peca.maos.first ?? .direita
-            let topo = (tam.height - 11 * s) / 2
-            pautas = [(mao, Pauta.clave(para: mao), topo + 7.5 * s)]
+        let glifos = Glifos.partilhados
+        let w = SMuFL.larguraCabeca * s
+        let haste = SMuFL.espessuraHaste * s
+        let lo = batida + Double((geo.esquerda - geo.cursorX) / geo.px) - 2
+        let hi = batida + Double((tam.width - geo.cursorX) / geo.px) + 1
+        let inativa = Tema.tintaPauta.opacity(0.28)
+        func corMao(_ m: Mao) -> Color { sessao.maos.contains(m) ? Tema.tintaPauta : inativa }
+
+        // linhas da pauta
+        for p in geo.pautas { d.linhas(ctx, base: p.base, de: 0, ate: tam.width) }
+
+        // a faixa do cursor
+        let faixaCursor = CGRect(x: geo.cursorX - 0.9 * s, y: geo.topo - 3 * s, width: 1.8 * s, height: geo.fundo - geo.topo + 6 * s)
+        ctx.fill(Path(roundedRect: faixaCursor, cornerRadius: 0.9 * s), with: .color(Tema.azul.opacity(0.09)))
+
+        // barras de compasso e números
+        let compassos = g.compassos
+        for (k, c) in compassos.enumerated() where k > 0 {
+            let bx = geo.x(c.batida) - 1.6 * s
+            guard bx > geo.esquerda, bx < tam.width else { continue }
+            ctx.fill(Path(CGRect(x: bx - 0.08 * s, y: geo.topo, width: 0.16 * s, height: geo.fundo - geo.topo)),
+                     with: .color(Tema.tintaPauta.opacity(0.7)))
+            do {
+                ctx.draw(Text("\(c.numero)").font(.system(size: s * 1.05, weight: .medium).italic()).foregroundColor(.secondary),
+                         at: CGPoint(x: bx + 0.2 * s, y: geo.topo - 1.4 * s), anchor: .bottomLeading)
+            }
         }
-        let esquerda = s * 7 + CGFloat(abs(peca.armacao)) * s * 0.95
-        let cursorX = esquerda + (tam.width - esquerda) * 0.2
-        let menor = peca.notas.map(\.duracao).min() ?? 1
-        let px = max(52, s * 6.5) * (menor < 0.5 ? 1.5 : 1)
-        func x(_ b: Double) -> CGFloat { cursorX + CGFloat(b - batida) * px }
-        let topoTudo = (pautas.first.map { d.y(8, base: $0.2) } ?? 0)
-        let fundoTudo = pautas.last?.2 ?? tam.height
-
-        for p in pautas { d.linhas(ctx, base: p.2, de: 0, ate: tam.width) }
-
-        // barras de compasso
-        var barras = Path()
-        for b in peca.barras {
-            let bx = x(b)
-            guard bx > esquerda, bx < tam.width else { continue }
-            barras.move(to: CGPoint(x: bx, y: topoTudo))
-            barras.addLine(to: CGPoint(x: bx, y: fundoTudo))
+        // barra final dupla
+        let fx = geo.x(g.fim) - 0.6 * s
+        if fx > geo.esquerda && fx < tam.width + s {
+            ctx.fill(Path(CGRect(x: fx - 1.1 * s, y: geo.topo, width: 0.16 * s, height: geo.fundo - geo.topo)), with: .color(Tema.tintaPauta))
+            ctx.fill(Path(CGRect(x: fx - 0.5 * s, y: geo.topo, width: 0.5 * s, height: geo.fundo - geo.topo)), with: .color(Tema.tintaPauta))
         }
-        ctx.stroke(barras, with: .color(.primary.opacity(0.5)), lineWidth: max(1, s * 0.1))
 
-        // cursor
-        ctx.fill(Path(roundedRect: CGRect(x: cursorX - 1.5, y: topoTudo - 3 * s, width: 3, height: fundoTudo - topoTudo + 6 * s),
-                      cornerRadius: 1.5), with: .color(.accentColor.opacity(0.55)))
-
-        // notas, em grupos com a mesma mão e o mesmo início
-        let visiveis = peca.notas.indices.filter {
-            let n = peca.notas[$0]
-            let nx = x(n.inicio)
-            return nx > esquerda - s && nx < tam.width + 2 * s
-        }
-        var grupos: [[Int]] = []
-        for i in visiveis {
-            if let ultimo = grupos.last?.last, peca.notas[ultimo].mao == peca.notas[i].mao,
-               abs(peca.notas[ultimo].inicio - peca.notas[i].inicio) < 0.02 {
-                grupos[grupos.count - 1].append(i)
+        // pausas
+        for i in faixa(g.pausas, \.batida, lo, hi) {
+            let p = g.pausas[i]
+            guard let base = geo.base(p.mao) else { continue }
+            let c = corMao(p.mao)
+            if p.compassoInteiro {
+                let fimC = compassos.first(where: { $0.batida > p.batida + 1e-9 })?.batida ?? g.fim
+                let cx = (geo.x(p.batida) + geo.x(fimC)) / 2 - 1.6 * s
+                glifos.desenhar(SMuFL.pausaSemibreve, ctx, em: CGPoint(x: cx - 0.56 * s, y: d.y(6, base)), s: s, cor: c)
             } else {
-                grupos.append([i])
-            }
-        }
-        // as notas da mesma mão e início podem não estar seguidas (a outra mão pelo meio)
-        var juntos: [String: [Int]] = [:]
-        var ordem: [String] = []
-        for g in grupos {
-            let n = peca.notas[g[0]]
-            let chave = "\(n.mao.rawValue)@\(Int((n.inicio * 48).rounded()))"
-            if juntos[chave] == nil { ordem.append(chave) }
-            juntos[chave, default: []] += g
-        }
-        for chave in ordem {
-            guard let g = juntos[chave], let primeira = g.first else { continue }
-            let n0 = peca.notas[primeira]
-            guard let pauta = pautas.first(where: { $0.0 == n0.mao }) ?? pautas.first else { continue }
-            let nx = x(n0.inicio)
-            let posicoes = g.map { Pauta.posicao(tom: peca.notas[$0].tom, clave: pauta.1, armacao: peca.armacao) }
-            let cores = g.map { cor(sessao.cor($0)) }
-            d.cabecas(ctx, posicoes: posicoes, cores: cores, figura: Pauta.figura(duracao: n0.duracao), base: pauta.2, x: nx)
-            // dedos e nomes
-            let degraus = posicoes.map(\.degrau)
-            let direita = n0.mao == .direita
-            let dedos = g.compactMap { peca.notas[$0].dedo }
-            if !dedos.isEmpty {
-                let texto = dedos.map(String.init).joined(separator: "\n")
-                let yy = direita ? min(d.y(10, base: pauta.2), d.y((degraus.max() ?? 0) + 7, base: pauta.2))
-                                 : max(d.y(-2, base: pauta.2), d.y((degraus.min() ?? 0) - 7, base: pauta.2))
-                ctx.draw(Text(texto).font(.system(size: s * 1.15, weight: .semibold)).foregroundColor(.secondary),
-                         at: CGPoint(x: nx, y: yy), anchor: direita ? .bottom : .top)
-            }
-            if mostrarNomes {
-                for (k, i) in g.enumerated() {
-                    let nome = Nota.nome(peca.notas[i].tom, nomes, bemois: peca.usaBemois)
-                    ctx.draw(Text(nome).font(.system(size: max(8, s * 0.95))).foregroundColor(cores[k]),
-                             at: CGPoint(x: nx + s * 1.25, y: d.y(posicoes[k].degrau, base: pauta.2) + s * 0.7), anchor: .leading)
+                let degrau: Double = p.figura.tipo == .semibreve ? 6 : 4
+                let px0 = geo.x(p.batida) - 0.55 * s
+                glifos.desenhar(SMuFL.pausa(p.figura.tipo), ctx, em: CGPoint(x: px0, y: d.y(degrau, base)), s: s, cor: c)
+                if p.figura.pontuada {
+                    glifos.desenhar(SMuFL.ponto, ctx, em: CGPoint(x: px0 + 1.45 * s, y: d.y(5, base)), s: s, cor: c)
                 }
             }
         }
 
-        // a parte fixa à esquerda: claves, armação e compasso
-        ctx.fill(Path(CGRect(x: 0, y: 0, width: esquerda, height: tam.height)), with: .color(Color(uiColor: .systemBackground)))
-        for p in pautas {
-            d.linhas(ctx, base: p.2, de: 0, ate: esquerda)
-            d.clave(ctx, p.1, base: p.2, x: s * 1.9)
-            let w = d.armacao(ctx, peca.armacao, clave: p.1, base: p.2, x: s * 4.1)
-            d.compasso(ctx, peca.compasso, base: p.2, x: s * 4.4 + w + s * 0.6)
+        // ligaduras
+        for i in faixa(g.ligaduras, \.batidaInicio, lo - 4, hi) {
+            let l = g.ligaduras[i]
+            guard let base = geo.base(l.mao) else { continue }
+            let x1 = geo.x(l.batidaInicio) + w / 2 + 0.15 * s
+            let x2 = max(geo.x(l.batidaFim) - w / 2 - 0.15 * s, x1 + s)
+            let sinal: CGFloat = l.acima ? -1 : 1
+            let y0 = d.y(Double(l.degrau), base) + sinal * 0.65 * s
+            let altura = min(1.3 * s, 0.22 * (x2 - x1)) + 0.35 * s
+            var p = Path()
+            p.move(to: CGPoint(x: x1, y: y0))
+            p.addCurve(to: CGPoint(x: x2, y: y0), control1: CGPoint(x: x1 + (x2 - x1) * 0.25, y: y0 + sinal * altura),
+                       control2: CGPoint(x: x1 + (x2 - x1) * 0.75, y: y0 + sinal * altura))
+            let interior = altura - 0.24 * s
+            p.addCurve(to: CGPoint(x: x1, y: y0), control1: CGPoint(x: x1 + (x2 - x1) * 0.75, y: y0 + sinal * interior),
+                       control2: CGPoint(x: x1 + (x2 - x1) * 0.25, y: y0 + sinal * interior))
+            p.closeSubpath()
+            ctx.fill(p, with: .color(cor(sessao.cor(l.nota))))
         }
-        if duas {
-            var chaveta = Path()
-            chaveta.move(to: CGPoint(x: 1, y: topoTudo))
-            chaveta.addLine(to: CGPoint(x: 1, y: fundoTudo))
-            ctx.stroke(chaveta, with: .color(.primary.opacity(0.6)), lineWidth: 2)
+
+        // cabeças (com auras, linhas suplementares, acidentes e pontos)
+        let cabecas = faixa(g.cabecas, \.batida, lo, hi)
+        for i in cabecas {
+            let c = g.cabecas[i]
+            guard let base = geo.base(c.mao) else { continue }
+            let estado = sessao.cor(c.nota)
+            let corCabeca = cor(estado)
+            let largura = c.tipo == .semibreve ? SMuFL.larguraSemibreve * s : w
+            var x0 = geo.x(c.batida) - largura / 2
+            if c.deslocada {
+                if c.tipo == .semibreve || c.sobe { x0 += largura - (c.tipo == .semibreve ? 0 : haste) } else { x0 -= largura - haste }
+            }
+            let yy = d.y(Double(c.degrau), base)
+            if estado == .proxima {
+                ctx.fill(Path(ellipseIn: CGRect(x: x0 - 0.45 * s, y: yy - 0.95 * s, width: largura + 0.9 * s, height: 1.9 * s)),
+                         with: .color(Tema.azul.opacity(0.18)))
+            }
+            d.linhasSuplementares(ctx, degrau: c.degrau, base: base, x0: x0 - SMuFL.extensaoSuplementar * s,
+                                  x1: x0 + largura + SMuFL.extensaoSuplementar * s, cor: corMao(c.mao))
+            let codigo = c.tipo == .semibreve ? SMuFL.cabecaSemibreve : c.tipo == .minima ? SMuFL.cabecaMinima : SMuFL.cabecaCheia
+            glifos.desenhar(codigo, ctx, em: CGPoint(x: x0, y: yy), s: s, cor: corCabeca)
+            if let a = c.acidente {
+                // num acorde com a haste para baixo e uma segunda, há cabeças à esquerda: o acidente afasta-se delas
+                var recuo: CGFloat = 0
+                if !c.sobe && c.tipo != .semibreve {
+                    for j in max(0, i - 8)..<min(g.cabecas.count, i + 9) {
+                        let o = g.cabecas[j]
+                        if o.batida == c.batida && o.mao == c.mao && o.deslocada { recuo = w - haste; break }
+                    }
+                }
+                let ax = geo.x(c.batida) - w / 2 - (0.22 + SMuFL.largura(a)) * s - CGFloat(c.colunaAcidente) * 1.15 * s - recuo
+                glifos.desenhar(SMuFL.acidente(a), ctx, em: CGPoint(x: ax, y: yy), s: s, cor: corCabeca)
+            }
+            if c.pontos > 0 {
+                let px0 = geo.x(c.batida) + largura / 2 + 0.3 * s + (c.deslocada && c.sobe ? largura - haste : 0)
+                glifos.desenhar(SMuFL.ponto, ctx, em: CGPoint(x: px0, y: d.y(Double(c.degrauPonto), base)), s: s, cor: corCabeca)
+            }
         }
+
+        // hastes e bandeiras
+        for i in faixa(g.hastes, \.batida, lo, hi) {
+            let h = g.hastes[i]
+            guard let base = geo.base(h.mao) else { continue }
+            let c = corMao(h.mao)
+            let hx = h.sobe ? geo.x(h.batida) + w / 2 - haste : geo.x(h.batida) - w / 2
+            let y0 = d.y(h.de, base) + (h.sobe ? -SMuFL.ancoraHaste * s : SMuFL.ancoraHaste * s)
+            let y1 = d.y(h.ate, base)
+            ctx.fill(Path(CGRect(x: hx, y: min(y0, y1), width: haste, height: abs(y1 - y0))), with: .color(c))
+            if h.bandeiras > 0 {
+                let codigo = (h.sobe ? SMuFL.bandeirasCima : SMuFL.bandeirasBaixo)[min(h.bandeiras, 3) - 1]
+                glifos.desenhar(codigo, ctx, em: CGPoint(x: hx, y: y1), s: s, cor: c)
+            }
+        }
+
+        // barras de colcheias
+        for i in faixa(g.barras, \.batidaInicio, lo - 2, hi) {
+            let b = g.barras[i]
+            guard let base = geo.base(b.mao) else { continue }
+            func hx(_ bt: Double) -> CGFloat { b.sobe ? geo.x(bt) + w / 2 - haste / 2 : geo.x(bt) - w / 2 + haste / 2 }
+            var x1 = hx(b.batidaInicio) - haste / 2
+            var x2 = hx(b.batidaFim) + haste / 2
+            var y1 = d.y(b.degrauInicio, base)
+            var y2 = d.y(b.degrauFim, base)
+            if b.gancho != 0 {
+                let gx = hx(b.batidaInicio)
+                if b.gancho > 0 { x1 = gx - haste / 2; x2 = gx + 1.1 * s } else { x1 = gx - 1.1 * s; x2 = gx + haste / 2 }
+                y2 = y1
+            }
+            if x2 < x1 { swap(&x1, &x2); swap(&y1, &y2) }
+            let espessura = SMuFL.espessuraBarra * s * (b.sobe ? 1 : -1)
+            var p = Path()
+            p.move(to: CGPoint(x: x1, y: y1))
+            p.addLine(to: CGPoint(x: x2, y: y2))
+            p.addLine(to: CGPoint(x: x2, y: y2 + espessura))
+            p.addLine(to: CGPoint(x: x1, y: y1 + espessura))
+            p.closeSubpath()
+            ctx.fill(p, with: .color(corMao(b.mao)))
+        }
+
+        // dedos e nomes, em faixas próprias
+        if mostrarDedos || mostrarNomes {
+            var grupos: [String: [Gravura.Cabeca]] = [:]
+            var ordem: [String] = []
+            for i in cabecas {
+                let c = g.cabecas[i]
+                guard !c.continuacao else { continue }
+                let chave = "\(c.mao.rawValue)@\(c.batida)"
+                if grupos[chave] == nil { ordem.append(chave) }
+                grupos[chave, default: []].append(c)
+            }
+            for chave in ordem {
+                guard let cs = grupos[chave], let c0 = cs.first, let base = geo.base(c0.mao) else { continue }
+                let cx = geo.x(c0.batida)
+                let duasPautas = geo.pautas.count == 2
+                let emBaixo = c0.mao == .esquerda && duasPautas || geo.pautas.first?.clave == .fa
+                let corTexto = sessao.maos.contains(c0.mao) ? Color.secondary : Color.secondary.opacity(0.4)
+                if mostrarDedos {
+                    let dedos = cs.sorted { $0.degrau > $1.degrau }.compactMap { sessao.peca.notas[$0.nota].dedo }
+                    for (k, dd) in dedos.enumerated() {
+                        let yy = emBaixo ? d.y(-3.5, base) + CGFloat(k) * 1.15 * s : d.y(11.5, base) - CGFloat(dedos.count - 1 - k) * 1.15 * s
+                        glifos.desenhar(SMuFL.dedo(dd), ctx, em: CGPoint(x: cx - 0.3 * s, y: yy), s: s, cor: corTexto)
+                    }
+                }
+                if mostrarNomes {
+                    let texto = cs.sorted { $0.degrau < $1.degrau }
+                        .map { Nota.nome(sessao.peca.notas[$0.nota].tom, nomes, bemois: sessao.peca.usaBemois) }
+                        .joined(separator: "·")
+                    let yy = emBaixo ? d.y(mostrarDedos ? -7 : -4.5, base) : d.y(-4.6, base)
+                    ctx.draw(Text(texto).font(.system(size: max(8, s * 0.95), weight: .medium, design: .rounded)).foregroundColor(corTexto),
+                             at: CGPoint(x: cx, y: yy), anchor: .center)
+                }
+            }
+        }
+
+        // a parte fixa: claves, armação, compasso e chaveta
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: geo.esquerda, height: tam.height)), with: .color(Tema.papel))
+        let margem = geo.pautas.count == 2 ? 1.6 * s : 0.6 * s
+        for p in geo.pautas {
+            d.linhas(ctx, base: p.base, de: margem - 0.5 * s, ate: geo.esquerda + 1)
+            d.clave(ctx, p.clave, base: p.base, x: margem)
+            let largura = d.armacao(ctx, sessao.peca.armacao, clave: p.clave, base: p.base, x: margem + 3.3 * s)
+            d.compasso(ctx, sessao.peca.compasso, base: p.base, x: margem + 3.5 * s + largura + 0.3 * s)
+        }
+        ctx.fill(Path(CGRect(x: margem - 0.5 * s, y: geo.topo, width: 0.16 * s, height: geo.fundo - geo.topo)), with: .color(Tema.tintaPauta))
+        if geo.pautas.count == 2 {
+            let altura = (geo.fundo - geo.topo) / s
+            glifos.desenhar(SMuFL.chaveta, ctx, em: CGPoint(x: 0.15 * s, y: geo.fundo), s: s, cor: Tema.tintaPauta, altura: altura / 4)
+        }
+        // sombra suave da parte fixa
+        ctx.fill(Path(CGRect(x: geo.esquerda, y: 0, width: 6, height: tam.height)),
+                 with: .linearGradient(Gradient(colors: [Color.black.opacity(0.06), .clear]),
+                                       startPoint: CGPoint(x: geo.esquerda, y: 0), endPoint: CGPoint(x: geo.esquerda + 6, y: 0)))
+
+        // a linha do cursor por cima
+        ctx.fill(Path(CGRect(x: geo.cursorX - 1, y: geo.topo - 3 * s, width: 2, height: geo.fundo - geo.topo + 6 * s)),
+                 with: .color(Tema.azul.opacity(0.55)))
     }
 }
 
@@ -229,32 +385,43 @@ struct NotasNaPauta: View {
     var body: some View {
         Canvas { ctx, tam in
             let duas = claves.count == 2
-            let s = max(7, min(16, tam.height / (duas ? 20 : 12)))
+            let s = max(7, min(17, tam.height / (duas ? 21 : 13)))
             let d = DesenhoPauta(s: s)
             let largura = min(tam.width, s * 22)
             let x0 = (tam.width - largura) / 2
             var bases: [(Clave, CGFloat)] = []
             if duas {
-                let topo = (tam.height - 20 * s) / 2
-                bases = [(.sol, topo + 8 * s), (.fa, topo + 16 * s)]
+                let topo = (tam.height - 21 * s) / 2
+                bases = [(.sol, topo + 8.5 * s), (.fa, topo + 17 * s)]
             } else {
-                bases = [(claves.first ?? .sol, (tam.height - 12 * s) / 2 + 8 * s)]
+                bases = [(claves.first ?? .sol, (tam.height - 13 * s) / 2 + 8.5 * s)]
             }
             for b in bases {
                 d.linhas(ctx, base: b.1, de: x0, ate: x0 + largura)
-                d.clave(ctx, b.0, base: b.1, x: x0 + s * 1.9)
-                d.armacao(ctx, armacao, clave: b.0, base: b.1, x: x0 + s * 4.1)
+                d.clave(ctx, b.0, base: b.1, x: x0 + s * 0.8)
+                d.armacao(ctx, armacao, clave: b.0, base: b.1, x: x0 + s * 4)
             }
-            let nx = x0 + largura * 0.62
+            if duas, let primeira = bases.first, let ultima = bases.last {
+                ctx.fill(Path(CGRect(x: x0, y: primeira.1 - 4 * s, width: 0.16 * s, height: ultima.1 - primeira.1 + 4 * s)),
+                         with: .color(Tema.tintaPauta))
+            }
+            let centro = x0 + largura * 0.62
             for b in bases {
-                let aqui = tons.enumerated().filter { _, t in
-                    duas ? ((t >= Nota.doCentral) == (b.0 == .sol)) : true
+                let aqui = tons.enumerated().filter { _, t in duas ? ((t >= Nota.doCentral) == (b.0 == .sol)) : true }
+                let posicoes = aqui.map { (indice: $0.offset, pos: Pauta.posicao(tom: $0.element, clave: b.0, armacao: armacao)) }
+                    .sorted { $0.pos.degrau < $1.pos.degrau }
+                var anterior: Int? = nil
+                var deslocadaAnterior = false
+                for item in posicoes {
+                    let segunda = anterior.map { item.pos.degrau - $0 == 1 } ?? false
+                    let deslocada = segunda && !deslocadaAnterior
+                    let c = cores.indices.contains(item.indice) ? cores[item.indice] : Tema.tintaPauta
+                    d.semibreve(ctx, item.pos, base: b.1, centro: centro, cor: c, deslocada: deslocada)
+                    anterior = item.pos.degrau
+                    deslocadaAnterior = deslocada
                 }
-                guard !aqui.isEmpty else { continue }
-                let posicoes = aqui.map { Pauta.posicao(tom: $0.element, clave: b.0, armacao: armacao) }
-                let cs = aqui.map { cores.indices.contains($0.offset) ? cores[$0.offset] : Color.primary }
-                d.cabecas(ctx, posicoes: posicoes, cores: cs, figura: Figura(tipo: .semibreve, pontuada: false), base: b.1, x: nx)
             }
         }
+        .background(Tema.papel)
     }
 }

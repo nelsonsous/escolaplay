@@ -15,8 +15,15 @@ struct LayoutTeclado: Equatable {
         let wb = largura / CGFloat(b.count)
         if Nota.ehPreta(tom) {
             guard let i = b.firstIndex(of: tom - 1) else { return nil }
-            let centro = CGFloat(i + 1) * wb
-            return (centro - wb * 0.3, wb * 0.6)
+            // as pretas não ficam exatamente ao meio: como num piano, afastam-se um pouco do grupo
+            let deslocamento: CGFloat
+            switch Nota.classe(tom) {
+            case 1, 6: deslocamento = -0.07
+            case 3, 10: deslocamento = 0.07
+            default: deslocamento = 0
+            }
+            let centro = CGFloat(i + 1) * wb + deslocamento * wb
+            return (centro - wb * 0.29, wb * 0.58)
         }
         guard let i = b.firstIndex(of: tom) else { return nil }
         return (CGFloat(i) * wb, wb)
@@ -39,11 +46,14 @@ struct LayoutTeclado: Equatable {
     }
 }
 
+/// O teclado: teclas com volume, a cor de quem toca, o brilho das que vêm a seguir; tocável no ecrã.
 struct TecladoView: View {
     let layout: LayoutTeclado
     var premidas: Set<Int> = []
     var esperadas: Set<Int> = []
     var erradas: Set<Int> = []
+    /// A cor de cada tecla esperada (pela mão); sem cor, verde.
+    var corEsperada: [Int: Color] = [:]
     var nomes: Nomes = .latinos
     var aoPremir: ((Int) -> Void)?
     var aoLargar: ((Int) -> Void)?
@@ -68,44 +78,72 @@ struct TecladoView: View {
                         }
                 )
         }
-    }
-
-    private func cor(_ tom: Int, preta: Bool) -> Color {
-        if premidas.contains(tom) { return erradas.contains(tom) ? .red : .accentColor }
-        if erradas.contains(tom) { return .red.opacity(0.8) }
-        if esperadas.contains(tom) { return preta ? Color.green : Color.green.opacity(0.45) }
-        return preta ? Color(white: 0.12) : .white
+        .accessibilityElement()
+        .accessibilityLabel("Teclado do piano")
+        .accessibilityHint("Toca nas teclas para tocar notas")
     }
 
     private func desenhar(_ ctx: GraphicsContext, _ tam: CGSize) {
         let brancas = layout.brancas
         guard !brancas.isEmpty else { return }
         let wb = tam.width / CGFloat(brancas.count)
+        let feltro: CGFloat = 4
+        let alturaPreta = (tam.height - feltro) * 0.62
+
+        ctx.fill(Path(CGRect(origin: .zero, size: tam)), with: .color(Color(white: 0.05)))
         for (i, tom) in brancas.enumerated() {
-            let r = CGRect(x: CGFloat(i) * wb, y: 0, width: wb, height: tam.height)
-            let caminho = Path(roundedRect: r.insetBy(dx: 0.5, dy: 0), cornerRadius: 3)
-            ctx.fill(caminho, with: .color(cor(tom, preta: false)))
-            ctx.stroke(caminho, with: .color(.black.opacity(0.35)), lineWidth: 1)
+            let r = CGRect(x: CGFloat(i) * wb + 0.75, y: feltro, width: wb - 1.5, height: tam.height - feltro - 1)
+            let caminho = Path(roundedRect: r, cornerRadii: RectangleCornerRadii(bottomLeading: 5, bottomTrailing: 5))
+            let premida = premidas.contains(tom)
+            if premida || erradas.contains(tom) {
+                let c = erradas.contains(tom) ? Tema.vermelho : (corEsperada[tom] ?? Tema.azul)
+                ctx.fill(caminho, with: .linearGradient(Gradient(colors: [c.opacity(0.75), c]),
+                                                       startPoint: r.origin, endPoint: CGPoint(x: r.minX, y: r.maxY)))
+            } else {
+                ctx.fill(caminho, with: .linearGradient(Gradient(colors: [Color(white: 0.93), .white, Color(white: 0.86)]),
+                                                       startPoint: r.origin, endPoint: CGPoint(x: r.minX, y: r.maxY)))
+                if esperadas.contains(tom) {
+                    let c = corEsperada[tom] ?? Tema.verde
+                    ctx.fill(caminho, with: .color(c.opacity(0.28)))
+                    ctx.fill(Path(roundedRect: CGRect(x: r.minX + 3, y: r.maxY - 10, width: r.width - 6, height: 6), cornerRadius: 3),
+                             with: .color(c))
+                }
+            }
             if Nota.classe(tom) == 0 {
                 let texto = Nota.nome(tom, nomes, comOitava: true)
-                ctx.draw(Text(texto).font(.system(size: max(8, min(12, wb * 0.38)))).foregroundColor(.gray),
-                         at: CGPoint(x: r.midX, y: tam.height - 10))
-                if tom == Nota.doCentral {
-                    ctx.fill(Path(ellipseIn: CGRect(x: r.midX - 2.5, y: tam.height - 26, width: 5, height: 5)),
-                             with: .color(.gray))
-                }
+                ctx.draw(Text(texto).font(.system(size: max(7, min(11, wb * 0.34)), weight: .medium, design: .rounded))
+                    .foregroundColor(premida ? .white : Color(white: 0.45)),
+                         at: CGPoint(x: r.midX, y: r.maxY - (esperadas.contains(tom) ? 20 : 11)))
             }
         }
         for tom in layout.lo...layout.hi where Nota.ehPreta(tom) {
             guard let k = layout.tecla(tom, largura: tam.width) else { continue }
-            let r = CGRect(x: k.x, y: 0, width: k.largura, height: tam.height * 0.62)
-            ctx.fill(Path(roundedRect: r, cornerRadius: 3), with: .color(cor(tom, preta: true)))
+            let r = CGRect(x: k.x, y: feltro, width: k.largura, height: alturaPreta)
+            let caminho = Path(roundedRect: r, cornerRadii: RectangleCornerRadii(bottomLeading: 3, bottomTrailing: 3))
+            ctx.fill(Path(roundedRect: r.offsetBy(dx: 1.5, dy: 2), cornerRadius: 3), with: .color(.black.opacity(0.35)))
+            if premidas.contains(tom) || erradas.contains(tom) {
+                let c = erradas.contains(tom) ? Tema.vermelho : (corEsperada[tom] ?? Tema.azul)
+                ctx.fill(caminho, with: .color(c))
+            } else {
+                ctx.fill(caminho, with: .linearGradient(Gradient(colors: [Color(white: 0.24), Color(white: 0.06)]),
+                                                       startPoint: r.origin, endPoint: CGPoint(x: r.minX, y: r.maxY)))
+                ctx.fill(Path(roundedRect: CGRect(x: r.minX + 2, y: r.maxY - 7, width: r.width - 4, height: 4), cornerRadius: 2),
+                         with: .color(.white.opacity(0.12)))
+                if esperadas.contains(tom) {
+                    let c = corEsperada[tom] ?? Tema.verde
+                    ctx.fill(caminho, with: .color(c.opacity(0.55)))
+                }
+            }
         }
+        // o feltro vermelho do piano
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: tam.width, height: feltro)),
+                 with: .linearGradient(Gradient(colors: [Color(red: 0.45, green: 0.08, blue: 0.10), Color(red: 0.28, green: 0.04, blue: 0.06)]),
+                                       startPoint: .zero, endPoint: CGPoint(x: 0, y: feltro)))
     }
 
     private func tecla(em p: CGPoint, tamanho: CGSize) -> Int? {
         guard p.x >= 0, p.x <= tamanho.width, p.y >= 0, p.y <= tamanho.height else { return nil }
-        if p.y < tamanho.height * 0.62 {
+        if p.y < (tamanho.height - 4) * 0.62 + 4 {
             for tom in layout.lo...layout.hi where Nota.ehPreta(tom) {
                 if let k = layout.tecla(tom, largura: tamanho.width), p.x >= k.x, p.x <= k.x + k.largura { return tom }
             }

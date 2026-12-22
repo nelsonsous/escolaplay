@@ -31,7 +31,7 @@ public struct PosicaoPauta: Equatable, Sendable {
 
 public struct Figura: Equatable, Sendable {
     public enum Tipo: Int, Sendable {
-        case semibreve, minima, seminima, colcheia, semicolcheia
+        case semibreve, minima, seminima, colcheia, semicolcheia, fusa
     }
 
     public var tipo: Tipo
@@ -116,6 +116,7 @@ public enum Pauta {
             (0.5, Figura(tipo: .colcheia, pontuada: false)),
             (0.375, Figura(tipo: .semicolcheia, pontuada: true)),
             (0.25, Figura(tipo: .semicolcheia, pontuada: false)),
+            (0.125, Figura(tipo: .fusa, pontuada: false)),
         ]
         let d = max(duracao, 0.0625)
         return opcoes.min { abs(log2($0.0 / d)) < abs(log2($1.0 / d)) }!.1

@@ -16,6 +16,12 @@ enum Chave {
     static let desbloquearTudo = "desbloquearTudo"
     static let objetivoMinutos = "objetivoMinutos"
     static let instrumento = "instrumento"
+    static let volumeApp = "volumeApp"
+    static let volumeMetronomo = "volumeMetronomo"
+    static let primeiraVez = "primeiraVez"
+    static let lembrete = "lembrete"
+    static let horaLembrete = "horaLembrete"
+    static let mostrarDedos = "mostrarDedos"
 }
 
 enum Vista: String, CaseIterable, Identifiable {

@@ -54,6 +54,8 @@ final class AvaliacaoTests: XCTestCase {
         XCTAssertEqual(r.pontuacao, 88)
         XCTAssertEqual(r.estrelas, 2)
         XCTAssertEqual(r.compassosDificeis, [1])
+        XCTAssertEqual(r.qualidadeCompassos[2], 1)
+        XCTAssertLessThan(r.qualidadeCompassos[1] ?? 1, 1)
     }
 
     func testTocarAoRitmo() {
@@ -71,6 +73,9 @@ final class AvaliacaoTests: XCTestCase {
         XCTAssertEqual(r.erroMedioMs ?? 0, 50, accuracy: 1e-6)
         XCTAssertEqual(r.estrelas, 3)
         XCTAssertTrue(r.dicas.contains { $0.contains("atrasado") })
+        XCTAssertEqual(r.errosMs.count, 7)
+        XCTAssertEqual(r.distribuicaoRitmo, [0, 0, 0, 7, 0])             // 50 ms: «tarde» mas perto
+        XCTAssertEqual(r.qualidadeCompassos[1], 1)
     }
 
     func testTocarComFalhasEExtras() {
@@ -90,6 +95,8 @@ final class AvaliacaoTests: XCTestCase {
         XCTAssertEqual(r.estrelas, 0)
         XCTAssertTrue(r.dicas.first?.contains("Aprender") ?? false)
         XCTAssertEqual(r.compassosDificeis, [1, 2])
+        XCTAssertEqual(r.qualidadeCompassos[2], 0)                        // o acorde do compasso 2 falhou todo
+        XCTAssertEqual(r.qualidadeCompassos[1] ?? -1, 2.0 / 6, accuracy: 1e-9)   // 2 certas, 2 falhadas, 2 a mais
     }
 
     func testEstrelas() {

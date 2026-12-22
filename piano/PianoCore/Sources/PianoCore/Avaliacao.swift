@@ -50,8 +50,22 @@ public struct Resultado: Codable, Hashable, Sendable {
     public var compassosDificeis: [Int]
     public var duracao: Double
     public var dicas: [String]
+    /// O erro de tempo de cada nota certa, em ms (modo Tocar).
+    public var errosMs: [Double] = []
+    /// A qualidade de cada compasso (0 a 1), pelo número do compasso (0 = anacrusa).
+    public var qualidadeCompassos: [Int: Double] = [:]
 
     public var precisao: Double { total == 0 ? 0 : Double(certas) / Double(total) }
+
+    /// Quantas notas caem em cada faixa de tempo: muito cedo, cedo, a horas, tarde, muito tarde.
+    public var distribuicaoRitmo: [Int] {
+        var r = [0, 0, 0, 0, 0]
+        for e in errosMs {
+            let k = e < -80 ? 0 : e < -40 ? 1 : e <= 40 ? 2 : e <= 80 ? 3 : 4
+            r[k] += 1
+        }
+        return r
+    }
 
     public static func estrelas(_ pontuacao: Int) -> Int {
         pontuacao >= 90 ? 3 : pontuacao >= 75 ? 2 : pontuacao >= 50 ? 1 : 0
@@ -137,11 +151,14 @@ public struct AvaliadorEspera: Sendable {
         let total = passos.reduce(0) { $0 + $1.indices.count }
         var certas = 0
         var problemas: [Int: Double] = [:]
+        var bons: [Int: Double] = [:], todos: [Int: Double] = [:]
         for (k, p) in passos.enumerated() {
             if errosPorPasso[k] == 0 { certas += p.indices.count }
             let c = peca.numeroDoCompasso(em: p.inicio)
             let hesitou = demoraPorPasso[k] > 2.5 ? 1.0 : 0
             problemas[c, default: 0] += Double(errosPorPasso[k]) + hesitou
+            todos[c, default: 0] += 1
+            if errosPorPasso[k] == 0 && hesitou == 0 { bons[c, default: 0] += 1 }
         }
         let base = total == 0 ? 0 : Double(certas) / Double(total)
         let pontos = Int((100 * base).rounded())
@@ -149,6 +166,9 @@ public struct AvaliadorEspera: Sendable {
                           pontuacao: pontos, estrelas: Resultado.estrelas(pontos), erroMedioMs: nil,
                           erroAbsolutoMs: nil, desvioMs: nil, desvioForca: nil,
                           compassosDificeis: piores(problemas), duracao: ultimo - (comeco ?? ultimo), dicas: [])
+        r.qualidadeCompassos = todos.mapValues { _ in 0 }.merging(bons) { _, b in b }.reduce(into: [:]) { acc, kv in
+            acc[kv.key] = kv.value / max(todos[kv.key] ?? 1, 1)
+        }
         r.dicas = Dicas.para(r, andamento: 1)
         return r
     }
@@ -246,22 +266,30 @@ public struct AvaliadorTempo: Sendable {
         var certas = 0, falhadas = 0
         var erros: [Double] = []
         var problemas: [Int: Double] = [:]
+        var bons: [Int: Double] = [:], todos: [Int: Double] = [:]
         let limite = janela * 1000 * 0.6
         for i in indices {
             let c = peca.numeroDoCompasso(em: peca.notas[i].inicio)
+            todos[c, default: 0] += 1
             switch estados[i] ?? .porTocar {
             case let .certa(e):
                 certas += 1
                 if let e {
                     erros.append(e)
-                    if abs(e) > limite { problemas[c, default: 0] += 0.5 }
+                    if abs(e) > limite { problemas[c, default: 0] += 0.5 } else { bons[c, default: 0] += 1 }
+                } else {
+                    bons[c, default: 0] += 1
                 }
             case .falhada, .porTocar:
                 falhadas += 1
                 problemas[c, default: 0] += 1
             }
         }
-        for x in extras { problemas[peca.numeroDoCompasso(em: x.batida), default: 0] += 1 }
+        for x in extras {
+            let c = peca.numeroDoCompasso(em: x.batida)
+            problemas[c, default: 0] += 1
+            todos[c, default: 0] += 1
+        }
 
         let base = total == 0 ? 0 : Double(certas) / Double(total)
         let castigo = total == 0 ? 0 : min(0.3, 0.5 * Double(extras.count) / Double(total))
@@ -274,6 +302,8 @@ public struct AvaliadorTempo: Sendable {
                           erroAbsolutoMs: absoluto, desvioMs: desvio(erros), desvioForca: desvio(forcas),
                           compassosDificeis: piores(problemas),
                           duracao: ultimaBatida * segundosPorBatida, dicas: [])
+        r.errosMs = erros
+        r.qualidadeCompassos = todos.reduce(into: [:]) { acc, kv in acc[kv.key] = (bons[kv.key] ?? 0) / max(kv.value, 1) }
         r.dicas = Dicas.para(r, andamento: andamento)
         return r
     }

@@ -298,6 +298,8 @@ final class Som {
     private let motor = AVAudioEngine()
     private let sint = Sintetizador()
     private let amostrador = AVAudioUnitSampler()
+    private let reverb = AVAudioUnitReverb()
+    private var noCliques: AVAudioSourceNode?
     private let agenda: AgendaNotas
     private var configurado = false
     /// Há banco de sons carregado (senão, as notas saem no sintetizador simples).
@@ -351,12 +353,28 @@ final class Som {
             }
             motor.attach(no)
             motor.connect(no, to: motor.mainMixerNode, format: formato)
+            noCliques = no
+            // o piano passa por uma sala: reverberação curta e discreta
             motor.attach(amostrador)
-            motor.connect(amostrador, to: motor.mainMixerNode, format: nil)
+            motor.attach(reverb)
+            reverb.loadFactoryPreset(.mediumHall)
+            reverb.wetDryMix = 14
+            motor.connect(amostrador, to: reverb, format: nil)
+            motor.connect(reverb, to: motor.mainMixerNode, format: nil)
             configurado = true
+            aplicarVolumes()
         }
         arrancarMotor()
         if !temBanco { escolherInstrumento(instrumento) }
+    }
+
+    /// Os volumes dos Ajustes: o som da app (0–1) e o metrónomo (0–1).
+    func aplicarVolumes() {
+        let d = UserDefaults.standard
+        let app = d.object(forKey: Chave.volumeApp) as? Double ?? 0.85
+        let metronomo = d.object(forKey: Chave.volumeMetronomo) as? Double ?? 0.8
+        amostrador.overallGain = Float(max(-40, min(6, 20 * log10(max(app, 0.01)))))
+        noCliques?.volume = Float(max(0, min(1, metronomo)))
     }
 
     /// Carrega um instrumento do banco de sons (programa General MIDI).
