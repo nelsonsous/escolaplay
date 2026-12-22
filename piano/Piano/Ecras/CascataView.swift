@@ -49,8 +49,9 @@ struct CascataView: View {
                          at: CGPoint(x: 6, y: y - 2), anchor: .bottomLeading)
             }
         }
-        // as notas à vista (estão por ordem de início; uma nota longa começa no máximo 8 tempos antes)
-        for i in faixa(peca.notas, \.inicio, batida - 8, batida + Double(tam.height / px) + 1) {
+        // as notas à vista: estão por ordem de início, e procura-se desde 64 tempos antes (uma nota presa
+        // tanto tempo ainda se vê a sair por baixo); o resto da peça nem se percorre
+        for i in faixa(peca.notas, \.inicio, batida - 64, batida + Double(tam.height / px) + 1) {
             let n = peca.notas[i]
             let fundo = tam.height - CGFloat(n.inicio - batida) * px
             let topo = fundo - CGFloat(n.duracao) * px
