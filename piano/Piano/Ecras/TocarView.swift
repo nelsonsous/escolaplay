@@ -189,9 +189,9 @@ struct TocarView: View {
     private func sobreposicao(_ s: Sessao) -> some View {
         switch s.estado {
         case .pronto:
-            CartaoComecar(sessao: s, config: config, semPiano: instrumento.entrada == .midi && !instrumento.temMIDI,
-                          comecar: { Toque.leve(); s.comecar() }, demonstrar: { s.ouvir() })
-                .frame(maxHeight: .infinity)
+            DicaInicio(config: config, bpm: s.bpm, semPiano: instrumento.entrada == .midi && !instrumento.temMIDI,
+                       demonstrar: { s.ouvir() })
+                .padding(.top, 12)
         case .contagem:
             TimelineView(.animation) { _ in
                 let b = s.batidaVisivel()
@@ -380,39 +380,42 @@ struct TocarView: View {
     }
 }
 
-/// O cartão antes de começar: o que se vai tocar, como, e a demonstração.
-struct CartaoComecar: View {
-    let sessao: Sessao
+/// Antes de começar: uma dica pequena no cimo da pauta, sem tapar as primeiras notas.
+struct DicaInicio: View {
     let config: ConfigTocar
+    let bpm: Double
     var semPiano: Bool
-    var comecar: () -> Void
     var demonstrar: () -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text(config.modo == .aprender ? "Modo Aprender" : "Modo Tocar")
-                .font(.arredondada(.caption, .bold)).textCase(.uppercase).foregroundStyle(Tema.ambar)
-            Text(config.modo == .aprender ? "Toca a primeira nota para começar" : "\(Int(sessao.bpm.rounded())) por minuto, com contagem")
-                .font(.arredondada(.title3, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-            Text(config.modo.descricao).font(.subheadline).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+        VStack(spacing: 8) {
             HStack(spacing: 10) {
-                Button(action: demonstrar) { Label("Ouvir primeiro", systemImage: "speaker.wave.2.fill") }
-                    .buttonStyle(BotaoSecundario())
-                if config.modo == .tocar {
-                    Button(action: comecar) { Label("Começar", systemImage: "play.fill") }
-                        .buttonStyle(BotaoPrincipal())
-                }
+                Image(systemName: config.modo == .aprender ? "hand.point.down.fill" : "play.circle.fill")
+                    .foregroundStyle(Tema.ambar)
+                Text(config.modo == .aprender ? "Toca a primeira nota para começar"
+                                              : "Carrega em ▶ para começar: \(Int(bpm.rounded())) por minuto, com contagem")
+                    .font(.arredondada(.subheadline, .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                Button(action: demonstrar) { Label("Ouvir", systemImage: "speaker.wave.2.fill").labelStyle(.iconOnly) }
+                    .buttonStyle(BotaoRedondo(tamanho: 30, fundo: Tema.azul.opacity(0.8)))
+                    .accessibilityLabel("Ouvir primeiro")
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Tema.tinta.opacity(0.85), in: Capsule())
             if semPiano {
-                Label("Sem piano ligado: usa o teclado do ecrã, ou liga o piano nos Ajustes.", systemImage: "cable.connector")
-                    .font(.caption).foregroundStyle(Tema.ambar)
+                Label("Sem piano ligado: toca no teclado do ecrã, ou liga o piano nos Ajustes.", systemImage: "cable.connector")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Tema.ambar)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Tema.tinta.opacity(0.85), in: Capsule())
             }
         }
-        .padding(20)
-        .frame(maxWidth: 440)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .environment(\.colorScheme, .dark)
-        .padding()
+        .padding(.horizontal)
+        .transition(.opacity)
     }
 }
 

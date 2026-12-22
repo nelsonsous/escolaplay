@@ -301,6 +301,8 @@ final class Som {
     private let reverb = AVAudioUnitReverb()
     private var noCliques: AVAudioSourceNode?
     private let agenda: AgendaNotas
+    private let filaCarregar = DispatchQueue(label: "piano.banco", qos: .userInitiated)
+    private var carregando = false
     private var configurado = false
     /// Há banco de sons carregado (senão, as notas saem no sintetizador simples).
     private var temBanco = false
@@ -365,7 +367,7 @@ final class Som {
             aplicarVolumes()
         }
         arrancarMotor()
-        if !temBanco { escolherInstrumento(instrumento) }
+        if !temBanco && !carregando { escolherInstrumento(instrumento) }
     }
 
     /// Os volumes dos Ajustes: o som da app (0–1) e o metrónomo (0–1).
@@ -378,7 +380,7 @@ final class Som {
     }
 
     /// Carrega um instrumento do banco de sons (programa General MIDI).
-    func escolherInstrumento(_ programa: Int) {
+    func escolherInstrumento(_ programa: Int, depois: (() -> Void)? = nil) {
         instrumento = programa
         UserDefaults.standard.set(programa, forKey: Chave.instrumento)
         guard let url = Bundle.main.url(forResource: "Instrumentos", withExtension: "sf2")
@@ -387,14 +389,26 @@ final class Som {
             temBanco = false
             return
         }
-        do {
-            try amostrador.loadSoundBankInstrument(at: url, program: UInt8(clamping: programa),
-                                                   bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
-                                                   bankLSB: UInt8(kAUSampler_DefaultBankLSB))
-            temBanco = true
-        } catch {
-            print("Banco de sons: \(error)")
-            temBanco = false
+        // carregar as amostras demora (sobretudo o piano de concerto): fora da thread principal, para a app abrir já
+        let amostrador = self.amostrador
+        carregando = true
+        filaCarregar.async { [weak self] in
+            do {
+                try amostrador.loadSoundBankInstrument(at: url, program: UInt8(clamping: programa),
+                                                       bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
+                                                       bankLSB: UInt8(kAUSampler_DefaultBankLSB))
+                DispatchQueue.main.async {
+                    self?.temBanco = true
+                    self?.carregando = false
+                    depois?()
+                }
+            } catch {
+                print("Banco de sons: \(error)")
+                DispatchQueue.main.async {
+                    self?.temBanco = false
+                    self?.carregando = false
+                }
+            }
         }
     }
 

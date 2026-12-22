@@ -49,8 +49,7 @@ struct AjustesView: View {
                         ForEach(Instrumentos.lista, id: \.programa) { Text($0.nome).tag($0.programa) }
                     }
                     .onChange(of: instrumentoSom) { _, novo in
-                        instrumento.som.escolherInstrumento(novo)
-                        instrumento.som.experimentar()
+                        instrumento.som.escolherInstrumento(novo) { instrumento.som.experimentar() }
                     }
                     Button { instrumento.som.experimentar() } label: { Label("Experimentar", systemImage: "speaker.wave.2") }
                     VStack(alignment: .leading) {
