@@ -66,15 +66,14 @@ final class Instrumento {
             midi.iniciar()
         }
         dispositivos = midi.dispositivos
-        som.iniciar(microfone: entrada == .microfone)
-        aplicarEntrada()
+        // o microfone só depois de a sessão de áudio estar pronta para gravar
+        som.iniciar(microfone: entrada == .microfone) { [weak self] in self?.aplicarEntrada() }
     }
 
     func mudarEntrada(_ e: Entrada) {
         entrada = e
         UserDefaults.standard.set(e.rawValue, forKey: Chave.entrada)
-        som.iniciar(microfone: e == .microfone)
-        aplicarEntrada()
+        som.iniciar(microfone: e == .microfone) { [weak self] in self?.aplicarEntrada() }
     }
 
     private func aplicarEntrada() {

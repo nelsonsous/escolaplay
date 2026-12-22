@@ -302,6 +302,8 @@ final class Som {
     private var noCliques: AVAudioSourceNode?
     private let agenda: AgendaNotas
     private let filaCarregar = DispatchQueue(label: "piano.banco", qos: .userInitiated)
+    /// A sessão de áudio e o motor configuram-se aqui, fora da thread principal (o `setActive` pode demorar).
+    private let fila = DispatchQueue(label: "piano.som", qos: .userInitiated)
     private var carregando = false
     private var configurado = false
     /// Há banco de sons carregado (senão, as notas saem no sintetizador simples).
@@ -313,16 +315,24 @@ final class Som {
     init() {
         agenda = AgendaNotas(amostrador: amostrador)
         NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: motor, queue: .main) { [weak self] _ in
-            self?.arrancarMotor()
+            self?.fila.async { self?.arrancarMotor() }
         }
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
             let bruto = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             let tipo = bruto.flatMap { AVAudioSession.InterruptionType(rawValue: $0) }
-            if tipo == .ended { self?.arrancarMotor() }
+            if tipo == .ended { self?.fila.async { self?.arrancarMotor() } }
         }
     }
 
-    func iniciar(microfone: Bool) {
+    /// Prepara a sessão de áudio e o motor (na fila do som) e, da primeira vez, carrega o instrumento.
+    func iniciar(microfone: Bool, depois: (() -> Void)? = nil) {
+        fila.async { [weak self] in
+            self?.iniciarNaFila(microfone: microfone)
+            if let depois { DispatchQueue.main.async(execute: depois) }
+        }
+    }
+
+    private func iniciarNaFila(microfone: Bool) {
         let sessao = AVAudioSession.sharedInstance()
         do {
             if microfone {
@@ -364,14 +374,21 @@ final class Som {
             motor.connect(amostrador, to: reverb, format: nil)
             motor.connect(reverb, to: motor.mainMixerNode, format: nil)
             configurado = true
-            aplicarVolumes()
+            aplicarVolumesNaFila()
         }
         arrancarMotor()
-        if !temBanco && !carregando { escolherInstrumento(instrumento) }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.temBanco, !self.carregando else { return }
+            self.escolherInstrumento(self.instrumento)
+        }
     }
 
     /// Os volumes dos Ajustes: o som da app (0–1) e o metrónomo (0–1).
     func aplicarVolumes() {
+        fila.async { [weak self] in self?.aplicarVolumesNaFila() }
+    }
+
+    private func aplicarVolumesNaFila() {
         let d = UserDefaults.standard
         let app = d.object(forKey: Chave.volumeApp) as? Double ?? 0.85
         let metronomo = d.object(forKey: Chave.volumeMetronomo) as? Double ?? 0.8
