@@ -63,29 +63,37 @@ jobs:
           find "$APP" -name Instrumentos.sf2 | grep -q . || { echo "Falta o banco de sons na app"; exit 1; }
           xcrun simctl install "$UDID" "$APP"
           mkdir -p capturas
+          # O simulador do CI é lento: uma captura em branco é a app ainda a abrir. Repete-se até ter conteúdo
+          # (em JPEG reduzido, um ecrã branco tem ~12 KB e um ecrã a sério mais de 40 KB).
+          fotografar() {
+            for i in $(seq 1 15); do
+              xcrun simctl io "$UDID" screenshot "capturas/$1.png" >/dev/null 2>&1
+              sips -s format jpeg -s formatOptions 55 -Z 1000 "capturas/$1.png" --out /tmp/teste.jpg >/dev/null 2>&1
+              [ "$(stat -f%z /tmp/teste.jpg)" -gt 20000 ] && { echo "$1: pronta à $i.ª"; return 0; }
+              sleep 4
+            done
+            echo "$1: continua em branco"
+          }
           captura() {
-            xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano "$@"
-            sleep 9
+            nome=$1; shift
+            xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano "$@" >/dev/null
+            sleep 4
+            fotografar "$nome"
           }
           for ecra in hoje curso pecas treinos ajustes; do
-            captura -ecra "$ecra"
-            xcrun simctl io "$UDID" screenshot "capturas/$ecra.png"
+            captura "$ecra" -ecra "$ecra"
           done
-          captura -ecra tocar -vista pauta
-          xcrun simctl io "$UDID" screenshot capturas/tocar-pauta.png
-          captura -ecra tocar -vista cascata
-          xcrun simctl io "$UDID" screenshot capturas/tocar-cascata.png
-          # o robô toca a lição: a meio e no resultado
-          xcrun simctl launch --terminate-running-process "$UDID" io.github.nelsonsous.piano -ecra tocar -vista pauta -robo
-          sleep 11
-          xcrun simctl io "$UDID" screenshot capturas/robo-a-meio.png
+          captura tocar-pauta -ecra tocar -vista pauta
+          captura tocar-cascata -ecra tocar -vista cascata
+          # o robô toca a lição: a meio e no resultado (a peça dura uns 20 s)
+          captura robo-a-meio -ecra tocar -vista pauta -robo
+          sleep 8
+          fotografar robo-a-meio
           sleep 30
-          xcrun simctl io "$UDID" screenshot capturas/robo-resultado.png
+          fotografar robo-resultado
           # uma lição em passos e a primeira vez
-          captura -ecra licao
-          xcrun simctl io "$UDID" screenshot capturas/licao.png
-          captura -ecra apresentacao
-          xcrun simctl io "$UDID" screenshot capturas/apresentacao.png
+          captura licao -ecra licao
+          captura apresentacao -ecra apresentacao
           ls -la capturas
       - name: Testes de interface (o robô toca, os separadores, a primeira vez)
         run: |
