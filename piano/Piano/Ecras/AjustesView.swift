@@ -19,6 +19,12 @@ struct AjustesView: View {
     @AppStorage(Chave.objetivoMinutos) private var objetivo = 15
 
     @AppStorage(Chave.instrumento) private var instrumentoSom = 0
+    @AppStorage(Chave.volumeApp) private var volumeApp = 0.85
+    @AppStorage(Chave.volumeMetronomo) private var volumeMetronomo = 0.8
+    @AppStorage(Chave.lembrete) private var lembrete = false
+    @AppStorage(Chave.horaLembrete) private var horaLembrete = 19 * 60
+    @AppStorage(Chave.primeiraVez) private var primeiraVez = false
+    @AppStorage(Chave.mostrarDedos) private var mostrarDedos = true
     @State private var bluetooth = false
     @State private var confirmarApagar = false
 
@@ -47,10 +53,18 @@ struct AjustesView: View {
                         instrumento.som.experimentar()
                     }
                     Button { instrumento.som.experimentar() } label: { Label("Experimentar", systemImage: "speaker.wave.2") }
+                    VStack(alignment: .leading) {
+                        Label("Volume da app", systemImage: "speaker.wave.2.fill").font(.subheadline)
+                        Slider(value: $volumeApp, in: 0.05...1) { _ in instrumento.som.aplicarVolumes() }
+                    }
+                    VStack(alignment: .leading) {
+                        Label("Volume do metrónomo", systemImage: "metronome.fill").font(.subheadline)
+                        Slider(value: $volumeMetronomo, in: 0...1) { _ in instrumento.som.aplicarVolumes() }
+                    }
                 } header: {
                     Text("Som da app")
                 } footer: {
-                    Text("É o som do teclado do ecrã, das demonstrações e do acompanhamento (quando não é o teu piano a tocar). Piano de concerto: Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Os outros: GeneralUser GS, de S. Christian Collins.")
+                    Text("É o som do teclado do ecrã, das demonstrações e do acompanhamento (quando não é o teu piano a tocar). Piano de concerto: Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Os outros: GeneralUser GS, de S. Christian Collins. A pauta usa a fonte Bravura (Steinberg, SIL OFL 1.1).")
                 }
 
                 Section("Pauta") {
@@ -58,6 +72,7 @@ struct AjustesView: View {
                         ForEach(Nomes.allCases, id: \.self) { Text($0.titulo).tag($0) }
                     }
                     Toggle("Mostrar os nomes na pauta", isOn: $mostrarNomes)
+                    Toggle("Mostrar os números dos dedos", isOn: $mostrarDedos)
                     Toggle("Mostrar as teclas a tocar", isOn: $mostrarGuia)
                     Picker("Vista", selection: $vista) {
                         ForEach(Vista.allCases) { Text($0.nome).tag($0) }
@@ -83,6 +98,21 @@ struct AjustesView: View {
                 Section("Prática") {
                     Stepper("Objetivo diário: \(objetivo) min", value: $objetivo, in: 5...120, step: 5)
                     Toggle("Desbloquear todas as lições", isOn: $desbloquearTudo)
+                    Toggle("Lembrete diário", isOn: Binding(get: { lembrete }, set: { novo in
+                        lembrete = novo
+                        if novo {
+                            Lembretes.pedirEAgendar(minutos: horaLembrete) { ok in if !ok { lembrete = false } }
+                        } else {
+                            Lembretes.cancelar()
+                        }
+                    }))
+                    if lembrete {
+                        DatePicker("Hora", selection: Binding(get: { dataDe(horaLembrete) }, set: { d in
+                            horaLembrete = minutosDe(d)
+                            Lembretes.agendar(minutos: horaLembrete)
+                        }), displayedComponents: .hourAndMinute)
+                    }
+                    Button("Ver a apresentação outra vez") { primeiraVez = false }
                 }
 
                 Section {

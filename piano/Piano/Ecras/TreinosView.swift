@@ -4,42 +4,67 @@ import QuartzCore
 import PianoCore
 
 struct TreinosView: View {
+    @State private var leitura = false
+    @State private var config: ConfigTocar?
+
     var body: some View {
         NavigationStack {
-            List {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    TituloSeccao(texto: "Ler")
                     NavigationLink { LeituraView() } label: {
-                        item("Leitura de notas", "Uma nota na pauta: toca-a. As que custam mais aparecem mais vezes.", "eye")
+                        item("Leitura de notas", "Uma nota na pauta: toca-a. As que custam mais aparecem mais vezes.", "eye.fill", 0)
                     }
+                    Button { leitura = true } label: {
+                        item("Leitura à primeira vista", "Uma melodia nova a cada vez, do nível que escolheres.", "sparkles", 3)
+                    }
+                    TituloSeccao(texto: "Ouvir e harmonia")
                     NavigationLink { AcordesTreinoView() } label: {
-                        item("Acordes", "O nome de um acorde: toca-o, em qualquer inversão.", "square.stack.3d.up")
+                        item("Acordes", "O nome de um acorde: toca-o, em qualquer inversão.", "square.stack.3d.up.fill", 1)
                     }
                     NavigationLink { OuvidoView() } label: {
-                        item("Ouvido", "A app toca uma nota: encontra-a no piano.", "ear")
+                        item("Ouvido", "A app toca uma nota: encontra-a no piano.", "ear.fill", 2)
                     }
-                }
-                Section {
+                    TituloSeccao(texto: "Livre")
                     NavigationLink { LivreView() } label: {
-                        item("Tocar livre", "Mostra as notas e o acorde do que tocas.", "pianokeys")
+                        item("Tocar livre", "Mostra as notas e o acorde do que tocas.", "pianokeys", 4)
                     }
                     NavigationLink { CalibrarView() } label: {
-                        item("Acertar a latência", "Toca com o metrónomo para a app medir o atraso.", "timer")
+                        item("Acertar a latência", "Toca com o metrónomo para a app medir o atraso.", "timer", 6)
                     }
                 }
+                .padding(16)
             }
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Treinos")
+            .sheet(isPresented: $leitura) {
+                EscolherLeituraView { nivel in
+                    leitura = false
+                    let p = LeituraAPrimeiraVista.gerar(nivel: nivel, semente: UInt64(Date().timeIntervalSince1970 * 1000))
+                    config = ConfigTocar(peca: p, referencia: "leitura-\(nivel)", titulo: "Leitura · nível \(nivel)",
+                                         maos: p.maos, modo: .aprender, andamento: 1)
+                }
+                .presentationDetents([.medium])
+            }
+            .fullScreenCover(item: $config) { c in TocarView(config: c) }
         }
     }
 
-    private func item(_ titulo: String, _ texto: String, _ icone: String) -> some View {
+    private func item(_ titulo: String, _ texto: String, _ icone: String, _ cor: Int) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icone).font(.title3).foregroundStyle(Color.accentColor).frame(width: 30)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(titulo).font(.headline)
-                Text(texto).font(.caption).foregroundStyle(.secondary)
+            Image(systemName: icone)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(Tema.gradiente(cor), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(titulo).font(.arredondada(.headline, .bold)).foregroundStyle(.primary)
+                Text(texto).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
             }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
         }
-        .padding(.vertical, 4)
+        .cartao(14)
     }
 }
 

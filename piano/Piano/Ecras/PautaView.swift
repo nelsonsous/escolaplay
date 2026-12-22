@@ -381,6 +381,8 @@ struct NotasNaPauta: View {
     var claves: [Clave]
     var cores: [Color] = []
     var armacao = 0
+    /// Uma nota a seguir à outra (em vez de um acorde).
+    var emSequencia = false
 
     var body: some View {
         Canvas { ctx, tam in
@@ -404,6 +406,18 @@ struct NotasNaPauta: View {
             if duas, let primeira = bases.first, let ultima = bases.last {
                 ctx.fill(Path(CGRect(x: x0, y: primeira.1 - 4 * s, width: 0.16 * s, height: ultima.1 - primeira.1 + 4 * s)),
                          with: .color(Tema.tintaPauta))
+            }
+            if emSequencia {
+                let inicio = x0 + s * 7.5
+                let passo = min(s * 4, (x0 + largura - s * 2 - inicio) / CGFloat(max(tons.count, 1)))
+                for (i, t) in tons.enumerated() {
+                    let clave: Clave = duas ? (t >= Nota.doCentral ? .sol : .fa) : (claves.first ?? .sol)
+                    guard let base = bases.first(where: { $0.0 == clave })?.1 else { continue }
+                    let c = cores.indices.contains(i) ? cores[i] : Tema.tintaPauta
+                    d.semibreve(ctx, Pauta.posicao(tom: t, clave: clave, armacao: armacao), base: base,
+                                centro: inicio + passo * (CGFloat(i) + 0.5), cor: c)
+                }
+                return
             }
             let centro = x0 + largura * 0.62
             for b in bases {

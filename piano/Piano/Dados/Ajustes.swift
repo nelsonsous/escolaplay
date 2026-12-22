@@ -22,6 +22,8 @@ enum Chave {
     static let lembrete = "lembrete"
     static let horaLembrete = "horaLembrete"
     static let mostrarDedos = "mostrarDedos"
+    static let licaoInicial = "licaoInicial"
+    static let favoritas = "favoritas"
 }
 
 enum Vista: String, CaseIterable, Identifiable {

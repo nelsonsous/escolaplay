@@ -93,6 +93,17 @@ final class LeituraNota {
     init(tom: Int) { self.tom = tom }
 }
 
+/// O esquema da base de dados, com versões: uma versão nova junta-se aqui com o seu passo de migração.
+enum EsquemaV1: VersionedSchema {
+    static var versionIdentifier = Schema.Version(1, 0, 0)
+    static var models: [any PersistentModel.Type] { [Tentativa.self, Progresso.self, PecaGuardada.self, DiaPratica.self, LeituraNota.self] }
+}
+
+enum PlanoMigracao: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [EsquemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+
 enum Registo {
     /// Grava uma tentativa e atualiza o progresso (os trechos não contam para as estrelas).
     static func guardar(_ r: Resultado, config: ConfigTocar, em contexto: ModelContext) {

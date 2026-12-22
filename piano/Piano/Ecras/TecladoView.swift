@@ -54,6 +54,8 @@ struct TecladoView: View {
     var erradas: Set<Int> = []
     /// A cor de cada tecla esperada (pela mão); sem cor, verde.
     var corEsperada: [Int: Color] = [:]
+    /// Um rótulo numa tecla (o número do dedo, nas explicações).
+    var rotulos: [Int: String] = [:]
     var nomes: Nomes = .latinos
     var aoPremir: ((Int) -> Void)?
     var aoLargar: ((Int) -> Void)?
@@ -134,6 +136,17 @@ struct TecladoView: View {
                     ctx.fill(caminho, with: .color(c.opacity(0.55)))
                 }
             }
+        }
+        // os rótulos (dedos), num círculo
+        for (tom, texto) in rotulos {
+            guard let k = layout.tecla(tom, largura: tam.width) else { continue }
+            let preta = Nota.ehPreta(tom)
+            let raio = min(k.largura * 0.42, 13)
+            let cy = preta ? feltro + alturaPreta - raio - 6 : tam.height - raio - 24
+            let circulo = Path(ellipseIn: CGRect(x: k.x + k.largura / 2 - raio, y: cy - raio, width: 2 * raio, height: 2 * raio))
+            ctx.fill(circulo, with: .color(corEsperada[tom] ?? Tema.azul))
+            ctx.draw(Text(texto).font(.system(size: raio * 1.1, weight: .bold, design: .rounded)).foregroundColor(.white),
+                     at: CGPoint(x: k.x + k.largura / 2, y: cy))
         }
         // o feltro vermelho do piano
         ctx.fill(Path(CGRect(x: 0, y: 0, width: tam.width, height: feltro)),

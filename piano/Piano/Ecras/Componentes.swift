@@ -61,6 +61,9 @@ extension Peca {
     }
 }
 
+/// A primeira letra em maiúscula (só essa).
+func maiuscula(_ texto: String) -> String { texto.prefix(1).uppercased() + texto.dropFirst() }
+
 func minutos(_ segundos: Double) -> String {
     let m = Int((segundos / 60).rounded(.down))
     return m == 1 ? "1 minuto" : "\(m) minutos"

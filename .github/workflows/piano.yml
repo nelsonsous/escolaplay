@@ -55,6 +55,7 @@ jobs:
           ios = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
           print(sorted(ios, key=lambda x: x['name'])[-1]['udid'])")
           echo "Simulador: $UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcodebuild -project piano/Piano.xcodeproj -scheme Piano -configuration Debug \
             -destination "id=$UDID" -derivedDataPath build-sim build > sim.log 2>&1 || { grep -E "error:" sim.log | head -40; tail -20 sim.log; exit 1; }
@@ -81,6 +82,11 @@ jobs:
           sleep 14
           xcrun simctl io "$UDID" screenshot capturas/robo-resultado.png
           ls -la capturas
+      - name: Testes de interface (o robô toca, os separadores, a primeira vez)
+        run: |
+          xcodebuild test -project piano/Piano.xcodeproj -scheme Piano -destination "id=$UDID" -derivedDataPath build-sim \
+            > testes.log 2>&1 || { grep -E "error:|failed|Failing|XCTAssert|Restarting" testes.log | head -60; tail -40 testes.log; exit 1; }
+          grep -E "Test Case .*(passed|failed)|Executed|TEST SUCCEEDED" testes.log | tail -20
       - name: Capturas no registo (JPEG em base64)
         if: always()
         run: |
