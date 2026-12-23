@@ -16,6 +16,6 @@ export function terra({ w = 1024, mar = ['#2C86D6', '#3FA4EA', '#2C86D6'], costa
 }
 /** Ponto na esfera de raio r. A longitude 0 fica virada para +X e o norte para +Y (como na SphereGeometry). */
 export const noGlobo = (lon, lat, r = 1) => { const f = (lon + 180) * Math.PI / 180, t = (90 - lat) * Math.PI / 180; return new T.Vector3(-r * Math.cos(f) * Math.sin(t), r * Math.cos(t), r * Math.sin(f) * Math.sin(t)); };
-export const doGlobo = v => { const u = v.clone().normalize(); return { lat: 90 - Math.acos(u.y) * 180 / Math.PI, lon: ((Math.atan2(u.z, -u.x) * 180 / Math.PI + 360) % 360 + 180) % 360 - 180 - 0 }; };
+export const doGlobo = v => { const u = v.clone().normalize(); return { lat: 90 - Math.acos(u.y) * 180 / Math.PI, lon: (Math.atan2(u.z, -u.x) * 180 / Math.PI + 360) % 360 - 180 }; };
 /** Há terra neste sítio? */
 export function emTerra(lon, lat) { const x = lon * 10, y = lat * 10; let d = false; for (const p of D) for (const r of p) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) d = !d; return d; }

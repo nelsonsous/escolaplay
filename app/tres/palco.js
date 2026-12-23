@@ -21,10 +21,10 @@ export async function abrePalco(cont, sobre) {
     /** Só sombra, sem chão visível. */
     sombra(y = 0, r = 30) { const m = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2), new T.ShadowMaterial({ opacity: .18, color: '#17324D' })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; P.poe(m); return m; },
     poe(...o) { cena.add(...o.flat()); return o[0]; }, tira(o) { if (!o) return; o.removeFromParent(); limpa(o); },
-    /** Enquadra: para = ponto central, cabe = [largura, altura] que tem de caber no ecrã, az e el em graus. */
+    /** Enquadra: para = ponto central, cabe = [largura, altura] que tem de caber no ecrã, az e el em graus. sombra: false não mexe na luz. */
     olha(o = {}, ms = 0) {
       if (o.para) { const a = alvo.clone(), b = new T.Vector3(...o.para); ms ? P.anima(ms, x => alvo.lerpVectors(a, b, x)) : alvo.copy(b); } const c0 = V.cabe; V = { ...V, ...o }; if (o.az != null) qAz = o.az; if (o.el != null) qEl = o.el; if (o.az != null || o.cabe) qk = 1;
-      if (ms && o.cabe) { const c1 = o.cabe; V.cabe = c0; P.anima(ms, x => { V.cabe = [c0[0] + (c1[0] - c0[0]) * x, c0[1] + (c1[1] - c0[1]) * x]; medida(); }); } if (!ms) { V.az = qAz; V.el = qEl; k = qk; va = ve = 0; } medida(); const r = Math.max(...V.cabe) * (o.sombra ?? .85), s = sol.shadow.camera; Object.assign(s, { left: -r, right: r, top: r, bottom: -r, near: .5, far: r * 6 }); s.updateProjectionMatrix(); sol.position.copy(o.para ? new T.Vector3(...o.para) : alvo).add(new T.Vector3(-.55, 1.15, .7).multiplyScalar(r * 1.6)); sol.target.position.copy(o.para ? new T.Vector3(...o.para) : alvo);
+      if (ms && o.cabe) { const c1 = o.cabe; V.cabe = c0; P.anima(ms, x => { V.cabe = [c0[0] + (c1[0] - c0[0]) * x, c0[1] + (c1[1] - c0[1]) * x]; medida(); }); } if (!ms) { V.az = qAz; V.el = qEl; k = qk; va = ve = 0; } medida(); if (o.sombra === false) return; const r = Math.max(...V.cabe) * (o.sombra ?? .85), s = sol.shadow.camera; Object.assign(s, { left: -r, right: r, top: r, bottom: -r, near: .5, far: r * 6 }); s.updateProjectionMatrix(); sol.position.copy(o.para ? new T.Vector3(...o.para) : alvo).add(new T.Vector3(-.55, 1.15, .7).multiplyScalar(r * 1.6)); sol.target.position.copy(o.para ? new T.Vector3(...o.para) : alvo);
     },
     luz({ de, forca, cor: c, ceu: fc, ambiente: am } = {}) { if (de) sol.position.copy(alvo).add(new T.Vector3(...de)); if (forca != null) sol.intensity = forca; if (c) sol.color.set(cor(c)); if (fc != null) ceu.intensity = fc; if (am != null) cena.environmentIntensity = am; },
     /** anima(ms, f(k), curva) → promessa. k vai de 0 a 1. */
@@ -41,12 +41,12 @@ export async function abrePalco(cont, sobre) {
     /** Etiqueta em texto que segue um objeto ou um ponto. o: { cls, dy, dx, some } */
     rotulo(t, onde, o = {}) { const e = h('div.rotulo' + (o.cls ? '.' + o.cls : ''), { html: md(String(t)) }), r = { el: e, onde, dy: 0, dx: 0, ...o, poe(x) { const n = md(String(x)); if (r._t !== n) { r._t = n; e.innerHTML = n; } return r; }, ve(v) { r.esconde = !v; return r; }, tira() { rot.delete(r); e.remove(); } }; sobre.append(e); rot.add(r); return r; },
     /** Tocar: f(obj, ponto, acerto). */
-    toca(o, f) { const x = { o: [].concat(o), f }; toques.push(x); return () => toques.splice(toques.indexOf(x), 1); },
+    toca(o, f) { const x = { o: [].concat(o), f }; toques.push(x); return () => { const i = toques.indexOf(x); i >= 0 && toques.splice(i, 1); }; },
     /**
      * Arrastar com o dedo. o: { plano:'chao'|'frente'|T.Plane, levanta, pode(obj), ini(obj,p), move(obj,p), fim(obj,p) }.
      * Sem move, o objeto segue o dedo no plano.
      */
-    arrasta(o, f = {}) { const x = { o: [].concat(o), ...f }; arr.push(x); return () => arr.splice(arr.indexOf(x), 1); },
+    arrasta(o, f = {}) { const x = { o: [].concat(o), ...f }; arr.push(x); return () => { const i = arr.indexOf(x); i >= 0 && arr.splice(i, 1); }; },
     /** Ponto do ecrã (em px, relativo ao palco) de um ponto 3D. */
     noEcra(p) { const v = (p.isObject3D ? p.getWorldPosition(new T.Vector3()) : p.clone()).project(cam); return { x: (v.x + 1) / 2 * tam.w, y: (1 - v.y) / 2 * tam.h, z: v.z }; },
     comeca() { mede(); corre(quadro); canvas().classList.add('on'); }, quadro,
@@ -60,7 +60,7 @@ export async function abrePalco(cont, sobre) {
   function quadro(dt, t) {
     t0 = t; if (!mao) { if (Math.abs(va) > .01) { qAz += va * dt; va *= .02 ** dt; } if (Math.abs(ve) > .01) { qEl += ve * dt; ve *= .02 ** dt; } } qAz = limita(qAz, V.azMin, V.azMax); qEl = limita(qEl, V.elMin, V.elMax); const s = 1 - .0001 ** dt; V.az += (qAz - V.az) * s; V.el += (qEl - V.el) * s; k += (qk - k) * s;
     for (const w of [...tws]) { w.t += dt; w.f(Math.min(1, w.t / w.d)); if (w.t >= w.d) { tws.delete(w); w.ok(); } } for (const f of [...cada]) f(dt, t);
-    const d = dist * k, e = V.el * G, a = V.az * G; cam.position.set(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)); cam.lookAt(alvo); R.render(cena, cam);
+    const d = dist * k, e = V.el * G, a = V.az * G; cam.position.set(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)); cam.lookAt(alvo); if (P.mostra) R.render(cena, cam);
     const v = new T.Vector3(); for (const r of rot) { r.onde.isObject3D ? r.onde.getWorldPosition(v) : v.copy(r.onde); v.y += r.dy; v.x += r.dx; const w = v.clone().project(cam), x = (w.x + 1) / 2 * tam.w, y = (1 - w.y) / 2 * tam.h, ok = !r.esconde && w.z < 1 && x > -40 && x < tam.w + 40 && !(r.onde.isObject3D && !visivel(r.onde)); r.el.style.visibility = ok ? '' : 'hidden'; if (ok) r.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
   }
   const visivel = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };

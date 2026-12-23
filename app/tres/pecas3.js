@@ -36,7 +36,7 @@ function torneia(p, n = 48, ang = 360, suave = false) { const v = (suave ? new T
 export const torno = (perfil, c, { n = 48, ang = 360, suave = true, ...o } = {}) => mesh(torneia(perfil, n, ang, suave), c, o);
 /** Recorte plano (no plano XY) com espessura a e cantos boleados. pts [[x,y]…] ou T.Shape; furos: listas de pontos. */
 export function forma(pts, a, c, { r = Math.min(a * .3, .05), furos = [], suave = false, ...o } = {}) {
-  const f = p => { const v = p.map(([x, y]) => new T.Vector2(x, y)); return suave ? new T.Shape(new T.CatmullRomCurve3(v.map(q => new T.Vector3(q.x, q.y, 0)), true).getPoints(v.length * 8).map(q => new T.Vector2(q.x, q.y))) : new T.Shape(v); }, s = pts.isShape ? pts : f(pts); furos.forEach(h => s.holes.push(f(h)));
+  const f = p => { const v = p.map(([x, y]) => new T.Vector2(x, y)); return suave ? new T.Shape(new T.CatmullRomCurve3(v.map(q => new T.Vector3(q.x, q.y, 0)), true).getPoints(v.length * 8).map(q => new T.Vector2(q.x, q.y))) : new T.Shape(v); }, s = pts instanceof T.Shape ? pts : f(pts); furos.forEach(h => s.holes.push(f(h)));
   const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, a - 2 * r), bevelEnabled: r > 0, bevelThickness: r, bevelSize: r, bevelOffset: -r, bevelSegments: 3, curveSegments: 20 }); g.translate(0, 0, r); return mesh(T.toCreasedNormals(g, .7), c, o);
 }
 export const tubo = (pts, r, c, { fechado = false, n, ...o } = {}) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => p.isVector3 ? p : new T.Vector3(...p)), fechado, 'centripetal'), n || pts.length * 10, r, 12, fechado), c, o);
