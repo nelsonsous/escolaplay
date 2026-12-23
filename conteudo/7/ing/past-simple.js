@@ -11,7 +11,7 @@ export default {
   licao: [
     { t: 'texto', titulo: 'Para que serve', corpo: 'O **past simple** conta ações **acabadas**, num momento que já passou:\n*I visited my grandmother yesterday.*\nA forma é igual para todas as pessoas: *I visited, she visited, they visited*.' },
     { t: 'tabela', titulo: 'Verbos regulares: -ed', cab: ['Verbo acaba em', 'O que fazer', 'Exemplo'], linhas: [
-      ['maioria', '+ ed', 'play → played'], ['-e', '+ d', 'live → lived'], ['consoante + y', 'y → ied', 'study → studied'], ['1 sílaba: consoante, vogal, consoante', 'dobra a consoante', 'stop → stopped']] },
+      ['maioria', '+ ed', 'play → played'], ['-e', '+ d', 'live → lived'], ['consoante + y', 'y → ied', 'study → studied'], ['1 sílaba: consoante, vogal, consoante', 'dobra a consoante (nunca w, x, y)', 'stop → stopped']] },
     { t: 'tabela', titulo: 'Irregulares: têm de se decorar', cab: ['Base', 'Past', 'Base', 'Past'], linhas: [
       ['go', 'went', 'see', 'saw'], ['have', 'had', 'eat', 'ate'], ['take', 'took', 'buy', 'bought'], ['get', 'got', 'make', 'made'], ['come', 'came', 'write', 'wrote']] },
     { t: 'compara', titulo: 'Was ou were',
@@ -20,7 +20,7 @@ export default {
     { t: 'exemplo', titulo: 'Negativa e pergunta com did', passos: ['Afirmativa: *Tomás went to school.*', 'Negativa: *Tomás **didn\'t go** to school.*', 'Pergunta: ***Did** Tomás **go** to school?*', 'O **did** já mostra o passado, por isso o verbo volta à base: **go**, não *went*.'] },
     { t: 'verifica', q: 'Which sentence is correct?', ops: ["She didn't saw the film.", "She didn't see the film.", "She doesn't saw the film."], certa: 1,
       porque: 'Depois de **didn\'t** o verbo fica na forma base: **see**. O passado já está marcado em **did**.' },
-    { t: 'truque', titulo: 'Palavras que pedem passado', corpo: '- **yesterday**: ontem\n- **last** night / week / year: na noite, semana, ano passado\n- two days **ago**: há dois dias\nO **ago** vem **depois** do tempo; o **last** vem **antes**.' },
+    { t: 'truque', titulo: 'Palavras que pedem passado', corpo: '- **yesterday**: ontem\n- **last** night / week / year: na noite passada, na semana passada, no ano passado\n- two days **ago**: há dois dias\nO **ago** vem **depois** do tempo; o **last** vem **antes**.' },
   ],
   exercicios: [
     { tipo: 'mc', n: 1, voz: 'en', q: "Choose the past simple of 'study'.", ops: ['studyed', 'studed', 'studied'], certa: 2,

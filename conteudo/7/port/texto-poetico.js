@@ -12,7 +12,7 @@ export default {
     { t: 'tabela', titulo: 'Versos e estrofes', cab: ['Estrofe', 'Versos'], linhas: [
       ['Monóstico', '1'], ['Dístico', '2'], ['Terceto', '3'], ['Quadra', '4'], ['Quintilha', '5'], ['Sextilha', '6']] },
     { t: 'tabela', titulo: 'Tipos de rima', cab: ['Rima', 'Esquema', 'Como é'], linhas: [
-      ['Emparelhada', 'AABB', 'versos seguidos rimam'], ['Cruzada', 'ABAB', 'rimam alternadamente'], ['Interpolada', 'ABBA', 'os dois A rimam com outros versos pelo meio']] },
+      ['Emparelhada', 'AABB', 'versos seguidos rimam'], ['Cruzada', 'ABAB', 'rimam alternadamente'], ['Interpolada', 'ABBA', 'os dois A rimam entre si, com outros versos pelo meio']] },
     { t: 'exemplo', titulo: 'Contar sílabas métricas', passos: [
       'Verso: «A casa está calada.»',
       'Divide pelo ouvido. Quando uma vogal no fim de uma palavra se junta à vogal seguinte, contam como uma só: ca-**sa‿es**-tá.',

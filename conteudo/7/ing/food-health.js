@@ -47,7 +47,7 @@ export default {
       porque: 'Lê só o que está entre aspas. Cozinhar aparece no texto, mas não é um conselho da enfermeira.' },
     { tipo: 'ordena', n: 3, voz: 'en', q: 'Put the words in order to make a question.', itens: ['How much', 'water', 'should', 'you', 'drink', 'every day?'],
       porque: 'Primeiro a quantidade com o nome, depois **should** antes do sujeito e o verbo na base.' },
-    { tipo: 'escreve', n: 3, voz: 'en', q: "Give advice: 'You ___ skip breakfast. It is a bad idea.'", certas: ["shouldn't", 'should not', 'shouldn’t'],
+    { tipo: 'escreve', n: 3, voz: 'en', q: "Give advice: 'You ___ skip breakfast. It is a bad idea.'", certas: ["shouldn't", 'should not', 'should never'],
       porque: '**It is a bad idea** pede um conselho negativo: **shouldn\'t** + base.' },
     { tipo: 'multi', n: 3, voz: 'en', q: 'Which two sentences are correct?', ops: ['She gave me some good advice.', 'I need two breads.', 'There are a lot of vegetables.', 'How many money have you got?'], certas: [0, 2],
       porque: '*Advice*, *bread* e *money* são incontáveis: não têm plural nem levam *many*. *A lot of* serve com plurais.' },

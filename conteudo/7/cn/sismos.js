@@ -42,7 +42,7 @@ export default {
       porque: 'Magnitude é do sismo: energia, um valor. Intensidade é do local: o que as pessoas sentem e o que se estraga.' },
     { tipo: 'mc', n: 2, q: 'Que ondas não atravessam materiais líquidos?', ops: ['Ondas P', 'Ondas S', 'Ambas atravessam'], certa: 1,
       porque: 'As ondas S só se propagam em sólidos. As P passam por sólidos, líquidos e gases.' },
-    { tipo: 'escreve', n: 2, q: 'Como se chamam as linhas de um mapa que unem locais com a mesma intensidade sísmica?', certas: ['isossistas', 'isossista'],
+    { tipo: 'escreve', n: 2, q: 'Como se chamam as linhas de um mapa que unem locais com a mesma intensidade sísmica?', certas: ['isossistas', 'isossista', 'linhas isossistas'],
       porque: 'Iso quer dizer «igual». As isossistas separam zonas de intensidade diferente, em geral menor quanto mais longe do epicentro.' },
     { tipo: 'mc', n: 2, q: 'Numa praia, sentes um sismo forte e depois vês o mar recuar muito. O que deves fazer?', ops: ['Ir ver os peixes que ficaram na areia', 'Esperar na praia por um aviso oficial', 'Subir já para um ponto alto e afastado'], certa: 2,
       porque: 'O recuo do mar pode anunciar um tsunami. Não há tempo a perder com avisos: afasta-te da costa e sobe.' },

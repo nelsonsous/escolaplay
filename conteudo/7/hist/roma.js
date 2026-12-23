@@ -24,7 +24,7 @@ export default {
       porque: 'Em 27 a.C., o Senado deu-lhe o título de Augusto e ele passou a governar o império. Trajano governou mais de um século depois.' },
     { tipo: 'pares', n: 1, q: 'Liga cada construção à sua função.', pares: [['Fórum', 'Praça central da cidade'], ['Termas', 'Banhos públicos'], ['Anfiteatro', 'Combates de gladiadores'], ['Aqueduto', 'Transportar água']],
       porque: 'Os nomes dão pistas: termas lembra calor, aqueduto é «conduzir água» e o anfiteatro tem bancadas em toda a volta.' },
-    { tipo: 'escreve', n: 1, q: 'Que expressão latina usavam os Romanos para o Mediterrâneo?', certas: ['mare nostrum'],
+    { tipo: 'escreve', n: 1, q: 'Que expressão latina usavam os Romanos para o Mediterrâneo?', certas: ['mare nostrum', 'o mare nostrum'],
       porque: 'Significa «o nosso mar» e mostra que Roma dominava todas as terras em redor.' },
     { tipo: 'vf', n: 1, q: 'Os libertos eram antigos escravos.', certa: true,
       porque: 'Libertar um escravo chamava-se manumissão. O liberto passava a ser livre, mas não ficava igual a quem nascera livre.' },

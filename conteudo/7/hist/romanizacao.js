@@ -12,7 +12,7 @@ export default {
       corpo: '**Romanização** é a adoção, pelos povos conquistados, da língua, das leis e do modo de vida romanos.\nOs seus **agentes**:\n- o exército e os colonos\n- o **latim**\n- o **direito**\n- as **estradas** e as pontes\n- as **cidades** e os **municípios**, com governo local' },
     { t: 'tabela', titulo: 'Vestígios em Portugal', cab: ['Vestígio', 'Onde', 'O que mostra'], linhas: [
       ['Conímbriga', 'perto de Condeixa-a-Nova', 'casas, mosaicos e termas'], ['Templo romano', 'Évora', 'religião'],
-      ['Ponte de Trajano', 'Chaves', 'vias de comunicação'], ['Ruínas de Tróia', 'foz do Sado', 'salga de peixe']] },
+      ['Ponte de Trajano', 'Chaves', 'vias de comunicação'], ['Ruínas de Troia', 'foz do Sado', 'salga de peixe']] },
     { t: 'exemplo', titulo: 'Do latim ao português', passos: [
       'O latim falado pelo povo foi mudando ao longo dos séculos.', '**aqua** deu **água**.', '**nocte** deu **noite** e **lacte** deu **leite**.', 'Repara no padrão: o grupo **ct** passou a **it**.'] },
     { t: 'explora', titulo: 'Como era viver ali', corpo: 'No laboratório, observa a cidade romana. Que edifícios podiam existir numa cidade como Conímbriga? Qual deles mostraria melhor a um Lusitano um novo modo de vida?' },
@@ -26,7 +26,7 @@ export default {
       porque: 'Viriato venceu várias vezes os Romanos com ataques de surpresa, aproveitando o conhecimento do terreno.' },
     { tipo: 'mc', n: 1, q: 'Que língua trouxeram os Romanos para a Península Ibérica?', ops: ['Grego', 'Árabe', 'Latim'], certa: 2,
       porque: 'O latim é a base do português. O árabe chegou à Península muitos séculos depois.' },
-    { tipo: 'pares', n: 1, q: 'Liga cada vestígio ao seu lugar.', pares: [['Templo romano', 'Évora'], ['Ponte de Trajano', 'Chaves'], ['Mosaicos de Conímbriga', 'Condeixa-a-Nova'], ['Salga de peixe', 'Tróia']],
+    { tipo: 'pares', n: 1, q: 'Liga cada vestígio ao seu lugar.', pares: [['Templo romano', 'Évora'], ['Ponte de Trajano', 'Chaves'], ['Mosaicos de Conímbriga', 'Condeixa-a-Nova'], ['Salga de peixe', 'Troia']],
       porque: 'São quatro marcas romanas bem conservadas, do Norte ao Sul de Portugal.' },
     { tipo: 'vf', n: 1, q: 'A conquista da Península Ibérica pelos Romanos demorou cerca de dois séculos.', certa: true,
       porque: 'Começou em 218 a.C. e só terminou em 19 a.C., sobretudo por causa da resistência de vários povos.' },
@@ -40,7 +40,7 @@ export default {
       porque: 'Os agentes espalharam o modo de vida romano. Os vestígios são o que dele ficou de pé e podemos ver.' },
     { tipo: 'lacunas', n: 2, q: 'Completa.', frase: 'As estradas e as ___ ligavam cidades, e os ___ eram cidades com governo local.', certas: ['pontes', 'municípios'], banco: ['pontes', 'municípios', 'muralhas', 'exércitos'],
       porque: 'Ligar os lugares era essencial para circular. Os municípios davam às elites locais um papel na administração romana.' },
-    { tipo: 'mc', n: 2, q: 'O que se produzia nas instalações romanas de Tróia?', ops: ['Moedas de ouro', 'Peixe salgado e molhos de peixe', 'Armas para as legiões'], certa: 1,
+    { tipo: 'mc', n: 2, q: 'O que se produzia nas instalações romanas de Troia?', ops: ['Moedas de ouro', 'Peixe salgado e molhos de peixe', 'Armas para as legiões'], certa: 1,
       porque: 'Os tanques junto ao Sado serviam para salgar peixe e fazer molhos, que eram vendidos para outras partes do império.' },
     { tipo: 'num', n: 3, q: 'Quantos anos decorreram entre a chegada dos Romanos (218 a.C.) e o fim da conquista (19 a.C.)?', certa: 199, unidade: 'anos',
       porque: 'As duas datas são antes de Cristo: subtrai 19 a 218. Dá 199 anos, quase dois séculos.' },

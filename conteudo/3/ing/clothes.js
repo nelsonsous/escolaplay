@@ -33,7 +33,7 @@ export default {
       porque: 'A cor vem antes da roupa: **red dress** e **white socks**.' },
     { tipo: 'ordena', n: 2, voz: 'en', q: 'Constrói a frase: «Tenho um casaco verde vestido.»', itens: ["I'm wearing", 'a', 'green', 'jacket.'],
       porque: 'A ordem é **a**, depois a cor, depois a roupa.' },
-    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: sapatos.', certas: ['shoes'],
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: sapatos.', certas: ['shoes', 'the shoes'],
       porque: 'Um sapato é **shoe**. O par é **shoes**, com s no fim.' },
     { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa as frases.', frase: "I'm ___ a hat. He's ___ black shoes.", certas: ['wearing', 'got'], banco: ['wearing', 'got', 'wear', 'is'],
       porque: 'Aprende os dois blocos: **I\'m wearing** e **He\'s got**.' },

@@ -33,7 +33,7 @@ export default {
       porque: 'A terminação de «fomos» mostra que o sujeito é «nós», mesmo sem estar escrito. «Ontem» indica apenas o tempo.' },
     { tipo: 'mc', n: 1, q: 'Na frase representada, qual é a função do grupo B?', visual: f(['O gato', 'A'], ['bebeu', 'verbo'], ['o leite', 'B']), ops: ['Sujeito', 'Complemento direto', 'Complemento indireto'], certa: 1,
       porque: '«O leite» pode ser substituído por «o»: «O gato bebeu-o.» É o teste do complemento direto.' },
-    { tipo: 'escreve', n: 1, q: 'Em «Leonor, já fizeste os trabalhos?», qual é a função sintática de «Leonor»?', certas: ['vocativo'],
+    { tipo: 'escreve', n: 1, q: 'Em «Leonor, já fizeste os trabalhos?», qual é a função sintática de «Leonor»?', certas: ['vocativo', 'o vocativo'],
       porque: 'Serve para chamar a pessoa com quem se fala e está separado por vírgula. O sujeito é «tu», subentendido.' },
     { tipo: 'pares', n: 2, q: 'Liga cada expressão destacada (em maiúsculas) à sua função.', pares: [['O avô contou UMA HISTÓRIA.', 'complemento direto'], ['A carta agradou AO PROFESSOR.', 'complemento indireto'], ['A Inês gosta DE MORANGOS.', 'complemento oblíquo'], ['O bolo foi feito PELO RUI.', 'agente da passiva']],
       porque: 'Usa os testes: «contou-a» (direto), «agradou-lhe» (indireto), «gosta» exige «de» e não aceita «lhe» (oblíquo), e «pelo» numa passiva indica o agente.' },

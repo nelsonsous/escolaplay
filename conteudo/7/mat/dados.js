@@ -56,7 +56,7 @@ export default {
       porque: 'Um salário muito alto puxa a média para 1600 €, acima de quatro dos cinco. A mediana fica junto da maioria.' },
     { tipo: 'num', n: 3, q: 'Quantos quilómetros andou o Rui, em média, por dia?', visual: { v: 'linha', titulo: 'Caminhada do Rui', x: 'dia', y: 'km', pontos: [[1, 3], [2, 5], [3, 2], [4, 6], [5, 9]] }, certa: 5, unidade: 'km',
       porque: 'Lê os cinco valores do gráfico, soma-os (25 km) e divide pelo número de dias.' },
-    { tipo: 'ordena', n: 3, q: 'Ordena os passos para achar a mediana a partir de uma tabela de frequências.', itens: ['Somar as frequências para saber quantos dados há', 'Descobrir a posição ou posições centrais', 'Acumular frequências, pela ordem dos valores', 'Ler o valor que ocupa a posição central'],
+    { tipo: 'ordena', n: 3, q: 'Ordena os passos para achar a mediana a partir de uma tabela de frequências.', itens: ['Somar as frequências para saber quantos dados há', 'Descobrir a posição ou posições centrais', 'Acumular frequências até chegar a essa posição', 'Ler o valor que ocupa a posição central'],
       porque: 'Sem o total não sabes onde é o meio. Depois vais acumulando as frequências até chegares a essa posição.' },
   ],
 };

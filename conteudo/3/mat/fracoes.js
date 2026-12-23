@@ -50,7 +50,7 @@ export default {
     { tipo: 'mc', n: 3, q: 'A Leonor tem 12 cromos e dá a quarta parte. Com quantos fica?', ops: ['3 cromos', '9 cromos', '8 cromos'], certa: 1,
       porque: 'A quarta parte de 12 é 3. A Leonor dá 3 e fica com 12 − 3 = 9.' },
     { tipo: 'ordena', n: 3, q: 'Ordena os grupos de 12 berlindes, do menor para o maior.', itens: ['a quarta parte', 'a terça parte', 'a metade', 'o conjunto todo'],
-      porque: 'São 3, 4, 6 e 12 berlindes. Quanto mais grupos fazes, menos berlindes fica em cada um.' },
+      porque: 'São 3, 4, 6 e 12 berlindes. Quanto mais grupos fazes, menos berlindes ficam em cada um.' },
     { tipo: 'mc', n: 3, q: 'A Inês pintou 2 partes e deixou 3 brancas. As partes são iguais. Que fração pintou?', ops: ['{2/5}', '{2/3}', '{3/5}'], certa: 0,
       porque: 'Ao todo há 2 + 3 = 5 partes iguais. Pintou 2 delas: dois quintos. O 3 são só as brancas.' },
   ],

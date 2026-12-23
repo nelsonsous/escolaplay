@@ -17,7 +17,7 @@ export default {
       ['Impossível', '0', '0', '0%'], ['Cara numa moeda', '1/2', '0,5', '50%'], ['Roleta de 4 cores iguais: azul', '1/4', '0,25', '25%'], ['Certo', '1', '1', '100%']] },
     { t: 'explora', titulo: 'Lança centenas de vezes', corpo: 'No laboratório, lança o dado 10 vezes e depois várias centenas. Em qual dos casos as barras ficam mais parecidas umas com as outras? De que valor se aproxima a frequência relativa do 6?' },
     { t: 'texto', titulo: 'Estimar com a experiência',
-      corpo: 'A **frequência relativa** é o número de vezes que aconteceu a dividir pelo número de ensaios.\nCom poucos ensaios varia muito. Com muitos, tende a aproximar-se da probabilidade.\nÉ a única forma de estimar quando os casos **não** são igualmente prováveis, como ao lançar um pionés.' },
+      corpo: 'A **frequência relativa** é o número de vezes que aconteceu a dividir pelo número de ensaios.\nCom poucos ensaios varia muito. Com muitos, tende a aproximar-se da probabilidade.\nÉ a forma de estimar quando os casos **não** são igualmente prováveis, como ao lançar um pionés.' },
     { t: 'erro', titulo: 'O dado não tem memória', corpo: 'Saíram cinco caras seguidas. A coroa está «em dívida»? **Não.**\nNo lançamento seguinte de uma moeda equilibrada, a probabilidade de coroa continua a ser {1/2}.' },
     { t: 'verifica', q: 'Um saco tem 3 bolas vermelhas e 7 azuis, iguais ao tato. Qual é a probabilidade de tirar uma vermelha?', ops: ['3/7', '1/3', '3/10'], certa: 2,
       porque: 'Os casos possíveis são todas as 10 bolas, não apenas as azuis. Há 3 favoráveis em 10.' },

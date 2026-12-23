@@ -41,7 +41,7 @@ export default {
       porque: 'Marinheiro e maré têm a ver com o mar. As outras começam por «mar», mas falam de outras coisas.' },
     { tipo: 'lacunas', n: 2, q: 'Completa com palavras da família de «sapato».', frase: 'O ___ trabalha na ___.', certas: ['sapateiro', 'sapataria'], banco: ['sapateiro', 'sapataria', 'sapatinho', 'sapatada'],
       porque: 'O sufixo «eiro» diz quem trabalha e «aria» diz o lugar: sapateiro, sapataria.' },
-    { tipo: 'escreve', n: 2, q: 'Que palavra composta nos protege da chuva?', certas: ['guarda-chuva', 'o guarda-chuva', 'um guarda-chuva'],
+    { tipo: 'escreve', n: 2, q: 'Que palavra composta nos protege da chuva?', certas: ['guarda-chuva', 'o guarda-chuva', 'um guarda-chuva', 'chapéu de chuva', 'o chapéu de chuva', 'um chapéu de chuva'],
       porque: 'Junta «guarda» e «chuva», com um tracinho no meio: guarda-chuva.' },
     { tipo: 'mc', n: 2, q: 'Troca «bonito»: «Vi um jardim bonito.»', ops: ['belo', 'feio', 'grande'], certa: 0,
       porque: '«Belo» é sinónimo de «bonito». «Feio» é o contrário e «grande» fala de tamanho.' },

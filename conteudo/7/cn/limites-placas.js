@@ -32,7 +32,7 @@ export default {
       porque: 'Quando as placas se afastam, sobe magma que arrefece e cria rocha nova. Por isso se chamam também limites construtivos.' },
     { tipo: 'vf', n: 1, q: 'Numa dobra, a rocha deforma-se sem se partir.', certa: true,
       porque: 'É o comportamento dúctil. Quando a rocha parte e os blocos se deslocam, já não é uma dobra, é uma falha.' },
-    { tipo: 'escreve', n: 1, q: 'Como se chama o mergulho de uma placa por baixo de outra, em direção ao manto?', certas: ['subducção'],
+    { tipo: 'escreve', n: 1, q: 'Como se chama o mergulho de uma placa por baixo de outra, em direção ao manto?', certas: ['subducção', 'subdução'],
       porque: 'Na subducção, a placa mais densa afunda. Forma-se uma fossa e, do outro lado, aparecem vulcões.' },
     { tipo: 'grupos', n: 1, q: 'Que tipo de limite há em cada exemplo?', grupos: ['Divergente', 'Convergente', 'Transformante'], itens: [['Dorsal Médio-Atlântica', 0], ['Andes', 1], ['Falha de Santo André', 2], ['Himalaias', 1], ['Rifte da África Oriental', 0]],
       porque: 'Dorsais e riftes são zonas de afastamento; grandes cadeias como os Andes e os Himalaias nascem onde as placas convergem; Santo André desliza de lado.' },

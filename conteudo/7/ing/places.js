@@ -46,7 +46,7 @@ export default {
       porque: 'A rua começa depois dos correios. A padaria está junto à casa, do outro lado da estrada.' },
     { tipo: 'mc', n: 2, voz: 'en', q: 'Listen. Which way should you go?', ouvir: 'Take the second turning on the right. The cinema is on the corner.', ops: ['The second street on the right', 'The first street on the right', 'The second street on the left'], certa: 0,
       porque: 'Junta as duas pistas: **second** (segunda) e **right** (direita).' },
-    { tipo: 'escreve', n: 3, voz: 'en', q: "The school is on one side of the street and the park is on the other side, face to face. 'The school is ___ the park.'", certas: ['opposite', 'across from'],
+    { tipo: 'escreve', n: 3, voz: 'en', q: "The school is on one side of the street and the park is on the other side, face to face. 'The school is ___ the park.'", certas: ['opposite', 'across from', 'facing'],
       porque: 'Frente a frente, com a rua no meio, é **opposite** (ou *across from*). *In front of* seria do mesmo lado.' },
     { tipo: 'ordena', n: 3, voz: 'en', q: 'Listen and put the directions in order.', ouvir: 'First, go straight on. Then turn right at the bank. After that, cross the bridge. Finally, you will see the library on your left.', itens: ['Go straight on.', 'Turn right at the bank.', 'Cross the bridge.', 'Find the library on your left.'],
       porque: 'Os conectores **first**, **then**, **after that** e **finally** mostram a ordem do caminho.' },

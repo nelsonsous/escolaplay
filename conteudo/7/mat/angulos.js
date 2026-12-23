@@ -44,7 +44,7 @@ export default {
       porque: 'Ângulos alternos internos em retas paralelas são iguais. Só farias 180 − 48 para um ângulo ao lado dele.' },
     { tipo: 'num', n: 2, q: 'Num triângulo, dois ângulos medem 47° e 68°. Quanto mede o terceiro?', visual: { v: 'triangulo', angulos: [47, 68, null] }, certa: 65, unidade: '°',
       porque: 'Os três somam 180°. Soma os que conheces, 47 + 68 = 115, e tira de 180.' },
-    { tipo: 'grupos', n: 2, q: 'Um dos ângulos entre duas paralelas e uma secante mede 75°. Separa as amplitudes dos outros ângulos.', grupos: ['Mede 75°', 'Mede 105°'], itens: [['o seu correspondente', 0], ['o seu verticalmente oposto', 0], ['um adjacente a ele', 1], ['o oposto desse adjacente', 1], ['o oposto do correspondente', 0], ['um adjacente ao correspondente', 1]],
+    { tipo: 'grupos', n: 2, q: 'Um dos ângulos entre duas paralelas e uma secante mede 75°. Separa as amplitudes dos outros ângulos.', grupos: ['Mede 75°', 'Mede 105°'], itens: [['o seu correspondente', 0], ['o seu verticalmente oposto', 0], ['um adjacente a ele', 1], ['o oposto de um adjacente a ele', 1], ['o oposto do correspondente', 0], ['um adjacente ao correspondente', 1]],
       porque: 'Correspondentes e verticalmente opostos repetem os 75°. Quem forma um ângulo raso com um de 75° mede 105°.' },
     { tipo: 'lacunas', n: 2, q: 'Completa a justificação.', frase: 'A reta paralela a um lado cria ângulos alternos ___ iguais aos do triângulo, e os três juntos formam um ângulo ___.', certas: ['internos', 'raso'], banco: ['internos', 'raso', 'externos', 'reto'],
       porque: 'Os ângulos copiados pela paralela ficam entre as duas retas, em lados opostos. Juntos com o terceiro fazem meia volta, isto é, 180°.' },
@@ -60,7 +60,7 @@ export default {
       porque: 'Como as retas são paralelas, os alternos internos são iguais: 3x + 10 = 70. Resolve a equação: 3x = 60.' },
     { tipo: 'mc', n: 3, q: 'Num triângulo ABC, o ângulo A mede 90° e B é o dobro de C. Quanto mede C?', ops: ['45°', '30°', '60°'], certa: 1,
       porque: 'B e C somam 180 − 90 = 90°. São 3 partes iguais, com 2 para B e 1 para C. Os 60° são o ângulo B.' },
-    { tipo: 'ordena', n: 3, q: 'As retas r e s são paralelas e um ângulo em r mede 50°. Ordena os passos para achar o ângulo adjacente ao seu correspondente.', itens: ['Identificar o correspondente na reta s', 'Concluir que o correspondente mede 50°', 'Notar que o adjacente forma com ele um ângulo raso', 'Calcular 180° − 50° = 130°'],
+    { tipo: 'ordena', n: 3, q: 'As retas r e s são paralelas e um ângulo em r mede 50°. Ordena os passos para achar o ângulo adjacente ao seu correspondente.', itens: ['Identificar o correspondente na reta s', 'Concluir que o correspondente mede 50°', 'Notar que o adjacente faz um ângulo raso com esses 50°', 'Calcular 180° − 50° = 130°'],
       porque: 'Primeiro passas de uma reta para a outra com os correspondentes. Só depois usas o ângulo raso no novo cruzamento.' },
   ],
 };

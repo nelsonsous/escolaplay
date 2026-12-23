@@ -48,7 +48,7 @@ export default {
       porque: '«Corre» indica a ação, «depressa» diz o modo e não varia, e «para» liga o verbo ao destino.' },
     { tipo: 'vf', n: 2, q: 'Em «Os atletas correm rápido», «rápido» é um advérbio.', certa: true,
       porque: 'Modifica o verbo «correm» (como correm?) e não concorda com «atletas». Se fosse adjetivo, estaria no plural.' },
-    { tipo: 'escreve', n: 2, q: 'A que classe pertence «que» em «A canção que ouvi é bonita»? Responde com o nome completo.', certas: ['pronome relativo'],
+    { tipo: 'escreve', n: 2, q: 'A que classe pertence «que» em «A canção que ouvi é bonita»? Responde com o nome completo.', certas: ['pronome relativo', 'um pronome relativo'],
       porque: '«Que» retoma «a canção» (a qual) e introduz uma oração sobre ela. É o que distingue um pronome relativo de uma conjunção.' },
     { tipo: 'mc', n: 2, q: 'Qual frase tem o pronome bem colocado, em português europeu?', ops: ['Não disse-me nada.', 'Não me disse nada.', 'Não disse nada-me.'], certa: 1,
       porque: 'A palavra de negação «não» atrai o pronome para antes do verbo. Sem negação seria «Disse-me tudo».' },

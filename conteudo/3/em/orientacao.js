@@ -31,7 +31,7 @@ export default {
       porque: 'Na rosa dos ventos, o sul fica mesmo do outro lado do norte.' },
     { tipo: 'mc', n: 1, q: 'O que está na casa A1?', visual: { v: 'tabela', cab: ['', 'A', 'B'], linhas: [['1', 'árvore', 'lago'], ['2', 'casa', 'banco']] }, ops: ['O lago', 'A árvore', 'A casa'], certa: 1,
       porque: 'Procura a coluna A e depois a fila 1. Onde se cruzam está a árvore.' },
-    { tipo: 'escreve', n: 2, q: 'Em que casa está o castelo?', visual: { v: 'tabela', cab: ['', 'A', 'B', 'C'], linhas: [['1', '', '', ''], ['2', '', '', 'castelo'], ['3', 'ponte', '', '']] }, certas: ['C2'],
+    { tipo: 'escreve', n: 2, q: 'Em que casa está o castelo?', visual: { v: 'tabela', cab: ['', 'A', 'B', 'C'], linhas: [['1', '', '', ''], ['2', '', '', 'castelo'], ['3', 'ponte', '', '']] }, certas: ['C2', 'casa C2'],
       porque: 'Sobe do castelo até à letra C. Depois vai até ao número da fila, 2. Primeiro a letra: C2.' },
     { tipo: 'mc', n: 2, q: 'Que ponto fica entre o norte e o este?', ops: ['Noroeste', 'Sudeste', 'Nordeste'], certa: 2,
       porque: 'O nome junta os dois vizinhos: norte e este dão nordeste.' },
@@ -51,7 +51,7 @@ export default {
       porque: 'Virada para sul, tudo se troca em relação ao norte: o este passa para a esquerda e o oeste para a direita.' },
     { tipo: 'ordena', n: 3, q: 'Vais de A1 até C3: primeiro para a direita, depois para baixo. Ordena as casas.', visual: { v: 'tabela', cab: ['', 'A', 'B', 'C'], linhas: [['1', 'partida', '', ''], ['2', '', '', ''], ['3', '', '', 'meta']] }, itens: ['A1', 'B1', 'C1', 'C2', 'C3'],
       porque: 'Primeiro muda só a letra, de A até C. Depois muda só o número, de 1 até 3.' },
-    { tipo: 'escreve', n: 3, q: 'Qual é o ponto colateral oposto ao nordeste?', certas: ['sudoeste', 'o sudoeste'],
+    { tipo: 'escreve', n: 3, q: 'Qual é o ponto colateral oposto ao nordeste?', certas: ['sudoeste', 'o sudoeste', 'SO'],
       porque: 'Troca cada parte pelo oposto: norte passa a sul e este passa a oeste. Fica sudoeste.' },
   ],
 };

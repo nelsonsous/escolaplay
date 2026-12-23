@@ -23,7 +23,7 @@ export default {
       porque: 'A regra é somar 5. Depois do 20 vem 20 + 5 = 25.' },
     { tipo: 'mc', n: 1, q: 'O que vem a seguir? bola, cubo, bola, cubo, bola, …', ops: ['bola', 'cone', 'cubo'], certa: 2,
       porque: 'O grupo que se repete é «bola, cubo». Depois de uma bola vem sempre um cubo.' },
-    { tipo: 'vf', n: 1, q: '6 + 2 = 2 + 6', visual: { v: 'balanca', esq: '6 + 2', dir: '2 + 6' }, certa: true,
+    { tipo: 'vf', n: 1, q: '6 + 2 = 2 + 6', certa: true,
       porque: 'Trocar a ordem numa adição não muda o total. Os dois lados valem 8.' },
     { tipo: 'num', n: 1, q: 'Que número equilibra a balança?', visual: { v: 'balanca', esq: '10', dir: '7 + ?' }, certa: 3,
       porque: 'Os dois pratos têm de valer 10. A 7 faltam 3 para chegar a 10.' },

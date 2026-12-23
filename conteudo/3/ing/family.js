@@ -33,7 +33,7 @@ export default {
       porque: 'Ouviste duas pistas: **short** é baixa e **long hair** é cabelo comprido.' },
     { tipo: 'ordena', n: 2, voz: 'en', q: 'Constrói a frase: «Este é o meu pai.»', itens: ['This', 'is', 'my', 'father.'],
       porque: 'Para apresentar alguém começa sempre por **This is my**.' },
-    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: irmão.', certas: ['brother'],
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: irmão.', certas: ['brother', 'a brother', 'my brother'],
       porque: '**Brother** tem **th**, tal como **mother** e **father**.' },
     { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa. A Leonor apresenta a mãe.', frase: 'This is my ___. ___ is tall.', certas: ['mother', 'She'], banco: ['mother', 'She', 'He', 'father'],
       porque: 'A Leonor fala da mãe, **mother**. Para uma mulher usa **She**.' },
@@ -49,7 +49,7 @@ export default {
       porque: 'O avô é **He**. Para o cabelo dizemos **has got**.' },
     { tipo: 'ordena', n: 3, voz: 'en', q: 'Ordena: «Ela tem cabelo comprido.»', itens: ['She', 'has got', 'long', 'hair.'],
       porque: 'Em inglês, **long** vem antes de **hair**. Em português é ao contrário.' },
-    { tipo: 'escreve', n: 3, voz: 'en', q: 'Como se chama, em inglês, a mãe do teu pai?', certas: ['grandmother', 'grandma', 'granny'],
+    { tipo: 'escreve', n: 3, voz: 'en', q: 'Como se chama, em inglês, a mãe do teu pai?', certas: ['grandmother', 'grandma', 'granny', 'my grandmother', 'my grandma', 'nan'],
       porque: 'A mãe do pai é a avó: **grand** mais **mother**.' },
   ],
 };

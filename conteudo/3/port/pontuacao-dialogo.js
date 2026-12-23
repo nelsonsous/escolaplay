@@ -32,7 +32,7 @@ export default {
       porque: 'Falta depois de «palhaços» e de «malabaristas». Antes do «e» final não se põe vírgula.' },
     { tipo: 'ordena', n: 2, q: 'Monta o começo do diálogo.', itens: ['O pai abriu a janela e disse:', '— Vem ver a neve!', 'A filha respondeu:', '— Vou já calçar as botas.'],
       porque: 'O narrador apresenta com dois pontos e depois vem a fala. A resposta só pode vir depois do convite.' },
-    { tipo: 'mc', n: 2, q: 'Que sinal falta? «A avó perguntou__»', ops: ['.', ',', ':'], certa: 2,
+    { tipo: 'mc', n: 2, q: 'Que sinal falta? «A avó perguntou__ — Tens fome?»', ops: ['.', ',', ':'], certa: 2,
       porque: 'Os dois pontos avisam que a seguir vem a fala de alguém. O ponto final fecharia a frase.' },
     { tipo: 'multi', n: 2, q: 'Quais são as duas perguntas?', ops: ['Quem comeu as uvas', 'Que frio que está hoje', 'Vens brincar comigo', 'Hoje comi uma pera'], certas: [0, 2],
       porque: 'Uma pergunta espera resposta. «Que frio que está» é um desabafo, pede ponto de exclamação.' },

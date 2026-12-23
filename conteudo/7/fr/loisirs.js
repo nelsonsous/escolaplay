@@ -54,7 +54,7 @@ export default {
       porque: 'Depois de «mais je préfère» vem a preferência: «le rugby». O basquetebol agrada, mas menos.' },
     { tipo: 'multi', n: 3, voz: 'fr', q: 'Quais são as duas frases corretas?', ops: ['Je n’aime pas la danse.', 'Je ne fais pas de la danse.', 'Elle ne joue jamais au golf.', 'Tu détestes de nager.'], certas: [0, 2],
       porque: 'Com «aimer» o artigo mantém-se; com «faire» negado fica «de»; «détester» junta-se diretamente ao infinitivo.' },
-    { tipo: 'escreve', n: 3, voz: 'fr', texto: 'amina', q: 'Quel sport est-ce qu’Amina déteste ? Escreve o nome em francês.', certas: ['le foot', 'foot', 'le football'],
+    { tipo: 'escreve', n: 3, voz: 'fr', texto: 'amina', q: 'Quel sport est-ce qu’Amina déteste ? Escreve o nome em francês.', certas: ['le foot', 'foot', 'le football', 'football'],
       porque: 'A pista é «Je ne joue jamais au foot : je déteste ça», em que «ça» retoma o futebol.' },
     { tipo: 'mc', n: 3, voz: 'fr', q: 'Dinis nada à segunda, à quarta e à sexta. Que frase o descreve melhor?', ops: ['Il ne nage jamais.', 'Il nage souvent.', 'Il nage le dimanche.'], certa: 1,
       porque: 'Três vezes por semana é muitas vezes: «souvent». «Jamais» é nunca e o domingo não está na lista.' },

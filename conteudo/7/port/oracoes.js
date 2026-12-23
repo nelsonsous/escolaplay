@@ -51,7 +51,7 @@ export default {
       porque: 'A relativa restritiva limita o nome: separa as maçãs podres das outras. Com vírgulas, todas estariam podres.' },
     { tipo: 'multi', n: 3, q: 'Em que duas frases há uma oração substantiva completiva?', ops: ['O Tomás garantiu que estudava.', 'A mochila que perdi era azul.', 'É bom que venhas.', 'Como era tarde, saí.'], certas: [0, 2],
       porque: 'Testa com «isso»: «garantiu isso», «isso é bom». Em «que perdi», o «que» retoma «a mochila»; a última é causal.' },
-    { tipo: 'escreve', n: 3, q: 'Classifica a oração coordenada em «Não estudou nem descansou»: «nem descansou» é coordenada…', certas: ['copulativa'],
+    { tipo: 'escreve', n: 3, q: 'Classifica a oração coordenada em «Não estudou nem descansou»: «nem descansou» é coordenada…', certas: ['copulativa', 'coordenada copulativa'],
       porque: '«Nem» soma uma segunda ideia negativa (e também não). Não há contraste nem alternativa.' },
     { tipo: 'ordena', n: 3, q: 'Constrói a frase com esta ordem: oração temporal, oração principal, oração final.', itens: ['Logo que chegou,', 'a Yara abriu o frigorífico', 'para preparar o lanche.'],
       porque: '«Logo que» indica quando, a oração principal diz o que fez e «para» com infinitivo indica para quê.' },

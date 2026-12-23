@@ -53,7 +53,7 @@ export default {
       porque: 'O triângulo tem 3 lados e o hexágono tem 6. Juntos são 3 + 6 = 9 lados.' },
     { tipo: 'mc', n: 3, q: 'Os ponteiros marcam as 6 horas em ponto. Que ângulo formam?', ops: ['reto', 'agudo', 'raso'], certa: 2,
       porque: 'Um ponteiro aponta para o 12 e o outro para o 6. Juntos formam uma linha reta: ângulo raso.' },
-    { tipo: 'escreve', n: 3, q: 'Como se chama um polígono com 4 lados?', certas: ['quadrilátero', 'um quadrilátero', 'quadrilatero'],
+    { tipo: 'escreve', n: 3, q: 'Como se chama um polígono com 4 lados?', certas: ['quadrilátero', 'um quadrilátero', 'quadrilatero', 'quadrângulo'],
       porque: '«Quadri» quer dizer quatro. Quadrado, retângulo e losango são todos quadriláteros.' },
   ],
 };

@@ -50,7 +50,7 @@ export default {
       porque: 'A água corre sempre de um sítio mais alto para um mais baixo. Vai juntando mais água pelo caminho.' },
     { tipo: 'mc', n: 3, q: 'A Matilde está num terreno quase plano, muito acima do nível do mar. Onde está?', ops: ['Numa planície', 'Num planalto', 'Num vale'], certa: 1,
       porque: 'Repara nas duas pistas: é quase plano e é alto. Só o planalto tem as duas.' },
-    { tipo: 'escreve', n: 3, q: 'O Rui sobe um rio, sempre contra a corrente. Onde vai chegar?', certas: ['nascente', 'à nascente', 'na nascente'],
+    { tipo: 'escreve', n: 3, q: 'O Rui sobe um rio, sempre contra a corrente. Onde vai chegar?', certas: ['nascente', 'à nascente', 'na nascente', 'a nascente'],
       porque: 'A água corre da nascente para a foz. Quem anda ao contrário da água chega ao sítio onde o rio nasce.' },
   ],
 };

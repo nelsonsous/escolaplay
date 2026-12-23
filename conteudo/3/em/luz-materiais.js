@@ -50,7 +50,7 @@ export default {
       porque: 'Começa no estado sólido, passa a líquido e, com mais calor, passa a gasoso.' },
     { tipo: 'mc', n: 3, q: 'Um copo com água fria fica molhado por fora. De onde vêm as gotas?', ops: ['Atravessaram o vidro', 'Do vapor de água do ar', 'Caíram do teto'], certa: 1,
       porque: 'O vidro não deixa passar água. O vapor do ar toca no copo frio e passa a gotas: é a condensação.' },
-    { tipo: 'escreve', n: 3, q: 'O vidro fosco deixa passar luz, mas vês mal através dele. Como é?', certas: ['translúcido', 'é translúcido'],
+    { tipo: 'escreve', n: 3, q: 'O vidro fosco deixa passar luz, mas vês mal através dele. Como é?', certas: ['translúcido', 'é translúcido', 'material translúcido'],
       porque: 'É translúcido. Fica entre o transparente, onde vês bem, e o opaco, onde a luz não passa.' },
     { tipo: 'multi', n: 3, q: 'Queres fazer uma capa de chuva. Que duas propriedades são mais importantes?', ops: ['Ser impermeável', 'Ser rígida', 'Ser flexível', 'Partir-se facilmente'], certas: [0, 2],
       porque: 'A capa não pode deixar passar água e tem de dobrar com o corpo. Rígida não te deixava mexer.' },

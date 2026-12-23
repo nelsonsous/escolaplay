@@ -48,7 +48,7 @@ export default {
       porque: 'Procura no texto as palavras de ordem e os momentos do dia: de manhã lava-se e veste-se, à tarde volta, à noite deita-se.' },
     { tipo: 'lacunas', n: 2, voz: 'fr', q: 'Completa as formas verbais.', frase: 'Nous nous ___ à sept heures et vous ___ à huit heures.', certas: ['levons', 'mangez'], banco: ['levons', 'mangez', 'lèvent', 'mangent'],
       porque: 'Com «nous» o verbo acaba em -ons e com «vous» em -ez. As formas em -ent são só para «ils» ou «elles».' },
-    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Completa com o pronome e o verbo «se laver»: «Elles …»', certas: ['se lavent'],
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Completa com o pronome e o verbo «se laver»: «Elles …»', certas: ['se lavent', 'elles se lavent'],
       porque: 'Com «elles» o pronome é «se» e o verbo leva -ent, que se escreve mas não se ouve.' },
     { tipo: 'relogio', n: 2, voz: 'fr', ouvir: 'Il est dix heures moins le quart.', q: 'Ouve e põe o relógio na hora certa.', certa: '9:45',
       porque: '«Moins le quart» significa que falta um quarto de hora para as dez, por isso são nove e quarenta e cinco.' },

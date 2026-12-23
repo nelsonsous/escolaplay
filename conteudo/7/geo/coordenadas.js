@@ -7,7 +7,7 @@ export default {
   ],
   licao: [
     { t: 'texto', titulo: 'Duas linhas de partida',
-      corpo: 'Numa esfera não há cantos, por isso escolheram-se duas linhas de referência.\nO **equador** divide a Terra em hemisfério Norte e hemisfério Sul.\nO **meridiano de Greenwich**, que passa perto de Londres, e o seu oposto (180°) dividem-na em hemisfério Ocidental (Oeste) e Oriental (Este).' },
+      corpo: 'Numa esfera não há cantos, por isso escolheram-se duas linhas de referência.\nO **equador** divide a Terra em hemisfério Norte e hemisfério Sul.\nO **meridiano de Greenwich**, que passa em Londres, e o seu oposto (180°) dividem-na em hemisfério Ocidental (Oeste) e Oriental (Este).' },
     { t: 'compara', titulo: 'Paralelos e meridianos',
       a: { titulo: 'Paralelos', corpo: 'Círculos **paralelos ao equador**. Ficam cada vez menores em direção aos polos. Servem para medir a **latitude**.' },
       b: { titulo: 'Meridianos', corpo: 'Semicírculos que vão **de polo a polo**. Têm todos o mesmo comprimento. Servem para medir a **longitude**.' } },

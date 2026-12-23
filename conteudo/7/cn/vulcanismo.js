@@ -45,7 +45,7 @@ export default {
       porque: 'Cada fase deixa o seu depósito: as fases efusivas deixam lava e as explosivas deixam piroclastos, umas sobre as outras.' },
     { tipo: 'mc', n: 2, q: 'Nas Furnas, em São Miguel, sai vapor de água quente do solo sem haver erupção. O que é isto?', ops: ['Uma erupção efusiva', 'Uma nuvem ardente', 'Vulcanismo secundário', 'Um cone secundário'], certa: 2,
       porque: 'Fumarolas, géiseres e nascentes termais mostram o calor do interior sem emissão de lava: é vulcanismo secundário. O cone secundário é outra coisa: uma parte do vulcão.' },
-    { tipo: 'escreve', n: 2, q: 'Que nome tem um jato intermitente de água quente e vapor que sai do solo?', certas: ['géiser', 'geiser'],
+    { tipo: 'escreve', n: 2, q: 'Que nome tem um jato intermitente de água quente e vapor que sai do solo?', certas: ['géiser', 'geiser', 'géyser'],
       porque: 'O géiser lança água de tempos a tempos, quando a água aquecida em profundidade ganha pressão. A fumarola liberta sobretudo vapor, de forma contínua.' },
     { tipo: 'ordena', n: 2, q: 'Ordena os piroclastos do mais pequeno para o maior.', itens: ['Cinzas', 'Lapilli', 'Bombas vulcânicas'],
       porque: 'As cinzas são pó fino que o vento leva para longe, os lapilli são do tamanho de grãos e pedrinhas e as bombas têm mais de 6 cm.' },

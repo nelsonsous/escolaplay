@@ -37,7 +37,7 @@ export default {
       porque: 'Uma coisa pede **There is**. Duas ou mais pedem **There are**.' },
     { tipo: 'ordena', n: 2, voz: 'en', q: 'Constrói a frase: «Há um sofá na sala.»', itens: ['There is', 'a sofa', 'in the', 'living room.'],
       porque: 'Começa por **There is**, diz o que há e só depois onde está.' },
-    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: cozinha.', certas: ['kitchen'],
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: cozinha.', certas: ['kitchen', 'a kitchen', 'the kitchen'],
       porque: '**Kitchen** começa com k e tem **tch** no meio.' },
     { tipo: 'mc', n: 2, voz: 'en', q: 'Ouve. O que há no quarto?', ouvir: 'There are two lamps in the bedroom.', ops: ['Um candeeiro', 'Duas camas', 'Dois candeeiros'], certa: 2,
       porque: 'Ouviste **two**, que é dois, e **lamps**, que são candeeiros.' },

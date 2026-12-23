@@ -11,7 +11,7 @@ export default {
       linhas: [['4:15', 'quatro e um quarto'], ['4:30', 'quatro e meia'], ['4:45', 'cinco menos um quarto']] },
     { t: 'explora', titulo: 'Onde está o ponteiro curto?', corpo: 'No laboratório, marca três e meia. O ponteiro curto está mesmo em cima do 3?' },
     { t: 'texto', titulo: 'Depois do meio-dia',
-      corpo: 'Um dia tem **24 horas**.\nDepois das 12, continuamos: 13, 14, 15…\nPara a tarde e a noite, soma 12.\n3 da tarde são 15:00.' },
+      corpo: 'Um dia tem **24 horas**.\nDepois das 12, continuamos: 13, 14, 15…\nDa 1 da tarde às 11 da noite, soma 12.\n3 da tarde são 15:00.' },
     { t: 'exemplo', titulo: 'Quanto durou o treino?', visual: { v: 'relogio', h: 14, m: 40 },
       passos: ['O treino começa às 14:40 e acaba às 16:15.', 'Das 14:40 às 15:00 vão 20 minutos.', 'Das 15:00 às 16:00 vai 1 hora.', 'Das 16:00 às 16:15 vão 15 minutos.', 'Ao todo, 1 hora e 35 minutos.'] },
     { t: 'erro', titulo: 'A hora não tem 100 minutos', corpo: '1 hora tem **60** minutos.\nPor isso 1 hora e 30 minutos são 90 minutos.\nNão são 130.' },

@@ -31,7 +31,7 @@ export default {
       porque: 'A pedra ocupa o espaço que antes era da água e empurra-a para cima. A diferença entre os dois níveis é o volume: 55 - 40.' },
     { tipo: 'grupos', n: 1, q: 'Prevê o que acontece a cada material em água.', grupos: ['Flutua', 'Vai ao fundo'], itens: [['cortiça (0,24)', 0], ['ferro (7,9)', 1], ['gelo (0,92)', 0], ['alumínio (2,7)', 1], ['chumbo (11,3)', 1], ['azeite (0,92)', 0]],
       porque: 'Os números são g/cm³. Menor que 1,0 fica à tona; maior vai ao fundo. O tamanho do pedaço não conta.' },
-    { tipo: 'ordena', n: 2, q: 'Ordena os passos para achar a massa volúmica de uma pedra irregular.', itens: ['Medir a massa na balança', 'Registar o volume de água na proveta', 'Mergulhar a pedra e ler o novo volume', 'Calcular a diferença entre os volumes', 'Dividir a massa pelo volume'],
+    { tipo: 'ordena', n: 2, q: 'Ordena os passos para achar a massa volúmica de uma pedra irregular, começando na balança.', itens: ['Medir a massa na balança', 'Registar o volume de água na proveta', 'Mergulhar a pedra e ler o novo volume', 'Calcular a diferença entre os volumes', 'Dividir a massa pelo volume'],
       porque: 'Mede-se a massa com a pedra seca, depois o volume por deslocamento. Só no fim se divide.' },
     { tipo: 'num', n: 2, q: 'Uma peça tem 79 g e 10 cm³. Qual é a massa volúmica?', certa: 7.9, unidade: 'g/cm³',
       porque: '79 : 10 = 7,9. É o valor do ferro, por isso pode servir para identificar a peça.' },

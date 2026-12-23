@@ -36,7 +36,7 @@ export default {
       porque: 'Começa na camada rígida de fora, passa pela que se deforma e pela mesosfera, e acaba nos dois núcleos.' },
     { tipo: 'vf', n: 1, q: 'A temperatura no interior da Terra aumenta, em geral, com a profundidade.', certa: true,
       porque: 'Nota-se nas minas fundas, que são muito quentes, e nos materiais que os vulcões trazem. A pressão também aumenta.' },
-    { tipo: 'escreve', n: 1, q: 'Qual é o metal mais abundante no núcleo da Terra?', certas: ['ferro', 'o ferro'],
+    { tipo: 'escreve', n: 1, q: 'Qual é o metal mais abundante no núcleo da Terra?', certas: ['ferro', 'o ferro', 'Fe'],
       porque: 'O núcleo é sobretudo ferro, com algum níquel. São metais densos, que se concentraram no centro.' },
     { tipo: 'pares', n: 2, q: 'Liga cada pista ao que permite concluir.', pares: [['Densidade média da Terra', 'O interior é mais denso que a superfície'], ['Campo magnético', 'Há ferro líquido em movimento'], ['Meteoritos de ferro', 'Indicam como pode ser o núcleo'], ['Sondagens', 'Mostram rochas dos primeiros quilómetros']],
       porque: 'Cada método responde a uma coisa: a densidade fala da massa escondida, o magnetismo do núcleo externo e as sondagens só alcançam o topo.' },

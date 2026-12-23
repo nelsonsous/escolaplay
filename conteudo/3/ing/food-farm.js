@@ -33,7 +33,7 @@ export default {
       porque: 'Ouve o que vem depois de **I don\'t like**: **eggs**, ovos.' },
     { tipo: 'ordena', n: 2, voz: 'en', q: 'Constrói a pergunta: «Gostas de maçãs?»', itens: ['Do', 'you', 'like', 'apples?'],
       porque: 'Para perguntar, começa a frase por **Do you like**.' },
-    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: cavalo.', certas: ['horse'],
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Escreve em inglês: cavalo.', certas: ['horse', 'a horse', 'the horse'],
       porque: '**Horse** começa com h, que se ouve ao falar.' },
     { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa a conversa.', frase: '___ you like milk? No, I ___.', certas: ['Do', "don't"], banco: ['Do', "don't", 'Are', 'not'],
       porque: 'Pergunta com **Do**. A resposta negativa é **No, I don\'t**.' },

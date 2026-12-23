@@ -41,7 +41,7 @@ export default {
       porque: '«Frère» é masculino e singular, por isso «son». O facto de a dona ser uma rapariga não muda nada.' },
     { tipo: 'lacunas', n: 2, voz: 'fr', q: 'Completa: «Apresento-te a minha mãe, o meu pai e os meus dois primos.»', frase: 'Voici ___ mère, ___ père et mes deux cousins.', certas: ['ma', 'mon'], banco: ['ma', 'mon', 'mes', 'ta'],
       porque: '«Mère» é feminino (ma) e «père» é masculino (mon). «Mes» só serve antes de um plural.' },
-    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Escreve no feminino: «Il est sportif.» → «Elle est …»', certas: ['sportive'],
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Escreve no feminino: «Il est sportif.» → «Elle est …»', certas: ['sportive', 'elle est sportive'],
       porque: 'Os adjetivos em -if fazem o feminino em -ive: sportif, sportive. Não basta juntar um -e ao f.' },
     { tipo: 'ordena', n: 2, voz: 'fr', q: 'Ordena a frase: «A minha irmã tem os olhos azuis.»', itens: ['Ma sœur', 'a', 'les yeux', 'bleus'],
       porque: 'Primeiro quem, depois o verbo «avoir», depois o que tem. Em francês a cor vem depois do nome: les yeux bleus.' },

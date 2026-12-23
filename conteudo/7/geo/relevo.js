@@ -34,7 +34,7 @@ export default {
       porque: 'É a definição de curva de nível. Se caminhasses exatamente sobre ela, não subias nem descias.' },
     { tipo: 'grupos', n: 1, q: 'Em que continente fica cada cadeia montanhosa?', grupos: ['América', 'Ásia', 'Europa', 'África'], itens: [['Andes', 0], ['Himalaias', 1], ['Alpes', 2], ['Atlas', 3], ['Montanhas Rochosas', 0]],
       porque: 'Andes a sul e Rochosas a norte, ambas na América. Himalaias na Ásia, Alpes na Europa e Atlas no Norte de África.' },
-    { tipo: 'escreve', n: 1, q: 'Qual é a serra mais alta de Portugal continental?', certas: ['Serra da Estrela', 'Estrela'],
+    { tipo: 'escreve', n: 1, q: 'Qual é a serra mais alta de Portugal continental?', certas: ['Serra da Estrela', 'Estrela', 'a Serra da Estrela'],
       porque: 'A Serra da Estrela chega quase aos 2000 m. A montanha do Pico é mais alta, mas fica nos Açores.' },
     { tipo: 'mc', n: 2, q: 'Um mapa usa verde nas zonas baixas e castanho nas altas. Que mapa é?', ops: ['Mapa político', 'Mapa de estradas', 'Mapa hipsométrico'], certa: 2,
       porque: 'O mapa hipsométrico representa classes de altitude com cores. O político mostra países e limites administrativos.' },

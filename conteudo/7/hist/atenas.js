@@ -23,7 +23,7 @@ export default {
       porque: 'Na Eclésia, cada cidadão votava as decisões sem representantes. Mas muitos habitantes não eram cidadãos.' },
   ],
   exercicios: [
-    { tipo: 'escreve', n: 1, q: 'Como se chamava cada cidade-Estado independente da Grécia antiga?', certas: ['polis', 'pólis', 'a polis'],
+    { tipo: 'escreve', n: 1, q: 'Como se chamava cada cidade-Estado independente da Grécia antiga?', certas: ['polis', 'pólis', 'a polis', 'a pólis'],
       porque: 'Polis era a cidade com o seu território e o seu próprio governo. Da palavra vem o termo «política».' },
     { tipo: 'mc', n: 1, q: 'O que significa a palavra «democracia»?', ops: ['Poder de um rei', 'Poder do povo', 'Poder dos ricos'], certa: 1,
       porque: 'Junta *demos*, povo, e *kratos*, poder. O governo de um só chama-se monarquia.' },

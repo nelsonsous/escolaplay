@@ -43,7 +43,7 @@ export default {
       porque: 'Entre os correios e a escola está a biblioteca. A padaria fica ao lado da farmácia.' },
     { tipo: 'multi', n: 2, voz: 'fr', texto: 'lucas', q: 'Quais são as duas coisas que há no quarto de Lucas?', ops: ['un lit', 'un canapé', 'une armoire', 'un frigo'], certas: [0, 2],
       porque: 'Procura a frase que começa por «Dans ma chambre»: cama, armário e secretária.' },
-    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Completa com o verbo «aller»: «Nous … à la gare.»', certas: ['allons'],
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Completa com o verbo «aller»: «Nous … à la gare.»', certas: ['allons', 'nous allons'],
       porque: 'Com «nous», «aller» mantém o radical all-: nous allons. Com «je», «tu» e «il» começa por v.' },
     { tipo: 'mc', n: 2, voz: 'fr', q: 'Qual é a frase correta?', ops: ['Il y a des chaises.', 'Il y ont des chaises.', 'Il y sont des chaises.'], certa: 0,
       porque: '«Il y a» não muda, mesmo que se fale de várias coisas. O verbo não passa para o plural.' },
