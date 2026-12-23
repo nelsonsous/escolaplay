@@ -5,6 +5,7 @@ import { todasUnidades, unidade, DISCIPLINAS } from '../../conteudo/plano.js';
 import { leElementos, cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, vai, topo, redondo, chip, barra, ouve, confetes, toast } from '../ui/base.js';
+import { grafico } from '../ui/grafico.js';
 import { capaDe, nomeDisc } from './mapa.js';
 import { acabou } from './estudo.js';
 
@@ -24,8 +25,10 @@ function comandos(sitio) {
     sitio,
     botoes(l) { const r = h('div.cmd-l', l.map(b => { const e = h('button.chip' + (b.on ? '.on' : ''), { type: 'button', onclick: () => { som('toque'); b.f(e); } }, b.i ? ic(b.i) : null, b.t ? h('span', { html: md(b.t) }) : null); if (!b.t && b.rot) e.setAttribute('aria-label', b.rot); return e; })); sitio.append(r); r.lista = [...r.children]; return r; },
     escolha({ t, ops, valor, f }) { const bs = ops.map(([id, tx, i]) => { const e = h('button', { type: 'button', 'aria-pressed': String(id === valor), onclick: () => { som('escolhe'); r.poe(id); f(id); } }, i ? ic(i) : null, tx != null ? h('span', { html: md(String(tx)) }) : null); e.i = id; return e; }), r = h('div.cmd-e', { role: 'group', 'aria-label': t || '' }, t ? h('small', t) : null, h('div.seg', bs)); r.poe = id => bs.forEach(b => { b.classList.toggle('on', b.i === id); b.setAttribute('aria-pressed', String(b.i === id)); }); r.poe(valor); sitio.append(r); return r; },
-    regua({ t, min, max, passo = 1, valor, f, fmt = x => x }) { const o = h('output'), i = h('input', { type: 'range', min, max, step: passo, 'aria-label': t, oninput: () => { o.innerHTML = md(String(fmt(+i.value))); i.style.setProperty('--p', (i.value - min) / (max - min)); f(+i.value); } }); i.value = valor; o.innerHTML = md(String(fmt(valor))); i.style.setProperty('--p', (valor - min) / (max - min)); const r = h('label.cmd-r', h('span', t), i, o); r.poe = v => { i.value = v; o.innerHTML = md(String(fmt(v))); i.style.setProperty('--p', (v - min) / (max - min)); }; sitio.append(r); return r; },
-    info(t = '') { const e = h('div.cmd-i', { 'aria-live': 'off', html: md(t) }); e.poe = x => { const n = md(x); if (e._n !== n) { e._n = n; e.innerHTML = n; } }; sitio.append(e); return e; },
+    regua({ t, min, max, passo = 1, valor, f, fmt = x => x }) { const o = h('output'), i = h('input', { type: 'range', min, max, step: passo, 'aria-label': t, oninput: () => { o.innerHTML = md(String(fmt(+i.value))); i.style.setProperty('--p', (i.value - min) / (max - min)); f(+i.value); } }); i.value = valor; o.innerHTML = md(String(fmt(valor))); i.style.setProperty('--p', (valor - min) / (max - min)); const r = h('label.cmd-r', h('span', { html: md(t) }), i, o); r.poe = v => { i.value = v; o.innerHTML = md(String(fmt(v))); i.style.setProperty('--p', (v - min) / (max - min)); }; sitio.append(r); return r; },
+    info(t = '') { const x0 = h('span', { html: md(t) }), e = h('div.cmd-i', { 'aria-live': 'off' }, x0); e.poe = x => { const n = md(x); if (e._n !== n) { e._n = n; x0.innerHTML = n; } }; sitio.append(e); return e; },
+    /** Gráfico ao vivo no painel (ver ui/grafico.js). */
+    grafico(o) { const g = grafico(o); sitio.append(g.el); return g; },
     limpa() { enche(sitio); },
   }; return u;
 }
@@ -50,7 +53,7 @@ export async function ecraLab(d, id) {
     try {
       const [{ abrePalco }, m] = await Promise.all([import('../tres/palco.js'), import(`../labs/${u.lab}.js`)]); if (morto) return;
       P = await abrePalco(tela.querySelector('.lab-meio'), sobre); if (morto) return P.fecha();
-      L = await m.default.criar(P, comandos(cmd), { ano: p.ano, disc: d, unidade: id }); if (morto) { L.destruir?.(); return P.fecha(); } P.comeca(); carr.remove(); L.desafios[0]?.prepara?.(); mostra(); tela.dataset.pronto = 1; tela.laboratorio = L;
+      L = await m.default.criar(P, comandos(cmd), { ano: p.ano, disc: d, unidade: id }); if (morto) { L.destruir?.(); return P.fecha(); } P.comeca(); carr.remove(); tela.P3 = P; L.desafios[0]?.prepara?.(); mostra(); tela.dataset.pronto = 1; tela.laboratorio = L;
       t = setInterval(() => { const x = L.desafios[k]; if (x && !trava && !fim && !x.pergunta && x.feito?.()) passa(x); }, 200);
     } catch (e) { console.error(e); enche(carr, p.ano === 3 ? pip('triste', 'pip-g') : ic('aviso'), h('b', 'Este laboratório não abriu.'), h('p.sec', 'O 3D pode estar desligado neste aparelho. Fecha a app, abre-a outra vez e tenta de novo.'), btn('Voltar', sai, { cls: 'claro' })); tela.dataset.erro = String(e.message || e); }
   })();

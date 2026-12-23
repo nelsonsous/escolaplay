@@ -1,0 +1,21 @@
+// Mapa-múndi desenhado num canvas para embrulhar esferas, e contas com longitude e latitude (graus).
+import { T } from './motor.js';
+import D from './terra-dados.js';
+
+const FAIXAS = [[90, '#F6FBFF'], [76, '#F1F8FC'], [70, '#C9DAC9'], [63, '#6FB083'], [52, '#69B277'], [44, '#8CCB6B'], [34, '#BFCB7C'], [22, '#C6CF7E'], [12, '#A9CC66'], [4, '#4BAE5F'], [-5, '#4BAE5F'], [-13, '#A5CA63'], [-26, '#BFCB78'], [-36, '#8CCB6B'], [-54, '#86BF7E'], [-60, '#F6FBFF'], [-90, '#F6FBFF']];
+/** Manchas por cima das faixas de latitude: [lon, lat, largura, altura (graus), cor]. */
+const MANCHAS = [[8, 23, 34, 10, '#EBD28C'], [47, 23, 13, 10, '#EBD28C'], [62, 36, 17, 8, '#DBCD92'], [101, 42, 16, 7, '#DCCB8E'], [70, 27, 6, 5, '#E3CF8D'], [131, -25, 17, 9, '#E6BF7B'], [20, -24, 8, 7, '#DFCB88'], [-69, -44, 5, 10, '#CDCB8E'], [-112, 35, 11, 9, '#DDCA8C'], [-70, -22, 4, 10, '#DFCB88'], [88, 33, 14, 5, '#D2C7A6'], [79, 19, 8, 9, '#9CC766'], [103, 15, 11, 9, '#54B463'], [112, 27, 11, 6, '#7CC468'], [-83, 37, 11, 9, '#7ABF6A'], [-62, -4, 16, 11, '#3FA65A'], [22, -1, 12, 7, '#3FA65A'], [115, 0, 26, 8, '#3FA65A'], [-46, -20, 7, 9, '#8CC75F'], [10, 48, 20, 9, '#83C86A'], [-42, 72, 22, 14, '#F6FBFF']];
+/** Caminho dos continentes num contexto 2D de largura w (altura w/2). Os que passam o meridiano 180 aparecem dos dois lados. */
+export function continentes(x, w) { const k = w / 3600; x.beginPath(); for (const p of D) for (const r of p) { let d = 0, mn = 1e9, mx = -1e9; const l = []; for (let i = 0; i < r.length; i += 2) { if (i) { const s = r[i] - r[i - 2]; if (s > 1800) d -= 3600; else if (s < -1800) d += 3600; } const a = r[i] + d; mn = Math.min(mn, a); mx = Math.max(mx, a); l.push(a, r[i + 1]); } for (const o of [0, ...(mx > 1800 ? [-3600] : []), ...(mn < -1800 ? [3600] : [])]) { for (let i = 0; i < l.length; i += 2) x[i ? 'lineTo' : 'moveTo']((l[i] + o + 1800) * k, (900 - l[i + 1]) * k); x.closePath(); } } }
+/** Textura da Terra. o: { w, mar, costa, faixas:[[lat,cor]…], manchas, por(ctx, w) } ; por desenha por cima só em terra. */
+export function terra({ w = 1024, mar = ['#2C86D6', '#3FA4EA', '#2C86D6'], costa = '#7FD0F5', faixas = FAIXAS, manchas = MANCHAS, por, gelo = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = w / 2; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, w / 2); mar.forEach((q, i) => g.addColorStop(i / (mar.length - 1), q)); x.fillStyle = g; x.fillRect(0, 0, w, w / 2);
+  x.lineJoin = 'round'; x.strokeStyle = costa; for (const [l, a] of [[w / 90, .35], [w / 160, .55]]) { x.globalAlpha = a; x.lineWidth = l; continentes(x, w); x.stroke(); } x.globalAlpha = 1; x.save(); continentes(x, w); x.clip('evenodd'); const s = x.createLinearGradient(0, 0, 0, w / 2); for (const [y, q] of faixas) s.addColorStop((90 - y) / 180, q); x.fillStyle = s; x.fillRect(0, 0, w, w / 2);
+  for (const [lo, la, rx, ry, q] of manchas) { x.save(); x.translate((lo + 180) * w / 360, (90 - la) * w / 360); x.scale(rx * w / 360, ry * w / 360); const m = x.createRadialGradient(0, 0, 0, 0, 0, 1.25); m.addColorStop(0, q); m.addColorStop(.55, q); m.addColorStop(1, q + '00'); x.fillStyle = m; x.fillRect(-1.3, -1.3, 2.6, 2.6); x.restore(); } por?.(x, w); x.restore(); if (gelo) { x.fillStyle = '#F4FAFF'; x.fillRect(0, w / 2 * (1 - 17 / 180), w, w); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = T.RepeatWrapping; return t;
+}
+/** Ponto na esfera de raio r. A longitude 0 fica virada para +X e o norte para +Y (como na SphereGeometry). */
+export const noGlobo = (lon, lat, r = 1) => { const f = (lon + 180) * Math.PI / 180, t = (90 - lat) * Math.PI / 180; return new T.Vector3(-r * Math.cos(f) * Math.sin(t), r * Math.cos(t), r * Math.sin(f) * Math.sin(t)); };
+export const doGlobo = v => { const u = v.clone().normalize(); return { lat: 90 - Math.acos(u.y) * 180 / Math.PI, lon: ((Math.atan2(u.z, -u.x) * 180 / Math.PI + 360) % 360 + 180) % 360 - 180 - 0 }; };
+/** Há terra neste sítio? */
+export function emTerra(lon, lat) { const x = lon * 10, y = lat * 10; let d = false; for (const p of D) for (const r of p) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) d = !d; return d; }
