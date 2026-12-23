@@ -13,6 +13,8 @@ import { escrita, jogoFrases, novoTexto, verTexto, editaTexto } from './ecras/es
 import { explorar, ecraLab, ecraVideo } from './ecras/explorar.js';
 import { ecraProgresso, pais, mostraMedalha, imagemMedalha } from './ecras/progresso.js';
 import { inicio, ecraPerfil } from './ecras/perfil.js';
+import { rotaAgenda } from './ecras/agenda.js';
+import { resumo } from './ecras/resumo.js';
 
 const app = $('#app'), ABAS = [['mapa', 'Mapa', 'mapa'], ['treino', 'Treino', 'treino'], ['explorar', 'Explorar', 'explorar'], ['progresso', 'Progresso', 'progresso']];
 const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) => h('button', { type: 'button', dados: { r }, onclick: () => { som('toque'); vai(r); } }, h('span.d', ic(i)), h('span.c', ic(i + 'c')), t)));
@@ -20,7 +22,7 @@ const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) =
 const ROTAS = {
   mapa: () => mapa(), d: d => disciplina(d), treino: () => treino(), explorar: () => explorar(), progresso: () => ecraProgresso(), pais: () => pais(), perfil: () => ecraPerfil(), novo: () => inicio(() => vai('mapa')),
   u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : ecraUnidade(d, u),
-  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), ler: (d, u, k) => ler(d, u, k),
+  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b) => rotaAgenda(a, b), resumo: (d, u) => resumo(d, u),
   escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
 let atual = null, pedido = 0, ultima = ''; const onde = new Map();

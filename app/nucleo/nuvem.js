@@ -1,5 +1,5 @@
 // Cópia de segurança opcional no Firestore (coleção backups/, a mesma do EscolaPlay antigo, com códigos novos).
-// Vai só o progresso: nome, textos escritos e fotografias nunca saem do aparelho.
+// Vai só o progresso: nome, textos escritos e prémios combinados nunca saem do aparelho.
 import { E, perfil, guarda, junta } from './estado.js';
 import { quando, avisa } from './util.js';
 
@@ -8,7 +8,7 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const novoCodigo = () => 'P' + [...crypto.getRandomValues(new Uint8Array(7))].map(x => LETRAS[x % LETRAS.length]).join('');
 export const codigoValido = c => /^P[A-Z2-9]{7}$/.test(c);
 
-export function semPrivado(p) { const { nome, escrita, codigo, copia, missao, ...r } = p; return r; }
+export function semPrivado(p) { const { nome, escrita, codigo, copia, missao, premios, ...r } = p; return r; }
 
 export async function envia(p) {
   const nome = API.replace('https://firestore.googleapis.com/v1/', '') + '/backups/' + p.codigo;
@@ -22,7 +22,7 @@ export async function recebe(codigo) {
 /** Junta o que está na nuvem com o que está aqui e volta a enviar. */
 export async function sincroniza(p = perfil()) {
   if (!p?.codigo) return false; if (!navigator.onLine) throw new Error('sem internet'); const l = await recebe(p.codigo);
-  if (l) { const j = junta(p, l); for (const k of ['xp', 'seq', 'unid', 'ex', 'dias', 'contas', 'medalhas']) p[k] = j[k]; }
+  if (l) { const j = junta(p, l); for (const k of ['xp', 'seq', 'unid', 'ex', 'dias', 'contas', 'medalhas', 'voltas', 'testes', 'agenda']) p[k] = j[k]; }
   await envia(p); avisa('sincronizado', p); return true;
 }
 /** Primeira cópia: só fica com código se a nuvem a aceitar. */

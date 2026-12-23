@@ -5,6 +5,7 @@ import { missao, foco, passo, progresso, porDisciplina, totalEstrelas, semana, d
 import { DISCIPLINAS, todasUnidades, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, avatar, vai, topo, redondo, estrelas, barra, ouve, folha } from '../ui/base.js';
 import { som } from '../nucleo/som.js';
+import { testesNoMapa } from './agenda.js';
 
 export const capaDe = (ano, chave) => `media/capas/${ano}-${chave.replace('/', '-')}.webp`;
 export const nomeDisc = (ano, d) => DISCIPLINAS(ano).find(x => x.id === d)?.nome || '';
@@ -34,7 +35,7 @@ export function mapa() {
   const p = perfil(), s = semana(), ds = porDisciplina(p), us = todasUnidades(p.ano), falta = dias(hoje(), PERIODO.inicio);
   const agora = us.filter(u => s === 0 ? u.semana === 1 : s > 11 ? progresso(p, u.disc + '/' + u.id).estrelas < 3 : u.semana === s || (u.semana < s && u.semana > s - 2 && progresso(p, u.disc + '/' + u.id).estrelas < 2)).slice(0, 10), dev = devidos(p).length;
   const mundo = h('div.mundo', { dados: { mundo: p.ano } }, h('img.fallback', { src: `media/mundos/${p.ano}.webp`, alt: '', draggable: 'false' }));
-  const painel = h('div.painel', h('div.pux'), cartaoMissao(p),
+  const painel = h('div.painel', h('div.pux'), cartaoMissao(p), testesNoMapa(p),
     h('h2.sep', 'Disciplinas'), h('div.discs', ds.map(d => h('button.disc', { type: 'button', dados: { disc: d.id }, onclick: () => { som('toque'); vai('d/' + d.id); } }, h('span.bola', ic(d.id)), h('b', d.nome), h('span.linha', { style: 'gap:6px' }, barra(d.m / 100))))),
     h('h2.sep', s === 0 ? `Para começar a ${falta === 1 ? 'partir de amanhã' : '4 de janeiro'}` : s > 11 ? 'O que ainda falta' : `Semana ${s} do 2.º período`), agora.length ? h('div.fita', agora.map(u => cartaoUnidade(p, u, { canto: nomeDisc(p.ano, u.disc) }))) : h('p.sec', 'Está tudo feito. Que orgulho!'),
     dev ? h('button.cart.linha.toque', { type: 'button', style: 'width:100%;text-align:left;margin-top:14px', onclick: () => vai('revisao') }, h('span.bola2', ic('rever')), h('span.cresce', h('b', 'Revisão'), h('br'), h('small.sec', plural(dev, 'pergunta à tua espera', 'perguntas à tua espera'))), ic('dir')) : null);
@@ -57,8 +58,9 @@ export async function ecraUnidade(d, id) {
     ['prova', 'Prova-te', g.prova ? `Melhor resultado: ${num(g.prova)} %` : '10 perguntas, sem ajudas', 'trofeu', g.prova >= 80, 'u/' + c + '/prova'],
   ].filter(Boolean);
   const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === 3 ? 'certo' : 'alvo'), h('span', { html: md(o) })))));
+  const res = h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('resumo/' + c); } }, h('span.bola2', ic('resumo')), h('span.cresce', h('b', 'Resumo'), h('small.sec', 'O essencial numa página, com palavras para tapar')), ic('dir'));
   return Object.assign(h('section.tela.unidade', { dados: { disc: d } }, h('div.rola', h('div.heroi', img(capaDe(p.ano, c), '', { loading: 'eager', fetchpriority: 'high' }), redondo('voltar', 'Voltar', () => vai('d/' + d))),
     h('div.meio.largo.corpo-u', h('div', h('span.selo', ic(d), nomeDisc(p.ano, d) + ' · Semana ' + u.semana), h('div.linha', { style: 'margin-top:8px;align-items:flex-start' }, h('h1.cresce', u.titulo), h('span', { style: 'font-size:1.35rem;padding-top:3px' }, estrelas(g.estrelas))), h('p.sec', { html: md(u.resumo), style: 'margin-top:6px' })),
-      h('div.duas', h('div.trilho', passos.map(([k, t, s, i, ok, r, nota, f]) => h('button.etapa' + (ok ? '.ok' : '') + (k === prox ? '.agora' : ''), { type: 'button', onclick: () => { som('toque'); vai(r); } }, h('span.bola', ic(ok ? 'visto' : i)), h('span.cresce', h('b', t), h('small', nota || s), f ? barra(f) : null), k === prox ? h('span.ja', 'Agora') : ic('dir')))), obj))),
+      h('div.duas', h('div.trilho', passos.map(([k, t, s, i, ok, r, nota, f]) => h('button.etapa' + (ok ? '.ok' : '') + (k === prox ? '.agora' : ''), { type: 'button', onclick: () => { som('toque'); vai(r); } }, h('span.bola', ic(ok ? 'visto' : i)), h('span.cresce', h('b', t), h('small', nota || s), f ? barra(f) : null), k === prox ? h('span.ja', 'Agora') : ic('dir')))), h('div.pilha', obj, res)))),
     prox ? h('footer.rodape.sobre', h('div.meio', btn(PASSO[prox][1], () => vai(passos.find(y => y[0] === prox)[5]), { i: PASSO[prox][0], cls: 'toda' }))) : null), { aba: null });
 }

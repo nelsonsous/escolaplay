@@ -64,6 +64,33 @@ export const totalEstrelas = p => todasUnidades(p.ano).reduce((s, u) => s + prog
 export function semana(d = hoje()) { const n = dias(PERIODO.inicio, d); return n < 0 ? 0 : d > PERIODO.fim ? 12 : Math.floor(n / 7) + 1; }
 export { PERIODO, PLANO };
 
+// ——— testes marcados ———
+// p.agenda = [{ id, m: quando se mexeu, d: 'mat', dia: 'AAAA-MM-DD', u: ['fracoes'], nota?, x?: apagado, base?: { dia, n } }]
+/** Os testes que ainda vêm aí, o mais próximo primeiro. */
+export const proximosTestes = (p, d = hoje()) => (p.agenda || []).filter(t => !t.x && t.dia >= d).sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0);
+/** Testes já feitos (até há duas semanas) sem resultado escrito. */
+export const semNota = (p, d = hoje()) => (p.agenda || []).filter(t => !t.x && t.nota == null && t.dia < d && t.dia >= maisDias(d, -14));
+/** Quanto da matéria do teste já está segura (0 a 100). */
+export const prontidao = (p, t) => t.u.length ? Math.round(t.u.reduce((s, u) => s + progresso(p, t.d + '/' + u).m, 0) / t.u.length) : 0;
+/** O que falta estudar: primeiro aprender e treinar cada unidade, depois as provas de todas. */
+export function faltaPara(p, t) {
+  const l = [], g = t.u.filter(u => unidade(p.ano, t.d, u)).map(u => [t.d + '/' + u, progresso(p, t.d + '/' + u)]);
+  for (const [c, x] of g) { if (!x.lic) l.push({ t: 'licao', c }); if (x.sei < 10) l.push({ t: 'treino', c }); }
+  for (const [c, x] of g) if (x.prova < 80) l.push({ t: 'prova', c }); return l;
+}
+/**
+ * Reparte o que falta pelos dias até ao teste. A antevéspera fica para um teste de treino e a véspera para o resumo.
+ * Refaz-se sempre a partir do que já está feito; t.base guarda quantas tarefas havia de manhã, para o dia ter fim.
+ */
+export function planoTeste(p, t, d = hoje()) {
+  const n = dias(d, t.dia), l = faltaPara(p, t); if (t.base?.dia !== d) t.base = { dia: d, n: l.length };
+  const uteis = n >= 3 ? n - 2 : 1, feitas = Math.max(0, t.base.n - l.length), cota = Math.min(3, Math.ceil(t.base.n / uteis)), D = Array.from({ length: Math.max(1, n) }, (_, i) => ({ dia: maisDias(d, i), l: [] }));
+  D[0].l.push(...l.splice(0, Math.max(0, cota - feitas)));
+  for (let i = 1; i < uteis; i++) D[i].l.push(...l.splice(0, Math.min(3, Math.ceil(l.length / (uteis - i)))));
+  if (n >= 2) D[Math.max(0, n - (n >= 3 ? 2 : 1))].l.push({ t: 'teste' }); D.at(-1).l.push({ t: 'resumo' });
+  return { n, dias: D, feitas, apertado: l.length };
+}
+
 const RODA = { 3: ['mat', 'port', 'em', 'mat', 'port', 'ing'], 7: ['mat', 'cn', 'port', 'fq', 'hist', 'mat', 'ing', 'geo', 'port', 'fr'] };
 /** Próximo passo de uma unidade: 'licao', 'video', 'lab', 'treino' ou 'prova'. */
 export function passo(p, u) {
@@ -74,6 +101,7 @@ export function passo(p, u) {
 /** A unidade em que vale a pena pegar hoje. Roda as disciplinas e respeita a semana do período. */
 export function foco(p, d = hoje(), saltar = []) {
   const s = Math.max(1, semana(d)), us = todasUnidades(p.ano).filter(u => progresso(p, u.disc + '/' + u.id).estrelas < 3 && !saltar.includes(u.disc + '/' + u.id)), R = RODA[p.ano], n = Math.abs(dias(PERIODO.inicio, d));
+  for (const t of proximosTestes(p, d)) { const k = dias(d, t.dia); if (k < 1 || k > 10) continue; const x = faltaPara(p, t).find(y => us.some(u => u.disc + '/' + u.id === y.c)); if (x) return us.find(u => u.disc + '/' + u.id === x.c); } // há teste à porta: essa matéria primeiro
   const agora = us.filter(u => u.semana <= s), lista = agora.length ? agora : us;
   for (let i = 0; i < R.length; i++) {
     const l = lista.filter(u => u.disc === R[(n + i) % R.length]).sort((a, b) => a.semana - b.semana);

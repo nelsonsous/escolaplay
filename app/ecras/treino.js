@@ -1,7 +1,7 @@
 // Treino livre: revisão, contas, caderno de erros, teste e leitura em voz alta.
 import { h, md, num, plural, $$, enche } from '../nucleo/util.js';
 import { perfil } from '../nucleo/estado.js';
-import { devidos, erros, abre, semana, progresso } from '../nucleo/aprender.js';
+import { devidos, erros, abre, semana, progresso, proximosTestes } from '../nucleo/aprender.js';
 import { temas } from '../nucleo/contas.js';
 import { DISCIPLINAS, unidade, todasUnidades } from '../../conteudo/plano.js';
 import { btn, ic, img, vai, topo, chip, pip, barra, ouve } from '../ui/base.js';
@@ -10,13 +10,14 @@ import { fala, cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { fazTeste } from './estudo.js';
 import { nomeDisc, capaDe } from './mapa.js';
+import { diaPorExtenso } from './agenda.js';
 
 const cartao = (i, t, s, r, disc, n) => h('button.cart.linha.toque', { type: 'button', dados: disc ? { disc } : {}, onclick: () => { som('toque'); vai(r); } }, h('span.bola2', ic(i)), h('span.cresce', h('b', t), h('small.sec', s)), n ? h('span.num', num(n)) : ic('dir'));
 
 export function treino() {
-  const p = perfil(), d = devidos(p).length, e = erros(p).length;
+  const p = perfil(), d = devidos(p).length, e = erros(p).length, prox = proximosTestes(p)[0];
   return Object.assign(h('section.tela', topo({ titulo: 'Treino' }), h('div.rola', h('div.meio.largo.pilha', h('div.grelha', { style: { '--min': '290px' } },
-    cartao('rever', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : 'treino', null, d), cartao('c_maismenos', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), cartao('erros', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), cartao('teste', 'Teste de treino', 'Como na escola, com correção no fim', 'teste', 'fq'), cartao('ler', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), cartao('escrita', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'ing'))))), { aba: 'treino' });
+    cartao('rever', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : 'treino', null, d), cartao('c_maismenos', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), cartao('erros', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), cartao('calendario', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'), cartao('teste', 'Teste de treino', 'Como na escola, com correção no fim', 'teste', 'fq'), cartao('ler', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), cartao('escrita', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'ing'))))), { aba: 'treino' });
 }
 
 export function contas() {

@@ -1,5 +1,5 @@
 // O que se faz numa unidade: lição, treino e prova. Também a missão, a revisão, as contas, os erros e o teste.
-import { h, plural, num } from '../nucleo/util.js';
+import { h, plural, num, hoje } from '../nucleo/util.js';
 import { perfil, unid, guarda } from '../nucleo/estado.js';
 import { abre, paraTreino, paraProva, paraTeste, progresso, passo, missao, missaoFez, devidos, erros, busca } from '../nucleo/aprender.js';
 import { fazContas, TEMAS } from '../nucleo/contas.js';
@@ -72,7 +72,7 @@ export async function reveErros() {
   const p = perfil(), lista = await busca(p, erros(p).slice(0, 10)); if (!lista.length) { toast('O caderno de erros está vazio.', 'certo'); return null; }
   return joga({ p, disc: lista[0].unid.split('/')[0], lista, sair: fora('erros'), fim: res => { const f = erros(p).length; premeia(p); monta(resultado({ p, disc: null, res, titulo: res.certas ? 'Erros riscados!' : 'Continua a tentar', sub: `${plural(res.certas, 'erro resolvido', 'erros resolvidos')}. ${f ? `Ficam ${num(f)} no caderno.` : 'O caderno ficou vazio!'}`, botoes: [...(f ? [['Continuar a rever', () => vai('erros/rever/' + Date.now() % 1e5), { i: 'erros' }]] : []), ['Voltar ao treino', () => vai('treino'), f ? { cls: 'claro' } : { i: 'visto' }]] })); } });
 }
-export async function fazTeste(d, chaves, n) {
+export async function fazTeste(d, chaves, n, volta = 'teste/' + d) {
   const p = perfil(), lista = await paraTeste(p, chaves, n);
-  return joga({ p, disc: d, modo: 'prova', lista, sair: fora('teste/' + d), fim: res => { const v = Math.round(res.certas / res.total * 100); (p.testes ||= []).push({ d, dia: new Date().toISOString().slice(0, 10), n: v, t: res.total }); p.testes = p.testes.slice(-40); guarda(); premeia(p); monta(resultado({ p, disc: d, res, prova: true, titulo: v >= 90 ? 'Excelente teste!' : v >= 70 ? 'Bom teste!' : v >= 50 ? 'Teste positivo' : 'Há matéria para rever', sub: `Resultado: **${num(v)} %**`, botoes: [['Fazer outro teste', () => vai('teste/' + d), { i: 'teste' }], ['Voltar ao treino', () => vai('treino'), { cls: 'claro' }]] })); } });
+  return joga({ p, disc: d, modo: 'prova', lista, sair: fora(volta), fim: res => { const v = Math.round(res.certas / res.total * 100); (p.testes ||= []).push({ d, dia: hoje(), n: v, t: res.total }); p.testes = p.testes.slice(-40); guarda(); premeia(p); monta(resultado({ p, disc: d, res, prova: true, titulo: v >= 90 ? 'Excelente teste!' : v >= 70 ? 'Bom teste!' : v >= 50 ? 'Teste positivo' : 'Há matéria para rever', sub: `Resultado: **${num(v)} %**`, botoes: volta.startsWith('agenda') ? [['Voltar ao plano', () => vai(volta), { i: 'calendario' }]] : [['Fazer outro teste', () => vai('teste/' + d), { i: 'teste' }], ['Voltar ao treino', () => vai('treino'), { cls: 'claro' }]] })); } });
 }

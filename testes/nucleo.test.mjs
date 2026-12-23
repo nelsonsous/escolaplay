@@ -64,3 +64,16 @@ test('lacunas e escrita: os sinais de pontuação não se confundem uns com os o
   const m = { tipo: 'lacunas', frase: '___ you draw? Yes, I ___.', certas: ['Can', 'can'], banco: ['Can', 'can', 'Do', 'am'] }; assert.equal(corrige(m, ['can', 'Can']).ok, false); assert.equal(corrige(m, ['Can', 'can']).ok, true);
   const e = { tipo: 'escreve', certas: ['?'] }; assert.equal(corrige(e, '?').ok, true); assert.equal(corrige(e, '!').ok, false); assert.equal(corrige({ tipo: 'escreve', certas: ['Olá!'] }, 'olá').ok, true);
 });
+test('testes marcados: o plano reparte a matéria, acompanha o que se faz e guarda os dois últimos dias', () => {
+  const p = ES.novoPerfil({ nome: 'T', ano: 3 }), us = ['fracoes', 'comparar-fracoes', 'dividir'], t = { id: 'a', d: 'mat', dia: U.maisDias('2027-01-05', 9), u: us }; p.agenda = [t];
+  const P = A.planoTeste(p, t), T = P.dias.flatMap(d => d.l).filter(x => x.c); assert.equal(P.n, 9); assert.equal(P.dias.length, 9); assert.deepEqual(P.dias.at(-1).l, [{ t: 'resumo' }]); assert.deepEqual(P.dias.at(-2).l, [{ t: 'teste' }]);
+  assert.equal(T.length, 9); assert.equal(P.apertado, 0); assert.equal(P.dias[0].l.length, 2); for (const u of us) { const o = ['licao', 'treino', 'prova'].map(k => T.findIndex(x => x.t === k && x.c === 'mat/' + u)); assert.ok(o[0] < o[1] && o[1] < o[2], u); }
+  ES.unid(p, 'mat/fracoes').lic = 1; assert.equal(A.planoTeste(p, t).dias[0].l.length, 1); ES.unid(p, 'mat/dividir').lic = 1; const Q = A.planoTeste(p, t); assert.equal(Q.dias[0].l.length, 0, 'o dia de hoje tem fim'); assert.equal(Q.feitas, 2);
+  assert.equal(A.planoTeste(p, t, '2027-01-06').feitas, 0, 'no dia seguinte recomeça a contar');
+  for (let n = 0; n <= 4; n++) { const x = { d: 'mat', dia: U.maisDias('2027-01-05', n), u: us }, R = A.planoTeste(p, x); assert.equal(R.dias.length, Math.max(1, n)); assert.ok(R.dias.at(-1).l.some(y => y.t === 'resumo')); assert.equal(R.dias.flatMap(d => d.l).some(y => y.t === 'teste'), n >= 2); assert.ok(R.dias.every(d => d.l.filter(y => y.c).length <= 3)); }
+  const f = A.foco(p); assert.equal(f.disc, 'mat'); assert.ok(us.includes(f.id), 'a missão puxa para o teste'); t.x = 1; assert.equal(A.proximosTestes(p).length, 0);
+});
+test('agenda e prémios: ganha a última mudança e os prémios não saem do aparelho', async () => {
+  const b0 = { xp: 0, unid: {}, ex: {}, dias: {}, contas: {}, medalhas: {} }, j = ES.junta({ ...b0, agenda: [{ id: 1, m: 1, dia: 'a' }, { id: 3, m: 5, nota: 80 }] }, { ...b0, agenda: [{ id: 1, m: 2, x: 1 }, { id: 2, m: 1 }, { id: 3, m: 4 }] });
+  assert.deepEqual(j.agenda, [{ id: 1, m: 2, x: 1 }, { id: 3, m: 5, nota: 80 }, { id: 2, m: 1 }]); const N = await import('../app/nucleo/nuvem.js'), s = N.semPrivado({ nome: 'a', escrita: [1], premios: [{ nome: 'cinema' }], agenda: [1], xp: 3 }); assert.deepEqual(s, { agenda: [1], xp: 3 });
+});
