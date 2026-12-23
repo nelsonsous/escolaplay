@@ -37,7 +37,7 @@ export async function ecraLab(d, id) {
   const p = perfil(), u = unidade(p.ano, d, id), c = d + '/' + id; if (!u?.lab) return explorar();
   const caixa = h('div.desafio'), cmd = h('div.cmd'), sobre = h('div.lab-sobre'), carr = h('div.carrega', h('div.roda'), h('b', 'A montar o laboratório…')), tela = h('section.tela.lab', { dados: { disc: d } }, topo({ voltar: sai, titulo: u.titulo, direita: redondo('mais', 'Encolher o painel', e => { tela.classList.toggle('curto'); }, 'encolhe') }), h('div.lab-meio', sobre, carr), h('div.lab-pe', caixa, cmd));
   let L = null, k = 0, fim = false, t = 0, morto = false, trava = false, P = null; const feitos = new Set(); enche(tela.querySelector('.encolhe'), ic('baixo'));
-  function sai() { vai(document.referrer && false ? '' : 'u/' + c); }
+  function sai() { vai('u/' + c); }
   const mostra = () => {
     const D = L.desafios, x = D[k]; if (!x) return; const q = h('p', { html: md(x.texto) }); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', `${k + 1}/${D.length}`), q, ouve(() => [q])), x.pergunta ? h('div.cmd-l', x.ops.map((o, i) => h('button.chip', { type: 'button', onclick: e => { if (i === x.certa) { e.currentTarget.classList.add('certa'); passa(x); } else { e.currentTarget.classList.add('errada', 'treme'); som('quase'); } } }, h('span', { html: md(o) })))) : null); q.style.flex = 1;
   };

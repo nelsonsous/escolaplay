@@ -7,9 +7,9 @@ from brinquedos import *
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def pip_ola(): pip(bra=(28, 150), bs='aberta', rot=(0, 0, 8))
+def pip_ola(): pip(bra=(28, 150), bs='riso_grande', rot=(0, 0, 8))
 def pip_feliz():
-    pip(z=.16, bra=(150, 150), bs='aberta', piscar=True)
+    pip(z=.16, bra=(150, 150), bs='riso_grande', piscar=True)
     for x, z, s, c in ((-1.0, 1.75, .13, 'amarelo'), (1.02, 1.9, .16, 'coral'), (-.86, .7, .09, 'azul'), (.98, .75, .1, 'verde')): estrela(x, 0, z, s, c)
 def pip_pensa():
     pip(bra=(20, 38), frente=(0, 112), bs='pensa', olhar=(.8, .9), rot=(0, 0, -8))
@@ -22,7 +22,7 @@ def pip_lupa():
     pip(bra=(20, 40), frente=(0, 85), bs='sorriso', olhar=(-.9, 0), rot=(0, 0, 10))
     with grupo(-.72, -.6, .72, (0, -10, 10)): toro(0, 0, .22, .2, .035, 'azul', rot=(90, 0, 0)); cilindro(0, 0, -.32, .04, .34, 'madeirae'); cilindro(0, .012, .22, .19, .02, 'gelo', rot=(90, 0, 0), transm=.9, rug=.02)
 def pip_taca():
-    pip(bra=(135, 135), bs='aberta', piscar=True)
+    pip(bra=(135, 135), bs='riso_grande', piscar=True)
     with grupo(0, -.1, 1.8, esc=.62):
         torno([(0, 0), (.3, 0), (.3, .08), (.08, .16), (.07, .32), (.34, .55), (.42, .95), (.38, .95), (.28, .6), (0, .42)], cor='amarelo', metal=.7, rug=.22, sss=0)
         for d in (1, -1): toro(d * .43, 0, .72, .16, .035, 'amarelo', rot=(90, 0, 0), metal=.7, rug=.22, sss=0)

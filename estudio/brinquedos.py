@@ -271,6 +271,8 @@ def olhos(d, y, z, r, olhar=(0, 0), piscar=False, preto='preto'):
 def boca(tipo, y, z, l=.16):
     if tipo == 'sorriso': tubo([(-l, y + .03, z + l * .35), (-l * .5, y, z - l * .05), (0, y - .012, z - l * .18), (l * .5, y, z - l * .05), (l, y + .03, z + l * .35)], .022, 'preto')
     elif tipo == 'triste': tubo([(-l * .8, y + .02, z - l * .3), (0, y - .01, z + l * .15), (l * .8, y + .02, z - l * .3)], .022, 'preto')
+    elif tipo == 'riso_grande':  # boca aberta a sorrir, em meia-lua
+        forma([(-l * 1.05, l * .3), (-l * .5, l * .2), (l * .5, l * .2), (l * 1.05, l * .3), (l * .85, -l * .35), (l * .4, -l * .78), (-l * .4, -l * .78), (-l * .85, -l * .35)], .07, '#7F1D1D', r=.02, y=y + .05, z=z, rot=(90, 0, 0), suave=True); esfera(0, y - .012, z - l * .48, l * .42, 'coral', esc=(1.15, .3, .5))
     elif tipo == 'pensa': tubo([(-l * .3, y, z), (l * .5, y + .01, z + l * .12)], .022, 'preto')
     else:
         esfera(0, y + .035, z, l * .8, '#7F1D1D', esc=(1, .5, 1 if tipo == 'aberta' else .8)); esfera(0, y - .01, z - l * .38, l * .45, 'coral', esc=(1, .5, .6))
@@ -298,6 +300,7 @@ def pip(x=0, y=0, z=0, s=1, rot=(0, 0, 0), bra=(25, 25), bs='sorriso', olhar=(0,
 # ---------- cena, luz e fotografia ----------
 def nova(fundo='azulc', podio=None, transparente=False, luz=1, raio=2.35):
     bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _f.clear(); _pai[:] = [None]; s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
+    if os.environ.get('FIOS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ['FIOS'])  # núcleos a usar
     c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 7; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False
     c.use_adaptive_sampling = True; c.adaptive_threshold = .08; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.look = 'None'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')
