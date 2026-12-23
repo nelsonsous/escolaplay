@@ -15,6 +15,8 @@ import { ecraProgresso, pais, mostraMedalha, imagemMedalha } from './ecras/progr
 import { inicio, ecraPerfil } from './ecras/perfil.js';
 import { rotaAgenda } from './ecras/agenda.js';
 import { resumo } from './ecras/resumo.js';
+import { ecraPremios, festaPremio } from './ecras/premios.js';
+import { entradaJogos, jogaJogo } from './ecras/jogos.js';
 
 const app = $('#app'), ABAS = [['mapa', 'Mapa', 'mapa'], ['treino', 'Treino', 'treino'], ['explorar', 'Explorar', 'explorar'], ['progresso', 'Progresso', 'progresso']];
 const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) => h('button', { type: 'button', dados: { r }, onclick: () => { som('toque'); vai(r); } }, h('span.d', ic(i)), h('span.c', ic(i + 'c')), t)));
@@ -22,7 +24,8 @@ const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) =
 const ROTAS = {
   mapa: () => mapa(), d: d => disciplina(d), treino: () => treino(), explorar: () => explorar(), progresso: () => ecraProgresso(), pais: () => pais(), perfil: () => ecraPerfil(), novo: () => inicio(() => vai('mapa')),
   u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : ecraUnidade(d, u),
-  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b) => rotaAgenda(a, b), resumo: (d, u) => resumo(d, u),
+  jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(),
+  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b) => rotaAgenda(a, b), resumo: (d, u) => resumo(d, u), premios: () => ecraPremios(),
   escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
 let atual = null, pedido = 0, ultima = ''; const onde = new Map();
@@ -52,8 +55,11 @@ async function mundo(e) {
 }
 
 // ——— avisos ———
+// medalhas e prémios esperam a vez, e nunca aparecem por cima de uma pergunta
 const filaM = []; let aMostrar = false;
-quando('medalha', async l => { filaM.push(...l); if (aMostrar) return; aMostrar = true; await espera(1500); while (filaM.length) { while (app.querySelector('.leitor, .lab, .cinema')) await espera(500); /* nunca por cima de uma pergunta */ const m = filaM.shift(); som('fim'); confetes(110, .45); await folha('Medalha nova!', f => h('div', { style: 'text-align:center' }, h('img.med-g.nova', { src: imagemMedalha(m.id), alt: '' }), h('h2', m.nome), h('p.sec', { style: 'margin:6px 0 18px' }, m.como + '. Está feito!'), btn('Boa!', () => f(), { cls: 'toda' }))).fim; } aMostrar = false; });
+const festaMedalha = m => folha('Medalha nova!', f => h('div', { style: 'text-align:center' }, h('img.med-g.nova', { src: imagemMedalha(m.id), alt: '' }), h('h2', m.nome), h('p.sec', { style: 'margin:6px 0 18px' }, m.como + '. Está feito!'), btn('Boa!', () => f(), { cls: 'toda' })));
+async function festas(l) { filaM.push(...l); if (aMostrar) return; aMostrar = true; await espera(1500); while (filaM.length) { while (app.querySelector('.leitor, .lab, .cinema')) await espera(500); const f = filaM.shift(); som('fim'); confetes(110, .45); await f().fim; } aMostrar = false; }
+quando('medalha', l => festas(l.map(m => () => festaMedalha(m)))); quando('premio', l => festas(l.map(x => () => festaPremio(x))));
 quando('sequencia', n => n > 1 && setTimeout(() => toast(`${n} dias seguidos!`, 'chama'), 900));
 quando('erro-guardar', () => toast('Não há espaço para guardar o progresso neste aparelho.', 'aviso', 6000));
 quando('perfil', p => { aplica(p); });

@@ -77,3 +77,8 @@ test('agenda e prémios: ganha a última mudança e os prémios não saem do apa
   const b0 = { xp: 0, unid: {}, ex: {}, dias: {}, contas: {}, medalhas: {} }, j = ES.junta({ ...b0, agenda: [{ id: 1, m: 1, dia: 'a' }, { id: 3, m: 5, nota: 80 }] }, { ...b0, agenda: [{ id: 1, m: 2, x: 1 }, { id: 2, m: 1 }, { id: 3, m: 4 }] });
   assert.deepEqual(j.agenda, [{ id: 1, m: 2, x: 1 }, { id: 3, m: 5, nota: 80 }, { id: 2, m: 1 }]); const N = await import('../app/nucleo/nuvem.js'), s = N.semPrivado({ nome: 'a', escrita: [1], premios: [{ nome: 'cinema' }], agenda: [1], xp: 3 }); assert.deepEqual(s, { agenda: [1], xp: 3 });
 });
+test('prémios: contam só o esforço feito depois de combinados, e ganham-se uma vez', async () => {
+  const { combina, andou, vePremios, premios, MEDIDAS } = await import('../app/nucleo/premios.js'), p = ES.novoPerfil({ nome: 'G', ano: 3 }), dia = (d, m) => { p.dias[d] = { c: 5, e: 1, min: 9, m }; };
+  dia('2027-01-02', 1); dia('2027-01-03', 0); assert.equal(MEDIDAS.missoes.v(p), 1); assert.equal(MEDIDAS.dias.v(p), 2); const x = combina(p, { nome: 'Bolo', t: 'missoes', n: 2 }), y = combina(p, { nome: 'Filme', t: 'dias', n: 1 }); assert.equal(andou(p, x), 0); assert.equal(vePremios(p).length, 0);
+  dia('2027-01-04', 1); assert.equal(andou(p, x), 1); assert.deepEqual(vePremios(p).map(z => z.nome), ['Filme']); assert.equal(vePremios(p).length, 0, 'não avisa duas vezes'); dia('2027-01-05', 1); assert.deepEqual(vePremios(p).map(z => z.nome), ['Bolo']); p.dias = {}; assert.equal(andou(p, x), 2, 'o que se ganhou não se perde'); y.x = 1; assert.deepEqual(premios(p).map(z => z.nome), ['Bolo']);
+});

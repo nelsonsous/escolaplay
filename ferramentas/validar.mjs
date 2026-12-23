@@ -140,6 +140,13 @@ for (const { fich, meta } of alvo) {
   try { valida(fich, (await import(pathToFileURL(fich) + '?v=' + fs.statSync(fich).mtimeMs)).default, meta); feitas++; }
   catch (e) { erros++; console.log(`ERRO  ${path.relative(RAIZ, fich)}: não carrega — ${e.message}`); }
 }
+// palavras a saber: todas as unidades têm, a pista é curta, não se repete nem diz a palavra
+if (!args.length) {
+  const E = (o, t) => { erros++; console.log(`ERRO  ${o}: ${t}`); }, W = (await import('../conteudo/palavras.js')).default, nu = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), semArt = s => nu(s).replace(/^(le |la |l’|les |the )/, ''), chaves = new Set(lista.map(l => `${l.meta.ano}/${l.meta.disc}/${l.meta.id}`));
+  for (const k of chaves) { const L = W[k] || []; if (L.length < 5) E('palavras ' + k, `só ${L.length} palavras`); if (new Set(L.map(x => x[0])).size < L.length || new Set(L.map(x => x[1])).size < L.length) E('palavras ' + k, 'palavra ou pista repetida');
+    for (const [w, c] of L) { if (c.length > 52) E('palavras ' + k, `pista comprida em «${w}»`); if (nu(c).split(/[^a-z]+/).some(x => x.length > 4 && x.startsWith(semArt(w).slice(0, 5)))) E('palavras ' + k, `a pista diz a palavra «${w}»`); } }
+  for (const k of Object.keys(W)) if (!chaves.has(k)) E('palavras ' + k, 'unidade que não existe');
+}
 const n = Object.values(totais).reduce((a, b) => a + b, 0);
 console.log(`\n${feitas} unidades (${faltam} por escrever), ${n} exercícios: ${Object.entries(totais).map(([k, v]) => k + ' ' + v).join(', ')}`);
 console.log(`${erros} erros, ${avisos} avisos`);

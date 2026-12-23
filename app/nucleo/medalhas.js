@@ -2,6 +2,7 @@
 import { hoje, avisa } from './util.js';
 import { guarda } from './estado.js';
 import { totalEstrelas, porDisciplina } from './aprender.js';
+import { vePremios } from './premios.js';
 
 const certas = p => Object.values(p.dias).reduce((s, d) => s + (d.c || 0), 0), missoes = p => Object.values(p.dias).filter(d => d.m).length, contaU = (p, f) => Object.values(p.unid).filter(f).length;
 export const MEDALHAS = [
@@ -26,5 +27,6 @@ const alvo = (m, p) => m.de || porDisciplina(p).length;
 export const estadoMedalha = (m, p) => ({ ...m, de: alvo(m, p), tem: Math.min(alvo(m, p), m.v(p)), dia: p.medalhas[m.id] });
 /** Dá as medalhas novas e avisa a interface. */
 export function premeia(p) {
+  vePremios(p);
   const novas = MEDALHAS.filter(m => !p.medalhas[m.id] && m.v(p) >= alvo(m, p)); if (!novas.length) return []; for (const m of novas) p.medalhas[m.id] = hoje(); guarda(); avisa('medalha', novas); return novas;
 }

@@ -6,14 +6,14 @@ import { monta, junta, bloco, tambor, bola, anel } from './pecas-classicas.js';
 
 const R = 1.6, G = Math.PI / 180, mist = (a, b, k) => a + (b - a) * k, lim = (x, a, b) => Math.min(b, Math.max(a, x)), volta = l => ((l + 180) % 360 + 360) % 360 - 180;
 // inverso de noGlobo (o doGlobo de terra.js devolve a longitude com 180° de diferença)
-const doGlobo = v => { const u = v.clone().normalize(); return { lat: Math.asin(lim(u.y, -1, 1)) / G, lon: volta(Math.atan2(u.z, -u.x) / G - 180) }; };
+export const doGlobo = v => { const u = v.clone().normalize(); return { lat: Math.asin(lim(u.y, -1, 1)) / G, lon: volta(Math.atan2(u.z, -u.x) / G - 180) }; };
 const escreve = (lat, lon) => { const a = Math.round(lat), o = Math.round(lon); return [a ? `${Math.abs(a)}° ${a > 0 ? 'N' : 'S'}` : '0°', !o ? '0°' : Math.abs(o) === 180 ? '180°' : `${Math.abs(o)}° ${o > 0 ? 'E' : 'O'}`]; };
 
 /** Linha sobre a esfera, por pontos [lon, lat]. */
 const arco = (pts, e, r = R) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([lo, la]) => noGlobo(lo, la, r))), pts.length * 3, e, 5, false);
-const meridiano = (lon, e, r) => arco(Array.from({ length: 25 }, (_, i) => [lon, -89.9 + i * 179.8 / 24]), e, r);
-const paralelo = (lat, e, r = R) => new T.TorusGeometry(r * Math.cos(lat * G), e, 5, 96).rotateX(Math.PI / 2).translate(0, r * Math.sin(lat * G), 0);
-const malha = (g, c, o) => { const m = new T.Mesh(g, mat(c, { rug: .5, verniz: .3, ...o })); m.receiveShadow = true; return m; };
+export const meridiano = (lon, e, r) => arco(Array.from({ length: 25 }, (_, i) => [lon, -89.9 + i * 179.8 / 24]), e, r);
+export const paralelo = (lat, e, r = R) => new T.TorusGeometry(r * Math.cos(lat * G), e, 5, 96).rotateX(Math.PI / 2).translate(0, r * Math.sin(lat * G), 0);
+export const malha = (g, c, o) => { const m = new T.Mesh(g, mat(c, { rug: .5, verniz: .3, ...o })); m.receiveShadow = true; return m; };
 
 /** Biomas pintados por cima dos continentes (só aparecem em terra). */
 function pintaBiomas(x, w) {

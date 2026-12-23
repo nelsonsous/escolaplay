@@ -17,5 +17,8 @@ export function terra({ w = 1024, mar = ['#2C86D6', '#3FA4EA', '#2C86D6'], costa
 /** Ponto na esfera de raio r. A longitude 0 fica virada para +X e o norte para +Y (como na SphereGeometry). */
 export const noGlobo = (lon, lat, r = 1) => { const f = (lon + 180) * Math.PI / 180, t = (90 - lat) * Math.PI / 180; return new T.Vector3(-r * Math.cos(f) * Math.sin(t), r * Math.cos(t), r * Math.sin(f) * Math.sin(t)); };
 export const doGlobo = v => { const u = v.clone().normalize(); return { lat: 90 - Math.acos(u.y) * 180 / Math.PI, lon: (Math.atan2(u.z, -u.x) * 180 / Math.PI + 360) % 360 - 180 }; };
+/** Contornos desenrolados: os que passam o meridiano 180 continuam para lá de ±180, sem saltar de um lado do mapa para o outro. */
+let aneis = null;
+const desenrola = () => D.flatMap(p => p.map(r => { let d = 0, a = 1e9, b = -1e9, c = 1e9, e = -1e9; const l = []; for (let i = 0; i < r.length; i += 2) { if (i) { const s = r[i] - r[i - 2]; if (s > 1800) d -= 3600; else if (s < -1800) d += 3600; } const x = r[i] + d, y = r[i + 1]; l.push(x, y); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); e = Math.max(e, y); } return { l, a, b, c, e }; }));
 /** Há terra neste sítio? */
-export function emTerra(lon, lat) { const x = lon * 10, y = lat * 10; let d = false; for (const p of D) for (const r of p) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) d = !d; return d; }
+export function emTerra(lon, lat) { aneis ||= desenrola(); const y = lat * 10; let d = false; for (const { l, a, b, c, e } of aneis) if (y >= c && y <= e) for (const x of [lon * 10, lon * 10 + 3600, lon * 10 - 3600]) if (x >= a && x <= b) for (let i = 0, j = l.length - 2; i < l.length; j = i, i += 2) if ((l[i + 1] > y) !== (l[j + 1] > y) && x < (l[j] - l[i]) * (y - l[i + 1]) / (l[j + 1] - l[i + 1]) + l[i]) d = !d; return d; }

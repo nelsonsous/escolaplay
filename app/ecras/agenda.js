@@ -39,6 +39,12 @@ export function cartaoTeste(p, t) {
 /** O que o mapa mostra: resultados por escrever e testes nos próximos 14 dias. */
 export const testesNoMapa = p => [...semNota(p).slice(-1), ...proximosTestes(p).filter(t => dias(hoje(), t.dia) <= 14)].slice(0, 2).map(t => cartaoTeste(p, t));
 
+/** Resumo para a página dos pais: o que está marcado e os últimos resultados. */
+export function agendaPais(p) {
+  const A = proximosTestes(p), F = (p.agenda || []).filter(t => !t.x && t.dia < hoje()).sort((a, b) => a.dia < b.dia ? 1 : -1).slice(0, 5); if (!A.length && !F.length) return null;
+  const linha = (t, d) => h('button.linha.lin-t', { type: 'button', dados: { disc: t.d }, onclick: () => vai('agenda/' + t.id) }, folhinha(t.dia, t.d), h('span.cresce', h('b', nomeDisc(p.ano, t.d)), h('small.sec', d)), ic('dir'));
+  return h('div.cart', h('h3', 'Testes'), A.map(t => linha(t, `${diaPorExtenso(t.dia, true)}. Matéria preparada: ${prontidao(p, t)} %`.replace(/^./, c => c.toUpperCase()))), F.length ? h('h4', { style: 'margin-top:12px' }, 'Resultados') : null, F.map(t => linha(t, t.nota == null ? 'Falta escrever o resultado' : notaTexto(t.nota))));
+}
 const NOTAS = { MB: 'Muito Bom', B: 'Bom', S: 'Suficiente', I: 'Insuficiente' }, notaTexto = n => NOTAS[n] || num(n) + ' %', boa = n => typeof n === 'number' ? n >= 70 : n === 'MB' || n === 'B';
 
 export function agenda() {

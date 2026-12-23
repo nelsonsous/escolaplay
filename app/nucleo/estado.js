@@ -78,6 +78,7 @@ export function junta(a, b) {
   for (const [d, v] of Object.entries(b.dias || {})) { const o = (r.dias[d] ||= {}); for (const [c, x] of Object.entries(v)) if (c === 's') { const s = (o.s ||= {}); for (const [m, y] of Object.entries(x)) s[m] = [max(s[m]?.[0], y[0]), max(s[m]?.[1], y[1])]; } else o[c] = max(o[c], x); }
   for (const [k, v] of Object.entries(b.contas || {})) { const o = r.contas[k]; if (!o || v[0] + v[1] > o[0] + o[1]) r.contas[k] = v; }
   r.voltas = max(a.voltas, b.voltas); r.testes = [...new Map([...(a.testes || []), ...(b.testes || [])].map(t => [t.dia + t.d + t.n, t])).values()].slice(-40);
+  if (a.jogos || b.jogos) { r.jogos = { ...a.jogos }; for (const [k, v] of Object.entries(b.jogos || {})) r.jogos[k] = v.map((x, i) => max(x, a.jogos?.[k]?.[i])); } // vitórias por nível
   for (const k of ['agenda', 'premios']) if (a[k] || b[k]) { const q = new Map(); for (const x of [...(a[k] || []), ...(b[k] || [])]) if (!q.has(x.id) || (x.m || 0) > (q.get(x.id).m || 0)) q.set(x.id, x); r[k] = [...q.values()]; } // fica a versão mexida por último (m); as apagadas vão marcadas com x
   for (const [k, v] of Object.entries(b.medalhas || {})) r.medalhas[k] = r.medalhas[k] && r.medalhas[k] < v ? r.medalhas[k] : v;
   return r;

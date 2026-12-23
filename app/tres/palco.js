@@ -13,7 +13,7 @@ export async function abrePalco(cont, sobre) {
   let tam = { w: 1, h: 1 }, topo = 0, V = { az: 25, el: 24, elMin: 4, elMax: 80, azMin: -Infinity, azMax: Infinity, zoom: [.55, 1.35], roda: true, cabe: [7, 5] }, dist = 12, k = 1, qAz = 25, qEl = 24, qk = 1, va = 0, ve = 0, morto = false, t0 = 0; const cada = new Set(), tws = new Set(), rot = new Set(), toques = [], arr = [];
 
   const P = {
-    T, cena, camara: cam, sol, ceu, mat, cor, som, mostra: true, get tamanho() { return tam; }, get tempo() { return t0; },
+    T, cena, camara: cam, sol, ceu, mat, cor, som, mostra: true, get tamanho() { return tam; }, get tempo() { return t0; }, get angulo() { return { az: qAz, el: qEl }; },
     /** Cores do fundo (de cima para baixo). */
     fundo(a = '#EAF3FF', b = '#C9DEFF') { canvas().style.background = `linear-gradient(${cor(a)},${cor(b)})`; },
     /** Chão redondo que recebe as sombras. */

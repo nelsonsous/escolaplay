@@ -6,6 +6,8 @@ import { MEDALHAS, estadoMedalha } from '../nucleo/medalhas.js';
 import { todasUnidades, DISCIPLINAS } from '../../conteudo/plano.js';
 import { btn, ic, img, vai, topo, barra, folha, avatar, redondo, estrelas, pct } from '../ui/base.js';
 import { anel } from '../ui/jogador.js';
+import { cartaoPremio, premiosPais } from './premios.js';
+import { agendaPais } from './agenda.js';
 
 const DIA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 /** Barras de minutos por dia. Tocar numa barra mostra o valor. */
@@ -27,6 +29,7 @@ export function ecraProgresso() {
   const p = perfil(), n = nivel(p.xp), s = seqViva(p), ds = porDisciplina(p), M = MEDALHAS.map(m => estadoMedalha(m, p)), q = Object.values(p.dias).reduce((a, d) => [a[0] + d.c, a[1] + d.e], [0, 0]);
   return Object.assign(h('section.tela', topo({ titulo: 'O teu progresso', direita: redondo('pais', 'Para os pais', () => vai('pais')) }), h('div.rola', h('div.meio.largo.pilha',
     h('div.cart.linha.nivel', h('div.anel-n', anel(n.f, n.n)), h('div.cresce', h('h2', 'Nível ' + n.n), h('p.sec', `Faltam ${num(n.ate - p.xp)} pontos para o nível ${n.n + 1}.`), h('div.linha', { style: 'margin-top:10px;gap:16px;flex-wrap:wrap' }, h('span.linha', { style: 'gap:6px' }, h('span', { style: 'color:#F2A900' }, ic('estrela')), h('b', plural(totalEstrelas(p), 'estrela', 'estrelas'))), h('span.linha', { style: 'gap:6px' }, h('span', { style: 'color:#FF6B2C' }, ic('chama')), h('b', plural(s, 'dia seguido', 'dias seguidos')))))),
+    cartaoPremio(p),
     h('div.duas', h('div.cart', h('h3', 'Tempo de estudo esta semana'), graficoDias(p)), h('div.cart', h('h3', 'Dias em que estudaste'), calendario(p), h('p.sec.peq', { style: 'margin-top:8px' }, 'Um dia de descanso não parte a sequência.'))),
     h('div.cart', h('h3', 'Disciplinas'), h('div.linhas-d', ds.map(d => h('button.linha', { type: 'button', dados: { disc: d.id }, onclick: () => vai('d/' + d.id) }, h('span.bola2', ic(d.id)), h('span.cresce', h('span.linha', h('b.cresce', d.nome), h('small.sec', `${d.estrelas} de ${d.max} estrelas`)), barra(d.m / 100)))))),
     h('div', h('h2.sep', `Medalhas (${M.filter(m => m.dia).length} de ${M.length})`), h('div.medalhas', M.map(m => h('button', { type: 'button', onclick: () => mostraMedalha(m) }, h('img' + (m.dia ? '' : '.por'), { src: imagemMedalha(m.id), alt: '', loading: 'lazy' }), h('b', m.nome), m.dia ? null : h('small.sec', `${num(m.tem)}/${num(m.de)}`))))), q[0] + q[1] ? h('p.sec.peq', { style: 'text-align:center' }, `${plural(q[0] + q[1], 'pergunta respondida', 'perguntas respondidas')} · ${pct(q[0] / (q[0] + q[1]) * 100)} certas à primeira`) : null))), { aba: 'progresso' });
@@ -43,6 +46,7 @@ export function pais() {
     h('div.cart', h('h3', '2.º período: 4 de janeiro a 19 de março'), h('p.sec.peq', S === 0 ? 'Ainda não começou. O que se fizer agora já conta.' : S > 11 ? 'O período acabou. Tudo continua disponível.' : `Estamos na semana ${S}. Cada coluna mostra as unidades dessa semana já feitas.`), linhaT),
     h('div.cart', h('h3', 'Por disciplina'), h('div.tab-rola', h('table.tabela.fina', h('thead', h('tr', ['Disciplina', 'Perguntas', 'Certas', 'Unidades'].map(t => h('th', t)))), h('tbody', porD.map(d => h('tr', { dados: { disc: d.id } }, h('td', d.nome), h('td', d.a + d.b ? num(d.a + d.b) : '–'), h('td', d.a + d.b ? pct(d.a / (d.a + d.b) * 100) : '–'), h('td', `${d.feitas}/${d.n}`))))))),
     dificeis.length ? h('div.cart', h('h3', 'Onde vale a pena ajudar'), h('ul.objs', dificeis.map(({ u, n }) => h('li', ic('info'), h('span', h('b', u.titulo), ` (${u.discNome}): ${plural(n, 'pergunta', 'perguntas')} no caderno de erros.`))))) : null,
+    agendaPais(p), premiosPais(p),
     h('div.cart', h('h3', 'Como funciona'), h('ul.objs', ['A missão do dia junta revisão, matéria nova e contas. Demora 10 a 12 minutos.', 'O que se acerta volta passado 1, 3, 7, 16 e 35 dias, para ficar na memória. O que se erra volta no dia seguinte.', 'Não há relógios a contar nem castigos: quem erra recebe uma pista, tenta outra vez e vê a explicação.', 'O conteúdo segue as Aprendizagens Essenciais do ' + p.ano + '.º ano. A ordem das semanas é uma proposta: a escola pode dar a matéria por outra ordem.'].map(t => h('li', ic('certo'), h('span', t))))),
     btn('Cópia de segurança e definições', () => vai('perfil'), { i: 'definicoes', cls: 'claro toda' })))), { aba: null });
 }
