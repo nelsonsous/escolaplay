@@ -1,0 +1,87 @@
+// Leitor de exercícios: o mesmo para treino, revisão, missão, contas, prova e teste.
+// treino: duas tentativas, explicação e o que falhou volta no fim. prova: uma tentativa e correção só no fim.
+import { h, md, mdBlocos, num, espera } from '../nucleo/util.js';
+import { corrige, certaEmTexto } from '../nucleo/corrigir.js';
+import { regista } from '../nucleo/aprender.js';
+import { lingua, marca, fala, cala, temVoz, lgDe } from '../nucleo/voz.js';
+import { som } from '../nucleo/som.js';
+import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
+import { monta } from './exercicio.js';
+import { visual } from './visuais.js';
+
+const DIZ = {
+  3: { ok: ['Boa!', 'Isso mesmo!', 'Conseguiste!', 'Muito bem!', 'Certíssimo!'], outra: ['Ainda não. Tenta outra vez!', 'Quase! Vê com calma.', 'Não faz mal. Pensa mais um bocadinho.'], fim: ['Vamos ver como se faz.', 'Vê a explicação.', 'Esta era difícil. Olha:'], volta: 'Boa! Desta vez conseguiste.' },
+  7: { ok: ['Certo.', 'Exato.', 'Isso mesmo.', 'Bem visto.', 'Correto.'], outra: ['Ainda não. Revê o raciocínio.', 'Não é isso. Tenta outra vez.', 'Falta um passo. Pensa de novo.'], fim: ['Vê onde está o truque.', 'A explicação:', 'Não era esta.'], volta: 'Certo, à segunda.' },
+};
+/** Texto para ler: estrofes e parágrafos separados por linha em branco. */
+export function textoLongo(t, aberto = true) {
+  const c = h('div.corpo', { html: t.corpo.split(/\n\s*\n/).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
+  const e = h('div.textao' + (aberto ? '' : '.fechado'), h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;
+}
+const pergunta = (ex, disc) => { const q = h('div.q', { html: md(ex.q) }); marca(q, disc); return q; };
+/** No 3.º ano, quando não há imagem, é o Pip que faz a pergunta. */
+const POSES = ['pensa', 'aponta', 'lupa', 'escreve', 'ola'];
+let vez = 0;
+const balao = (ex, q, b) => ex._pip ? h('div.pergunta.fala', pip(POSES[vez++ % POSES.length]), h('div.bal', q, b)) : h('div.pergunta', q, b);
+/** Botão grande para os exercícios de ouvir. */
+function audicao(ex, disc) {
+  const l = ex.voz || lingua(ex.ouvir, disc), t = h('p.nota-ex', { hidden: true }), diz = r => { if (!temVoz(l)) { t.hidden = false; t.textContent = ex.ouvir; } fala(ex.ouvir, l, r); };
+  return h('div.visual', { style: 'text-align:center' }, h('div.linha', { style: 'justify-content:center' }, btn('Ouvir', () => diz(1), { i: 'ouvir' }), btn('Devagar', () => diz(.6), { cls: 'claro peq' })), t);
+}
+
+/**
+ * joga({ p, titulo, disc, lista, modo:'treino'|'prova', rapido, contexto, sair(), fim(res) }) devolve o ecrã.
+ * fim recebe { certas, total, xp, tempo, itens:[{ex, ok, r}] }.
+ */
+export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido = false, sair, fim }) {
+  const prova = modo === 'prova', fila = lista.map(ex => ({ ex, volta: 0 })), itens = [], D = DIZ[p.ano], t0 = Date.now(); let i = 0, xp = 0, seguidas = 0, atual = null, tent = 0, preso = false, vivo = true;
+  const bar = barra(0), cont = h('span.cont'), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor', { dados: { disc } }, topo({ voltar: sai, i: 'fechar', titulo: null, direita: null }), rol, pe), cab = tela.firstChild; cab.querySelector('.tit').replaceWith(bar); cab.append(cont);
+  function sai() { if (!itens.length) return acaba(true); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
+  function acaba(cedo) { vivo = false; cala(); removeEventListener('keydown', teclas); cedo ? sair() : fim({ certas: itens.filter(x => x.ok).length, total: itens.length, xp, tempo: Date.now() - t0, itens }); }
+  function teclas(e) { if (document.querySelector('dialog[open]') || !vivo) return; if (e.key === 'Enter' && e.target.tagName !== 'INPUT') { const b = tela.querySelector('.fb .btn, .rodape .btn.principal:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } } else if (!preso && !/INPUT|TEXTAREA/.test(e.target.tagName) && atual?.tecla?.(e)) e.preventDefault(); }
+  addEventListener('keydown', teclas);
+
+  function mostra() {
+    const { ex, volta } = fila[i], d = ex.unid ? ex.unid.split('/')[0] : disc; tent = 0; preso = false; tela.dataset.disc = d; bar.style.setProperty('--f', i / fila.length); cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
+    ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
+    atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() });
+    const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, ex.visual ? visual(ex.visual) : null, atual.el));
+    meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; rodape(ex);
+  }
+  function rodape(ex) {
+    const v = btn(prova ? 'Responder' : 'Verificar', verifica, { cls: 'principal' }); v.disabled = !atual.completo();
+    pe.replaceChildren(h('div.meio', ex.dica && !prova ? btn('Dica', () => { som('escolhe'); folha('Uma dica', h('div.linha', p.ano === 3 ? pip('pensa', 'pip-d') : null, h('p.cresce', { html: md(ex.dica), style: 'font-size:1.1rem' }))); }, { i: 'dica', cls: 'claro dica' }) : null, v)); pe.hidden = false; tela.querySelector('.fb')?.remove();
+  }
+  function verifica() {
+    if (preso || !atual.completo()) return; const { ex, volta } = fila[i], r = atual.resposta(), c = corrige(ex, r); cala(); tent++;
+    if (prova) { itens.push({ ex, ok: c.ok, r }); xp += regista(p, ex, c.ok, 1); som('solta'); return seguinte(); }
+    const ultima = c.ok || atual.umaVez || tent >= (c.nota === 'acento' ? 3 : 2); preso = ultima; atual.mostra(c, ultima);
+    if (ultima) {
+      const g = regista(p, ex, c.ok, volta ? 2 : tent); xp += g; if (!volta) itens.push({ ex, ok: c.ok && tent === 1, r }); if (!c.ok && volta < 1) fila.push({ ex, volta: volta + 1 });
+      seguidas = c.ok && tent === 1 ? seguidas + 1 : 0; som(c.ok ? 'certo' : 'errado'); if (c.ok && seguidas && seguidas % 5 === 0) { confetes(50, .5); toast(`${seguidas} seguidas!`, 'chama'); }
+      if (rapido && c.ok) { pe.replaceChildren(h('div.meio', h('div.btn.toda', { style: 'background:var(--bom);box-shadow:0 5px 0 #0A5A35' }, ic('certo'), `Certo! +${g}`))); return espera(750).then(() => vivo && seguinte()); }
+      return retorno(c.ok ? 'ok' : 'mal', c.ok ? (tent > 1 || volta ? D.volta : frase('ok', D.ok)) : frase('fim', D.fim), ex.porque, 'Continuar', seguinte, c.ok ? null : certaEmTexto(ex, num), c.ok ? `+${g}` : null);
+    }
+    som('quase'); seguidas = 0;
+    retorno('quase', c.nota === 'acento' ? 'Quase! Vê os acentos.' : frase('outra', D.outra), c.nota === 'acento' ? 'As letras estão certas. Falta um acento ou a cedilha.' : ex.dica || ESTRATEGIA[ex.tipo], 'Tentar outra vez', () => { rodape(ex); pe.querySelector('.principal').disabled = !atual.completo(); });
+  }
+  const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.' };
+  function retorno(tipo, tit, porque, bt, faz, certa, mais) {
+    const pq = h('div.pq', { html: mdBlocos(porque || '') }), d = tela.dataset.disc; marca(pq, d); const ce = certa ? h('div.cert', { html: 'Resposta: ' + mdBlocos(certa).replace(/^<p>|<\/p>$/g, '') }) : null; if (ce) marca(ce, d); const t = h('div.tit', tit);
+    const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null, porque ? ouve(() => [t, ce, pq]) : null), ce, pq, btn(bt, faz))); pe.hidden = true; tela.append(f);
+    requestAnimationFrame(() => { const alvo = atual.el.querySelector('.mal, .era, .ok') || atual.el; alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  }
+  function seguinte() { i++; tela.querySelector('.fb')?.remove(); if (i < fila.length) mostra(); else { bar.style.setProperty('--f', 1); acaba(); } }
+  mostra(); return tela;
+}
+
+/** Ecrã final. res vem de fim(); botoes: [[texto, função, opções]]. */
+export function resultado({ p, disc, titulo, sub, res, estrela, botoes, prova }) {
+  const f = res.total ? res.certas / res.total : 0, pose = f >= .8 ? 'taca' : f >= .5 ? 'feliz' : 'le', min = Math.max(1, Math.round(res.tempo / 60000)); setTimeout(() => { som(f >= .5 ? 'fim' : 'solta'); if (f >= .6) confetes(f >= .9 ? 140 : 80); }, 350);
+  const falhas = res.itens.filter(x => !x.ok), rev = falhas.length ? h('div.pilha', h('h2', prova ? 'O que falta afinar' : 'Para rever'), falhas.map(({ ex }) => { const pq = h('div.sec', { html: mdBlocos(ex.porque), style: 'margin-top:6px' }), c = h('div.cart', h('b', { html: md(ex.q) }), h('div.linha', { style: 'margin-top:8px;color:var(--bom);font-weight:700;align-items:flex-start' }, ic('certo'), h('span.cresce', { html: md(certaEmTexto(ex, num)).replace(/\n/g, '<br>') })), pq); marca(c, disc); return c; })) : null;
+  return h('section.tela', { dados: { disc } }, h('div.rola', { style: 'padding-top:calc(26px + var(--ct))' }, h('div.meio.pilha2', h('div', { style: 'text-align:center' }, p.ano === 3 ? img(`media/personagens/pip-${pose}.webp`, '', { loading: 'eager', style: 'width:190px;margin:0 auto 4px', class: 'flutua' }) : anel(f), h('h1', titulo), sub ? h('p.sec', { html: md(sub), style: 'margin-top:6px' }) : null, estrela != null ? h('div', { style: 'font-size:2.1rem;margin-top:10px' }, estrelas(estrela)) : null), h('div.linha.placar', placa(`${res.certas}/${res.total}`, prova ? 'certas' : 'à primeira', 'certo'), placa('+' + res.xp, 'pontos', 'raio'), placa(min + ' min', 'de estudo', 'relogio')), h('div.pilha', botoes.map(([t, f, o]) => btn(t, f, { cls: 'toda', ...o, ...(o?.cls ? { cls: 'toda ' + o.cls } : {}) }))), rev)));
+}
+const placa = (n, t, i) => h('div.placa', ic(i), h('b', n), h('small', t));
+export function anel(f, texto) {
+  const r = 62, c = 2 * Math.PI * r, e = h('div.anel', { html: `<svg viewBox="0 0 150 150" role="img" aria-label="${Math.round(f * 100)} por cento"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--linha)" stroke-width="15"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--cor)" stroke-width="15" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.9,.3,1)"/><text x="75" y="84" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${texto || Math.round(f * 100) + '%'}</text></svg>` }); requestAnimationFrame(() => requestAnimationFrame(() => { e.querySelectorAll('circle')[1].style.strokeDashoffset = c * (1 - f); })); return e;
+}

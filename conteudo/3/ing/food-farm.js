@@ -27,7 +27,7 @@ export default {
       porque: '**Bread** é o pão. **Milk** é o leite e **rice** é o arroz.' },
     { tipo: 'grupos', n: 1, voz: 'en', q: 'É comida ou bebida?', grupos: ['Comida', 'Bebida'], itens: [['apple', 0], ['milk', 1], ['rice', 0], ['juice', 1], ['bread', 0]],
       porque: '**Milk** e **juice** bebem-se. Tudo o resto come-se.' },
-    { tipo: 'num', n: 1, q: 'Quantos patos há na quinta?', voz: 'en', visual: { v: 'picto', valor: 1, nome: 'animals', dados: [['cow', 2], ['duck', 5], ['pig', 3]] }, certa: 5, unidade: 'patos',
+    { tipo: 'num', n: 1, q: 'Quantos patos há na quinta?', voz: 'en', visual: { v: 'picto', valor: 1, nome: 'animal', dados: [['cow', 2], ['duck', 5], ['pig', 3]] }, certa: 5, unidade: 'patos',
       porque: 'Pato diz-se **duck**. Conta os desenhos da linha do **duck**.' },
     { tipo: 'mc', n: 2, voz: 'en', q: 'Ouve. De que é que o menino não gosta?', ouvir: "I like chicken and rice. I don't like eggs.", ops: ['De frango', 'De ovos', 'De arroz'], certa: 1,
       porque: 'Ouve o que vem depois de **I don\'t like**: **eggs**, ovos.' },

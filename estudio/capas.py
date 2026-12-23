@@ -164,7 +164,7 @@ def _():
         for i in range(4): caixa(0, i * .012, i * .05, 1.7, 1.15, .05, ('gelo', 'branco')[i % 2], r=.015)
         with grupo(0, .02, .2): texto('NOTÍCIAS', .26, 'tinta', 0, .32, .0, rot=(0, 0, 0), prof=.02, r=.003); caixa(-.42, -.12, 0, .7, .62, .015, 'azulc', r=.003); [caixa(.42, .1 - i * .13, 0, .68, .04, .012, 'cinza', r=.003) for i in range(5)]
     with grupo(.95, -.2, 0, (64, 0, -14)): caixa(0, .5, 0, 1.35, .95, .1, 'creme', r=.04); forma([(-.66, .97), (.66, .97), (0, .38)][::-1], .06, 'laranja', r=.02, z=.08); esfera(0, .48, .14, .12, 'coral', esc=(1, 1, .4))
-    with grupo(-1.1, -.75, .5, (0, 62, 24)): torno([(.1, 0), (.12, .4), (.2, .7), (.46, 1.02), (.5, 1.05)], cor='coral'); cilindro(0, 0, -.16, .13, .2, 'branco'); cilindro(0, 0, .98, .42, .03, 'amarelo'); tubo([(.14, 0, .18), (.42, 0, .2), (.38, 0, .5), (.17, 0, .52)], .04, 'azule')
+    with grupo(-.75, -1.2, .36, (0, 72, 16), .8): torno([(.1, 0), (.12, .4), (.2, .7), (.46, 1.02), (.5, 1.05)], cor='coral'); cilindro(0, 0, -.16, .13, .2, 'branco'); cilindro(0, 0, .98, .42, .03, 'amarelo'); tubo([(.14, 0, .18), (.42, 0, .2), (.38, 0, .5), (.17, 0, .52)], .04, 'azule')
 @capa('3/port/pontuacao-dialogo')
 def _():
     balao_fala(-.72, .25, .75, 1.35, 1.15, 'azul', -1); texto('?', 1.1, 'branco', -.72, .06, .98, prof=.12); balao_fala(.8, -.1, .42, 1.25, 1.05, 'coral', 1); texto('!', 1.0, 'branco', .8, -.29, .62, prof=.12)
@@ -328,7 +328,7 @@ def _():
 @capa('7/mat/proporcionalidade')
 def _():
     for i, (x, s) in enumerate(((-1.3, .62), (-.2, .86), (1.15, 1.12))):
-        with grupo(x, .35, 0, esc=s): torno([(0, 0), (.36, 0), (.46, 1.2), (.49, 1.2), (.4, -.0)][:4], cor=mat('gelo', **VID), suave=False); torno([(0, .04), (.33, .04), (.41, .95), (0, .95)], cor='laranja', suave=False, rug=.2); tubo([(.1, 0, .3), (.32, 0, 1.65)], .035, 'coral')
+        with grupo(x, .35, 0, esc=s): torno([(0, 0), (.36, 0), (.46, 1.2), (.49, 1.2), (.4, -.0)][:4], cor=mat('gelo', **VID), suave=False); torno([(0, .04), (.33, .04), (.41, .95), (0, .95)], cor='laranja', suave=False, rug=.2, emis=.3); tubo([(.1, 0, .3), (.32, 0, 1.65)], .035, 'coral')
         for k in range(i + 1):
             px = x + (k - i / 2) * .36; esfera(px, -.6, .17, .17, 'laranja', rug=.6); esfera(px, -.6, .335, .03, 'verdee')
 @capa('7/mat/angulos')
@@ -427,7 +427,7 @@ def _():
     for x, z, s in ((-2.1, 2.6, .1), (.6, 2.75, .08), (2.4, .7, .09), (-2.3, .5, .07), (.9, .1, .06)): estrela(x, .6, z, s, 'amareloc', a=.05)
 @capa('7/fq/gravidade', podio=False, chao=-.12)
 def _():
-    lua(0, .3, -2.15, 2.6)['fundo'] = 1; pip(-.35, -.15, .38, .92, bra=(120, 30), bs='aberta', olhar=(.9, .8), folha=False); esfera(-.35, -.17, 1.35, .83, 'gelo', transm=1, rug=.0, ior=1.05, coat=0, alfa=.45); toro(-.35, -.15, .72, .56, .075, 'branco')
+    lua(0, .3, -2.15, 2.6)['fundo'] = 1; pip(-.35, -.15, .38, .92, bra=(120, 30), bs='aberta', olhar=(.9, .8), folha=False); esfera(-.35, -.17, 1.35, .86, 'gelo', **VID); toro(-.35, -.15, .72, .56, .075, 'branco')
     maca(1.0, -.3, 1.55, .72); [tubo([(1.0 + d, -.3, 2.3), (1.0 + d, -.3, 2.62)], .022, 'branco') for d in (-.18, 0, .18)]; tubo([(-1.5, .1, .28), (-1.5, .1, 1.7)], .03, 'cinza'); forma([(0, 0), (.62, 0), (.62, .4), (0, .4)], .04, 'coral', r=.015, x=-1.48, y=.12, z=1.28, rot=(90, 0, 0)); globo(1.75, 2.2, 2.6, .5, sub=5, rot=(0, 20, -90))
 @capa('7/fq/substancias-misturas')
 def _():
@@ -445,13 +445,13 @@ def _():
 @capa('7/fq/estados')
 def _():
     for x, y, r, s in ((-1.3, .2, 14, .72), (-.95, -.55, -12, .5)):
-        with grupo(x, y, 0, (0, 0, r)): caixa(0, 0, 0, s, s, s, '#CFF0FF', r=s * .12, transm=.8, rug=.12, ior=1.31, coat=0)
-    with grupo(.0, .1, 0): torno([(0, 0), (.4, 0), (.44, .05), (.5, 1.05), (.53, 1.05)], cor=mat('gelo', **VID), suave=False); torno([(0, .04), (.38, .04), (.45, .8), (0, .8)], cor='#4CC3F5', suave=False, transm=.35, rug=.06)
+        with grupo(x, y, 0, (0, 0, r)): caixa(0, 0, 0, s, s, s, '#CFF0FF', r=s * .12, alfa=.5, rug=.1, coat=.4, sss=0); esfera(s * .12, -s * .1, 0, s * .1, 'branco', alfa=.5, sss=0); esfera(-s * .18, 0, s * .15, s * .06, 'branco', alfa=.5, sss=0)
+    with grupo(.0, .1, 0): torno([(0, 0), (.4, 0), (.44, .05), (.5, 1.05), (.53, 1.05)], cor=mat('gelo', **VID), suave=False); torno([(0, .04), (.38, .04), (.45, .8), (0, .8)], cor='#4CC3F5', suave=False, rug=.06)
     torno([(0, 0), (.16, .02), (.25, .2), (.2, .42), (.07, .7), (0, .85)], .32, -.8, .0, '#4CC3F5', transm=.3, rug=.05)
     nuvem(1.32, .15, 1.35, 1.05); [tubo([(1.05 + i * .27, .1, .15), (1.12 + i * .27, .1, .4), (1.0 + i * .27, .1, .62), (1.08 + i * .27, .1, .88)], .045, 'branco', raios=[.5, 1, 1, .4]) for i in range(3)]
 @capa('7/fq/massa-volumica')
 def _():
-    caixa(0, .1, 0, 3.1, 1.5, 1.75, 'gelo', r=.05, **{**VID, 'ior': 1.05, 'alfa': .3}); caixa(0, .1, .04, 3.0, 1.4, 1.2, '#4CC3F5', r=.02, transm=.75, rug=.02, ior=1.08, coat=0, alfa=.55)
+    caixa(0, .1, 0, 3.1, 1.5, 1.75, 'gelo', r=.05, **VID); caixa(0, .1, .04, 3.0, 1.4, 1.2, '#7FDBFF', r=.02, rug=.05, coat=0, sss=0, alfa=.34)
     with grupo(-1.0, -.1, .92, (0, 6, 12)): caixa(0, 0, 0, .55, .55, .55, 'madeira', r=.05)
     with grupo(-.05, .1, .72, (0, -5, -14)): caixa(0, 0, 0, .56, .56, .56, '#E3F7FF', r=.07)
     caixa(.75, -.1, .05, .52, .52, .52, 'cinzae', r=.04, metal=.8, rug=.3, sss=0, rot=(0, 0, 20)); caixa(1.15, .35, .05, .46, .46, .46, 'amarelo', r=.04, metal=.8, rug=.25, sss=0, rot=(0, 0, -10)); esfera(.2, -.2, 1.32, .2, 'coral')
@@ -580,7 +580,7 @@ def _():
 @capa('7/port/texto-poetico')
 def _():
     with grupo(-.55, .1, 0):
-        torno([(0, 0), (.46, 0), (.52, .1), (.48, .42), (.3, .58), (.2, .64), (.2, .76), (.27, .8)], cor=mat('#223A7A', transm=.4, rug=.05)); 
+        torno([(0, 0), (.46, 0), (.52, .1), (.48, .42), (.3, .58), (.2, .64), (.2, .76), (.27, .8)], cor=mat('#223A7A', alfa=.8, rug=.05, sss=0)); 
         with grupo(.05, 0, .6, (0, 24, 0)):
             tubo([(0, 0, -.2), (.02, 0, .7), (.12, 0, 1.6), (.3, 0, 2.1)], .022, 'branco'); P = [(.0, .45), (.2, .62), (.36, 1.0), (.44, 1.5), (.42, 1.95), (.32, 2.25), (.16, 1.98), (.02, 1.6), (-.1, 1.15), (-.1, .75)]; forma(P, .035, 'coral', r=.012, y=.02, rot=(90, 0, 0), suave=True)
     with grupo(.85, -.1, 0): tubo([(0, 0, 0), (.05, 0, .5), (0, 0, 1.0)], .035, 'verdee'); [esfera(.05 + d * .16, 0, .45 + .12 * d, .16, 'verde', esc=(1.2, .5, .35), rot=(0, -d * 25, 0)) for d in (1, -1)]; [torno([(0, 0), (.14 + i * .05, .05), (.2 + i * .05, .2), (.17 + i * .055, .36 - i * .03)], 0, 0, 1.0 - i * .02, ('#C2183C', '#E5304F', '#FF5D74')[i]) for i in range(3)]
@@ -651,7 +651,7 @@ def _():
     for x, y, z in ((-.75, -.15, .66), (-.2, -.25, .68), (-.4, .35, .74)): esfera(x, y, z, .15, 'coral', rug=.2)
     [cilindro(x, y, z, .15, .05, '#D9F5B0', bis=.015, rot=(r, 10, 0)) for x, y, z, r in ((-.5, -.4, .6, 40), (-.05, .1, .72, 14), (-.85, .2, .68, 20))]
     maca(1.2, -.35, 0, .95); 
-    with grupo(1.2, .6, 0): torno([(0, 0), (.26, 0), (.28, .06), (.28, 1.1), (.13, 1.32), (.13, 1.45)], cor=mat('#BFEAFF', transm=.75, rug=.05)); cilindro(0, 0, 1.45, .15, .16, 'azul'); torno([(.29, 0), (.292, .4)], z=.4, cor='branco', suave=False)
+    with grupo(1.2, .6, 0): torno([(0, 0), (.26, 0), (.28, .06), (.28, 1.1), (.13, 1.32), (.13, 1.45)], cor=mat('#BFEAFF', alfa=.45, rug=.05, sss=0)); cilindro(0, 0, 1.45, .15, .16, 'azul'); torno([(.29, 0), (.292, .4)], z=.4, cor='branco', suave=False)
     with grupo(.35, -.95, .1, (0, 82, 24)): torno([(0, -.55), (.07, -.4), (.13, .1), (.12, .3), (0, .36)], cor='laranja'); [tubo([(0, 0, .34), (.12 * d, .05 * d, .62)], .035, 'verde') for d in (-1, 0, 1)]
 @capa('7/ing/places', elev=24)
 def _():
@@ -719,6 +719,6 @@ if __name__ == '__main__':
         else: F = FUNDO[k[0]][k.split('/')[1]]
         if not r and os.environ.get('SO_NOVAS') and os.path.exists(os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp')): continue
         try:
-            nova(F[0], F[1] if o.get('podio', True) else None, luz=o.get('luz', 1)); f(); L, A = ((240, 180) if r else (800, 600)) if k != 'icone' else ((256, 256) if r else (1024, 1024))
-            bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = L, A; o.get('podio', True) or assenta(o.get('chao')); camara((0, 0, .95), 11.5, o.get('elev', 17)); enquadra(.075 if k != 'icone' else .05); r and escondidos(k); '--sem' in sys.argv or fotografa(os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp'), L, A, 10 if r else 56)
+            nova(F[0], F[1] if o.get('podio', True) else None, luz=o.get('luz', 1)); f(); L, A = ((480, 360) if r else (800, 600)) if k != 'icone' else ((256, 256) if r else (1024, 1024))
+            bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = L, A; o.get('podio', True) or assenta(o.get('chao')); camara((0, 0, .95), 11.5, o.get('elev', 17)); enquadra(.075 if k != 'icone' else .05); r and escondidos(k); '--sem' in sys.argv or fotografa(os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp'), L, A, 10 if r else 28)
         except Exception as e: import traceback; print('FALHOU', k, repr(e)); traceback.print_exc(limit=-2)

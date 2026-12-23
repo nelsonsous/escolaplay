@@ -1,16 +1,12 @@
 {
   "name": "escolaplay",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "EscolaPlay — app educativa (build pipeline)",
+  "description": "EscolaPlay: app de estudo para o 3.º e o 7.º ano (sem compilação: abre-se diretamente)",
   "scripts": {
-    "build": "node build.mjs",
-    "build:report": "node build.mjs --report"
-  },
-  "devDependencies": {
-    "csso": "^5.0.5",
-    "html-minifier-terser": "^7.2.0",
-    "terser": "^5.51.2"
+    "teste": "node --test testes/*.test.mjs",
+    "valida": "node ferramentas/validar.mjs",
+    "ficheiros": "node ferramentas/ficheiros.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.62.1"

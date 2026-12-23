@@ -1,0 +1,59 @@
+// Testes do núcleo (sem navegador): node --test testes/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const guardado = new Map(); globalThis.localStorage = { getItem: k => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)), removeItem: k => guardado.delete(k) };
+globalThis.document = { hidden: false, addEventListener() {}, documentElement: { classList: { contains: () => false } }, querySelectorAll: () => [], querySelector: () => null };
+guardado.set('escolaplay_v2', JSON.stringify({ profiles: [{ name: 'Ana', year: 7, xp: 320, streak: { count: 4 } }, { name: 'Rui', year: '3', xp: 'x' }] }));
+
+const U = await import('../app/nucleo/util.js'), { corrige, numero, certaEmTexto } = await import('../app/nucleo/corrigir.js'), C = await import('../app/nucleo/contas.js'), ES = await import('../app/nucleo/estado.js'), A = await import('../app/nucleo/aprender.js'), V = await import('../app/nucleo/voz.js');
+const { todasUnidades } = await import('../conteudo/plano.js');
+
+test('todas as respostas certas do conteúdo são aceites e as trocadas recusadas', async () => {
+  let n = 0;
+  for (const ano of [3, 7]) for (const u of todasUnidades(ano)) {
+    const m = await A.abre(ano, u.disc + '/' + u.id), ids = new Set(m.exercicios.map(e => e.id)); assert.equal(ids.size, m.exercicios.length, 'ids repetidos em ' + m.chave);
+    for (const e of m.exercicios) {
+      const certa = { mc: e.certa, multi: [...(e.certas || [])].reverse(), vf: e.certa, num: String(e.certa).replace('.', ','), reta: e.certa, pinta: e.certa, relogio: e.certa, escreve: String(e.certas?.[0]).toUpperCase(), lacunas: e.certas, ordena: e.itens, pares: [...(e.pares || [])].reverse(), grupos: e.itens?.map(x => x[1]) }[e.tipo];
+      const errada = { mc: (e.certa + 1) % (e.ops?.length || 1), multi: [], vf: !e.certa, num: String(e.certa + 1), reta: e.certa + e.passo, pinta: e.certa + 1, relogio: '0:07', escreve: 'zzz', lacunas: e.certas?.map(() => 'zzz'), ordena: [...(e.itens || [])].reverse(), pares: (e.pares || []).map(([a], i, l) => [a, l[(i + 1) % l.length][1]]), grupos: e.itens?.map(x => x[1] + 1) }[e.tipo];
+      assert.equal(corrige(e, certa).ok, true, `${m.chave}: ${e.q}`); assert.equal(corrige(e, errada).ok, false, `${m.chave}: ${e.q}`); assert.ok(certaEmTexto(e).length, e.q); n++;
+    }
+  }
+  assert.ok(n > 1400, 'só ' + n);
+});
+test('leitura de números', () => {
+  for (const [s, n] of [['1 234,5', 1234.5], ['−3', -3], ['- 3', -3], ['3/4', .75], ['12 cm', 12], ['2,50 €', 2.5], ['10\u00a0000', 10000], ['+7', 7]]) assert.equal(numero(s), n, s); assert.ok(Number.isNaN(numero(''))); assert.ok(Number.isNaN(numero('abc'))); assert.ok(Number.isNaN(numero('-')));
+});
+test('escrita: acentos avisam, apóstrofos e pontuação perdoam-se', () => {
+  const e = { tipo: 'escreve', certas: ['água'] }; assert.deepEqual(corrige(e, 'agua'), { ok: false, nota: 'acento' }); assert.equal(corrige(e, ' Água. ').ok, true); assert.equal(corrige({ tipo: 'escreve', certas: ["don't"] }, 'don’t').ok, true); assert.equal(corrige({ tipo: 'escreve', certas: ['guarda-chuva'] }, 'guarda chuva').ok, true);
+});
+test('relógio aceita a mesma posição dos ponteiros', () => { assert.equal(corrige({ tipo: 'relogio', certa: '16:45' }, '4:45').ok, true); assert.equal(corrige({ tipo: 'relogio', certa: '12:00' }, '0:00').ok, true); assert.equal(corrige({ tipo: 'relogio', certa: '16:45' }, '4:40').ok, false); });
+test('contas: resultados certos em 400 sorteios por tema', () => {
+  const calc = q => { const s = q.replace(/\u00a0/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.').replace(/(\(-?\d+\)|\d+)²/g, '($1**2)').replace(/(\(-?\d+\)|\d+)³/g, '($1**3)'); return /^[\d\s+\-*/().]+$/.test(s) ? Function(`return ${s.replace(/(-?\d+)\*\*/g, '($1)**')}`)() : null; };
+  let feitas = 0;
+  for (const t of C.TEMAS) { const r = U.sorte('teste' + t.id); for (let i = 0; i < 400; i++) { const e = t.gera(r, { contas: {} }); assert.ok(e.porque.length > 8 && !/NaN|undefined/.test(e.q + e.porque + JSON.stringify(e.ops || '')), t.id + ' ' + e.porque);
+    if (e.tipo === 'num') { assert.ok(Number.isFinite(e.certa) && Math.abs(e.certa * 100 - Math.round(e.certa * 100)) < 1e-6, `${t.id} ${e.q} ${e.certa}`); const v = calc(e.q); if (v !== null) { assert.ok(Math.abs(v - e.certa) < 1e-9, `${e.q} = ${v}, não ${e.certa}`); feitas++; } } else { assert.ok(e.ops.length >= 3 && new Set(e.ops).size === e.ops.length && e.ops[e.certa], `${t.id} ${e.q} ${e.ops}`); } } }
+  assert.ok(feitas > 3000, 'só ' + feitas);
+});
+test('frações: a certa vale mesmo o que diz', () => { const r = U.sorte(9), T = C.TEMAS.find(t => t.id === 'fracoes7'), v = s => { const f = /\{(\d+)\/(\d+)\}/.exec(s); return f ? f[1] / f[2] : +s; }; for (let i = 0; i < 500; i++) { const e = T.gera(r), [a, b] = [...e.q.matchAll(/\{(\d+)\/(\d+)\}/g)].map(x => x[1] / x[2]), c = e.q.includes('×') ? a * b : a + b; assert.ok(Math.abs(v(e.ops[e.certa]) - c) < 1e-9, e.q); e.ops.forEach((o, k) => k === e.certa || assert.ok(Math.abs(v(o) - c) > 1e-9, `${e.q}: ${o} também está certa`)); } });
+
+U.fingeDia('2027-01-05');
+test('perfis antigos só são lidos', () => { const a = ES.antigos(); assert.deepEqual(a.map(x => [x.nome, x.ano, x.xp, x.seq]), [['Ana', 7, 320, 4], ['Rui', 3, 0, 0]]); });
+test('repetição espaçada: 1, 3, 7… dias e o erro volta ao início', async () => {
+  const p = ES.novoPerfil({ nome: 'Teste', ano: 3 }), M = await A.abre(3, 'mat/multiplicar'), e = M.exercicios[0];
+  A.regista(p, e, true); assert.deepEqual(p.ex['mat/multiplicar'][e.id], [1, '2027-01-05', 1]); assert.equal(A.devidos(p).length, 0); assert.equal(A.devidos(p, '2027-01-06').length, 1);
+  A.regista(p, e, true); assert.equal(p.ex['mat/multiplicar'][e.id][0], 1, 'no mesmo dia não sobe');
+  U.fingeDia('2027-01-06'); A.regista(p, e, true); assert.equal(p.ex['mat/multiplicar'][e.id][0], 2); assert.equal(A.devidos(p, '2027-01-08').length, 0); assert.equal(A.devidos(p, '2027-01-09').length, 1);
+  A.regista(p, e, false, 2); assert.deepEqual(p.ex['mat/multiplicar'][e.id], [0, '2027-01-06', 0]); assert.equal(A.erros(p).length, 1); assert.equal(A.devidos(p, '2027-01-07').length, 1); U.fingeDia('2027-01-05');
+});
+test('missão: cabe em 10 a 12 minutos e avança por ordem', () => {
+  const p = ES.novoPerfil({ nome: 'M', ano: 7 }), m = A.missao(p); assert.ok(m.passos.length >= 2 && m.passos.length <= 5); assert.equal(m.passos.at(-1).t, 'contas'); assert.equal(A.missaoFez(p, 'contas'), false, 'não salta passos'); for (const x of m.passos) assert.equal(A.missaoFez(p, x.t, x.u), true); assert.equal(p.dias['2027-01-05'].m, 1); assert.equal(A.missao(p), m, 'é a mesma o dia todo');
+});
+test('foco: respeita a semana e roda as disciplinas', () => { const p = ES.novoPerfil({ nome: 'F', ano: 7 }), v = new Set(); for (let i = 0; i < 14; i++) { const d = U.maisDias('2027-01-04', i), f = A.foco(p, d); assert.ok(f.semana <= Math.max(1, A.semana(d)), f.id); v.add(f.disc); } assert.ok(v.size >= 7, [...v].join()); assert.equal(A.semana('2026-12-24'), 0); assert.equal(A.semana('2027-01-04'), 1); assert.equal(A.semana('2027-03-19'), 11); assert.equal(A.semana('2027-03-20'), 12); });
+test('prova e treino: tamanho, níveis e sem repetidos', async () => { const p = ES.novoPerfil({ nome: 'P', ano: 7 }); for (const u of todasUnidades(7)) { const M = await A.abre(7, u.disc + '/' + u.id), l = A.paraProva(M, 1), t = A.paraTreino(p, M, 8); assert.equal(l.length, 10, M.chave); assert.equal(new Set(l.map(e => e.id)).size, 10); assert.equal(new Set(t.map(e => e.id)).size, 8); } });
+test('juntar dois aparelhos não perde nada', () => {
+  const a = { xp: 100, seq: { dias: 3, melhor: 5, ultimo: '2027-01-05' }, unid: { 'mat/x': { lic: 1, lab: [0] } }, ex: { 'mat/x': { a: [2, '2027-01-05', 1] } }, dias: { '2027-01-05': { min: 5, c: 3, e: 1, xp: 30, s: { mat: [3, 1] } } }, contas: { 'x2.3': [1, 0] }, medalhas: { um: '2027-01-05' } }, b = { xp: 80, seq: { dias: 4, melhor: 4, ultimo: '2027-01-06' }, unid: { 'mat/x': { prova: 90, lab: [1] }, 'port/y': { lic: 1 } }, ex: { 'mat/x': { a: [1, '2027-01-04', 1], b: [1, '2027-01-06', 1] } }, dias: { '2027-01-05': { min: 9, c: 1, e: 0, xp: 10, s: { mat: [1, 0], port: [2, 2] } } }, contas: { 'x2.3': [3, 1] }, medalhas: { um: '2027-01-04', dois: '2027-01-06' } };
+  const j = ES.junta(a, b); assert.equal(j.xp, 100); assert.deepEqual(j.seq, { dias: 4, melhor: 5, ultimo: '2027-01-06' }); assert.deepEqual(j.unid['mat/x'], { lic: 1, lab: [0, 1], prova: 90 }); assert.deepEqual(j.ex['mat/x'], { a: [2, '2027-01-05', 1], b: [1, '2027-01-06', 1] }); assert.deepEqual(j.dias['2027-01-05'], { min: 9, c: 3, e: 1, xp: 30, s: { mat: [3, 1], port: [2, 2] } }); assert.deepEqual(j.contas['x2.3'], [3, 1]); assert.equal(j.medalhas.um, '2027-01-04');
+});
+test('voz: símbolos e línguas', () => { assert.equal(V.dito('×'), 'vezes'); assert.equal(V.dito('−3'), 'menos 3'); assert.equal(V.dito('1/2'), 'um meio'); assert.equal(V.fracDita('3', '4'), 'três quartos'); assert.equal(V.dito('10\u00a0000'), '10000'); assert.equal(V.dito('a.C.'), 'antes de Cristo'); assert.equal(V.lingua('kitchen', 'ing'), 'en'); assert.equal(V.lingua('cadeira', 'ing'), 'pt'); assert.equal(V.lingua('la gare', 'fr'), 'fr'); assert.equal(V.lingua('kitchen', 'mat'), 'pt'); assert.equal(V.lingua('12', 'ing'), 'pt'); });
+test('texto: marcas e números', () => { assert.equal(U.md('**a** <b> {3/4}'), '<strong>a</strong> &lt;b&gt; <span class="frac" role="img" aria-label="3/4"><span>3</span><span>4</span></span>'); assert.equal(U.mdBlocos('um\n- a\n- b\ndois'), '<p>um</p><ul><li>a</li><li>b</li></ul><p>dois</p>'); assert.equal(U.num(12345.6), '12\u00a0345,6'); assert.equal(U.num(-1234), '−1234'); });

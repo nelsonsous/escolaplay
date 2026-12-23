@@ -33,6 +33,9 @@ def mat(cor='branco', rug=.42, metal=0, coat=.35, sss=.05, transm=0, ior=1.4, em
     if sss and not transm and not metal:
         I['Subsurface Weight'].default_value = sss; I['Subsurface Radius'].default_value = (.25, .15, .1); I['Subsurface Scale'].default_value = .3
     if emis: I['Emission Color'].default_value = (*rgb(cor), 1); I['Emission Strength'].default_value = emis
+    if alfa < 1:  # vidro e água: quase invisíveis de frente, mais nítidos nas bordas
+        lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; pw = nt.nodes.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.2; ml = nt.nodes.new('ShaderNodeMath'); ml.operation = 'MULTIPLY_ADD'; ml.inputs[1].default_value = min(.8, .95 - alfa); ml.inputs[2].default_value = alfa
+        nt.links.new(lw.outputs['Facing'], pw.inputs[0]); nt.links.new(pw.outputs[0], ml.inputs[0]); nt.links.new(ml.outputs[0], I['Alpha'])
     if grad:
         tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); r = nt.nodes.new('ShaderNodeValToRGB')
         nt.links.new(tc.outputs['Generated'], sp.inputs[0]); nt.links.new(sp.outputs['Z'], r.inputs[0]); nt.links.new(r.outputs[0], I['Base Color'])
@@ -295,8 +298,8 @@ def pip(x=0, y=0, z=0, s=1, rot=(0, 0, 0), bra=(25, 25), bs='sorriso', olhar=(0,
 # ---------- cena, luz e fotografia ----------
 def nova(fundo='azulc', podio=None, transparente=False, luz=1, raio=2.35):
     bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _f.clear(); _pai[:] = [None]; s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
-    c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 7; c.transparent_max_bounces = 8; c.caustics_reflective = c.caustics_refractive = False
-    c.use_adaptive_sampling = True; c.adaptive_threshold = .04; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.look = 'None'
+    c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 7; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False
+    c.use_adaptive_sampling = True; c.adaptive_threshold = .08; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.look = 'None'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')
     b.inputs[0].default_value = (*mistura('branco', fundo, .25), 1); b.inputs[1].default_value = .55 * luz
     def area(pos, alvo, tam, e, cor='branco'):

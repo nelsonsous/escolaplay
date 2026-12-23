@@ -1,0 +1,74 @@
+// Ajudas pequenas: DOM, texto, datas e sorteios.
+
+/** h('button.bt.grande', {onclick, 'aria-label': …}, filhos…) cria um elemento. */
+export function h(sel, props, ...filhos) {
+  const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div');
+  if (cls.length) e.className = cls.join(' ');
+  if (props != null && (typeof props !== 'object' || props.nodeType || Array.isArray(props))) { filhos.unshift(props); props = null; }
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style' && typeof v === 'object') for (const [p, x] of Object.entries(v)) e.style.setProperty(p, x);
+    else if (k === 'dados') Object.assign(e.dataset, v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...filhos.flat(Infinity).filter(x => x != null && x !== false));
+  return e;
+}
+/** Troca o conteúdo de um elemento; aceita listas e ignora vazios. */
+export const enche = (e, ...f) => { e.replaceChildren(...f.flat(Infinity).filter(x => x != null && x !== false)); return e; };
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const espera = ms => new Promise(r => setTimeout(r, ms));
+export const limita = (x, a, b) => Math.min(b, Math.max(a, x));
+
+export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
+export const md = t => esc(t)
+  .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+/** Texto com parágrafos e listas («- »). */
+export function mdBlocos(t) {
+  let s = '', lista = false;
+  for (const l of String(t).split('\n')) {
+    const li = l.startsWith('- ');
+    if (li !== lista) { s += li ? '<ul>' : '</ul>'; lista = li; }
+    if (l.trim()) s += li ? `<li>${md(l.slice(2))}</li>` : `<p>${md(l)}</p>`;
+  }
+  return s + (lista ? '</ul>' : '');
+}
+/** Número à portuguesa: vírgula decimal e espaço nos milhares a partir de 10 000. */
+export function num(n) {
+  if (typeof n !== 'number') return String(n);
+  const [i, d] = String(Math.abs(n)).split('.'), m = i.length > 4 ? i.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : i;
+  return (n < 0 ? '−' : '') + m + (d ? ',' + d : '');
+}
+export const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
+
+// ——— datas (sempre no fuso do aparelho, em 'AAAA-MM-DD') ———
+let _dia = null;
+export const fingeDia = d => { _dia = d; };
+export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const hoje = () => _dia || iso(new Date());
+export const data = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d, 12); };
+export const dias = (a, b) => Math.round((data(b) - data(a)) / 864e5);
+export const maisDias = (s, n) => { const d = data(s); d.setDate(d.getDate() + n); return iso(d); };
+export const diaCurto = s => data(s).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+
+// ——— sorteios repetíveis ———
+export function hash(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+export const hash36 = s => hash(s).toString(36);
+export function sorte(semente) {
+  let a = typeof semente === 'string' ? hash(semente) : semente >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+export function baralha(l, r = Math.random) { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+export const escolhe = (l, r = Math.random) => l[Math.floor(r() * l.length)];
+
+// ——— avisos entre módulos ———
+const ouv = {};
+export const quando = (nome, f) => { (ouv[nome] ||= new Set()).add(f); return () => ouv[nome].delete(f); };
+export const avisa = (nome, x) => { for (const f of ouv[nome] || []) try { f(x); } catch (e) { console.error(e); } };
+
+export const calmo = () => document.documentElement.classList.contains('calma') || matchMedia('(prefers-reduced-motion: reduce)').matches;

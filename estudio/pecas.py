@@ -3,7 +3,7 @@ import json, os
 from brinquedos import *
 from personagens import bicho, av_raposa, av_coelho, av_gato, av_tartaruga, av_pinguim, av_robo
 
-VID = dict(transm=.96, rug=.03, coat=0, sss=0, ior=1.35)  # vidro
+VID = dict(alfa=.1, rug=.04, coat=0, sss=0, ior=1.45)  # vidro fino: deixa ver a cor do que está dentro
 
 
 def mab(x, y, z, nx, ny, nz, s, cor, **k):
