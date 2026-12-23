@@ -57,3 +57,10 @@ test('juntar dois aparelhos não perde nada', () => {
 });
 test('voz: símbolos e línguas', () => { assert.equal(V.dito('×'), 'vezes'); assert.equal(V.dito('−3'), 'menos 3'); assert.equal(V.dito('1/2'), 'um meio'); assert.equal(V.fracDita('3', '4'), 'três quartos'); assert.equal(V.dito('10\u00a0000'), '10000'); assert.equal(V.dito('a.C.'), 'antes de Cristo'); assert.equal(V.lingua('kitchen', 'ing'), 'en'); assert.equal(V.lingua('cadeira', 'ing'), 'pt'); assert.equal(V.lingua('la gare', 'fr'), 'fr'); assert.equal(V.lingua('kitchen', 'mat'), 'pt'); assert.equal(V.lingua('12', 'ing'), 'pt'); });
 test('texto: marcas e números', () => { assert.equal(U.md('**a** <b> {3/4}'), '<strong>a</strong> &lt;b&gt; <span class="frac" role="img" aria-label="3/4"><span>3</span><span>4</span></span>'); assert.equal(U.mdBlocos('um\n- a\n- b\ndois'), '<p>um</p><ul><li>a</li><li>b</li></ul><p>dois</p>'); assert.equal(U.num(12345.6), '12\u00a0345,6'); assert.equal(U.num(-1234), '−1234'); });
+
+test('lacunas e escrita: os sinais de pontuação não se confundem uns com os outros', async () => {
+  const { corrige } = await import('../app/nucleo/corrigir.js'), l = { tipo: 'lacunas', frase: 'Ele gritou___ — Cuidado___', certas: [':', '!'], banco: [':', '!', ',', '?'] };
+  assert.equal(corrige(l, [':', '!']).ok, true); assert.equal(corrige(l, ['!', ':']).ok, false); assert.deepEqual(corrige(l, [':', '?']).partes, [true, false]);
+  const m = { tipo: 'lacunas', frase: '___ you draw? Yes, I ___.', certas: ['Can', 'can'], banco: ['Can', 'can', 'Do', 'am'] }; assert.equal(corrige(m, ['can', 'Can']).ok, false); assert.equal(corrige(m, ['Can', 'can']).ok, true);
+  const e = { tipo: 'escreve', certas: ['?'] }; assert.equal(corrige(e, '?').ok, true); assert.equal(corrige(e, '!').ok, false); assert.equal(corrige({ tipo: 'escreve', certas: ['Olá!'] }, 'olá').ok, true);
+});

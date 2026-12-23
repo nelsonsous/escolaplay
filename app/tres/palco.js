@@ -39,7 +39,7 @@ export async function abrePalco(cont, sobre) {
     /** Corre em cada imagem: f(dt, t). Devolve a função que o desliga. */
     cada(f) { cada.add(f); return () => cada.delete(f); },
     /** Etiqueta em texto que segue um objeto ou um ponto. o: { cls, dy, dx, some } */
-    rotulo(t, onde, o = {}) { const e = h('div.rotulo' + (o.cls ? '.' + o.cls : ''), { html: md(String(t)) }), r = { el: e, onde, dy: 0, dx: 0, ...o, poe(x) { const n = md(String(x)); if (r._t !== n) { r._t = n; e.innerHTML = n; } return r; }, ve(v) { r.esconde = !v; return r; }, tira() { rot.delete(r); e.remove(); } }; sobre.append(e); rot.add(r); return r; },
+    rotulo(t, onde, o = {}) { const e = h('div.rotulo' + (o.cls ? '.' + o.cls : ''), { html: md(String(t)), style: 'visibility:hidden' }), r = { el: e, onde, dy: 0, dx: 0, ...o, poe(x) { const n = md(String(x)); if (r._t !== n) { r._t = n; e.innerHTML = n; } return r; }, ve(v) { r.esconde = !v; return r; }, tira() { rot.delete(r); e.remove(); } }; sobre.append(e); rot.add(r); return r; },
     /** Tocar: f(obj, ponto, acerto). */
     toca(o, f) { const x = { o: [].concat(o), f }; toques.push(x); return () => { const i = toques.indexOf(x); i >= 0 && toques.splice(i, 1); }; },
     /**

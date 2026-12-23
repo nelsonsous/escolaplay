@@ -25,11 +25,11 @@ const ROTAS = {
 };
 let atual = null, pedido = 0, ultima = ''; const onde = new Map();
 
-/** Põe um ecrã novo no lugar do antigo. */
-function monta(e) {
+/** Põe um ecrã novo no lugar do antigo. Só volta à altura onde se estava quando se chega por uma rota (um resultado abre sempre no cimo). */
+function monta(e, rota) {
   const v = atual; cala(); if (v) { const r = v.querySelector('.rola'); if (r && v._rota) onde.set(v._rota, r.scrollTop); try { v.destroi?.(); } catch (x) { console.error(x); } }
-  atual = e; e._rota = ultima; e.classList.add('entra'); if (e.aba) { e.classList.add('com-aba'); e.append(aba); aba.querySelectorAll('button').forEach(b => { const s = b.dataset.r === e.aba; b.classList.toggle('on', s); s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); }
-  app.replaceChildren(e); mundo(e); const r = e.querySelector('.rola'); if (r && onde.has(ultima) && !/licao|treino\/|prova/.test(ultima)) r.scrollTop = onde.get(ultima); document.title = 'EscolaPlay';
+  atual = e; e._rota = rota && !e.matches('.leitor, .lab, .cinema') ? ultima : null; e.classList.add('entra'); if (e.aba) { e.classList.add('com-aba'); e.append(aba); aba.querySelectorAll('button').forEach(b => { const s = b.dataset.r === e.aba; b.classList.toggle('on', s); s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); }
+  app.replaceChildren(e); mundo(e); const r = e.querySelector('.rola'); if (r && e._rota && onde.has(e._rota)) r.scrollTop = onde.get(e._rota); document.title = 'EscolaPlay';
 }
 ES.ligaMontagem(e => { monta(e); });
 app.addEventListener('troca', e => e.detail && monta(e.detail));
@@ -37,7 +37,7 @@ app.addEventListener('troca', e => e.detail && monta(e.detail));
 async function rota() {
   const n = ++pedido, r = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('?')[0]), [a, ...b] = r.split('/'); document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (!perfil()) { ultima = 'inicio'; return monta(inicio(() => { aplica(perfil()); location.hash = '#/mapa'; rota(); })); }
-  const f = ROTAS[a] || ROTAS.mapa; try { const e = await f(...b); if (n !== pedido) return e?.destroi?.(); if (e) { ultima = r; monta(e); } else if (!['missao'].includes(a)) location.replace('#/' + (a === 'erros' ? 'treino' : 'mapa')); }
+  const f = ROTAS[a] || ROTAS.mapa; try { const e = await f(...b); if (n !== pedido) return e?.destroi?.(); if (e) { ultima = r; monta(e, true); } else if (!['missao'].includes(a)) location.replace('#/' + (a === 'erros' ? 'treino' : 'mapa')); }
   catch (x) { console.error(x); if (n === pedido) monta(h('section.tela', h('div.rola.centro', h('div.meio.pilha', { style: 'text-align:center' }, pip('triste', 'pip-g'), h('h1', 'Isto não abriu'), h('p.sec', navigator.onLine ? 'Algo correu mal. Tenta outra vez.' : 'Estás sem internet e isto ainda não estava guardado neste aparelho.'), btn('Voltar ao mapa', () => { location.hash = '#/mapa'; rota(); }))))); }
 }
 addEventListener('hashchange', rota);
@@ -51,7 +51,7 @@ async function mundo(e) {
 
 // ——— avisos ———
 const filaM = []; let aMostrar = false;
-quando('medalha', async l => { filaM.push(...l); if (aMostrar) return; aMostrar = true; await espera(1500); while (filaM.length) { const m = filaM.shift(); som('fim'); confetes(110, .45); await folha('Medalha nova!', f => h('div', { style: 'text-align:center' }, h('img.med-g.nova', { src: imagemMedalha(m.id), alt: '' }), h('h2', m.nome), h('p.sec', { style: 'margin:6px 0 18px' }, m.como + '. Está feito!'), btn('Boa!', () => f(), { cls: 'toda' }))).fim; } aMostrar = false; });
+quando('medalha', async l => { filaM.push(...l); if (aMostrar) return; aMostrar = true; await espera(1500); while (filaM.length) { while (app.querySelector('.leitor, .lab, .cinema')) await espera(500); /* nunca por cima de uma pergunta */ const m = filaM.shift(); som('fim'); confetes(110, .45); await folha('Medalha nova!', f => h('div', { style: 'text-align:center' }, h('img.med-g.nova', { src: imagemMedalha(m.id), alt: '' }), h('h2', m.nome), h('p.sec', { style: 'margin:6px 0 18px' }, m.como + '. Está feito!'), btn('Boa!', () => f(), { cls: 'toda' }))).fim; } aMostrar = false; });
 quando('sequencia', n => n > 1 && setTimeout(() => toast(`${n} dias seguidos!`, 'chama'), 900));
 quando('erro-guardar', () => toast('Não há espaço para guardar o progresso neste aparelho.', 'aviso', 6000));
 quando('perfil', p => { aplica(p); });

@@ -13,16 +13,17 @@ const DIZ = {
   3: { ok: ['Boa!', 'Isso mesmo!', 'Conseguiste!', 'Muito bem!', 'Certíssimo!'], outra: ['Ainda não. Tenta outra vez!', 'Quase! Vê com calma.', 'Não faz mal. Pensa mais um bocadinho.'], fim: ['Vamos ver como se faz.', 'Vê a explicação.', 'Esta era difícil. Olha:'], volta: 'Boa! Desta vez conseguiste.' },
   7: { ok: ['Certo.', 'Exato.', 'Isso mesmo.', 'Bem visto.', 'Correto.'], outra: ['Ainda não. Revê o raciocínio.', 'Não é isso. Tenta outra vez.', 'Falta um passo. Pensa de novo.'], fim: ['Vê onde está o truque.', 'A explicação:', 'Não era esta.'], volta: 'Certo, à segunda.' },
 };
-/** Texto para ler: estrofes e parágrafos separados por linha em branco. */
+/** Texto para ler: parágrafos separados por linha em branco. Num bloco com várias linhas, versos e fichas ficam juntos; prosa e falas dão um parágrafo cada. */
+const paragrafos = t => t.split(/\n\s*\n/).flatMap(b => { const l = b.split('\n'); return l.length > 1 && l.reduce((s, x) => s + x.length, 0) / l.length > 40 ? l : [b]; });
 export function textoLongo(t, aberto = true) {
-  const c = h('div.corpo', { html: t.corpo.split(/\n\s*\n/).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
+  const c = h('div.corpo', { html: paragrafos(t.corpo).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
   const e = h('div.textao' + (aberto ? '' : '.fechado'), h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;
 }
 const pergunta = (ex, disc) => { const q = h('div.q', { html: md(ex.q) }); marca(q, disc); return q; };
 /** No 3.º ano, quando não há imagem, é o Pip que faz a pergunta. */
 const POSES = ['pensa', 'aponta', 'lupa', 'escreve', 'ola'];
 let vez = 0;
-const balao = (ex, q, b) => ex._pip ? h('div.pergunta.fala', pip(POSES[vez++ % POSES.length]), h('div.bal', q, b)) : h('div.pergunta', q, b);
+const balao = (ex, q, b) => ex._pip ? h('div.pergunta.fala', pip(POSES[vez++ % POSES.length]), h('div.bal', b, q)) : h('div.pergunta', q, b);
 /** Botão grande para os exercícios de ouvir. */
 function audicao(ex, disc) {
   const l = ex.voz || lingua(ex.ouvir, disc), t = h('p.nota-ex', { hidden: true }), diz = r => { if (!temVoz(l)) { t.hidden = false; t.textContent = ex.ouvir; } fala(ex.ouvir, l, r); };
@@ -42,7 +43,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   addEventListener('keydown', teclas);
 
   function mostra() {
-    const { ex, volta } = fila[i], d = ex.unid ? ex.unid.split('/')[0] : disc; tent = 0; preso = false; tela.dataset.disc = d; bar.style.setProperty('--f', i / fila.length); cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
+    const { ex, volta } = fila[i], d = ex.unid ? ex.unid.split('/')[0] : disc; tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', i / fila.length); cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
     ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
     atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() });
     const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, ex.visual ? visual(ex.visual) : null, atual.el));
@@ -79,7 +80,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
 export function resultado({ p, disc, titulo, sub, res, estrela, botoes, prova }) {
   const f = res.total ? res.certas / res.total : 0, pose = f >= .8 ? 'taca' : f >= .5 ? 'feliz' : 'le', min = Math.max(1, Math.round(res.tempo / 60000)); setTimeout(() => { som(f >= .5 ? 'fim' : 'solta'); if (f >= .6) confetes(f >= .9 ? 140 : 80); }, 350);
   const falhas = res.itens.filter(x => !x.ok), rev = falhas.length ? h('div.pilha', h('h2', prova ? 'O que falta afinar' : 'Para rever'), falhas.map(({ ex }) => { const pq = h('div.sec', { html: mdBlocos(ex.porque), style: 'margin-top:6px' }), c = h('div.cart', h('b', { html: md(ex.q) }), h('div.linha', { style: 'margin-top:8px;color:var(--bom);font-weight:700;align-items:flex-start' }, ic('certo'), h('span.cresce', { html: md(certaEmTexto(ex, num)).replace(/\n/g, '<br>') })), pq); marca(c, disc); return c; })) : null;
-  return h('section.tela', { dados: { disc } }, h('div.rola', { style: 'padding-top:calc(26px + var(--ct))' }, h('div.meio.pilha2', h('div', { style: 'text-align:center' }, p.ano === 3 ? img(`media/personagens/pip-${pose}.webp`, '', { loading: 'eager', style: 'width:190px;margin:0 auto 4px', class: 'flutua' }) : anel(f), h('h1', titulo), sub ? h('p.sec', { html: md(sub), style: 'margin-top:6px' }) : null, estrela != null ? h('div', { style: 'font-size:2.1rem;margin-top:10px' }, estrelas(estrela)) : null), h('div.linha.placar', placa(`${res.certas}/${res.total}`, prova ? 'certas' : 'à primeira', 'certo'), placa('+' + res.xp, 'pontos', 'raio'), placa(min + ' min', 'de estudo', 'relogio')), h('div.pilha', botoes.map(([t, f, o]) => btn(t, f, { cls: 'toda', ...o, ...(o?.cls ? { cls: 'toda ' + o.cls } : {}) }))), rev)));
+  return h('section.tela', { dados: { disc } }, h('div.rola', { style: 'padding-top:calc(26px + var(--ct))' }, h('div.meio.pilha2', h('div', { style: 'text-align:center' }, p.ano === 3 ? img(`media/personagens/pip-${pose}.webp`, '', { loading: 'eager', style: 'width:190px;margin:0 auto 4px', class: 'flutua' }) : anel(f), h('h1', titulo), sub ? h('p.sec', { html: md(sub), style: 'margin-top:6px' }) : null, estrela != null ? h('div', { style: 'font-size:2.1rem;margin-top:10px' }, estrelas(estrela)) : null), h('div.placar.tres', placa(`${res.certas}/${res.total}`, prova ? 'certas' : 'à primeira', 'certo'), placa('+' + res.xp, 'pontos', 'raio'), placa(min + ' min', 'de estudo', 'relogio')), h('div.pilha', botoes.map(([t, f, o]) => btn(t, f, { cls: 'toda', ...o, ...(o?.cls ? { cls: 'toda ' + o.cls } : {}) }))), rev)));
 }
 const placa = (n, t, i) => h('div.placa', ic(i), h('b', n), h('small', t));
 export function anel(f, texto) {

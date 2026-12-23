@@ -2,7 +2,7 @@
 // Respostas: mc índice · multi [índices] · vf booleano · num/escreve texto · lacunas [textos] · ordena [textos]
 //            pares [[a,b]…] · grupos [grupo de cada item] · pinta nº · reta nº · relogio 'h:mm'
 
-export const limpa = s => String(s).replace(/[’‘´`]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\s*([?!.;:])$/g, '');
+export const limpa = s => { const t = String(s).replace(/[’‘´`]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); return t.replace(/\s*([?!.;:])$/g, '') || t; }; // um sinal sozinho não se apaga
 export const semAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const semPontuacao = s => s.replace(/[.,;:!?«»"()]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -26,12 +26,12 @@ export function corrige(ex, r) {
     case 'relogio': return { ok: minutos(r) === minutos(ex.certa) };
     case 'escreve': {
       const d = limpa(r); if (ex.certas.some(c => limpa(c) === d)) return { ok: true };
-      if (!d) return { ok: false };
+      if (!semPontuacao(d)) return { ok: false };
       if (ex.certas.some(c => semPontuacao(limpa(c)) === semPontuacao(d))) return { ok: true };
       if (ex.certas.some(c => semAcentos(semPontuacao(limpa(c))) === semAcentos(semPontuacao(d)))) return { ok: false, nota: 'acento' };
       return { ok: false };
     }
-    case 'lacunas': return { ok: iguais(r.map(limpa), ex.certas.map(limpa)), partes: ex.certas.map((c, i) => limpa(r[i] ?? '') === limpa(c)) };
+    case 'lacunas': { const p = ex.certas.map((c, i) => ex.banco?.includes(c) ? r[i] === c : limpa(r[i] ?? '') === limpa(c)); return { ok: r.length === ex.certas.length && p.every(Boolean), partes: p }; }
     case 'ordena': return { ok: iguais(r, ex.itens), partes: ex.itens.map((c, i) => r[i] === c) };
     case 'pares': { const m = new Map(ex.pares); return { ok: r.length === ex.pares.length && r.every(([a, b]) => m.get(a) === b) }; }
     case 'grupos': return { ok: ex.itens.every(([, g], i) => r[i] === g), partes: ex.itens.map(([, g], i) => r[i] === g) };
@@ -45,7 +45,7 @@ export function certaEmTexto(ex, num = String) {
     case 'mc': return ex.ops[ex.certa];
     case 'multi': return ex.certas.map(i => ex.ops[i]).join(' · ');
     case 'vf': return ex.certa ? 'Verdadeiro' : 'Falso';
-    case 'num': return num(ex.certa) + (ex.unidade ? ' ' + ex.unidade : '');
+    case 'num': { const t = num(ex.certa); return (ex.unidade === '€' ? t.replace(/,(\d)$/, (m, d) => `,${d}0`) : t) + (ex.unidade ? ' ' + ex.unidade : ''); } // 4,5 € escreve-se 4,50 €
     case 'reta': return num(ex.certa);
     case 'pinta': return `${ex.certa} de ${ex.partes} partes`;
     case 'relogio': return ex.certa.replace(':', ' h ');

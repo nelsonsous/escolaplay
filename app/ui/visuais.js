@@ -44,11 +44,12 @@ const D = {
     if (forma === 'barra') { const a = 50; return svg(340, lista.length * a + 4, lista.map(([p, t], i) => T(12, i * a + 30, licao ? '' : 'ABCDE'[i], { s: 17, w: 800 }) + (licao ? T(12, i * a + 23, p, { s: 15, w: 800 }) + L(4, i * a + 27, 20, i * a + 27, 'var(--vt)', 1.6) + T(12, i * a + 41, t, { s: 15, w: 800 }) : '') + Array.from({ length: t }, (_, k) => R(32 + k * 300 / t + 1.2, i * a + 6, 300 / t - 2.4, 38, 6, k < p ? K(i) : 'var(--vf)')).join('')).join(''), lista.map(([p, t], i) => `Barra ${'ABCDE'[i]}: ${p} de ${t} partes`).join('. ')); }
     const w = 120; return svg(lista.length * w, 140, lista.map(([p, t], i) => pizza(i * w + w / 2, 56, 50, t, p, K(i)) + T(i * w + w / 2, 130, licao ? `${p}/${t}` : 'ABCDE'[i], { s: 16, w: 800 })).join(''), lista.map(([p, t], i) => `Círculo ${'ABCDE'[i]}: ${p} de ${t} partes`).join('. '));
   },
-  reta({ min, max, passo, marcas: ms = [] }, { licao }) {
+  reta({ min, max, passo, marcas: ms = [], salto }, { licao }) {
     const W = 340, x = v => 20 + (v - min) / (max - min) * 300, n = Math.round((max - min) / passo), larg = Math.max(...[min, max].map(v => num(v).length)) * 7.5 + 8, cada = Math.max(1, Math.ceil(n / Math.floor(300 / larg))); let s = L(8, 60, W - 8, 60, 'var(--vt)', 2.5) + P(`M${W - 14} 54l8 6l-8 6`, 'none', 'var(--vt)', 2.5);
     for (let i = 0; i <= n; i++) { const v = Math.round((min + i * passo) * 1e6) / 1e6, g = i % cada === 0; s += L(x(v), g ? 51 : 54, x(v), g ? 69 : 66, 'var(--vt)', g ? 2 : 1.4); if (g) s += T(x(v), 86, num(v), { s: 13, w: v === 0 && min < 0 ? 800 : 600 }); }
     for (const v of ms) s += P(`M${f1(x(v))} 50c-4 -9 -11 -13 -11 -22a11 11 0 0 1 22 0c0 9 -7 13 -11 22z`, K(1)) + (licao ? '' : T(x(v), 33, '?', { s: 14, w: 800, c: '#fff' })) + (licao ? T(x(v), 13, num(v), { s: 13, w: 800 }) + C(x(v), 28, 4, '#fff') : '');
-    return svg(W, 94, s, `Reta numérica de ${num(min)} a ${num(max)}, de ${num(passo)} em ${num(passo)}`);
+    if (salto) { const [a, b] = salto.map(x), h = Math.min(30, Math.max(15, (b - a) * .4)); s += P(`M${f1(a)} 50Q${f1((a + b) / 2)} ${f1(50 - 2 * h)} ${f1(b)} 50`, 'none', K(1), 3.5) + P(`M${f1(b - 8)} ${f1(50 - 9 * h / 30)}L${f1(b)} 50l${b - a < 40 ? '2 -10' : '-1 -11'}`, 'none', K(1), 3.5) + T((a + b) / 2, 44 - h, '?', { s: 17, w: 800, c: K(1) }) + C(a, 60, 6.5, K(1)) + C(b, 60, 6.5, K(1)) + T(a - 6, 45, num(salto[0]), { s: 15, w: 800, a: 'end' }); }
+    return svg(W, 94, s, `Reta numérica de ${num(min)} a ${num(max)}, de ${num(passo)} em ${num(passo)}${salto ? `, com um salto de ${num(salto[0])} até ${num(salto[1])}` : ''}`);
   },
   relogio({ h: hh, m }) { return svg(200, 200, mostrador() + ponteiros(hh, m), 'Relógio de ponteiros', 220); },
   angulo({ graus }, { licao }) {

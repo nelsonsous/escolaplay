@@ -102,6 +102,7 @@ function separaTipos(l) {
 export async function paraTeste(p, chaves, n = 12, semente = Date.now()) {
   const r = sorte(semente), us = await Promise.all(chaves.map(c => abre(p.ano, c))), filas = us.map(U => baralha(U.exercicios.filter(e => e.n > 1), r)), l = [];
   for (let i = 0; l.length < n && filas.some(f => f.length); i++) { const f = filas[i % filas.length]; if (f.length) l.push(f.pop()); }
+  if (l.length < n) l.push(...baralha(us.flatMap(U => U.exercicios.filter(e => e.n === 1)), r).slice(0, n - l.length)); // pouca matéria: completa com perguntas de base
   return l.sort((a, b) => a.n - b.n);
 }
 

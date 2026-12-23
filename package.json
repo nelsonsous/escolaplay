@@ -4,9 +4,14 @@
   "private": true,
   "description": "EscolaPlay: app de estudo para o 3.º e o 7.º ano (sem compilação: abre-se diretamente)",
   "scripts": {
+    "start": "node ferramentas/servidor.mjs",
     "teste": "node --test testes/*.test.mjs",
+    "teste:licoes": "node testes/licoes.mjs",
+    "teste:exercicios": "node testes/exercicios.mjs",
+    "teste:percurso": "node testes/percurso.mjs 3 && node testes/percurso.mjs 7",
     "valida": "node ferramentas/validar.mjs",
-    "ficheiros": "node ferramentas/ficheiros.mjs"
+    "ficheiros": "node ferramentas/ficheiros.mjs",
+    "filma": "node ferramentas/filmar.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.62.1"
