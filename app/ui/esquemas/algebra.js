@@ -1,6 +1,6 @@
 // Matemática do 7.º ano: funções, números racionais, álgebra, geometria e probabilidades.
 import { num } from '../../nucleo/util.js';
-import { K, f1, T, R, L, P, C, pol, arco, seta, clara, escura, TT } from '../traco.js';
+import { K, f1, T, R, L, P, C, pol, arco, seta, clara, escura, TT, rotulada } from '../traco.js';
 
 const HALO = ' stroke="#fff" stroke-width="4" paint-order="stroke"', MENOS = v => num(v).replace('-', '−');
 const redondo = v => Math.round(v * 1e6) / 1e6;
@@ -261,14 +261,15 @@ export default {
     return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: { minimo: [pos(0)[0], pos(0)[1], 'mínimo', 'O menor valor.', 'c'], mediana: [mx, my + 68, 'mediana', meio.length > 1 ? 'É a média dos dois valores do meio.' : 'O valor do meio, depois de ordenar.', 'b'], maximo: [pos(n - 1)[0], pos(n - 1)[1] + (n > col ? 58 : 0), 'máximo', 'O maior valor.', n > col ? 'b' : 'c'] }, alt: `${n} valores ordenados em cartões: ${o.map(MENOS).join('; ')}.` };
   },
   /** Notação científica: n × 10^e, com a vírgula a saltar e casas. completa: true escreve os zeros. */
-  potencias({ n = '4,5', e = 6, completa }) {
+  potencias(v, op) {
+    const { n = '4,5', e = 6, completa } = v, puxa = rotulada(v, op) ? 50 : 0;
     const [int, dec = ''] = String(n).replace('.', ',').split(','), dig = int + dec, total = Math.max(dig.length, int.length + e), W = 380, q = Math.min(40, 348 / total), x0 = (W - total * q) / 2, y = 176, E = String(e);
-    const bx = 190 - (String(n).length * 22 + 130) / 2, cw = String(n).length * 22;
+    const bx = 190 - puxa - (String(n).length * 22 + 130) / 2, cw = String(n).length * 22;
     let s = T(bx + cw / 2, 92, n, { s: 40, w: 800 }) + T(bx + cw + 26, 90, '×', { s: 30, w: 700 }) + T(bx + cw + 70, 92, '10', { s: 40, w: 800 }) + T(bx + cw + 96 + E.length * 7, 68, E, { s: 24, w: 900 });
     for (let i = 0; i < total; i++) { const x = x0 + i * q, d = dig[i] ?? (completa ? '0' : ''); s += R(x + 1.5, y, q - 3, 44, 7, d === '' ? 'var(--vf)' : clara(i < dig.length ? 0 : 3, 24), d === '' ? 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="4 4"' : '') + T(x + q / 2, y + 30, d, { s: Math.min(26, q), w: 800 }); }
     s += T(x0 + int.length * q, y + 46, ',', { s: 34, w: 900, c: 'var(--vt)' });
     for (let i = 0; i < e; i++) { const a = x0 + (int.length + i) * q, b = a + q; s += P(`M${f1(a + 1)} ${y + 54}Q${f1((a + b) / 2)} ${y + 78} ${f1(b - 1)} ${y + 55}`, 'none', K(1), 2.5) + P(`M${f1(b - 6)} ${y + 59}L${f1(b - 1)} ${y + 55}L${f1(b)} ${y + 62}`, 'none', K(1), 2.5) + T((a + b) / 2, y + 84, i + 1, { s: Math.min(14, q * .6), w: 800 }); }
-    return { w: W, h: y + 96, max: 540, corpo: s, partes: { coeficiente: [bx + cw / 2, 58, 'coeficiente', 'Um número maior ou igual a 1 e menor que 10.', 'c'], base: [bx + cw + 70, 102, 'base', 'Nas potências da notação científica é 10.', 'b'], expoente: [bx + cw + 96 + E.length * 7, 50, 'expoente', 'Quantas casas salta a vírgula.', 'c'] }, alt: `${n} vezes 10 elevado a ${e}, com a vírgula a saltar ${e} casas.` };
+    return { w: W, h: y + 96, max: 540, corpo: s, partes: { coeficiente: [bx + cw / 2, 50, 'coeficiente', 'Um número maior ou igual a 1 e menor que 10.', 'c'], base: [bx + cw + 70, 108, 'base', 'Nas potências da notação científica é 10.', 'b'], expoente: [bx + cw + 108 + E.length * 14, 60, 'expoente', 'Quantas casas salta a vírgula.', 'd'] }, alt: `${n} vezes 10 elevado a ${e}, com a vírgula a saltar ${e} casas.` };
   },
   /** Régua de potências de 10 (vertical). de, ate: expoentes; marcos: [[expoente, texto]]. */
   ordensGrandeza({ de = -3, ate = 8, marcos = [] }) {

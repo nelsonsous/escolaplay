@@ -1,5 +1,5 @@
 // Língua: frases em caixas, tempos verbais, sílabas, famílias, narrativa, poema, comparativos, árvore de família, horário e banda desenhada.
-import { K, f1, T, R, L, P, C, seta, quebra, clara, rotulada } from '../traco.js';
+import { K, f1, T, R, L, P, C, seta, quebra, clara, rotulada, rotuladas } from '../traco.js';
 
 const larg = (t, s) => String(t).length * s * .56;
 const linhas = (x, y, l, o = {}) => l.map((t, i) => T(x, y + i * (o.s || 14) * 1.2, t, o)).join('');
@@ -40,7 +40,7 @@ export default {
     // um grupo encaixado começa numa fila nova e fica dentro de uma moldura
     const filas = [[]]; let x = 0;
     itens.forEach((e, i) => { const junto = e.grupo && !e.j ? itens.slice(i, i + e.grupo.n).reduce((s, o) => s + o.w + 6, -6) : 0, max = e.grupo ? 340 : 354, muda = i && (e.grupo?.k !== itens[i - 1].grupo?.k); if (x && (muda || x + (junto && junto <= max ? junto : e.w) > max)) { filas.push([]); x = 0; } filas.at(-1).push(e); x += e.w + 6; });
-    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, baixo = mostra ? nLin * 17 + 10 : rot ? 52 : 2;
+    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, quais = rot && rotuladas(v, op), baixo = fila => mostra ? nLin * 17 + 10 : !rot ? 2 : quais === true || fila.some(e => quais.includes(e.k)) ? 52 : 8;
     let y = 4, c = '', fundo = '', partes = {}, g = null;
     filas.forEach((fila, n) => {
       const grupo = fila[0].grupo, hb = Math.max(...fila.map(e => e.l.length)) * 21 + 16, lf = fila.reduce((s, e) => s + e.w + 6, -6); let px = (w - lf) / 2;
@@ -53,7 +53,7 @@ export default {
         partes[e.k] = [cx, y + hb + py, e.f || e.t, e.f ? `«${e.t}»` : '', 'b'];
         px += e.w + 6;
       }
-      y += hb + baixo;
+      y += hb + baixo(fila);
       if (g && filas[n + 1]?.[0].grupo?.k !== g.k) {
         const fim = y + (mostra ? 24 : rot ? 50 : 8), lm = Math.min(354, Math.max(g.lf + 18, 200));
         fundo += R((w - lm) / 2, g.y, lm, fim - g.y, 16, 'var(--vf)', 'stroke="var(--vt)" stroke-width="2" stroke-dasharray="7 5"');

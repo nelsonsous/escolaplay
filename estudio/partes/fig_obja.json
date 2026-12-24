@@ -1,0 +1,6 @@
+{
+"figuras": {
+  "mesa-posta": {"w": 1040, "h": 780, "alt": "Uma mesa posta vista de cima: prato, copo, talheres e guardanapo.", "partes": [["plate", "prato", 0.5671, 0.5838, "Onde se põe a comida."], ["glass", "copo", 0.6809, 0.334, "Serve para beber."], ["fork", "garfo", 0.2903, 0.5759, "Talher com dentes, à esquerda do prato."], ["knife", "faca", 0.6997, 0.4866, "Talher para cortar, à direita do prato."], ["spoon", "colher", 0.7774, 0.4368, "Talher para comer sopa."], ["napkin", "guardanapo", 0.1895, 0.4801, "Serve para limpar a boca e as mãos."]]},
+  "quinta": {"w": 1040, "h": 780, "alt": "Uma quinta com o celeiro e os animais: vaca, porco, ovelha, cavalo, pato no lago e galinha.", "partes": [["barn", "celeiro", 0.3019, 0.3854, "Casa grande onde se guardam a palha e os animais."], ["cow", "vaca", 0.5074, 0.4714, "Animal da quinta que nos dá leite."], ["horse", "cavalo", 0.7352, 0.446, "Animal que corre muito e que se pode montar."], ["sheep", "ovelha", 0.2418, 0.5525, "Animal que nos dá lã."], ["pig", "porco", 0.422, 0.6118, "Animal cor-de-rosa, de focinho redondo e cauda enrolada."], ["duck", "pato", 0.7639, 0.622, "Ave que nada no lago."], ["hen", "galinha", 0.5939, 0.6423, "Ave que põe ovos."]]}
+}
+}

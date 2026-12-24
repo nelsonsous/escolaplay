@@ -6,7 +6,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha } = await abre({ ano, tam: [larg, alt], depressa: true });
   const R = await p.evaluate(async ({ ano }) => {
     const { licao } = await import('/app/ui/licao.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), app = document.getElementById('app'), falhas = [], w = innerWidth, desliza = []; let n = 0, alto = 0;
-    for (const u of todasUnidades(ano)) {
+    for (const u of todasUnidades(ano, true)) {
       const c = u.disc + '/' + u.id, U = await carrega(ano, c); let fim = false; const tela = licao({ p: perfil(), U, sair() {}, fim: () => { fim = true; }, lab: u.lab ? () => {} : null }); app.replaceChildren(tela);
       for (let k = 0; k < U.licao.length; k++) { n++; const F = t => falhas.push(`${c} cartão ${k + 1} (${U.licao[k].t}): ${t}`), x = U.licao[k];
         for (let g = 0; g < 12 && /Passo seguinte/.test(tela.querySelector('.rodape .btn').textContent); g++) tela.querySelector('.rodape .btn').click();

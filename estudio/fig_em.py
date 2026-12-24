@@ -43,7 +43,8 @@ def _():
     tubo([(x, -.16 - .001 * i, z) for i, (x, z) in enumerate(P)], .082, '#FFB4A2', **M)
     anel(0, -.1, .05, .1, .045, '#C2185B')
     parte('boca', 'boca', (.14, -.12, 3.42), 'Aqui mastigas a comida com saliva.')
-    parte('esofago', 'esófago', (0, -.14, 2.72), 'Tubo que leva a comida ao estômago.')
+    parte('faringe', 'faringe', (0, -.14, 3.0), 'Na garganta, entre a boca e o esófago.')
+    parte('esofago', 'esófago', (.02, -.14, 2.46), 'Tubo que leva a comida ao estômago.')
     parte('estomago', 'estômago', (.66, -.35, 1.86), 'Mistura a comida até fazer uma papa.')
     parte('figado', 'fígado', (-.62, -.18, 2.05), 'Ajuda a digerir as gorduras.')
     parte('delgado', 'intestino delgado', (.05, -.26, .9), 'Tira o alimento bom para o sangue.')
@@ -348,13 +349,17 @@ def _():
     parte('papel', 'papel', (2.05, -.2, .62), 'O livro: as folhas são de papel.')
 
 
-@figura('agua-estados', 'A água nos três estados: gelo, água líquida e vapor.', fundo='#CDEBFF', elev=7, margem=.07, tam=(1040, 900))
+@figura('agua-estados', 'A água nos três estados: gelo, água líquida e vapor num frasco fechado.', fundo='#CDEBFF', elev=7, margem=.07, tam=(1040, 900))
 def _():
     g = mat('#CFF3FF', alfa=.6, rug=.05, coat=1, sss=0)
     for x, y, z, r in ((-2.35, 0, 0, 12), (-1.7, -.1, 0, -15), (-2.05, -.02, .62, 5)): caixa(x, y, z, .62, .6, .6, '#BDEBFF', r=.1, rot=(0, 0, r), rug=.08, coat=1)
     torno([(0, 0), (.5, 0), (.55, .05), (.66, 1.3), (.69, 1.33)], 2.0, 0, 0, mat('gelo', **VID), suave=False); torno([(0, .04), (.5, .04), (.6, .85), (0, .86)], 2.0, 0, 0, '#2FA8E8', suave=False, rug=.1, coat=.8); toro(2.0, 0, 1.32, .68, .025, 'azulc')
-    nuvem(0, 0, 3.55, 1.2)
-    for x, z in ((-.5, 3.0), (0, 2.9), (.5, 3.0)): tubo([(x, -.2, z), (x + .08, -.2, z - .18), (x - .04, -.2, z - .36)], .035, 'branco')
+    # frasco fechado com poucas bolinhas, muito afastadas: o vapor não se vê
+    torno([(0, 0), (.85, 0), (.95, .1), (.95, 1.4), (.85, 1.52), (.6, 1.6)], -.1, 0, 2.7, mat('gelo', **VID), suave=False)
+    for r, h in ((.94, 2.8), (.94, 4.1)): toro(-.1, 0, h, r, .02, '#4FA8E0')
+    cilindro(-.1, 0, 4.28, .64, .2, 'cinzae', bis=.05)
+    bolinha = mat('#5CC8FF', alfa=.75, rug=.1, coat=1, sss=0, emis=.25)
+    for x, z in ((-.7, 3.05), (.05, 2.92), (.55, 3.25), (-.3, 3.45), (-.75, 3.9), (.12, 3.85), (.6, 3.82), (-.25, 4.14), (.2, 3.4)): esfera(x, -.1 if (x, z) == (-.3, 3.45) else .1, z, .1, bolinha)
     V, F = 'coral', 'azul'
     seta3((-1.15, -.3, .72), (1.05, -.3, .72), V, .085, curva=(-.05, -.3, 1.05))     # fusão
     seta3((1.05, -.3, .18), (-1.15, -.3, .18), F, .085, curva=(-.05, -.3, -.15))     # solidificação
@@ -362,7 +367,7 @@ def _():
     seta3((.75, -.2, 2.95), (1.5, -.2, 1.65), F, .085, curva=(.95, -.2, 2.2))        # condensação
     parte('gelo', 'gelo', (-2.05, -.35, .9), 'Água no estado sólido.')
     parte('agua', 'água líquida', (2.0, -.62, .45), 'Toma a forma do copo.')
-    parte('vapor', 'vapor de água', (-.3, -.35, 3.62), 'Água no estado gasoso.')
+    parte('vapor', 'vapor de água', (-.31, -1.02, 3.55), 'É invisível. As bolinhas só o representam.')
     parte('fusao', 'fusão', (-.05, -.38, .9), 'Com calor, o gelo derrete.')
     parte('solidificacao', 'solidificação', (-.05, -.38, .01), 'Com frio, a água vira gelo.')
     parte('evaporacao', 'evaporação', (2.25, -.28, 2.9), 'Com calor, a água passa a vapor.')

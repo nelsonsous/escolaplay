@@ -1,0 +1,10 @@
+{
+"figuras": {
+  "faces-arestas-vertices": {"w": 1040, "h": 780, "alt": "Um cubo claro com uma face pintada a amarelo, uma aresta a vermelho e um vértice assinalado a azul.", "partes": [["face", "face", 0.6069, 0.5768, "Cada superfície plana do cubo; são seis."], ["aresta", "aresta", 0.7889, 0.5044, "Segmento onde duas faces se encontram; o cubo tem doze."], ["vertice", "vértice", 0.426, 0.3814, "Ponto onde se juntam três arestas; são oito."]]},
+  "filas-colunas": {"w": 1040, "h": 780, "alt": "Tabuleiro com 3 filas de 5 bolinhos; uma fila e uma coluna têm uma faixa de cor por baixo.", "partes": [["fila", "fila", 0.1194, 0.6065, "Uma fila vai de um lado ao outro, deitada."], ["coluna", "coluna", 0.74, 0.2188, "Uma coluna vai de trás para a frente."]]},
+  "grupos-iguais": {"w": 1040, "h": 780, "alt": "Quatro pratos iguais, cada um com 3 bolinhos.", "partes": []},
+  "material-mab": {"w": 1040, "h": 780, "alt": "Material de base dez: um cubo do milhar, uma placa da centena, uma barra da dezena e um cubinho da unidade.", "partes": [["milhar", "milhar", 0.2461, 0.5526, "Cubo grande: 10 placas, ou seja, 1000 unidades."], ["centena", "centena", 0.5874, 0.4551, "Placa: 10 barras, ou seja, 100 unidades."], ["dezena", "dezena", 0.8136, 0.4272, "Barra: 10 cubinhos, ou seja, 10 unidades."], ["unidade", "unidade", 0.9198, 0.5651, "Cubinho: a peça mais pequena, vale 1."]]},
+  "pizza-oitavos": {"w": 1040, "h": 780, "alt": "Pizza cortada em 8 fatias iguais: 3 fatias foram puxadas para fora e 5 ficam juntas.", "partes": [["parte-tomada", "parte tomada", 0.5899, 0.7338, "As 3 fatias afastadas são três oitavos da pizza."], ["parte-que-fica", "parte que fica", 0.3986, 0.1981, "As 5 fatias juntas são cinco oitavos da pizza."]]},
+  "repartir": {"w": 1040, "h": 780, "alt": "Três pratos, cada um com 4 bolachas: 12 bolachas repartidas em partes iguais.", "partes": []}
+}
+}

@@ -3,8 +3,10 @@
 // conteudo/<ano>/<disciplina>/<unidade>.js e só são lidos quando fazem falta.
 //
 // u(id, título, resumo, semana, extras) — semana 1..11 do período; extras: {lab, video}
+// r(id, título, resumo, extras) — revisão do 1.º período: igual às outras, mas sem semana e fora das metas do 2.º período
 
 const u = (id, titulo, resumo, semana, extras = {}) => ({ id, titulo, resumo, semana, ...extras });
+const r = (id, titulo, resumo, extras = {}) => ({ id, titulo, resumo, semana: 0, rev: true, ...extras });
 
 export const PERIODO = {
   inicio: '2027-01-04',
@@ -29,6 +31,10 @@ export const PLANO = {
       u('igualdades', 'Sequências e igualdades', 'Descobrir a regra e equilibrar a balança.', 9, { lab: 'balanca' }),
       u('solidos', 'Sólidos e planificações', 'Faces, arestas, vértices e caixas que se abrem.', 10, { lab: 'solidos' }),
       u('problemas', 'Problemas passo a passo', 'Desenhar o problema com barras antes de fazer contas.', 11),
+    ], revisoes: [
+      r('rev-numeros', 'Números, ordinais e romanos', 'Ler números até aos milhares, pôr por ordem e escrever à romana.'),
+      r('rev-contas', 'Somar e subtrair com truques', 'Caminhos curtos para fazer a conta e provar que está certa.'),
+      r('rev-calendario', 'O calendário', 'Dias, semanas, meses e anos bissextos.'),
     ] },
     { id: 'port', nome: 'Português', unidades: [
       u('nomes-determinantes', 'Nomes e determinantes', 'O nome das coisas e as palavras que o acompanham.', 1),
@@ -41,6 +47,9 @@ export const PLANO = {
       u('ler-informar', 'Textos que informam', 'Notícia, carta, receita e cartaz.', 8),
       u('pontuacao-dialogo', 'Pontuação e diálogo', 'Pausas, perguntas e falas com travessão.', 9),
       u('adverbios-quantificadores', 'Advérbios e quantificadores', 'Como, quando, onde e quantos.', 10),
+    ], revisoes: [
+      r('rev-silabas', 'Sílabas e acentos', 'Dividir palavras, achar a sílaba mais forte e mudar de linha.'),
+      r('rev-poema-bd', 'Poema e banda desenhada', 'Versos, rimas, vinhetas e balões.'),
     ] },
     { id: 'em', nome: 'Estudo do Meio', unidades: [
       u('digestao', 'A viagem da comida', 'O sistema digestivo, da boca ao intestino.', 1, { lab: 'corpo', video: 'digestao' }),
@@ -73,6 +82,10 @@ export const PLANO = {
       u('semelhanca', 'Figuras semelhantes', 'Mesma forma, outro tamanho: a razão de semelhança.', 9, { lab: 'semelhanca' }),
       u('dados', 'Média, mediana e gráficos', 'Resumir dados e desconfiar de gráficos.', 10),
       u('probabilidades', 'Probabilidades', 'O que a frequência relativa nos diz ao fim de muitas vezes.', 11, { lab: 'lancar' }),
+    ], revisoes: [
+      r('rev-inteiros', 'Números inteiros', 'Positivos, negativos, parênteses e a ordem das operações.'),
+      r('rev-potencias', 'Potências e notação científica', 'Escrever e comparar números enormes sem contar zeros.'),
+      r('rev-percentagens', 'Frações e percentagens', 'Parte de um todo, descontos e aumentos.'),
     ] },
     { id: 'cn', nome: 'Ciências Naturais', unidades: [
       u('deriva-placas', 'Dos continentes às placas', 'Wegener, os fundos oceânicos e a tectónica de placas.', 1, { lab: 'placas', video: 'placas' }),
@@ -81,6 +94,8 @@ export const PLANO = {
       u('sismos', 'Sismos', 'Hipocentro, epicentro, magnitude e intensidade.', 7, { lab: 'sismo', video: 'sismos' }),
       u('interior-terra', 'O interior da Terra', 'Camadas, pistas e temperaturas até ao núcleo.', 8, { lab: 'interior' }),
       u('rochas', 'Rochas magmáticas e metamórficas', 'Granito, basalto, xisto, mármore e o ciclo das rochas.', 9),
+    ], revisoes: [
+      r('rev-sedimentares', 'Rochas sedimentares', 'Da rocha partida ao arenito: a história de um grão de areia.'),
     ] },
     { id: 'fq', nome: 'Físico-Química', unidades: [
       u('terra-lua', 'Terra e Lua', 'Dia e noite, estações do ano, fases da Lua e eclipses.', 1, { lab: 'lua', video: 'lua' }),
@@ -91,6 +106,9 @@ export const PLANO = {
       u('massa-volumica', 'Massa volúmica', 'Porque é que uns corpos flutuam e outros vão ao fundo.', 7, { lab: 'densidade' }),
       u('separacao', 'Separar misturas', 'Escolher a técnica certa para cada mistura.', 8, { lab: 'separacao' }),
       u('transformacoes', 'Transformações físicas e químicas', 'Quando nasce uma substância nova.', 9),
+    ], revisoes: [
+      r('rev-universo', 'O Universo e as distâncias', 'Estrelas, galáxias, unidades astronómicas e anos-luz.'),
+      r('rev-sistema-solar', 'O Sistema Solar', 'Planetas rochosos e gasosos, e como se movem.'),
     ] },
     { id: 'geo', nome: 'Geografia', unidades: [
       u('coordenadas', 'Localizar na Terra', 'Latitude, longitude e mapas.', 1, { lab: 'globo' }),
@@ -98,6 +116,8 @@ export const PLANO = {
       u('climas-biomas', 'Climas e biomas', 'Da floresta equatorial à tundra.', 5, { lab: 'globo' }),
       u('relevo', 'O relevo da Terra', 'Montanhas, planaltos, planícies e perfis.', 7, { lab: 'relevo' }),
       u('rios-litoral', 'Rios e litoral', 'Bacias hidrográficas, arribas, estuários e deltas.', 9, { lab: 'relevo' }),
+    ], revisoes: [
+      r('rev-paisagens', 'Paisagens, continentes e oceanos', 'Observar uma paisagem e situá-la no planisfério.'),
     ] },
     { id: 'hist', nome: 'História', unidades: [
       u('atenas', 'Atenas e a democracia', 'Quem decidia, quem ficava de fora e como se votava.', 1, { lab: 'acropole', video: 'atenas' }),
@@ -105,6 +125,8 @@ export const PLANO = {
       u('roma', 'O Império Romano', 'Como uma cidade governou um mar inteiro.', 5, { lab: 'roma', video: 'roma' }),
       u('romanizacao', 'A romanização', 'Estradas, latim e leis na Península Ibérica.', 7, { lab: 'roma' }),
       u('cristianismo', 'O cristianismo e o fim do império', 'Uma religião nova num império em crise.', 9),
+    ], revisoes: [
+      r('rev-tempo', 'O tempo na História', 'Séculos, a.C. e d.C., frisos e fontes.'),
     ] },
     { id: 'port', nome: 'Português', unidades: [
       u('texto-narrativo', 'Texto narrativo', 'Narrador, ação, personagens, espaço e tempo.', 1),
@@ -115,6 +137,10 @@ export const PLANO = {
       u('oracoes', 'Orações', 'Coordenadas, subordinadas e como as distinguir.', 6),
       u('escrita', 'Resumir e dar opinião', 'Escrever com ordem, argumentos e conectores.', 8),
       u('classes-palavras', 'Classes de palavras', 'Arrumar cada palavra na sua gaveta.', 9),
+    ], revisoes: [
+      r('rev-verbos-passiva', 'Subclasses do verbo e voz passiva', 'O que o verbo pede a seguir e como virar a frase.'),
+      r('rev-palavras', 'Formação de palavras e vírgula', 'Prefixos, sufixos, compostos e pausas no sítio certo.'),
+      r('rev-textos', 'Textos não literários', 'Notícia, biografia, texto expositivo e de opinião.'),
     ] },
     { id: 'ing', nome: 'Inglês', unidades: [
       u('past-simple', 'Past simple', 'Contar o que aconteceu.', 1),
@@ -122,6 +148,8 @@ export const PLANO = {
       u('future-plans', 'Plans and predictions', 'Going to, will e planos para o futuro.', 5),
       u('food-health', 'Food and health', 'Some, any, much, many e conselhos com should.', 7),
       u('places', 'Around town', 'Serviços, direções e preposições de lugar.', 9),
+    ], revisoes: [
+      r('rev-about-me', 'All about me', 'Be, have got, passatempos e perguntas sobre ti.'),
     ] },
     { id: 'fr', nome: 'Francês', unidades: [
       u('famille', 'Ma famille', 'Família, descrição e possessivos.', 1),
@@ -129,12 +157,19 @@ export const PLANO = {
       u('loisirs', 'Mes loisirs', 'Gostos, tempos livres e negação.', 5),
       u('nourriture', 'À table !', 'Comida, partitivos e pedir num café.', 7),
       u('maison-ville', 'Chez moi et en ville', 'A casa, a cidade e onde fica cada coisa.', 9),
+    ], revisoes: [
+      r('rev-bonjour', 'Bonjour !', 'Cumprimentar, contar até 30, dias, meses e cores.'),
+      r('rev-verbes', 'Être, avoir et -er', 'Os verbos de todos os dias no presente.'),
     ] },
   ],
 };
 
 export const DISCIPLINAS = ano => PLANO[ano] || [];
-export const unidade = (ano, disc, id) =>
-  (DISCIPLINAS(ano).find(d => d.id === disc)?.unidades || []).find(x => x.id === id);
-export const todasUnidades = ano =>
-  DISCIPLINAS(ano).flatMap(d => d.unidades.map(x => ({ ...x, disc: d.id, discNome: d.nome, ano })));
+/** Revisões do 1.º período de uma disciplina. */
+export const revisoes = (ano, disc) => DISCIPLINAS(ano).find(d => d.id === disc)?.revisoes || [];
+export const unidade = (ano, disc, id) => [...DISCIPLINAS(ano).find(d => d.id === disc)?.unidades || [], ...revisoes(ano, disc)].find(x => x.id === id);
+/** Unidades do 2.º período; com «rev», também as revisões do 1.º, no fim da lista. */
+export const todasUnidades = (ano, rev = false) => {
+  const de = k => DISCIPLINAS(ano).flatMap(d => (d[k] || []).map(x => ({ ...x, disc: d.id, discNome: d.nome, ano })));
+  return rev ? [...de('unidades'), ...de('revisoes')] : de('unidades');
+};

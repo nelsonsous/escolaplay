@@ -13,9 +13,18 @@
   "texto-convite": {"w": 1040, "h": 680, "alt": "Pilhas de livros, um livro aberto, bandeirinhas e balões de festa.", "partes": []},
   "texto-farol": {"w": 1040, "h": 680, "alt": "Uma chave grande e ferrugenta numa lata de bolachas; pela janela vê-se um farol no mar bravo.", "partes": []},
   "texto-garrafa": {"w": 1040, "h": 680, "alt": "Uma menina segura uma garrafa com um papel enrolado, na praia ao pôr do sol.", "partes": []},
+  "texto-janela": {"w": 1040, "h": 680, "alt": "Numa noite de chuva, alguém enrolado numa manta olha pela janela, junto a um candeeiro amarelo.", "partes": []},
+  "texto-leo": {"w": 1040, "h": 680, "alt": "Um rapaz mostra uma moldura com um desenho de coração, ao lado do cão.", "partes": []},
+  "texto-lunch": {"w": 1040, "h": 680, "alt": "Uma lancheira com arroz, frango, salada e fruta, ao lado de uma garrafa de água.", "partes": []},
+  "texto-mar": {"w": 1040, "h": 680, "alt": "O mar chega à praia ao fim da tarde e traz conchas e búzios até junto de um par de sapatos.", "partes": []},
   "texto-mercado": {"w": 1040, "h": 680, "alt": "Uma banca de fruta e legumes no mercado, ao nascer do sol; um rapaz passa de cabeça baixa.", "partes": []},
+  "texto-museum": {"w": 1040, "h": 680, "alt": "Num sábado de chuva, duas crianças com guarda-chuvas chegam a um museu.", "partes": []},
   "texto-noticia": {"w": 1040, "h": 680, "alt": "Um parque junto a um ribeiro com árvores acabadas de plantar, uma pá e um regador.", "partes": []},
   "texto-receita": {"w": 1040, "h": 680, "alt": "Uma bancada de cozinha com fruta, iogurte e espetadas de fruta.", "partes": []},
-  "texto-sotao": {"w": 1040, "h": 680, "alt": "Num sótão à noite, entre caixas, um balde mexe-se sozinho.", "partes": []}
+  "texto-sobreiro": {"w": 1040, "h": 680, "alt": "Um sobreiro num montado ao fim do dia: o tronco sem casca, cor de tijolo, e pranchas de cortiça ao lado.", "partes": []},
+  "texto-sotao": {"w": 1040, "h": 680, "alt": "Num sótão à noite, entre caixas, um balde mexe-se sozinho.", "partes": []},
+  "texto-town": {"w": 1040, "h": 680, "alt": "Um comboio chega a uma pequena estação; um rapaz com mochila sai e olha à volta.", "partes": []},
+  "texto-towns": {"w": 1040, "h": 680, "alt": "De um lado uma cidade com prédios e carros; do outro uma aldeia com casas, árvores e um rio.", "partes": []},
+  "texto-trip": {"w": 1040, "h": 680, "alt": "Uma mala de viagem aberta a ser arrumada, com roupa, uma máquina fotográfica e um postal de um castelo.", "partes": []}
 }
 }

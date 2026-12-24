@@ -13,7 +13,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
       for (const b of todos('.op, .ficha')) { const t = b.querySelector('.tx')?.getBoundingClientRect(), r = b.getBoundingClientRect(); if (t && (t.right > r.right + 1 || t.left < r.left - 1 || t.bottom > r.bottom + 2)) falhas.push([id, onde + ': texto cortado em ' + b.className + ' «' + b.textContent.slice(0, 40) + '»']); }
       if (onde === 'pergunta') for (const b of todos('.op, .ficha:not(.voa), .tecla')) { const r = b.getBoundingClientRect(); if (r.height && r.height < 43) { falhas.push([id, onde + ': alvo pequeno (' + Math.round(r.height) + ') ' + b.className]); break; } }
     };
-    for (const u of todasUnidades(ano)) {
+    for (const u of todasUnidades(ano, true)) {
       const c = u.disc + '/' + u.id; if (so.length && !so.includes(c)) continue; const U = await carrega(ano, c);
       for (const ex of U.exercicios) {
         n++; conta[ex.tipo] = (conta[ex.tipo] || 0) + 1; let acabou = null; const tela = joga({ p: perfil(), titulo: '', disc: u.disc, lista: [ex], sair() {}, fim: r => { acabou = r; } }); app.replaceChildren(tela);

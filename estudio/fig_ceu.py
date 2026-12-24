@@ -179,7 +179,7 @@ def _():
     for i in range(170):
         a = math.radians(random.uniform(-8, 84)); d = CINTURA + random.gauss(0, .14)
         fundo(sem_sombra(esfera(S.x + d * math.cos(a), random.uniform(-.1, .1), S.z + d * math.sin(a), random.uniform(.022, .06), pedra[i % 3], esc=(1.3, 1, .8), n=10)))
-    ancora(-.3, 0, -.3); ancora(11.45, 0, 6.85)
+    ancora(-.3, 0, -.3); ancora(11.9, 0, 6.85)
     for n, nome, d in PLANETAS:
         x, z, r = P[n]; parte(n, nome, (x, -r - .05, z), d)
     a = math.atan2(2.3 - S.z, 4.75 - S.x) - math.radians(2)
@@ -579,3 +579,82 @@ def _():
     parte('oeste', 'oeste (poente)', (-2.2, 0, .03), 'Lado onde o Sol se põe: braço esquerdo.')
     parte('norte', 'norte', (0, 2.3, .03), 'Fica à tua frente.')
     parte('sul', 'sul', (0, -2.3, .03), 'Fica atrás de ti.')
+
+
+# ---------- o Universo (revisões) ----------
+@figura('astros-tipos', 'Seis astros: uma estrela, um planeta, um satélite natural, um planeta anão, um asteroide e um cometa.', fundo=NOITE, elev=0, lente=130, margem=.09, tam=(1040, 760))
+def _():
+    espaco(0, 60, 22, (0, 0, 0), 8, 6)
+    E = Vector((-3.0, 0, 1.45)); luz = lambda x, z: ((E - Vector((x, 0, z))).normalized() + Vector((0, -.8, 0))).normalized()
+    sol_bola(*E, .78)
+    planeta('saturno', (.1, 0, 1.45), .6, luz(.1, 1.45))
+    lua((3.0, 0, 1.45), .55, luz(3.0, 1.45), noite=.12)
+    s = luz(-3.0, -1.35)
+    def pl(c, n, p):
+        b = mistura('#F0CFA6', '#C08A6C', max(0, min(1, .5 + 1.4 * ruido(c.x * 2.5, c.y * 2.5, c.z * 2.5, 3))))
+        if (c - V3(-.2, -.95, -.15)).length < .48: b = rgb('#FFF4E4')
+        return metade(b, n, s, .1)
+    malha((-3.0, 0, -1.35), .43, pl, 6)
+    def pedra(bm):
+        bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1); lay = bm.loops.layers.color.new('Cor'); R = Matrix.Rotation(math.radians(22), 3, 'Y')
+        CR = [(V3(*q), w) for q, w in (((-.45, -.85, .2), .42), ((.4, -.9, -.1), .34), ((.05, -.7, .7), .28))]
+        for v in bm.verts:
+            c = v.co.normalized(); k = 1 + .55 * ruido(c.x * 1.3 + 9, c.y * 1.3, c.z * 1.3, 3)
+            for q, w in CR: k -= .16 * max(0, 1 - ((c - q).length / w) ** 2)
+            v.co = R @ Vector((c.x * .82, c.y * .5, c.z * .47)) * k
+        bm.normal_update(); K = {}
+        for v in bm.verts:
+            c = v.co.normalized(); escuro = any((V3(*(R.inverted() @ v.co)) - q).length < w * .75 for q, w in CR)
+            K[v] = (*metade(rgb('#8E7D6C' if escuro else '#C4B29C'), v.normal, luz(0, -1.35), .14), 1)
+        for fc in bm.faces:
+            fc.smooth = False
+            for lp in fc.loops: lp[lay] = K[lp.vert]
+    sem_sombra(_obj_(_bm_(pedra), brilho('asteroide'), (0, 0, -1.35)))
+    C0 = Vector((2.4, 0, -.95)); d = (C0 - E).normalized(); n = Vector((-d.z, 0, d.x))
+    for desvio, l, w, op, cor in ((0, 2.0, .34, .2, '#8FD8FF'), (.03, 1.7, .2, .32, '#BDE9FF'), (.3, 1.55, .17, .22, '#FFE7B8')):
+        v = (d + n * desvio).normalized()
+        def f(bm, v=v, l=l, w=w):
+            m = Vector((-v.z, 0, v.x)); V = [[bm.verts.new(C0 + v * (l * t) + m * (math.cos(a) * (.1 + w * t) * (1 - t ** 4 * .7)) + Vector((0, math.sin(a) * (.1 + w * t) * (1 - t ** 4 * .7), 0))) for a in (2 * math.pi * i / 32 for i in range(32))] for t in (j / 16 for j in range(17))]
+            for j in range(16):
+                for i in range(32): bm.faces.new((V[j][i], V[j][(i + 1) % 32], V[j + 1][(i + 1) % 32], V[j + 1][i]))
+        sem_sombra(_obj_(_bm_(f), brilho('cauda', cor, op, 0), (0, 0, 0)))
+    sem_sombra(rocha(*C0, .2, '#EAF8FF', 2, (1, 1, .9), emis=.6))
+    sem_sombra(esfera(*C0, .32, brilho('coma', '#CDEFFF', .3, 0)))
+    parte('estrela', 'estrela', (-3.0, -.9, 1.45), 'Tem luz própria: é uma bola de gás muito quente.')
+    parte('planeta', 'planeta', (.1, -.65, 1.45), 'Gira à volta de uma estrela e não tem luz própria.')
+    parte('satelite', 'satélite natural', (3.0, -.6, 1.45), 'Gira à volta de um planeta, como a Lua.')
+    parte('anao', 'planeta anão', (-3.0, -.5, -1.35), 'Quase redondo, mas partilha a órbita com outros astros.')
+    parte('asteroide', 'asteroide', (0, -.9, -1.35), 'Rocha de forma irregular que gira à volta do Sol.')
+    parte('cometa', 'cometa', (C0.x, -.4, C0.z), 'Gelo e poeiras; a cauda aponta para longe da estrela.')
+
+
+@figura('modelos-universo', 'Duas maquetas: numa a Terra está no centro, na outra o Sol está no centro.', fundo='#E4DBFF', elev=30, lente=90, margem=.085, tam=(1040, 660))
+def _():
+    def terra_bola(x, y, z, r): sem_sombra(terra((x, y, z), r, V3(-.4, -.8, .4), Matrix.Rotation(math.radians(-70), 3, 'Z'), noite=.35, sub=5))
+    def bola(x, y, z, r, cor): caixa(x, y, .5, .03, .03, z - .5, 'cinzae', r=.005); esfera(x, y, z, r, cor, rug=.5)
+    def sol_m(x, y, z, r): caixa(x, y, .5, .04, .04, z - .5, 'cinzae', r=.005); sol((x, y, z), r, sub=4)
+    Z = .92
+    for X, raios_o in ((-2.05, (.48, .78, 1.08, 1.38, 1.68)), (2.05, (.62, .94, 1.3, 1.66))):
+        cilindro(X, 0, -.95, 1.15, .18, 'madeira', bis=.05); cilindro(X, 0, -.79, .34, 1.17, 'madeira'); cilindro(X, 0, .36, 1.86, .14, '#2E3F78', bis=.04, n=128)
+        for r in raios_o: toro(X, 0, .52, r, .012, '#BFD0FF')
+    em = lambda X, r, g: (X + r * math.cos(math.radians(g)), r * math.sin(math.radians(g)))
+    terra_bola(-2.05, 0, Z, .38)
+    bola(*em(-2.05, .48, 215), Z - .15, .14, '#D5D9E2'); bola(*em(-2.05, .78, 130), Z - .12, .11, '#A9A39B'); bola(*em(-2.05, 1.08, 320), Z - .1, .15, '#F3B54E'); sol_m(*em(-2.05, 1.38, 40), Z, .28); bola(*em(-2.05, 1.68, 160), Z - .1, .14, '#E0613A')
+    sol_m(2.05, 0, Z + .05, .42)
+    bola(*em(2.05, .62, 40), Z - .18, .11, '#A9A39B'); bola(*em(2.05, .94, 150), Z - .14, .15, '#F3B54E'); x, y = em(2.05, 1.3, 300); caixa(x, y, .5, .03, .03, Z - .55, 'cinzae', r=.005); terra_bola(x, y, Z - .1, .23); bola(x + .33, y, Z - .08, .085, '#D5D9E2'); bola(*em(2.05, 1.66, 20), Z - .1, .14, '#E0613A')
+    parte('geocentrico', 'modelo geocêntrico', (-2.05, -1.88, .42), 'A Terra no centro, imóvel: Ptolomeu defendia-o.')
+    parte('heliocentrico', 'modelo heliocêntrico', (2.05, -1.88, .42), 'O Sol no centro: Copérnico propô-lo em 1543.')
+    parte('terra-centro', 'Terra no centro', (-2.05, -.36, Z), 'Aqui o Sol e os planetas andam à volta da Terra.')
+    parte('sol-centro', 'Sol no centro', (2.05, -.46, Z + .05), 'Aqui a Terra é um planeta que anda à volta do Sol.')
+
+
+@figura('estrelas-cores', 'Três estrelas de cores diferentes. A cor depende da temperatura à superfície; o tamanho não se tira da cor.', fundo=NOITE, elev=0, lente=120, margem=.05, tam=(1040, 620))
+def _():
+    espaco(0, 60, 23, (0, 0, 0), 9, 5)
+    for x, r, c0, c1, halo, k in ((-3.0, 1.0, '#E8401F', '#B81E12', '#FF5A36', (1.1, 1.22)), (0, .72, '#FFE14A', '#FFB81C', '#FFD23A', (1.14, 1.34)), (3.0, .9, '#D6ECFF', '#62A8FF', '#5FA8FF', (1.14, 1.34, 1.58))):
+        def f(c, n, p, c0=c0, c1=c1): return mistura(c0, c1, max(0, min(1, .45 + 1.1 * ruido(c.x * 3.2, c.y * 3.2, c.z * 3.2, 3))))
+        malha((x, 0, 0), r, f, 5, brilho('estrela-cor', redondo=.2))
+        for i, q in enumerate(k): sem_sombra(esfera(x, 0, 0, r * q, brilho('halo', halo, .2 / (i + 1), 0)))
+    parte('vermelha', 'estrela vermelha', (-3.0, -1.3, 0), 'A mais fria: cerca de 3000 °C à superfície.')
+    parte('amarela', 'estrela amarela', (0, -1.0, 0), 'Como o Sol: cerca de 5500 °C à superfície.')
+    parte('azul', 'estrela azul', (3.0, -1.5, 0), 'A mais quente: mais de 20 000 °C à superfície.')

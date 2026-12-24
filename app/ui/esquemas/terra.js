@@ -57,7 +57,19 @@ const SITIOS = {
   cinema: ['cinema', casa('#C9B6E4', '#5B3F94', R(-13, -5, 26, 7, 2, '#FFE27A') + porta())],
   correios: ['correios', casa('#FFDFD6', '#C0392B', R(-10, -5, 20, 12, 1, '#fff', 'stroke="#C0392B" stroke-width="1.5"') + P('M-10 -5L0 3L10 -5', 'none', '#C0392B', 1.5))],
   casa: ['casa', casa('#FCE5B8', '#C4603F', porta() + jan(-13, -2) + jan(6, -2))],
+  banco: ['banco', colunas('#E4ECF6') + C(0, -13, 5.5, '#F2B632') + T(0, -9.4, '€', { s: 10, w: 800, c: '#5B3A00' })],
+  cafe: ['café', casa('#F6E3C5', '#6B4A32', R(-9, 0, 14, 10, 3, '#fff', 'stroke="#6B4A32" stroke-width="1.5"') + P('M5 2h3a3 3 0 0 1 0 6h-3', 'none', '#6B4A32', 1.5) + L(-12, 13, 8, 13, '#6B4A32', 1.5))],
+  padaria: ['padaria', casa('#FFF0D2', '#C98A3D', `<ellipse cx="0" cy="4" rx="13" ry="6.5" fill="#D99A4E" stroke="#8A5A32" stroke-width="1.5"/>` + [-5, 0, 5].map(x => L(x - 1.5, 1, x + 1.5, 7, '#8A5A32', 1.5)).join(''))],
+  livraria: ['livraria', casa('#F3E3F7', '#8E44AD', P('M0 0q-6 -4 -13 -2v12q7 -2 13 2q6 -4 13 -2v-12q-7 -2 -13 2Z', '#fff', '#5B3F94', 1.5) + L(0, 0, 0, 12, '#5B3F94', 1.5))],
+  restaurante: ['restaurante', casa('#FCE8E4', '#B23A28', C(0, 4, 8, '#fff', 'stroke="#B23A28" stroke-width="1.5"') + L(-13, -3, -13, 12, '#555', 2) + L(13, -3, 13, 12, '#555', 2))],
+  esquadra: ['esquadra', casa('#DCE8F7', '#2A4B8D', P('M0 -5L2.9 .9 9.5 1.6 4.6 5.8 6 12.2 0 8.9 -6 12.2 -4.6 5.8 -9.5 1.6 -2.9 .9Z', '#F2B632') + R(-3, -28, 6, 6, 2, '#2F6BFF'))],
+  supermercado: ['supermercado', R(-22, -10, 44, 26, 2, '#E6F4EA') + R(-22, -17, 44, 9, 2, '#2E9E57') + P('M-12 -2h4l4 9h11l3 -7h-17', 'none', '#33415C', 2) + C(-2, 11.5, 2.2, '#33415C') + C(6, 11.5, 2.2, '#33415C')],
+  hotel: ['hotel', R(-13, -24, 26, 40, 2, '#FFE3AC') + R(-15, -27, 30, 5, 2, '#D99A00') + [-18, -9, 0].map(y => jan(-9, y) + jan(2, y)).join('') + R(-4, 8, 8, 8, 1, '#6B4A32')],
+  desporto: ['pavilhão desportivo', P('M-22 16v-14q22 -26 44 0v14Z', '#CFE3FF', '#2F6BFF', 2) + C(0, 4, 8, '#F08A4B', 'stroke="#8A3E12" stroke-width="1.3"') + P('M-8 4h16M0 -4v16M-5.5 -2q5 6 0 12M5.5 -2q-5 6 0 12', 'none', '#8A3E12', 1.3)],
 };
+/** Nomes dos sítios em inglês e em francês (com artigo). */
+const SITIO_EN = { escola: 'school', igreja: 'church', mercado: 'market', parque: 'park', hospital: 'hospital', biblioteca: 'library', estacao: 'train station', museu: 'museum', camara: 'town hall', piscina: 'swimming pool', estadio: 'stadium', castelo: 'castle', ponte: 'bridge', praca: 'square', farmacia: "chemist's", cinema: 'cinema', correios: 'post office', casa: 'house', banco: 'bank', cafe: 'café', padaria: 'bakery', livraria: 'bookshop', restaurante: 'restaurant', esquadra: 'police station', supermercado: 'supermarket', hotel: 'hotel', desporto: 'sports centre' };
+const SITIO_FR = { escola: 'l’école', igreja: 'l’église', mercado: 'le marché', parque: 'le parc', hospital: 'l’hôpital', biblioteca: 'la bibliothèque', estacao: 'la gare', museu: 'le musée', camara: 'la mairie', piscina: 'la piscine', estadio: 'le stade', castelo: 'le château', ponte: 'le pont', praca: 'la place', farmacia: 'la pharmacie', cinema: 'le cinéma', correios: 'la poste', casa: 'la maison', banco: 'la banque', cafe: 'le café', padaria: 'la boulangerie', livraria: 'la librairie', restaurante: 'le restaurant', esquadra: 'le commissariat', supermercado: 'le supermarché', hotel: 'l’hôtel', desporto: 'la salle de sport' };
 
 // ——— placas: a mesma partição de app/labs/placas.js (cada sítio pertence à semente mais próxima; fronteiras aproximadas) ———
 const PLACAS = [
@@ -142,10 +154,10 @@ export default {
     const lons = [], lats = []; for (let v = Math.ceil(a / p) * p; v <= b; v += p) lons.push(v); for (let v = Math.ceil(s / p) * p; v <= n; v += p) lats.push(v);
     // os rótulos alternam em duas linhas quando os meridianos estão juntos
     const gx = W * p / (b - a), gy = H * p / (n - s), cadaX = Math.max(1, Math.ceil(20 / gx)), filas = gx * cadaX < 40 ? 2 : 1, cadaY = Math.max(1, Math.ceil(16 / gy));
-    for (const v of lons) { const z = v === 0; c += L(X(v), y0, X(v), y0 + H, z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); const i = Math.round(v / p); if (i % cadaX) continue; const fila = filas > 1 && Math.abs(i / cadaX) % 2 ? 1 : 0; if (fila) c += L(X(v), y0 + H + 2, X(v), y0 + H + 18, '#3F6C8C', 1, 'opacity=".6"'); c += T(X(v), y0 + H + 15 + fila * 17, graus(v, 'E', 'O'), { s: 13 }); }
+    for (const v of lons) { const z = v === 0; c += L(X(v), y0, X(v), y0 + H, z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); const i = Math.round(v / p); if (i % cadaX) continue; const fila = filas > 1 && Math.abs(i / cadaX) % 2 ? 1 : 0; if (fila) c += L(X(v), y0 + H + 2, X(v), y0 + H + 18, '#3F6C8C', 1, 'opacity=".6"'); c += T(X(v), y0 + H + 15 + fila * 17, graus(v, 'E', 'W'), { s: 13 }); }
     for (const v of lats) { const z = v === 0; c += L(x0, Y(v), x0 + W, Y(v), z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); if (Math.round(v / p) % cadaY === 0) c += T(x0 - 4, Y(v) + 4.5, graus(v, 'N', 'S'), { a: 'end', s: 13 }); }
     c += moldura(x0, y0, W, H); const partes = {};
-    for (const [k, [lat, lon, rot, d]] of Object.entries(pontos)) { const x = X(lon), y = Y(lat), coord = `${graus(lat, 'N', 'S')}, ${graus(lon, 'E', 'O')}`; c += marca(x, y, 5.5); partes[k] = [x, y, rot || coord, d || '']; }
+    for (const [k, [lat, lon, rot, d]] of Object.entries(pontos)) { const x = X(lon), y = Y(lat), coord = `${graus(lat, 'N', 'S')}, ${graus(lon, 'E', 'W')}`; c += marca(x, y, 5.5); partes[k] = [x, y, rot || coord, d || '']; }
     return { w: 360, h: y0 + H + 22 + (filas > 1 ? 17 : 0), max: 640, corpo: c, partes, alt: `Mapa com meridianos e paralelos de ${p} em ${p} graus e pontos marcados.` };
   },
   /** Rosa dos ventos com 4, 8 ou 16 rumos. */
@@ -160,21 +172,22 @@ export default {
     if (n >= 8) for (let i = 0; i < 4; i++) c += bico(45 - i * 90, R16 ? 84 : 98, 20, '#F2A93B', '#FFE3AC');
     for (let i = 0; i < 4; i++) c += bico(90 - i * 90, R0, 25, i ? '#33415C' : '#D63B3B', i ? '#E8EDF5' : '#FFD9D6');
     c += C(cx, cy, 9, '#fff', 'stroke="#33415C" stroke-width="2"') + C(cx, cy, 3, '#33415C');
-    const cada = n >= 16 ? 1 : n >= 8 ? 2 : 4, SIGLAS = 'N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO'.split(' ');
+    const cada = n >= 16 ? 1 : n >= 8 ? 2 : 4, SIGLAS = 'N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
     for (let i = 0; i < 16; i += cada) { const g = 90 - i * 22.5, r = i % 4 === 0 ? R0 : R16 ? R1 : 98, [x, y] = pol(cx, cy, r, g); partes[RUMOS[i][0]] = [x, y, R16 ? SIGLAS[i] : RUMOS[i][1], R16 ? RUMOS[i][1] + '.' : '', i === 0 ? 'c' : i === 8 ? 'b' : i < 8 ? 'd' : 'e']; }
     return { w, h, max: 520, corpo: c, partes, alt: `Rosa dos ventos com ${n} rumos; o bico vermelho aponta para cima.` };
   },
-  /** Planta de uma vila: ruas em quadrícula, sítios em [linha, coluna] a contar de cima e da esquerda (desde 0). */
-  vila({ l = 3, c = 3, sitios = {}, de, caminho, rosa }) {
-    const w = 360, t = Math.min(112, Math.floor(340 / c)), x0 = (w - c * t) / 2, y0 = rosa ? 62 : 10, at = t + 24, h = y0 + l * at + 14, q = t - 14, k = Math.min(1.3, q / 58), partes = {};
-    const em = ([i, j]) => [x0 + (j + .5) * t, y0 + i * at + t / 2];
-    let s = R(x0, y0, c * t, l * at, 12, '#C9CED6');
+  /** Planta de uma vila: ruas em quadrícula, sítios em [linha, coluna] a contar de cima e da esquerda (desde 0). ruas: {0: 'Green Street'} dá nome à rua por baixo da linha 0. */
+  vila({ l = 3, c = 3, sitios = {}, de, caminho, rosa, ruas = {}, lg }) {
+    const w = 360, t = Math.min(112, Math.floor(340 / c)), x0 = (w - c * t) / 2, y0 = rosa ? 62 : 10, at = t + 24, desce = i => Object.keys(ruas).filter(r => +r < i).length * 18, H = l * at + desce(l), h = y0 + H + 14, q = t - 14, k = Math.min(1.3, q / 58), partes = {}, nomes = lg === 'en' ? SITIO_EN : lg === 'fr' ? SITIO_FR : {};
+    const em = ([i, j]) => [x0 + (j + .5) * t, y0 + i * at + desce(i) + t / 2];
+    let s = R(x0, y0, c * t, H, 12, '#C9CED6');
     for (let i = 0; i < l; i++) for (let j = 0; j < c; j++) { const [x, y] = em([i, j]), cheio = Object.values(sitios).some(p => p[0] === i && p[1] === j); s += R(x - q / 2, y - q / 2, q, q + 24, 9, cheio ? '#F1F6E6' : '#DCEBC8'); if (!cheio) s += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${n2(k)})">${arv(-11, 0, 8)}${arv(10, -8, 6)}${arv(9, 11, 5)}</g>`; }
-    for (let i = 1; i < l; i++) s += L(x0 + 8, y0 + i * at, x0 + c * t - 8, y0 + i * at, '#fff', 2, 'stroke-dasharray="6 6"'); for (let j = 1; j < c; j++) s += L(x0 + j * t, y0 + 8, x0 + j * t, y0 + l * at - 8, '#fff', 2, 'stroke-dasharray="6 6"');
+    for (let i = 1; i < l; i++) { const y = y0 + i * at + desce(i - 1) + (ruas[i - 1] ? 9 : 0); s += ruas[i - 1] ? T(w / 2, y + 5, ruas[i - 1], { s: 14, w: 700, c: '#33415C' }) + L(x0 + 8, y, w / 2 - ruas[i - 1].length * 4.4 - 10, y, '#fff', 2, 'stroke-dasharray="6 6"') + L(w / 2 + ruas[i - 1].length * 4.4 + 10, y, x0 + c * t - 8, y, '#fff', 2, 'stroke-dasharray="6 6"') : L(x0 + 8, y, x0 + c * t - 8, y, '#fff', 2, 'stroke-dasharray="6 6"'); }
+    for (let j = 1; j < c; j++) for (let i = 0; i < l; i++) { const y = em([i, 0])[1] - t / 2; s += L(x0 + j * t, y + 8, x0 + j * t, y + at - 8, '#fff', 2, 'stroke-dasharray="6 6"'); }
     if (caminho?.length > 1) { const p = caminho.map(em), a = p.at(-2), b = p.at(-1), u = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(...u) || 1, fim = [b[0] - u[0] / d * q * .42, b[1] - u[1] / d * q * .42]; s += P('M' + p.slice(0, -1).map(x => x.map(f1).join(' ')).join('L'), 'none', '#E5383B', 4, 'stroke-dasharray="2 8"') + seta(a[0], a[1], fim[0], fim[1], '#E5383B', 4, 0, 'stroke-dasharray="2 8"'); }
-    for (const [n, p] of Object.entries(sitios)) { const [x, y] = em(p), e = SITIOS[n] || SITIOS.casa; if (n === de) s += R(x - q / 2, y - q / 2, q, q + 24, 9, 'none', 'stroke="#E5383B" stroke-width="3.5"'); s += `<g transform="translate(${f1(x)} ${f1(y + 3 * k)}) scale(${n2(k)})">${e[1]}</g>`; partes[n] = [x, y + q * .44, SITIOS[n]?.[0] || n, '', 'b']; }
+    for (const [n, p] of Object.entries(sitios)) { const [x, y] = em(p), e = SITIOS[n] || SITIOS.casa; if (n === de) s += R(x - q / 2, y - q / 2, q, q + 24, 9, 'none', 'stroke="#E5383B" stroke-width="3.5"'); s += `<g transform="translate(${f1(x)} ${f1(y + 3 * k)}) scale(${n2(k)})">${e[1]}</g>`; const alto = l === 1 && c > 3 && p[1] % 2; partes[n] = [x, y + (alto ? -q * .5 : q * .44), nomes[n] || SITIOS[n]?.[0] || n, '', alto ? 'c' : 'b']; }
     if (rosa) s += C(w - 34, 32, 24, clara(0, 12)) + P(`M${w - 34} 22l7 22-7-5-7 5Z`, '#D63B3B') + T(w - 34, 20, 'N', { s: 14, w: 800 });
-    return { w, h, max: 520, corpo: s, partes, alt: 'Planta de uma vila com ruas em quadrícula e vários edifícios.' };
+    return { w, h, max: 520, corpo: s, partes, largo: l === 1 && c > 3 ? 40 : Math.floor(100 * t / w) - 1, alt: 'Planta de uma vila com ruas em quadrícula e vários edifícios.' };
   },
   /** Perfil topográfico: pontos [km, altitude em m]; marcas {chave: [km, nome, explicação]}. */
   perfil({ pontos, marcas = {}, u = 'km' }) {

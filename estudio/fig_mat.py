@@ -1,6 +1,7 @@
 # Figuras de Matemática do 3.º e do 7.º ano: sólidos, frações, medidas, ângulos, balanças, polígonos e dados.
 from figuras import *
 from figuras import _obj_, _bm_
+from personagens import av_raposa, av_coelho, av_pinguim, av_tartaruga, av_panda, av_urso, av_gato, av_axolote
 
 LISO = dict(rug=.6, coat=.15, sss=0)
 
@@ -165,21 +166,49 @@ def mostrador(x, z, R, cor='coral'):
         cilindro(0, 0, -.3, R * 1.12, .3, cor, bis=.08, n=128); cilindro(0, 0, -.02, R, .06, 'branco', bis=.01, n=128); toro(0, 0, .03, R * 1.04, R * .07, cor)
 
 
-@figura('relogio-parede', 'Relógio de parede a marcar 10 horas e 10 minutos, com os números de 1 a 12 e os 60 traços dos minutos.', fundo='#D5E8FF', elev=0, tam=(900, 840), chao=-3, margem=.06)
-def _():
-    R = 1.6; mostrador(0, 1.8, R)
-    with grupo(0, 0, 1.8, (90, 0, 0)):
+def relogio_10h10(nums, tam):
+    R = 1.6; z = 1.8; mostrador(0, z, R); h, m = math.radians(90 - (10 + 10 / 60) * 30), math.radians(30)
+    with grupo(0, 0, z, (90, 0, 0)):
         for i in range(60):
             a = math.radians(90 - i * 6); g = i % 5 == 0; l = .15 if g else .075; r = R * .93 - l / 2
             caixa(r * math.cos(a), r * math.sin(a), .03, l, .045 if g else .018, .025, 'tinta', r=.004, rot=(0, 0, 90 - i * 6))
-        for i in range(1, 13): a = math.radians(90 - i * 30); texto(str(i), .27, 'tinta', R * .7 * math.cos(a), R * .7 * math.sin(a) - .095, .05, rot=(0, 0, 0), prof=.04, r=.005)
-        h, m = math.radians(90 - (10 + 10 / 60) * 30), math.radians(30)
+        for i, s in enumerate(nums, 1): a = math.radians(90 - i * 30); texto(s, tam, 'tinta', R * .69 * math.cos(a), R * .69 * math.sin(a) - tam * .35, .05, rot=(0, 0, 0), prof=.04, r=.005)
         tubo([(0, 0, .1), (R * .46 * math.cos(h), R * .46 * math.sin(h), .1)], .07, 'tinta', suave=False); tubo([(0, 0, .17), (R * .84 * math.cos(m), R * .84 * math.sin(m), .17)], .037, 'azul', suave=False)
         cilindro(0, 0, .06, .1, .17, 'amarelo', bis=.02)
-    h, m = math.radians(90 - (10 + 10 / 60) * 30), math.radians(30)
-    parte('ponteiro-horas', 'ponteiro das horas', (R * .34 * math.cos(h), -.19, 1.8 + R * .34 * math.sin(h)), 'O ponteiro curto mostra as horas.')
-    parte('ponteiro-minutos', 'ponteiro dos minutos', (R * .55 * math.cos(m), -.23, 1.8 + R * .55 * math.sin(m)), 'O ponteiro comprido mostra os minutos.')
-    parte('mostrador', 'mostrador', (0, -.1, 1.8 - R * .4), 'Parte do relógio com os números e os traços.')
+    return lambda k, ang, f=1: (R * f * math.cos(math.radians(ang)), k, z + R * f * math.sin(math.radians(ang)))
+
+
+@figura('relogio-parede', 'Relógio de parede a marcar 10 horas e 10 minutos, com os números de 1 a 12 e os 60 traços dos minutos.', fundo='#D5E8FF', elev=0, tam=(900, 840), chao=-3, margem=.06)
+def _():
+    P = relogio_10h10([str(i) for i in range(1, 13)], .27)
+    parte('ponteiro-horas', 'ponteiro das horas', P(-.19, 145, .34), 'O ponteiro curto mostra as horas.')
+    parte('ponteiro-minutos', 'ponteiro dos minutos', P(-.23, 30, .55), 'O ponteiro comprido mostra os minutos.')
+    parte('mostrador', 'mostrador', P(-.1, 270, .4), 'Parte do relógio com os números e os traços.')
+
+
+@figura('relogio-romano', 'Relógio de parede com os números romanos de I a XII, a marcar 10 horas e 10 minutos.', fundo='#FFEFCF', elev=0, tam=(900, 840), chao=-3, margem=.06)
+def _():
+    P = relogio_10h10(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'], .25)
+    parte('curto', 'ponteiro das horas', P(-.19, 145, .34), 'O ponteiro curto mostra as horas.')
+    parte('comprido', 'ponteiro dos minutos', P(-.23, 30, .55), 'O ponteiro comprido mostra os minutos.')
+    for k, ang, v in (('iv', -30, 4), ('vi', 270, 6), ('ix', 180, 9), ('xii', 90, 12)):
+        parte(k, k.upper(), P(-.12, ang, .53), f'Em numeração romana, {k.upper()} é o número {v}.')
+
+
+@figura('corrida-ordinais', 'Oito animais em fila numa pista, todos virados para a meta, à direita: raposa, coelho, pinguim, tartaruga, panda, urso, gato e axolote, da meta para trás.', fundo='#CFE9FF', elev=16, margem=.04, tam=(1200, 520))
+def _():
+    caixa(0, 0, -.14, 10.6, 1.7, .14, '#D9694A', r=.04, **LISO)
+    for y in (-.72, .72): caixa(0, y, 0, 10.4, .06, .012, 'branco', r=.003)
+    xm = 4.75
+    for i in range(3):
+        for j in range(10): caixa(xm - .16 + i * .16, -.72 + j * .16, 0, .16, .16, .02, 'preto' if (i + j) % 2 else 'branco', r=.003)
+    for y in (-.8, .8): cilindro(xm, y, 0, .06, 2.1, 'cinzae', bis=.02)
+    for i in range(10):
+        for j in range(3): caixa(xm, -.72 + i * .16, 1.55 + j * .16, .08, .16, .16, 'preto' if (i + j) % 2 else 'branco', r=.004)
+    for i, (nome, f) in enumerate((('raposa', av_raposa), ('coelho', av_coelho), ('pinguim', av_pinguim), ('tartaruga', av_tartaruga), ('panda', av_panda), ('urso', av_urso), ('gato', av_gato), ('axolote', av_axolote))):
+        x = 3.75 - i * 1.19
+        with grupo(x, 0, 0, (0, 0, 48), .72): f()
+        parte(f'p{i + 1}', nome, (x + .2, -.55, .45), ('Vai em 1.º lugar: está mais perto da meta.' if i == 0 else 'Vai em 8.º lugar: é o último.' if i == 7 else f'Vai em {i + 1}.º lugar: é o {i + 1}.º a contar da meta.'))
 
 
 @figura('angulos-objetos', 'Uma tesoura aberta, um esquadro, um leque aberto e uma régua articulada esticada, cada um com o seu ângulo marcado.', fundo='#FFF0C9', elev=4, chao=-4, margem=.07)
@@ -194,8 +223,8 @@ def _():
     esfera(x, -.14, z, .09, 'amarelo', metal=.5, rug=.3, sss=0); plano(arco(x, z, .68, .76, 70, 110), V, y=-.12, a=.05, r=.012)
     x, z = 1.0, 2.35  # esquadro: 90 graus
     plano([(x, z), (x + 1.9, z), (x, z + 1.75)], 'turq', a=.16, furos=[[(x + .38, z + .36), (x + .38, z + .95), (x + 1.02, z + .36)]])
-    for i in range(1, 8): caixa(x + i * .2, -.09, z + .02, .025, .02, .17 if i % 2 == 0 else .1, 'branco', r=.004)
-    plano([(x + .08, z + .26), (x + .26, z + .26), (x + .26, z + .08), (x + .32, z + .08), (x + .32, z + .32), (x + .08, z + .32)], V, y=-.09, a=.05, r=.008)
+    for i in range(1, 8): caixa(x + i * .2, -.165, z + .02, .025, .02, .17 if i % 2 == 0 else .1, 'branco', r=.004)
+    plano([(x + .08, z + .26), (x + .26, z + .26), (x + .26, z + .08), (x + .32, z + .08), (x + .32, z + .32), (x + .08, z + .32)], V, y=-.16, a=.05, r=.008)
     x, z = -1.8, .15  # leque: 120 graus
     for i in range(8): plano(arco(x, z, .55, 1.62, 30 + i * 15, 45 + i * 15, 6), ('rosa', 'rosac')[i % 2], y=(i % 2) * .03, a=.07, r=.012)
     for i in range(9):
@@ -204,10 +233,10 @@ def _():
     x, z = 2.0, .65  # régua articulada: 180 graus
     for s in (-1, 1):
         plano([(x, z - .14), (x + s * 1.4, z - .14), (x + s * 1.4, z + .14), (x, z + .14)][::s], 'amarelo', y=s * .03, a=.09)
-        for i in range(2, 14): caixa(x + s * i * .1, s * .03 - .05, z + .13 - (.13 if i % 5 == 0 else .08), .018, .014, .13 if i % 5 == 0 else .08, 'tinta', r=.002)
+        for i in range(2, 14): caixa(x + s * i * .1, s * .03 - .095, z + .13 - (.13 if i % 5 == 0 else .08), .018, .014, .13 if i % 5 == 0 else .08, 'tinta', r=.002)
     esfera(x, -.09, z, .09, 'coral'); plano(arco(x, z, .34, .42, 4, 176), V, y=-.11, a=.05, r=.012)
     parte('agudo', 'agudo', (-1.8, -.16, 3.72), 'A tesoura faz um ângulo menor do que um reto.')
-    parte('reto', 'reto', (1.29, -.14, 2.64), 'O canto do esquadro mede 90 graus.')
+    parte('reto', 'reto', (1.29, -.22, 2.64), 'O canto do esquadro mede 90 graus.')
     parte('obtuso', 'obtuso', (-1.8, -.14, .5), 'O leque abre mais do que um reto, menos que um raso.')
     parte('raso', 'raso', (2.0, -.15, 1.03), 'A régua esticada faz 180 graus, numa linha direita.')
 
@@ -458,7 +487,7 @@ def foto(x, z, sx, sz):
     """A mesma paisagem com moldura, esticada sx na largura e sz na altura (original 1,4 × 1)."""
     def p(pts, cor, y, a=.04, r=.006): plano([(x + u * sx, z + v * sz) for u, v in pts], cor, y=y, a=a, r=r, **LISO)
     R = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
-    p(R(-.7, 0, .7, 1.0), 'madeirae', .04, .1, .02); p(R(-.62, .08, .62, .92), '#9FD8FF', -.02); p(R(-.62, .08, .62, .32), '#6CC551', -.05)
+    p(R(-.7, 0, .7, 1.0), 'madeirae', .04, .1, .02); p(R(-.62, .08, .62, .92), '#9FD8FF', -.04); p(R(-.62, .08, .62, .32), '#6CC551', -.06)
     p([(-.36, .24), (-.02, .24), (-.02, .52), (-.36, .52)], 'creme', -.08); p([(-.43, .5), (.05, .5), (-.19, .73)], 'coral', -.1); p(R(-.24, .24, -.14, .41), 'azule', -.11)
     p([(.3 + .14 * math.cos(t / 16 * math.pi), .66 + .14 * math.sin(t / 16 * math.pi)) for t in range(32)], 'amarelo', -.08)
 
@@ -568,13 +597,13 @@ def _():
 @figura('termometro-negativos', 'Termómetro de −10 a 10, com traços de 1 em 1, o zero destacado e o líquido em −4.', fundo='#D5E8FF', elev=2, tam=(800, 940), chao=-.1, margem=.04)
 def _():
     u = .17; Z = lambda t: 2.75 + t * u
-    plano([(-.85, .0), (.85, .0), (.85, 4.85), (-.85, 4.85)], 'branco', y=.06, a=.16, r=.07, **LISO)
+    plano([(-.85, .0), (.85, .0), (.85, 4.85), (-.85, 4.85)], 'branco', y=.1, a=.16, r=.07, **LISO)
     tubo([(-.18, -.1, .55), (-.18, -.1, Z(10) + .25)], .12, mat('gelo', **VID), suave=False)
     for s in (-1, 1): tubo([(-.18 + s * .13, -.08, .75), (-.18 + s * .13, -.08, Z(10) + .25)], .014, 'cinzae', suave=False)
     esfera(-.18, -.14, .55, .28, '#E5282D', rug=.2); cilindro(-.18, -.14, .55, .095, Z(-4) - .55, '#E5282D', bis=.008, rug=.25)
-    caixa(.2, -.03, Z(0) - .15, 1.2, .03, .3, 'amarelo', r=.012)
+    caixa(.2, -.07, Z(0) - .15, 1.2, .03, .3, 'amarelo', r=.012)
     for t in range(-10, 11):
-        g = t % 5 == 0; l = .3 if g else .17; caixa(.0 + l / 2, -.08, Z(t) - .016, l, .03, .032 if g else .024, 'tinta', r=.004)
+        g = t % 5 == 0; l = .3 if g else .17; caixa(.0 + l / 2, -.09, Z(t) - .016, l, .03, .032 if g else .024, 'tinta', r=.004)
         if g: texto(str(t).replace('-', '−'), .25, 'tinta', .58, -.09, Z(t) - .08, prof=.03, r=.005)
     parte('zero', 'zero', (-.62, -.12, Z(0)), 'Separa os números negativos dos positivos.')
     parte('valor', 'temperatura', (-.18, -.25, Z(-4) - .02), 'O topo do líquido mostra a temperatura.')

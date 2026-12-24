@@ -138,11 +138,11 @@ export const ponteiros = (hh, m) => { const a = pol(100, 100, 32, 90 - (hh % 12)
 
 /** Tabelas, frases, linhas do tempo… em HTML, para o texto crescer e a voz conseguir ler. */
 const H = {
-  tabela: ({ cab, linhas }) => `<div class="tab-rola"><table class="tabela">${cab ? `<thead><tr>${cab.map(c => `<th>${md(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${linhas.map(l => `<tr>${l.map(c => `<td>${typeof c === 'number' ? num(c) : md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+  tabela: ({ cab, linhas }) => `<div class="tab-rola"><table class="tabela"${(cab || linhas[0]).length > 2 ? ` style="--pd:${(cab || linhas[0]).length > 4 ? 5 : 7}px"` : ''}>${cab ? `<thead><tr>${cab.map(c => `<th>${md(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${linhas.map(l => `<tr>${l.map(c => `<td>${typeof c === 'number' ? num(c) : md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
   caule: ({ titulo, dados }) => `<div class="bloco vis-tit">${md(titulo || '')}</div><table class="caule"><tbody>${dados.map(([c, f]) => `<tr><th>${c}</th><td>${f.join('<i></i>')}</td></tr>`).join('')}</tbody></table>`,
   tempo: ({ marcos }) => `<ol class="tempo">${marcos.map(([d, t], i) => `<li style="--cor:${K(i)}"><b>${md(d)}</b><span>${md(t)}</span></li>`).join('')}</ol>`,
   frase: ({ partes }) => `<div class="frase">${partes.map(([t, r], i) => `<span style="--cor:${K(i)}"><b>${md(t)}</b><small>${md(r)}</small></span>`).join('')}</div>`,
-  cadeia: ({ elos }) => `<div class="cadeia${elos.join('').length + elos.length * 5 <= 34 ? ' numa' : ''}">${elos.map((e, i) => `${i ? '<svg viewBox="0 0 40 20" class="nao-ler" aria-hidden="true"><path d="M2 10h30M24 3l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<span style="--cor:${K([2, 3, 1, 4][i % 4])}">${md(e)}</span>`).join('')}</div>`,
+  cadeia: ({ elos }) => `<div class="cadeia${elos.join('').length + elos.length * 5 <= 34 ? ' numa' : ''}">${elos.map((e, i) => `${i ? '<svg viewBox="0 0 40 20" class="nao-ler" aria-hidden="true"><path d="M2 10h30M24 3l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<span style="--cor:${K([2, 3, 1, 4][i % 4])}">${md(String(e).replace(/(\d) (?=[€%°]|[a-zA-Z]{1,3}$)/g, '$1\u00a0'))}</span>`).join('')}</div>`,
   camadas: ({ nomes }) => `<ol class="camadas">${nomes.map((n, i) => `<li style="--f:${Math.round(i / Math.max(1, nomes.length - 1) * 100)}%">${md(n)}</li>`).join('')}</ol>`,
 };
 

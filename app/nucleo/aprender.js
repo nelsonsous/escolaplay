@@ -58,7 +58,7 @@ export function progresso(p, chave) {
 export function porDisciplina(p) {
   return DISCIPLINAS(p.ano).map(d => { const l = d.unidades.map(u => progresso(p, d.id + '/' + u.id)); return { ...d, m: Math.round(l.reduce((s, x) => s + x.m, 0) / l.length), estrelas: l.reduce((s, x) => s + x.estrelas, 0), max: l.length * MAXE }; });
 }
-export const totalEstrelas = p => todasUnidades(p.ano).reduce((s, u) => s + progresso(p, u.disc + '/' + u.id).estrelas, 0);
+export const totalEstrelas = p => todasUnidades(p.ano, true).reduce((s, u) => s + progresso(p, u.disc + '/' + u.id).estrelas, 0);
 
 // ——— calendário ———
 /** Semana do período: 0 antes de começar, 1 a 11 durante, 12 depois. */
@@ -101,8 +101,8 @@ export function passo(p, u) {
 }
 /** A unidade em que vale a pena pegar hoje. Roda as disciplinas e respeita a semana do período. */
 export function foco(p, d = hoje(), saltar = []) {
-  const s = Math.max(1, semana(d)), us = todasUnidades(p.ano).filter(u => progresso(p, u.disc + '/' + u.id).estrelas < MAXE && !saltar.includes(u.disc + '/' + u.id)), R = RODA[p.ano], n = Math.abs(dias(PERIODO.inicio, d));
-  for (const t of proximosTestes(p, d)) { const k = dias(d, t.dia); if (k < 1 || k > 10) continue; const x = faltaPara(p, t).find(y => us.some(u => u.disc + '/' + u.id === y.c)); if (x) return us.find(u => u.disc + '/' + u.id === x.c); } // há teste à porta: essa matéria primeiro
+  const s = Math.max(1, semana(d)), abertas = todasUnidades(p.ano, true).filter(u => progresso(p, u.disc + '/' + u.id).estrelas < MAXE && !saltar.includes(u.disc + '/' + u.id)), us = abertas.filter(u => !u.rev), R = RODA[p.ano], n = Math.abs(dias(PERIODO.inicio, d));
+  for (const t of proximosTestes(p, d)) { const k = dias(d, t.dia); if (k < 1 || k > 10) continue; const x = faltaPara(p, t).map(y => abertas.find(u => u.disc + '/' + u.id === y.c)).find(Boolean); if (x) return x; } // há teste à porta: essa matéria primeiro
   const agora = us.filter(u => u.semana <= s), lista = agora.length ? agora : us;
   for (let i = 0; i < R.length; i++) {
     const l = lista.filter(u => u.disc === R[(n + i) % R.length]).sort((a, b) => a.semana - b.semana);

@@ -7,7 +7,7 @@ import { monta, junta, bloco, tambor, bola, anel } from './pecas-classicas.js';
 const R = 1.6, G = Math.PI / 180, mist = (a, b, k) => a + (b - a) * k, lim = (x, a, b) => Math.min(b, Math.max(a, x)), volta = l => ((l + 180) % 360 + 360) % 360 - 180;
 // inverso de noGlobo (o doGlobo de terra.js devolve a longitude com 180° de diferença)
 export const doGlobo = v => { const u = v.clone().normalize(); return { lat: Math.asin(lim(u.y, -1, 1)) / G, lon: volta(Math.atan2(u.z, -u.x) / G - 180) }; };
-const escreve = (lat, lon) => { const a = Math.round(lat), o = Math.round(lon); return [a ? `${Math.abs(a)}° ${a > 0 ? 'N' : 'S'}` : '0°', !o ? '0°' : Math.abs(o) === 180 ? '180°' : `${Math.abs(o)}° ${o > 0 ? 'E' : 'O'}`]; };
+const escreve = (lat, lon) => { const a = Math.round(lat), o = Math.round(lon); return [a ? `${Math.abs(a)}° ${a > 0 ? 'N' : 'S'}` : '0°', !o ? '0°' : Math.abs(o) === 180 ? '180°' : `${Math.abs(o)}° ${o > 0 ? 'E' : 'W'}`]; };
 
 /** Linha sobre a esfera, por pontos [lon, lat]. */
 const arco = (pts, e, r = R) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([lo, la]) => noGlobo(lo, la, r))), pts.length * 3, e, 5, false);
@@ -112,7 +112,7 @@ export default {
     const eixo = P.poe(grupo()), roda = eixo.add(grupo()) && eixo.children[0];
     const tx = climas ? terra({ w: 2048, faixas: [[90, '#F6FBFF'], [-90, '#F6FBFF']], manchas: [], por: (x, w) => { x.fillStyle = '#79C552'; x.fillRect(0, 0, w, w / 2); pintaBiomas(x, w); } }) : terra({ w: 2048, mar: ['#1E6FD0', '#2F8CF0', '#1E6FD0'] });
     if (!climas) { const x = tx.image.getContext('2d'); x.font = '800 30px Grand,Bric,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 7; x.strokeStyle = 'rgba(10,35,80,.75)'; x.fillStyle = '#fff'; const diz = (t, lo, la) => { const u = ((lo + 180) / 360 * 2048 + 2048) % 2048, v = (90 - la) / 180 * 1024; x.strokeText(t, u, v); x.fillText(t, u, v); };
-      for (let lo = -150; lo < 180; lo += 30) if (lo) diz(`${Math.abs(lo)}° ${lo > 0 ? 'E' : 'O'}`, lo, -6); diz('0°', 7, -6); for (const lo of [15, 105, -165, -75]) for (const la of [60, 30, -30, -60]) diz(`${Math.abs(la)}° ${la > 0 ? 'N' : 'S'}`, lo, la + 5); }
+      for (let lo = -150; lo < 180; lo += 30) if (lo) diz(`${Math.abs(lo)}° ${lo > 0 ? 'E' : 'W'}`, lo, -6); diz('0°', 7, -6); for (const lo of [15, 105, -165, -75]) for (const la of [60, 30, -30, -60]) diz(`${Math.abs(la)}° ${la > 0 ? 'N' : 'S'}`, lo, la + 5); }
     const globo = new T.Mesh(new T.SphereGeometry(R, 72, 48), new T.MeshPhysicalMaterial({ map: tx, roughness: .45, clearcoat: .55, clearcoatRoughness: .25, envMapIntensity: .7 })); globo.receiveShadow = true; globo.castShadow = true; roda.add(globo);
     const linhas = []; for (let lo = -150; lo <= 180; lo += 30) if (lo && lo !== 180) linhas.push(meridiano(lo, .0065, R * 1.002)); for (const la of [-60, -30, 30, 60]) linhas.push(paralelo(la, .0065, R * 1.002)); if (climas) linhas.push(paralelo(0, .012, R * 1.002));
     roda.add(malha(junta(linhas), '#FFFFFF', { emis: .25 }));
@@ -148,7 +148,7 @@ function coordenadas(P, ui, { eixo, roda, vira, ancora, aVista, globo }) {
     segue(420);
   }
   const passo = (dn, de) => () => anda(dn, de);
-  ui.botoes([{ t: '10° N', f: passo(10, 0) }, { t: '10° S', f: passo(-10, 0) }, { t: '10° O', f: passo(0, -10) }, { t: '10° E', f: passo(0, 10) }]);
+  ui.botoes([{ t: '10° N', f: passo(10, 0) }, { t: '10° S', f: passo(-10, 0) }, { t: '10° W', f: passo(0, -10) }, { t: '10° E', f: passo(0, 10) }]);
   const deMundo = p => doGlobo(roda.worldToLocal(p.clone()));
   P.toca([globo], (o, p) => { const g = deMundo(p); poe(g.lon, g.lat); outros = true; P.som('pop'); });
   const esf = new T.Sphere(new T.Vector3(), R), raio = new T.Ray();
@@ -161,9 +161,9 @@ function coordenadas(P, ui, { eixo, roda, vira, ancora, aVista, globo }) {
   const zera = (lo, la) => { sohEste = 0; outros = false; passou = false; if (lo != null) { poe(lo, la); segue(); } };
   const limpa = () => { posto = false; pin.visible = guiaM.visible = guiaP.visible = false; info.poe('Toca no globo para espetares um pino. Arrasta-o para o mudares de sítio.'); zera(); };
   return { poe, anda, estado: () => ({ lat, lon, posto }), pin, desafios: [
-    { texto: 'Espeta o pino em **Lisboa**: cerca de **39° N, 9° O**. Toca no globo e acerta com os botões.', prepara() { limpa(); P.olha({ az: 0, el: 9 }); vira(-25, 25); }, feito: () => posto && Math.abs(lat - 39) <= 4 && Math.abs(lon + 9) <= 4, resolve: () => { poe(-9, 39); segue(); }, depois: 'Lisboa está a **norte** do equador (39° N) e a **oeste** de Greenwich (9° O). Escreve-se primeiro a latitude.' },
+    { texto: 'Espeta o pino em **Lisboa**: cerca de **39° N, 9° W**. Toca no globo e acerta com os botões.', prepara() { limpa(); P.olha({ az: 0, el: 9 }); vira(-25, 25); }, feito: () => posto && Math.abs(lat - 39) <= 4 && Math.abs(lon + 9) <= 4, resolve: () => { poe(-9, 39); segue(); }, depois: 'Lisboa está a **norte** do equador (39° N) e a **oeste** de Greenwich (9° O). Escreve-se primeiro a latitude.' },
     { texto: 'Desloca o ponto **só para Este**, três vezes ou mais. Repara nos dois números.', prepara: () => zera(10, 20), feito: () => sohEste >= 30 && !outros, resolve: () => { zera(10, 20); anda(0, 10); anda(0, 10); anda(0, 10); }, depois: 'Só mudou a **longitude**. Andaste ao longo do mesmo paralelo, sempre à mesma distância do equador: a latitude ficou igual.' },
-    { texto: 'Continua para Este até **passares os 180°**. O que acontece à longitude?', prepara: () => zera(150, 20), feito: () => passou, resolve: () => { zera(150, 20); for (let i = 0; i < 4; i++) anda(0, 10); }, depois: 'Depois de 180° vem 170° **O**: do outro lado do mundo, Este e Oeste encontram-se. A longitude nunca passa dos 180°.' },
+    { texto: 'Continua para Este até **passares os 180°**. O que acontece à longitude?', prepara: () => zera(150, 20), feito: () => passou, resolve: () => { zera(150, 20); for (let i = 0; i < 4; i++) anda(0, 10); }, depois: 'Depois de 180° vem 170° **W**: do outro lado do mundo, Este e Oeste encontram-se. A longitude nunca passa dos 180°.' },
     { texto: 'Dois lugares estão no **mesmo paralelo**. O que têm de certeza igual?', pergunta: true, ops: ['A longitude', 'A latitude', 'As duas'], certa: 1, depois: 'A **latitude**: todos os pontos de um paralelo estão à mesma distância do equador.' }] };
 }
 

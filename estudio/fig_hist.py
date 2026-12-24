@@ -865,24 +865,26 @@ def _():
         parte(ch, ch, (x, (-1.1 + (i - 1) * D + .24 if i else -1.4) - .22, i * H + .25), d)
 
 
-@figura('vestigios-romanos', 'Vestígios romanos que se veem em Portugal: ponte, templo, mosaico, estrada, marco miliário e ânfora.', fundo='#CDE6FF', elev=36, margem=.06)
+@figura('vestigios-romanos', 'Vestígios romanos que se veem em Portugal: ponte, templo, mosaico, estrada, marco miliário e ânfora.', fundo='#CDE6FF', elev=30, margem=.06)
 def _():
-    pedra(0, 0, -.45, 6.8, 4.6, .45, '#A87C55'); pedra(0, 1.15, -.06, 6.8, 2.3, .07, '#A9CE74'); pedra(0, -1.45, -.06, 6.8, 1.7, .07, '#A9CE74')
-    pedra(0, -.3, -.05, 6.8, .6, .065, '#2EA8E6')
+    pedra(0, 0, -.45, 6.8, 4.6, .45, '#A87C55'); pedra(-2.05, 0, -.06, 2.7, 4.6, .07, '#A9CE74'); pedra(2.05, 0, -.06, 2.7, 4.6, .07, '#A9CE74')
+    pedra(0, 0, -.05, 1.4, 4.6, .065, '#2EA8E6')
+    for x, y in ((-.2, 1.4), (.2, .7), (-.1, -1.35)): tubo([(x - .25, y, .03), (x, y + .05, .03), (x + .25, y, .03)], .022, '#BFE9FF')
     # ponte sobre o rio, com três arcos
-    with grupo(.15, .0, 0, (0, 0, 90)):
-        L, H = arcada(-1.0, 0, 0, 3, .5, .12, .62, '#C9B48E', .12, larg=.12)
-        for y in (-.29, .29): pedra((-1.0 - 1.0 + L) / 2, y, H, L + .3, .07, .13, '#B99C6C')
+    L, H = arcada(-.97, -.45, 0, 3, .54, .4, .58, '#C9B48E', .12, larg=.11)
+    pedra(0, -.45, H, 2.3, .58, .05, '#8E98A8')
+    for y in (-.74, -.16): pedra(0, y, H, 2.3, .08, .17, '#B99C6C')
+    for q in (1, -1): pedra(q * 1.3, -.45, 0, .5, .58, H * .55, '#B99C6C')
     # templo de colunas coríntias sobre um pódio
-    with grupo(-2.0, 1.15, 0):
+    with grupo(-2.05, 1.1, 0):
         pedra(0, 0, 0, 1.9, 1.35, .5, '#C3B49A', r=.04)
         for i in range(6): col(-.75 + i * .3, .45, .5, 1.15, .07, 'corintia', '#E9E2D0')
         for y in (.15, -.15, -.45):
             for x in (-.75, .75): col(x, y, .5, 1.15 if x < 0 else 1.15, .07, 'corintia', '#E9E2D0')
         pedra(0, .45, 1.65, 1.8, .26, .15, '#E9E2D0')
-        for x in (-.75, .75): pedra(x, .05, 1.65, .26, 1.0, .15, '#E9E2D0')
+        for x in (-.75, .75): pedra(x, -.02, 1.647, .24, .9, .15, '#E9E2D0')
     # mosaico
-    with grupo(1.95, 1.15, 0):
+    with grupo(2.05, 1.1, 0):
         pedra(0, 0, 0, 2.1, 1.7, .07, '#8C7454')
         random.seed(7)
         for i in range(17):
@@ -892,19 +894,19 @@ def _():
                 pedra((i - 8) * .115, (j - 6) * .12, .06, .102, .106, .05 + random.random() * .008, c, r=.008)
     # estrada de lajes e marco miliário
     random.seed(5)
-    for i in range(12):
-        for j in range(3): pedra(-3.0 + i * .34 + (j % 2) * .09, -1.72 + j * .28, 0, .31, .25, .08 + random.random() * .015, mistura('#8E98A8', '#8C8371', random.random()), r=.035)
-    marco(-1.1, -.9, 0, .95)
+    for i in range(7):
+        for j in range(3): pedra(-3.15 + i * .29 + (j % 2) * .07, -.7 + j * .25, 0, .27, .23, .08 + random.random() * .015, mistura('#8E98A8', '#8C8371', random.random()), r=.035)
+    marco(-2.5, -1.35, 0, 1.05)
     # ânforas
-    anfora(2.0, -1.35, 0, .85)
-    with grupo(2.55, -1.55, .26, (0, 82, 20)): anfora(0, 0, -.6, .8)
-    for x, y, s in ((-3.1, -.75, .5), (.95, 1.85, .65), (3.1, -.7, .55), (-.6, 1.9, .55), (1.1, -1.6, .42)): oliveira(x, y, 0, s)
-    parte('ponte', 'ponte', (.15, -.3, .62), 'Permitia atravessar rios, como a ponte de Trajano em Chaves.')
-    parte('templo', 'templo', (-2.0, .65, .3), 'Edifício religioso, como o templo romano de Évora.')
-    parte('mosaico', 'mosaico', (1.95, .7, .14), 'Desenho feito com pedrinhas, como em Conímbriga.')
-    parte('estrada', 'estrada', (-2.5, -1.45, .1), 'Via calcetada que ligava as cidades.')
-    parte('marco', 'marco miliário', (-1.1, -1.08, .7), 'Indicava as distâncias ao longo das estradas.')
-    parte('anfora', 'ânfora', (2.0, -1.64, .7), 'Vaso de barro para transportar azeite, vinho ou molhos de peixe.')
+    anfora(2.15, -1.3, 0, .9)
+    with grupo(2.8, -1.5, .28, (0, 82, 20)): anfora(0, 0, -.6, .85)
+    for x, y, s in ((-3.0, -1.6, .55), (3.0, .0, .6), (-.95, 1.85, .6), (1.0, 1.95, .55), (3.05, -1.9, .45)): oliveira(x, y, 0, s)
+    parte('ponte', 'ponte', (.32, -.76, .7), 'Permitia atravessar rios, como a ponte de Trajano em Chaves.')
+    parte('templo', 'templo', (-2.55, .42, .28), 'Edifício religioso, como o templo romano de Évora.')
+    parte('mosaico', 'mosaico', (2.05, .65, .14), 'Desenho feito com pedrinhas, como em Conímbriga.')
+    parte('estrada', 'estrada', (-2.6, -.7, .1), 'Via calcetada que ligava as cidades.')
+    parte('marco', 'marco miliário', (-2.5, -1.55, .75), 'Indicava as distâncias ao longo das estradas.')
+    parte('anfora', 'ânfora', (2.15, -1.6, .7), 'Vaso de barro para transportar azeite, vinho ou molhos de peixe.')
 
 
 def disco_terra(r0, r1, z, a, cor, sem, amp=.16, n=120):
@@ -913,7 +915,7 @@ def disco_terra(r0, r1, z, a, cor, sem, amp=.16, n=120):
     forma(pts(r1, sem + 5, amp), a, cor, r=.03, z=z, furos=(pts(r0, sem, amp * 1.6)[::-1],), rug=.85, coat=0, sss=0)
 
 
-@figura('mare-nostrum', 'O mar Mediterrâneo rodeado de terras romanas, com navios de carga e cidades.', fundo='#FBE9C8', elev=52, margem=.06)
+@figura('mare-nostrum', 'O mar Mediterrâneo rodeado de terras romanas, com navios de carga e cidades.', fundo='#FBE9C8', elev=52, margem=.09)
 def _():
     cilindro(0, 0, -.3, 1, .28, '#1F95D8', bis=.01, n=128, rug=.25).scale = (3.0, 2.0, 1)
     disco_terra((2.25, 1.3), (3.35, 2.3), -.3, .46, '#A9CE74', 2)
@@ -924,14 +926,14 @@ def _():
         with grupo(cx, cy, .16):
             fachada(0, 0, 0, .25, 4, 4); casinha(-.45, -.05, 0, .25); casinha(.43, .05, 0, .25, rot=90); casinha(.15, -.3, 0, .2)
     for x, y, s in ((-2.2, 1.5, .4), (-1.45, 1.8, .35), (1.5, 1.75, .4), (2.3, 1.45, .35), (-2.3, -1.3, .4), (1.6, -1.65, .4), (2.4, -1.15, .3), (-1.4, -1.75, .3)): oliveira(x, y, .14, s)
-    parte('mar', 'mare nostrum', (.2, -.05, 0), '«O nosso mar»: o nome romano do Mediterrâneo.')
+    parte('mar', 'mare nostrum', (.15, .3, 0), '«O nosso mar»: o nome romano do Mediterrâneo.')
     parte('navio', 'navio de carga', (-1.2, -.25, .2), 'Levava cereais, azeite e vinho entre os portos.')
-    parte('cidade', 'cidade portuária', (2.75, .1, .45), 'Cidade junto ao mar, com porto e comércio.')
+    parte('cidade', 'cidade portuária', (2.75, -.1, .28), 'Cidade junto ao mar, com porto e comércio.')
     parte('terras', 'terras do império', (1.9, -1.25, .17), 'Todas as margens do mar eram dominadas por Roma.')
 
 
 # ===================== Cristianismo =====================
-@figura('simbolos-cristaos', 'Símbolos dos primeiros cristãos numa parede de catacumba: peixe, âncora, pomba e monograma de Cristo.', fundo='#4A3B33', elev=7, azim=0, margem=.07, luz=1.1)
+@figura('simbolos-cristaos', 'Símbolos dos primeiros cristãos numa parede de catacumba: peixe, âncora, pomba e monograma de Cristo.', fundo='#4A3B33', elev=7, azim=0, margem=.13, luz=1.2)
 def _():
     random.seed(9); pedra(0, .35, -.2, 6.4, .5, 4.3, '#8F7058', r=.05)
     for i in range(46):
@@ -965,7 +967,7 @@ def _():
     parte('peixe', 'peixe', (-.55, -.33, 2.55), 'Sinal secreto para os cristãos se reconhecerem.')
     parte('ancora', 'âncora', (1.5, -.33, 2.35), 'Símbolo da esperança e da firmeza na fé.')
     parte('pomba', 'pomba', (-1.75, -.3, .75), 'Com um ramo de oliveira, representa a paz.')
-    parte('monograma', 'monograma de Cristo', (1.95, -.3, 1.43), 'Junta as duas primeiras letras gregas da palavra Cristo.')
+    parte('monograma', 'monograma de Cristo', (1.05, -.3, .55), 'Junta as duas primeiras letras gregas da palavra Cristo.')
 
 
 # ===================== Objetos soltos =====================
@@ -984,14 +986,14 @@ def _():
     for i in range(14): a = i * math.pi / 7; esfera(.405 * math.cos(a), .405 * math.sin(a), .85, .07, VERNIZ, esc=(.6, .6, 1.5))
 
 
-@objeto('elmo-grego', 'elmo grego', 'Greek helmet', 'un casque grec', azim=-32)
+@objeto('elmo-grego', 'elmo grego', 'Greek helmet', 'un casque grec', azim=-22)
 def _():
     k = dict(metal=.7, rug=.32)
     torno([(.5, 0), (.47, .18), (.5, .55), (.47, .85), (.34, 1.06), (.14, 1.17), (0, 1.19)], cor='ocre', **k)
     for d in (1, -1):
         esfera(d * .19, -.455, .6, .15, VERNIZ, esc=(1.15, .5, .62), rot=(0, d * -14, 0))
         tubo([(d * .02, -.505, .72), (d * .2, -.5, .76), (d * .4, -.36, .68)], .035, 'ocre', **k)
-    caixa(0, -.47, .08, .1, .06, .42, VERNIZ, r=.02); caixa(0, -.52, .38, .1, .07, .36, 'ocre', r=.03, **k)
+    forma([(-.09, .05), (.09, .05), (.16, .55), (-.16, .55)], .07, VERNIZ, r=.02, y=-.46, rot=(90, 0, 0)); caixa(0, -.52, .38, .1, .07, .36, 'ocre', r=.03, **k)
     toro(0, 0, .02, .5, .03, 'ocre', **k)
     pts = [(0, .42 * math.cos(a) * 1.25, 1.1 + .42 * math.sin(a)) for a in (math.radians(i * 15) for i in range(13))]
     tubo(pts, .07, 'ocre', **k)
@@ -1012,7 +1014,7 @@ def _():
     esfera(0, -.06, .05, .09, '#C0392B')
 
 
-def mocho(x=0, y=0, z=0, s=1, c='#9C6B3F', claro='#E9CFA0', olho='amarelo'):
+def mocho(x=0, y=0, z=0, s=1, c='#9C6B3F', claro='#E9CFA0', olho='amarelo', bico='laranja'):
     with grupo(x, y, z, esc=s):
         torno([(0, .08), (.3, .12), (.44, .35), (.43, .66), (.38, .92), (.34, 1.15), (.22, 1.3), (0, 1.34)], cor=c)
         esfera(0, -.27, .48, .3, claro, esc=(1, .6, 1.2))
@@ -1020,8 +1022,8 @@ def mocho(x=0, y=0, z=0, s=1, c='#9C6B3F', claro='#E9CFA0', olho='amarelo'):
             esfera(d * .17, -.3, 1.0, .19, claro, esc=(1, .55, 1)); esfera(d * .17, -.39, 1.0, .12, olho, esc=(1, .55, 1)); esfera(d * .17, -.455, 1.0, .06, 'preto')
             cone(d * .25, 0, 1.2, .11, .28, c, rot=(0, d * 22, 0))
             esfera(d * .4, .02, .56, .2, mistura(c, 'preto', .2), esc=(.55, .9, 1.7), rot=(0, d * -12, 0))
-            for q in (-.07, 0, .07): esfera(d * .17 + q, -.2, .07, .055, 'laranja', esc=(.8, 1.8, .9))
-        cone(0, -.45, .91, .07, .16, 'laranja', rot=(180, 0, 0)).location = (0, -.43, .93)
+            for q in (-.07, 0, .07): esfera(d * .17 + q, -.2, .07, .055, bico, esc=(.8, 1.8, .9))
+        cone(0, -.45, .91, .07, .16, bico, rot=(180, 0, 0)).location = (0, -.43, .93)
         for i, j in ((-1, 0), (1, 0), (0, 1), (-.5, -1), (.5, -1)): tubo([(i * .09 - .04, -.45, .5 + j * .12), (i * .09, -.47, .47 + j * .12), (i * .09 + .04, -.45, .5 + j * .12)], .013, c)
 
 
@@ -1034,7 +1036,7 @@ def _():
     k = dict(metal=.75, rug=.34); p = '#D5DAE2'; s = '#AEB6C4'
     cilindro(0, .1, 1, 1.0, .2, p, rot=(90, 0, 0), bis=.06, n=96, **k)
     for i in range(44): a = i * math.pi / 22; esfera(.87 * math.cos(a), -.11, 1 + .87 * math.sin(a), .032, s, n=12, **k)
-    with grupo(0, -.1, .42, (0, 0, 0), (.82, .3, .82)): mocho(0, 0, 0, 1, s, p, s)
+    with grupo(0, -.1, .42, (0, 0, 0), (.82, .3, .82)): mocho(0, 0, 0, 1, s, p, s, s)
     tubo([(-.72, -.13, .85), (-.55, -.13, 1.2), (-.52, -.13, 1.55)], .022, s, **k)
     for a, b, r in ((-.72, 1.1, -40), (-.45, 1.2, 40), (-.66, 1.38, -40), (-.4, 1.5, 40)): esfera(a, -.13, b, .1, s, esc=(1.35, .3, .55), rot=(0, r, 0), **k)
 
@@ -1119,3 +1121,59 @@ def _():
         for i in range(8): x = -.95 + i * .27 + k * .09; tubo([(x, -.28, z), (x - .25 - k * .04, -.5 - k * .1, -.12)], .022, 'madeirae', suave=False); esfera(x - .25 - k * .04, -.5 - k * .1, -.12, .05, 'creme', esc=(.7, .5, 1.6), rot=(0, 30, 0))
     cilindro(.05, 0, .55, .045, 1.35, 'madeirae'); cilindro(-.6, 0, 1.82, .035, 1.3, 'madeirae', rot=(0, 90, 0))
     for i in range(6): caixa(-.45 + i * .2, -.07, .95, .2, .04, .86, ('creme', TELHA)[i % 2], r=.012)
+
+
+@figura('fontes-historicas', 'Uma mesa de museu com fontes históricas: ânfora, moeda, pedra com inscrição, rolo de papiro, mosaico e estátua.', fundo='#CFE3FF', elev=30, azim=0, margem=.11)
+def _():
+    pedra(0, 0, -.3, 6.4, 3.9, .24, 'madeira', r=.08); pedra(0, 0, -.07, 6.0, 3.5, .07, '#2F6F73', r=.03)
+    for x in (-2.9, 2.9):
+        for y in (-1.65, 1.65): pedra(x, y, -1.0, .24, .24, .72, 'madeirae')
+    # ânfora
+    cilindro(-2.0, .7, 0, .42, .12, '#E9DCC0'); anfora(-2.0, .7, .1, 1.15)
+    for z in (.72, 1.12): toro(-2.0, .7, z, .385, .022, VERNIZ)
+    # estátua de mármore
+    pedra(0, .95, 0, .75, .65, .42, '#C9B48E'); pessoa(0, .95, .42, 1.2, '#F4F1EA', '#F4F1EA', '#E4E0D6', manto='#D9D5CA', maos=((-.34, -.14, .55), (.42, -.18, 1.0)))
+    for d in (1, -1): esfera(d * .108, .95 - .3, .42 + 1.344, .03, '#8E8A80', esc=(1, .6, 1.2))
+    # pedra com inscrição: traços que lembram escrita
+    random.seed(11)
+    with grupo(2.0, .8, 0, (0, 0, -8)):
+        pedra(0, 0, 0, 1.3, .55, .14, '#8F8A80'); pedra(0, 0, .12, 1.1, .3, 1.35, '#BDB6A8', r=.05); cilindro(0, .15, 1.47, .55, .3, '#BDB6A8', rot=(90, 0, 0), bis=.04, rug=.85)
+        for i in range(7):
+            x = -.43
+            while x < .4:
+                z = 1.47 - i * .17
+                for q in range(random.randint(1, 3)):
+                    a = random.choice((0, 0, 90, 45, -45)); caixa(x + q * .012, -.17, z + random.uniform(-.02, .02), .022, .025, .1, '#4A443A', r=.004, rot=(0, a, 0)) if a in (0,) else caixa(x + q * .012 - .03 * (a == 90), -.17, z + .04, .022, .025, .085, '#4A443A', r=.004, rot=(0, a, 0))
+                x += random.uniform(.1, .14)
+    # moeda num suporte
+    pedra(-2.1, -.95, 0, .9, .6, .14, '#7A1F2B')
+    with grupo(-2.1, -.95, .1, esc=.6):
+        k = dict(metal=.75, rug=.34)
+        cilindro(0, .1, 1, 1.0, .2, '#D5DAE2', rot=(90, 0, 0), bis=.06, n=96, **k)
+        for i in range(36): a = i * math.pi / 18; esfera(.86 * math.cos(a), -.11, 1 + .86 * math.sin(a), .045, '#AEB6C4', n=12, **k)
+        with grupo(0, -.1, .42, esc=(.82, .3, .82)): mocho(0, 0, 0, 1, '#AEB6C4', '#D5DAE2', '#AEB6C4', '#AEB6C4')
+    # mosaico com um peixe
+    with grupo(0, -.8, .05, (14, 0, 0)):
+        pedra(0, 0, 0, 1.62, 1.26, .08, '#8C7454')
+        for i in range(21):
+            for j in range(15):
+                u, v = (i - 10) * .072, (j - 7) * .077
+                c = '#1F3A68' if abs(i - 10) == 10 or abs(j - 7) == 7 else '#D9532F' if ((u + .14) / .45) ** 2 + (v / .33) ** 2 < 1 or .2 < u < .58 and abs(v) < (u - .2) * .95 else '#BFE3F0'
+                if abs(u + .4) < .07 and abs(v - .08) < .07: c = '#1C2536'
+                pedra(u, v, .07, .064, .069, .05, c, r=.006)
+    # rolo de papiro meio aberto
+    with grupo(2.05, -.9, 0, (0, 0, 10)):
+        caixa(0, 0, .03, 1.15, 1.05, .035, '#EBD49C', r=.008)
+        for x in (-.62, .62):
+            cilindro(x, .54, .15, .13, 1.08, '#D9BD7C', rot=(90, 0, 0), bis=.02)
+            for y in (.66, -.66): cilindro(x, y + .06, .15, .055, .12, 'madeirae', rot=(90, 0, 0), bis=.02)
+        for i in range(6):
+            x = -.42
+            while x < .36:
+                w = random.uniform(.06, .15); caixa(x + w / 2, .36 - i * .145, .066, w, .05, .012, '#4A2E20', r=.004); x += w + .045
+    parte('anfora', 'ânfora', (-2.0, .28, .9), 'Fonte material: mostra o que se guardava e transportava.')
+    parte('moeda', 'moeda', (-2.1, -1.06, .7), 'Fonte material: mostra os símbolos e o comércio de um povo.')
+    parte('inscricao', 'pedra com inscrição', (2.0, .6, .85), 'Fonte escrita: pode registar leis, nomes e datas.')
+    parte('papiro', 'rolo de papiro', (2.05, -.9, .09), 'Fonte escrita: conta acontecimentos, leis ou ideias.')
+    parte('mosaico', 'mosaico', (.1, -.85, .2), 'Fonte iconográfica: as imagens mostram animais, pessoas e costumes.')
+    parte('estatua', 'estátua', (0, .6, 1.0), 'Fonte iconográfica: mostra como se vestiam e quem homenageavam.')

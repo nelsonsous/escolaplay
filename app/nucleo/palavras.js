@@ -17,7 +17,7 @@ const LG = { pt: 0, en: 1, fr: 2 }, junto = s => s.toLowerCase().replace(/^(le |
 export function objetoDe(x) { if (!IDX) { IDX = { pt: {}, en: {}, fr: {} }; for (const [id, n] of Object.entries(OBJETOS)) for (const [l, i] of Object.entries(LG)) if (n[i]) IDX[l][junto(n[i])] ??= id; } return IDX[x.lg || 'pt'][junto(x.nu || x.w)] || null; }
 /** Todas as palavras que já fazem sentido para este perfil: unidades começadas e de testes; se forem poucas, junta as das semanas que já passaram. */
 export function paraJogar(p, disc) {
-  const us = todasUnidades(p.ano).filter(u => !disc || u.disc === disc).map(u => ({ ...u, k: u.disc + '/' + u.id })), test = new Set(proximosTestes(p).flatMap(t => t.u.map(x => t.d + '/' + x))), vistas = us.filter(u => progresso(p, u.k).mexida || test.has(u.k)), s = Math.max(2, semana());
+  const us = todasUnidades(p.ano, true).filter(u => !disc || u.disc === disc).map(u => ({ ...u, k: u.disc + '/' + u.id })), test = new Set(proximosTestes(p).flatMap(t => t.u.map(x => t.d + '/' + x))), vistas = us.filter(u => progresso(p, u.k).mexida || test.has(u.k)), s = Math.max(2, semana());
   let L = vistas; if (L.length < (disc ? 2 : 4)) L = [...new Set([...vistas, ...us.filter(u => u.semana <= s)])]; if (L.length < 2) L = us; return L.flatMap(u => daUnidade(p.ano, u.k));
 }
 

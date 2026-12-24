@@ -32,6 +32,7 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades }) => {
     for (const im of e.querySelectorAll('img')) await im.decode().catch(() => falhas.push(`${id}: imagem não abre (${im.getAttribute('src')})`));
     await pausa(); if (vagas) e.fig.arruma();
     if (/NaN|undefined/.test(e.innerHTML)) falhas.push(id + ': NaN ou undefined no desenho');
+    for (const t of e.matches('.tab-rola') ? [e] : e.querySelectorAll('.tab-rola')) if (t.scrollWidth > t.clientWidth + 3) falhas.push(`${id}: tabela ${t.scrollWidth - t.clientWidth} px mais larga do que o cartão («${t.textContent.slice(0, 40)}»)`);
     if (!e.fig) { const q = cx.getBoundingClientRect(); for (const x of e.querySelectorAll('*')) { const r = x.getBoundingClientRect(); if (r.width && (r.right > q.right + 1 || r.left < q.left - 1) && !x.closest('.tab-rola, svg *')) { falhas.push(`${id}: sai para o lado: ${x.className} «${x.textContent.slice(0, 30)}»`); break; } } }
     else {
       const q = e.querySelector('.fg').getBoundingClientRect(), R = [...e.querySelectorAll('.fg-n, .fg-l, .fg-v')].map(x => ({ r: x.getBoundingClientRect(), t: x.textContent })), A = e.fig.rots.map(r => [q.left + r.x * q.width, q.top + r.y * q.height, r.chave]);
@@ -41,6 +42,6 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades }) => {
   }
   return { n, falhas };
 }, { filtro, larg, so, fotos: !!pasta, unidades });
-if (pasta) { mkdirSync(pasta, { recursive: true }); const g = p.locator('#galeria'), bx = await g.boundingBox(); await p.setViewportSize({ width: Math.ceil(bx.width), height: 1000 }); for (let y = 0, i = 1; y < bx.height; y += 1150, i++) { await p.setViewportSize({ width: Math.ceil(bx.width), height: Math.min(1150, Math.ceil(bx.height - y)) + 10 }); await p.evaluate(y => { document.getElementById('galeria').style.marginTop = -y + 'px'; }, y); await p.screenshot({ path: `${pasta}/galeria-${i}.jpg`, quality: 80, type: 'jpeg' }); } }
+if (pasta) { mkdirSync(pasta, { recursive: true }); const g = p.locator('#galeria'), bx = await g.boundingBox(); await p.setViewportSize({ width: Math.ceil(bx.width), height: 1000 }); for (let y = 0, i = 1; y < bx.height; y += 1150, i++) await p.screenshot({ path: `${pasta}/galeria-${i}.jpg`, quality: 80, type: 'jpeg', fullPage: true, clip: { x: 0, y, width: Math.ceil(bx.width), height: Math.min(1160, Math.ceil(bx.height - y)) } }); }
 console.log(`${R.n} desenhos, ${R.falhas.length} falhas`); if (R.falhas.length) console.log('  ' + R.falhas.join('\n  ')); if (erros.length) console.log([...new Set(erros)].slice(0, 8).join('\n'));
 await fecha(); process.exit(R.falhas.length + erros.length ? 1 : 0);

@@ -167,7 +167,7 @@ function valida(fich, u, meta) {
 }
 
 const args = process.argv.slice(2); const lista = [];
-for (const ano of Object.keys(PLANO)) for (const d of PLANO[ano]) for (const x of d.unidades)
+for (const ano of Object.keys(PLANO)) for (const d of PLANO[ano]) for (const x of [...d.unidades, ...d.revisoes || []])
   lista.push({ fich: path.join(RAIZ, 'conteudo', ano, d.id, x.id + '.js'), meta: { ...x, ano: +ano, disc: d.id } });
 const alvo = args.length ? args.map(a => { const f = path.resolve(a); const l = lista.find(x => x.fich === f); if (!l) { console.log(`ERRO  ${a}: não está no plano`); erros++; } return l; }).filter(Boolean) : lista;
 let feitas = 0, faltam = 0;
@@ -178,7 +178,7 @@ for (const { fich, meta } of alvo) {
 }
 // palavras a saber: todas as unidades têm, a pista é curta, não se repete nem diz a palavra
 if (!args.length) {
-  const E = (o, t) => { erros++; console.log(`ERRO  ${o}: ${t}`); }, W = (await import('../conteudo/palavras.js')).default, nu = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), semArt = s => nu(s).replace(/^(le |la |l’|les |the )/, ''), chaves = new Set(lista.map(l => `${l.meta.ano}/${l.meta.disc}/${l.meta.id}`));
+  const E = (o, t) => { erros++; console.log(`ERRO  ${o}: ${t}`); }, W = (await import('../conteudo/palavras.js')).default, nu = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), semArt = s => nu(s).replace(/^(le |la |l’|les |the )/, ''), chaves = new Set(lista.filter(l => fs.existsSync(l.fich)).map(l => `${l.meta.ano}/${l.meta.disc}/${l.meta.id}`));
   for (const k of chaves) { const L = W[k] || []; if (L.length < 5) E('palavras ' + k, `só ${L.length} palavras`); if (new Set(L.map(x => x[0])).size < L.length || new Set(L.map(x => x[1])).size < L.length) E('palavras ' + k, 'palavra ou pista repetida');
     for (const [w, c] of L) { if (c.length > 52) E('palavras ' + k, `pista comprida em «${w}»`); if (nu(c).split(/[^a-z]+/).some(x => x.length > 4 && x.startsWith(semArt(w).slice(0, 5)))) E('palavras ' + k, `a pista diz a palavra «${w}»`); } }
   for (const k of Object.keys(W)) if (!chaves.has(k)) E('palavras ' + k, 'unidade que não existe');

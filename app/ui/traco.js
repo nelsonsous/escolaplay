@@ -22,6 +22,8 @@ export function quebra(t, n) { const l = ['']; for (const p of String(t).split('
 /** Texto em várias linhas, centrado em altura. */
 export const TT = (x, y, t, n, o = {}) => { const l = quebra(t, n), e = (o.s || 14) * 1.2; return l.map((s, i) => T(x, y + (i - (l.length - 1) / 2) * e + (o.s || 14) * .35, s, o)).join(''); };
 /** Vai haver nomes, letras, «?» ou pontos por cima do desenho? (chama-se depois de v.nomes ??= …; sem op, conta que sim) */
+/** Quais as partes que levam rótulo: true (todas) ou a lista das chaves. */
+export const rotuladas = (v, op) => { if (!op || op.toca || v.letras === true || v.nomes === true) return true; const n = Array.isArray(v.nomes) ? v.nomes : v.nomes ?? op.licao ? true : []; return n === true ? true : [...n, ...(Array.isArray(op.vagas) ? op.vagas : []), ...[v.alvo ?? []].flat(), ...(Array.isArray(v.letras) ? v.letras : Object.keys(v.letras || {}))]; };
 export const rotulada = (v, op) => !op || !!(op.toca || op.vagas || v.letras || [v.alvo ?? []].flat().length || (Array.isArray(v.nomes) ? v.nomes.length : v.nomes ?? op.licao));
 export const clara = (i, q = 18) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, white)`;
 export const escura = (i, q = 78) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, black)`;

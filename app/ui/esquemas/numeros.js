@@ -39,7 +39,14 @@ export default {
     const vals = [ini]; for (const [d] of saltos) vals.push(vals.at(-1) + d);
     const ord = [...new Set(vals)].sort((a, b) => a - b), n = ord.length - 1 || 1, W = 360, av = 292, base = Math.min(46, av / n), tot = ord.at(-1) - ord[0] || 1, X = new Map([[ord[0], 34]]);
     for (let i = 1; i < ord.length; i++) X.set(ord[i], X.get(ord[i - 1]) + base + (av - n * base) * (ord[i] - ord[i - 1]) / tot);
-    const alto = i => Math.max(24, Math.min(68, Math.abs(X.get(vals[i + 1]) - X.get(vals[i])) * .5)), y = rot ? 148 : Math.max(...saltos.map((_, i) => alto(i))) + 40; let s = L(10, y, W - 10, y, 'var(--vt)', 2.5) + P(`M${W - 17} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 2.5); const p = {};
+    // Arcos que se cruzam: o mais comprido sobe até passar por cima do número do mais curto.
+    const arcos = saltos.map((_, i) => { const a = X.get(vals[i]), b = X.get(vals[i + 1]); return { i, a: Math.min(a, b), b: Math.max(a, b), h: 0 }; }), feitos = [];
+    for (const c of [...arcos].sort((p, q) => (p.b - p.a) - (q.b - q.a))) {
+      c.h = Math.max(24, Math.min(68, (c.b - c.a) * .5));
+      for (const d of feitos) { const m = (d.a + d.b) / 2, f = (m - c.a) / (c.b - c.a || 1); if (f > .08 && f < .92) c.h = Math.max(c.h, (d.h + 30) / (4 * f * (1 - f))); }
+      c.h = Math.min(150, c.h); feitos.push(c);
+    }
+    const alto = i => arcos[i].h, mais = Math.max(...arcos.map(c => c.h)), y = rot ? Math.max(148, mais + 74) : mais + 40; let s = L(10, y, W - 10, y, 'var(--vt)', 2.5) + P(`M${W - 17} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 2.5); const p = {};
     saltos.forEach(([d, t], i) => {
       const a = X.get(vals[i]), b = X.get(vals[i + 1]), m = (a + b) / 2, h = alto(i), cor = K(d < 0 ? 1 : 0), dir = b > a ? 1 : -1;
       s += P(`M${f1(a)} ${y - 5}Q${f1(m)} ${f1(y - 5 - 2 * h)} ${f1(b)} ${y - 8}`, 'none', cor, 3.5) + P(`M${f1(b - dir * 11)} ${f1(y - 16)}L${f1(b)} ${y - 7}L${f1(b + dir * 1)} ${f1(y - 20)}`, 'none', cor, 3.5);
@@ -52,7 +59,7 @@ export default {
       if (feito.has(v)) return; feito.add(v); const esc = vals.every((u, j) => u !== v || esconde.includes(j));
       s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24) : T(x, y + 29, num(v), { s: 16, w: i ? 700 : 800 }));
     });
-    return { w: W, h: rot ? 264 : y + 44, max: 540, corpo: s, partes: p, alt: `Reta numérica que começa em ${esconde.includes(0) ? 'um número escondido' : num(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
+    return { w: W, h: rot ? y + 116 : y + 44, max: 540, corpo: s, partes: p, alt: `Reta numérica que começa em ${esconde.includes(0) ? 'um número escondido' : num(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
   },
   /** n rodas com k objetos em cada (obj: 'bola', 'maca' ou 'estrela'); resto: objetos que ficam de fora. */
   grupos(v) {
@@ -120,11 +127,11 @@ export default {
     s += digito(72, 42, a[0]) + digito(112, 42, a[1]) + C(160, 58, 4.5, '#7CF3D5') + C(160, 80, 4.5, '#7CF3D5') + digito(178, 42, b[0]) + digito(218, 42, b[1]);
     return { w: 320, h: 176, max: 420, corpo: s, partes: { horas: [83, 122, 'horas', 'Os dois algarismos da esquerda.', 'b'], minutos: [237, 122, 'minutos', 'Os dois algarismos da direita.', 'b'] }, alt: `Relógio digital a marcar ${a}:${b}.` };
   },
-  /** Mês em grelha, semana a começar à segunda. inicio: dia da semana do dia 1 (1 = segunda … 7 = domingo). */
-  calendario({ mes, inicio = 1, dias = 31, marca = [], esconde = [] }) {
+  /** Mês em grelha, semana a começar à segunda. inicio: dia da semana do dia 1 (1 = segunda … 7 = domingo); lg: língua dos dias. */
+  calendario({ mes, inicio = 1, dias = 31, marca = [], esconde = [], lg }) {
     const q = 48, a = 36, lin = Math.ceil((inicio - 1 + dias) / 7), h = 74 + lin * a + 8; let s = R(2, 2, 342, h - 4, 14, '#fff', 'stroke="var(--vg)" stroke-width="2"') + P(`M2 16q0 -14 14 -14h314q14 0 14 14v24H2Z`, escura(1, 90)) + T(173, 27, mes, { s: 18, w: 800, c: '#fff' });
     s += R(5 + 5 * q, 44, 2 * q, h - 50, 8, clara(1, 12));
-    ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].forEach((d, i) => { s += T(5 + i * q + q / 2, 62, d, { s: 14, w: 800, c: 'var(--v2)' }); });
+    (lg === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : lg === 'fr' ? ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'] : ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']).forEach((d, i) => { s += T(5 + i * q + q / 2, 62, d, { s: 14, w: 800, c: 'var(--v2)' }); });
     for (let d = 1; d <= dias; d++) { const k = inicio - 2 + d, x = 5 + k % 7 * q + q / 2, y = 74 + Math.floor(k / 7) * a + a / 2; if (marca.includes(d)) s += C(x, y, 16, clara(0, 25), `stroke="${K(0)}" stroke-width="3"`); s += esconde.includes(d) ? vazio(x, y, 32, 27) : T(x, y + 5.5, d, { s: 16, w: marca.includes(d) ? 800 : 500 }); }
     return { w: 346, h, max: 480, corpo: s, partes: {}, alt: `Calendário de um mês de ${mes} com ${dias} dias.` };
   },

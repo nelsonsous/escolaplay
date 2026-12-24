@@ -464,8 +464,8 @@ def prateleira(z, l, x=0, p=1.5): caixa(x, .1, z - .16, l, p, .16, 'madeira', r=
 @figura('granito-basalto', 'Duas rochas magmáticas lado a lado: uma clara com cristais à vista, outra escura sem eles.', fundo='#D8E6D2', elev=11, tam=(1040, 640), margem=.055)
 def _():
     prateleira(0, 6.2)
-    talhada(-1.5, 0, 0, 2.7, 1.2, 2.9, granito_tex(6.8, .23, 3), 3, rz=-5)
-    talhada(1.5, 0, 0, 2.7, 1.2, 2.9, lamina(6.8, mineral(('#2E3138', '#3B4048', '#17181C'), (.55, .5, .4), (0, 0, 0), .045, (60, 32, 8), 4), coat=.1), 4, rz=6, rel=.09)
+    talhada(-1.5, 0, .08, 2.7, 1.2, 2.9, granito_tex(6.8, .23, 3), 3, rz=-5)
+    talhada(1.5, 0, .13, 2.7, 1.2, 2.9, lamina(6.8, mineral(('#2E3138', '#3B4048', '#17181C'), (.55, .5, .4), (0, 0, 0), .045, (60, 32, 8), 4), coat=.1), 4, rz=6, rel=.09)
     parte('granito', 'granito', (-1.5, -.8, 1.6), 'Clara, com cristais visíveis; o magma arrefeceu devagar, em profundidade.')
     parte('basalto', 'basalto', (1.5, -.8, 1.6), 'Escura, de grão muito fino; a lava arrefeceu depressa.')
 
@@ -729,9 +729,9 @@ def _():
         for i, (a, h, r) in enumerate(((0, .25, .1), (.08, .45, .14), (-.02, .7, .17))): esfera(x + a, .1, z + h, r, mistura('cinzae', 'branco', .55 + .1 * i), rug=.95, coat=0)
     casa(-4.55, .8, s(-4.55) - .05, .42); arvore(-4.1, 1.5, .65, s(-4.1) - .05); arvore(-4.85, 1.7, .6, .8, 'pinheiro')
     parte('plataforma', 'plataforma continental', (-3.05, -.08, s(-3.05) - .12), 'Parte submersa do continente, pouco inclinada.')
-    parte('talude', 'talude continental', (-1.95, -.08, s(-1.95) - .12), 'Descida acentuada até ao fundo do oceano.')
+    parte('talude', 'talude continental', (-2.12, -.08, s(-2.12) - .1), 'Descida acentuada até ao fundo do oceano.')
     parte('planicie', 'planície abissal', (-1.1, -.08, -2.55), 'Fundo extenso e quase plano.')
-    parte('dorsal', 'dorsal oceânica', (.15, -.08, s(.15) - .25), 'Longa cadeia de montanhas submarinas.')
+    parte('dorsal', 'dorsal oceânica', (1.9, -.08, s(1.9) - .2), 'Longa cadeia de montanhas submarinas.')
     parte('rifte', 'rifte', (1.0, -.1, -1.42), 'Vale central da dorsal, onde sai magma.')
     parte('fossa', 'fossa oceânica', (3.2, -.08, -3.12), 'Depressão estreita e muito profunda.')
     parte('ilhas', 'ilhas vulcânicas', (4.1, -.08, .45), 'Arco de vulcões que se forma junto a uma fossa.')
@@ -782,3 +782,46 @@ def _():
     parte('africa', 'África', (1.5, .75, H + .02), 'A sua costa oeste encaixa na América do Sul.')
     parte('rochas', 'rochas iguais', (costa(A, -.55, -1) + .6, -.55, H + .05), 'Rochas da mesma idade continuam de um continente para o outro.')
     parte('fossil', 'fósseis iguais', (fa, y, H + .14), 'O mesossauro aparece fossilizado nos dois continentes.')
+
+
+@figura('origem-sedimentares', 'Da montanha ao mar: como se formam as rochas sedimentares.', fundo='#D6EEFF', elev=7, azim=-3, tam=(1040, 620), margem=.04)
+def _():
+    P = 1.9
+    s = curva([(-5, 1.5), (-4.4, 2.4), (-3.8, 1.95), (-2.6, .95), (-2.05, .8), (.5, .48), (1.4, .18), (2.0, -.3), (3.0, -.6), (5, -.75)])
+    liso(-5, -2.3, s, -.35, '#B4A69C', P, n=50)  # montanha
+    liso(-2.3, 1.4, lambda x: s(x) - .5, -.35, '#C99563', P, n=60)
+    liso(-2.3, 1.4, s, lambda x: s(x) - .5, '#2FA8E8', P + .004, y=-.004, n=60, rug=.15)  # rio, visto de lado
+    liso(1.4, 5, s, -.35, '#C99563', P, n=60)
+    for k, c in enumerate(('#FFD23F', '#E3A94F')):  # sedimentos a assentar
+        liso(1.4, 5, lambda x, k=k: s(x) - .14 * k, lambda x, k=k: s(x) - .14 * (k + 1), c, P + .008 + .002 * k, y=-.008, n=60)
+    Z = (-.35, -.83, -1.27, -1.65, -1.98, -2.25, -2.5)  # estratos: os de baixo mais apertados
+    for i, c in enumerate(('#F0D9A8', '#C98F52', '#E9C27E', '#A86D45', '#C99A6A', '#70483A')): liso(-5, 5, Z[i], Z[i + 1], c, P + .001 * i, y=-.001, n=8)
+    liso(1.4, 5, .08, lambda x: min(s(x), .08), '#4FB8F0', P, y=.03, n=80, alfa=.3, rug=.15, coat=0, sss=0)
+    pedra = '#D8CBC0'
+    # meteorização: a rocha racha no cimo
+    for d in (-1, 1): rocha(-4.4 + d * .3, .1, 2.65, .37, pedra, sem=3 + d, esc=(.8, 1, 1.2), ang=.22)
+    for i, (a, b, r) in enumerate(((0, 0, .3), (.32, -.04, .22), (-.3, -.04, .23), (.05, .12, .24))): esfera(-3.5 + a, .15, 3.45 + b, r, mistura('cinza', 'branco', .5), rug=.9, coat=0)
+    for a, h in ((-.3, 3.02), (.02, 2.88), (.32, 3.04), (.55, 2.8)): torno([(0, -.1), (.08, -.05), (.072, .022), (0, .14)], -3.5 + a, .1, h, '#1E9BE0', rug=.15)
+    # erosão: pedaços angulosos a cair
+    for i, (x, r) in enumerate(((-3.55, .3), (-2.95, .27))): rocha(x, -.05, s(x) + r * .8, r, pedra, sem=i + 8, ang=.5)
+    seta3((-3.35, -.1, 2.55), (-2.4, -.1, 1.55), 'coral', .095, curva=(-2.55, -.1, 2.4))
+    # transporte: calhaus grandes junto à montanha, depois areia e, ao longe, argila
+    R = random.Random(8)
+    for i, (x, r) in enumerate(((-2.0, .29), (-1.42, .23), (-.95, .17))): rocha(x, -.08, s(x) - .25, r, pedra, sem=i + 20, esc=(1.1, .65, .85), ang=.1)
+    for i in range(22): x = -.62 + (i // 2) * .1 + .05 * (i % 2); esfera(x, -.07, s(x) - .15 - .2 * (i % 2) + R.uniform(-.04, .04), .072, '#FFD23F', n=10)
+    for i in range(60): x = R.uniform(.62, 1.45); esfera(x, -.06, s(x) - R.uniform(.06, .44), .027, '#8A5A36', n=8)
+    seta3((-1.0, -.2, s(-1.0) + .42), (.75, -.2, s(.75) + .42), 'tinta', .075)
+    # deposição: grãos finos a cair no fundo do mar
+    for i in range(46): x = R.uniform(1.6, 4.6); esfera(x, -.05, R.uniform(s(x) + .07, -.02), R.uniform(.025, .04), '#8A5A36', n=8)
+    for x in (2.85, 4.45): seta3((x, -.12, -.98), (x, -.12, -1.85), 'branco', .095, emis=.45)  # o peso aperta
+    # fóssil: uma amonite
+    q = [(.9 + (.05 + .019 * i) * math.cos(i * .42), -.07, -1.46 + (.05 + .019 * i) * math.sin(i * .42)) for i in range(20)]
+    esfera(.9, -.02, -1.46, .46, '#5A3A2A', esc=(1, .1, 1)); tubo(q, .058, '#FFF3DE', raios=[.4, 1.4])
+    for x, y in ((-1.3, 1.4), (-.35, 1.5), (.55, 1.3)): arvore(x, y, .65, s(x) - .02, 'pinheiro')
+    parte('meteorizacao', 'meteorização', (-4.75, -.15, 2.7), 'A rocha altera-se e parte-se no próprio local.')
+    parte('erosao', 'erosão', (-2.95, -.3, s(-2.95) + .22), 'Os fragmentos são arrancados e levados dali.')
+    parte('transporte', 'transporte', (-.85, -.24, s(-.85) + .42), 'O rio leva calhaus, areia e argila, cada vez mais finos.')
+    parte('deposicao', 'deposição', (2.3, -.08, s(2.3) - .1), 'A água perde força e os sedimentos assentam (sedimentação).')
+    parte('estratos', 'estratos', (-3.4, -.08, -1.05), 'Camadas de sedimentos; as de baixo são as mais antigas.')
+    parte('fossil', 'fóssil', (1.2, -.12, -1.46), 'Resto de um ser vivo guardado num estrato.')
+    parte('diagenese', 'diagénese', (3.6, -.08, -2.1), 'Compactação e cimentação transformam os sedimentos em rocha.')

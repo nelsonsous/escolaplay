@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const RAIZ = path.resolve(import.meta.dirname, '..'), P = path.join(RAIZ, 'estudio/partes'), F = {}, O = {}; let erros = 0;
-const erro = (...a) => { erros++; console.log('ERRO', ...a); }, aviso = (...a) => console.log('aviso', ...a), ha = p => fs.existsSync(path.join(RAIZ, p));
+const erro = (...a) => { erros++; console.log('ERRO', ...a); }, aviso = (...a) => process.argv.includes('--ver') || console.log('aviso', ...a), ha = p => fs.existsSync(path.join(RAIZ, p));
 for (const f of fs.existsSync(P) ? fs.readdirSync(P).filter(f => f.endsWith('.json')).sort() : []) {
   const J = JSON.parse(fs.readFileSync(path.join(P, f), 'utf8'));
   for (const [id, v] of Object.entries(J.figuras || {})) {

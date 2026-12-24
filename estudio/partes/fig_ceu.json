@@ -1,0 +1,5 @@
+{
+"figuras": {
+  "luz-passa": {"w": 1040, "h": 660, "alt": "Três placas com um boneco atrás de cada: transparente, translúcida e opaca.", "partes": [["transparente", "transparente", 0.1195, 0.5088, "A luz passa e vê-se bem através dele."], ["translucido", "translúcido", 0.4488, 0.5088, "Passa alguma luz, mas vê-se mal."], ["opaco", "opaco", 0.8298, 0.5096, "A luz não passa: não se vê o que está atrás."]]}
+}
+}

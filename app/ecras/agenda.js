@@ -56,6 +56,11 @@ export function agenda() {
   return Object.assign(h('section.tela', topo({ voltar: 'treino', titulo: 'Testes marcados' }), h('div.rola', h('div.meio.largo.duas', lista, cal))), { aba: 'treino' });
 }
 
+/** Lista de unidades para escolher, com as revisões do 1.º período à parte. sel: Set com as escolhidas. */
+export function listaUnidades(D, sel, mudou) {
+  const linha = u => { const c = h('input', { type: 'checkbox', checked: sel.has(u.id), onchange: () => { c.checked ? sel.add(u.id) : sel.delete(u.id); som('escolhe'); mudou(); } }); return h('label', c, h('span', u.titulo)); };
+  return [h('div.lista-c', D.unidades.map(linha)), D.revisoes?.length ? [h('h4.sec', { style: 'margin:14px 0 2px' }, 'Do 1.º período'), h('div.lista-c', D.revisoes.map(linha))] : null];
+}
 /** Marcar um teste novo, ou mudar um que já existe. */
 export function marcaTeste(id, dia0) {
   const p = perfil(), t = id ? acha(id) : null; if (id && !t) return agenda(); const D = DISCIPLINAS(p.ano), r = t ? { d: t.d, dia: t.dia, u: new Set(t.u) } : { d: null, dia: /^\d{4}-\d\d-\d\d$/.test(dia0 || '') ? dia0 : null, u: new Set() }; let mexeu = !!t, tela;
@@ -66,7 +71,7 @@ export function marcaTeste(id, dia0) {
   }, { i: 'visto', cls: 'toda principal' });
   const desenha = () => { sugere(); b.disabled = !pronto(); if (r.d) tela.dataset.disc = r.d; else delete tela.dataset.disc;
     enche(corpo, h('div.pilha', h('div.cart', h('h3', 'De que disciplina?'), h('div.fichas-d', D.map(x => chip(x.nome, x.id === r.d, () => { if (r.d !== x.id) { r.d = x.id; mexeu = false; r.u = new Set(); } desenha(); }, x.id)))), h('div.cart', h('h3', 'Em que dia?'), mes({ de: r.dia || hoje(), escolhido: r.dia, escolhe: d => { r.dia = d; desenha(); } }))),
-      h('div.cart', h('h3', 'O que sai?'), r.d ? [h('p.sec.peq', { style: 'margin-top:4px' }, 'Já marquei o que se costuma dar até lá. Confirma com o que a escola disse.'), h('div.lista-c', D.find(x => x.id === r.d).unidades.map(u => { const c = h('input', { type: 'checkbox', checked: r.u.has(u.id), onchange: () => { c.checked ? r.u.add(u.id) : r.u.delete(u.id); mexeu = true; som('escolhe'); b.disabled = !pronto(); } }); return h('label', c, h('span', u.titulo)); }))] : h('p.sec', { style: 'margin-top:8px' }, 'Escolhe primeiro a disciplina.'))); };
+      h('div.cart', h('h3', 'O que sai?'), r.d ? [h('p.sec.peq', { style: 'margin-top:4px' }, 'Já marquei o que se costuma dar até lá. Confirma com o que a escola disse.'), listaUnidades(D.find(x => x.id === r.d), r.u, () => { mexeu = true; b.disabled = !pronto(); })] : h('p.sec', { style: 'margin-top:8px' }, 'Escolhe primeiro a disciplina.'))); };
   tela = h('section.tela', topo({ voltar: t ? 'agenda/' + t.id : 'agenda', titulo: t ? 'Mudar o teste' : 'Marcar um teste' }), h('div.rola', corpo), h('footer.rodape', h('div.meio', b))); desenha(); return Object.assign(tela, { aba: null });
 }
 
