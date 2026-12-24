@@ -1,4 +1,4 @@
-// Percurso completo de uma criança na app, com fotografia de cada ecrã: primeira vez, lição, treino, prova, vídeo, revisão, missão, contas, erros, teste, leitura, escrita, progresso, pais, caderno, teste modelo, cartões, álbum, treino infinito, revisões, problemas e perfis.
+// Percurso completo de uma criança na app, com fotografia de cada ecrã: primeira vez, lição, treino, prova, vídeo, revisão, missão, contas, erros, teste, leitura, escrita, progresso, pais, caderno, teste modelo, cartões, álbum, treino infinito, revisões, problemas, mosaico do treino, fala e perfis.
 //   node testes/percurso.mjs [3|7] [larguraxaltura] [--fotos pasta] [--so parte]
 import { abre, perfil } from './navegador.mjs'; import { mkdirSync } from 'node:fs'; import { join } from 'node:path';
 const A = process.argv.slice(2), op = k => { const i = A.indexOf('--' + k); return i < 0 ? null : A[i + 1]; }, ano = +(A.find(a => /^[37]$/.test(a)) || 3), tam = (A.find(a => /^\d+x\d+$/.test(a)) || '390x844').split('x').map(Number), pasta = op('fotos'), so = op('so');
@@ -45,6 +45,16 @@ await passo('revisao', async () => {
   diz(d > 0, 'não há nada para rever depois de passar o tempo'); await rota('revisao'); if (await ha('.tela.leitor')) { await serie(); await pausa(700); await foto('revisao-fim'); } else falhas.push('a revisão não abriu');
 });
 await passo('teste', async () => { await rota('teste/' + U.d); await foto('teste'); await toca('Começar o teste'); await pausa(500); const f = await serie(i => i % 5 === 0); await pausa(700); diz(f === 12, 'teste com ' + f + ' perguntas'); await foto('teste-fim'); });
+await passo('mosaico', async () => {
+  await rota('treino'); const k = await p().locator('.tr-p').count(); diz(k === (ano === 3 ? 13 : 12), `o mosaico do treino tem ${k} peças`);
+  for (let i = 0; i < k; i++) { await rota('mapa', 60); await rota('treino', 380); const q = p().locator('.tr-p').nth(i), nome = await q.locator('b').innerText(); await q.click(); await pausa(420); if (await p().locator('.tr-p').first().isVisible().catch(() => false) && !await p().locator('.toast').first().isVisible().catch(() => false)) falhas.push(`a peça «${nome}» do treino não faz nada`); }
+  await rota('escritas'); await foto('escritas');
+});
+await passo('fala', async () => {
+  await rota('fala'); await foto('fala'); const c = ano === 3 ? 'ing/family' : 'fr/famille'; await rota('fala/' + c, 600); await foto('fala-frase');
+  for (let i = 0; i < 9 && !await ha('.fl-fim, .placar'); i++) { for (let j = 0; j < 2; j++) { await p().locator('.fl-mic').click(); await pausa(220); } await p().locator('.fl-seg').last().click(); await pausa(320); }
+  diz(/Bem dito/.test(await txt()), 'a fala não chegou ao fim'); await foto('fala-fim'); const n = await p().evaluate(async k => { const { perfil } = await import('/app/nucleo/estado.js'), { ditas } = await import('/app/nucleo/fala.js'); return ditas(perfil(), k); }, c); diz(n === 8, `ficaram ${n} frases ditas em vez de 8`);
+});
 await passo('missao', async () => {
   await rota('missao', 900); let k = 0; for (; k < 8; k++) {
     if (await ha('.tela.cinema')) { await p().evaluate(async () => { const v = document.querySelector('video'); v.dispatchEvent(new Event('ended')); }); await pausa(500); } else if (await ha('.tela.leitor')) { if (await ha('article.cl')) { for (let j = 0; j < 60 && await ha('article.cl'); j++) await p().evaluate(async () => { const b = document.querySelector('.rodape .btn'); if (b.disabled) for (const o of document.querySelectorAll('.op:not(:disabled)')) { o.click(); if (!document.querySelector('.rodape .btn').disabled) break; } document.querySelector('.rodape .btn').click(); await new Promise(r => setTimeout(r, 50)); }); } else await serie(); await pausa(600); } else if (await ha('.tela.lab')) { await p().evaluate(() => { location.hash = '#/mapa'; }); break; }

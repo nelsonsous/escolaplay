@@ -42,13 +42,13 @@ export function dito(p, lg = 'pt') {
 export function cala() { turno++; S?.cancel(); document.querySelectorAll('.pal.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 /** Diz uma lista de palavras; aoPalavra(i) corre quando a i-ésima começa. Sem voz, segue o mesmo compasso em silêncio. */
-function diz(palavras, lg, meu, aoPalavra, fator = 1) {
+function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
   return new Promise(fim => {
     const v = voz(lg), txt = palavras.join(' '), ini = []; let n = 0; for (const p of palavras) { ini.push(n); n += p.length + 1; }
     const r = ritmo * fator * (lg === 'pt' ? 1 : .92), total = 300 + txt.length * 68 / r; let feito = false, viu = false, tm = [], acaba = () => { if (!feito) { feito = true; tm.forEach(clearTimeout); fim(); } };
     const compasso = () => palavras.forEach((_, i) => tm.push(setTimeout(() => meu === turno && !viu && aoPalavra?.(i), ini[i] / Math.max(1, txt.length) * (total - 300))));
     if (!S || !v) { if (aoPalavra) { compasso(); tm.push(setTimeout(acaba, total)); } else acaba(); return; }
-    const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = r;
+    const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = r; u.pitch = tom;
     u.onstart = () => { tm.push(setTimeout(() => !viu && compasso(), 500)); }; u.onend = u.onerror = acaba;
     u.onboundary = e => { if (e.name && e.name !== 'word') return; viu = true; let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; if (meu === turno) aoPalavra?.(i); };
     tm.push(setTimeout(acaba, total * 2.5 + 4000)); S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
@@ -65,8 +65,8 @@ function prepara(el) {
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() && !n.parentElement.closest('.pal, .frac, svg, [aria-hidden="true"], .nao-ler') ? 1 : 2 }), nos = []; while (w.nextNode()) nos.push(w.currentNode);
   for (const n of nos) { const f = document.createDocumentFragment(); let k = 0; for (const m of n.data.matchAll(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?[^\s]*|\S+/g)) { f.append(n.data.slice(k, m.index)); const s = document.createElement('span'); s.className = 'pal'; s.textContent = m[0]; f.append(s); k = m.index + m[0].length; } f.append(n.data.slice(k)); n.replaceWith(f); }
 }
-/** Lê um ou vários elementos por ordem, acendendo as palavras. */
-export async function leElementos(els, botao) {
+/** Lê um ou vários elementos por ordem, acendendo as palavras. fator: velocidade; tom: altura da voz (as personagens falam mais fino). */
+export async function leElementos(els, botao, fator = 1, tom = 1) {
   if (!ligada) return false; cala(); const meu = turno; botao?.classList.add('a-falar'); await pausa(60);
   for (const el of [els].flat().filter(Boolean)) {
     prepara(el); const grupos = [];
@@ -77,7 +77,7 @@ export async function leElementos(els, botao) {
     }
     for (const g of grupos) {
       if (meu !== turno) return false; if (!g.els.length) continue;
-      await diz(g.ditos, g.lg, meu, i => { el.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); g.els[i]?.classList.add('on'); }); if (meu === turno) await pausa(120);
+      await diz(g.ditos, g.lg, meu, i => { el.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); g.els[i]?.classList.add('on'); }, fator, tom); if (meu === turno) await pausa(120);
     }
     if (meu !== turno) return false; el.querySelectorAll('.on').forEach(e => e.classList.contains('pal') || e.classList.contains('frac') ? e.classList.remove('on') : 0);
   }

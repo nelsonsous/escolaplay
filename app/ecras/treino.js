@@ -1,11 +1,11 @@
 // Treino livre: revisão, contas, caderno de erros, teste e leitura em voz alta.
 import { h, md, num, plural, $$, enche } from '../nucleo/util.js';
 import { perfil } from '../nucleo/estado.js';
-import { devidos, erros, abre, semana, progresso, proximosTestes } from '../nucleo/aprender.js';
+import { devidos, erros, abre, semana, progresso, proximosTestes, foco } from '../nucleo/aprender.js';
 import { temas } from '../nucleo/contas.js';
 import { DISCIPLINAS, unidade, todasUnidades } from '../../conteudo/plano.js';
 import { listaUnidades } from './agenda.js';
-import { btn, ic, img, vai, topo, chip, pip, barra, ouve } from '../ui/base.js';
+import { btn, ic, img, vai, topo, chip, pip, barra, ouve, toast } from '../ui/base.js';
 import { textoLongo } from '../ui/jogador.js';
 import { fala, cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
@@ -15,12 +15,28 @@ import { diaPorExtenso } from './agenda.js';
 import { porRever } from '../nucleo/caderno.js';
 import { cartasDevidas } from '../nucleo/palavras.js';
 
-const cartao = (i, t, s, r, disc, n) => h('button.cart.linha.toque', { type: 'button', dados: disc ? { disc } : {}, onclick: () => { som('toque'); vai(r); } }, h('span.bola2', ic(i)), h('span.cresce', h('b', t), h('small.sec', s)), n ? h('span.num', num(n)) : ic('dir'));
+const peca = (im, t, s, r, disc, n, cls = '') => h('button.tr-p' + cls, { type: 'button', dados: disc ? { disc } : {}, onclick: () => { som('toque'); if (r) vai(r); else toast('Não há nada para rever hoje.', 'certo'); } }, img(`media/${im}.webp`, '', { loading: 'eager' }), h('span', h('b', t), h('small', s)), n ? h('i.num', num(n)) : null);
 
 export function treino() {
   const p = perfil(), d = devidos(p).length, e = erros(p).length, prox = proximosTestes(p)[0], w = porRever(p).length, k = cartasDevidas(p).length;
-  return Object.assign(h('section.tela', topo({ titulo: 'Treino' }), h('div.rola', h('div.meio.largo.pilha', h('div.grelha', { style: { '--min': '290px' } },
-    cartao('rever', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : 'treino', null, d), p.ano === 3 ? cartao('cerebro', 'Problemas passo a passo', 'Ler, pensar, calcular e responder', 'problemas', 'mat') : null, cartao('c_maismenos', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), cartao('infinito', 'Treino infinito', 'Perguntas sempre novas, até quereres parar', 'infinito', 'cn'), cartao('jogos', 'Jogos', 'Sudoku, cofre, alvo e outros', 'jogos', 'em'), cartao('erros', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), cartao('calendario', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'), cartao('escrita', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve o caderno de uma unidade', w ? 'rever' : 'treino', 'ing', w), cartao('teste', 'Testes', 'Rápido ou modelo, como na escola', 'teste', 'fq'), cartao('cartas', 'Cartões', k ? 'Há palavras à espera' : 'As palavras de cada unidade', 'cartoes', 'fr', k), cartao('ler', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), cartao('palavras', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'port'))))), { aba: 'treino' });
+  const grupo = (t, c, ...l) => [h('h2.tr-t', t), h('div.tr-g', { style: { '--c': c } }, l.filter(Boolean))], tres = p.ano === 3;
+  return Object.assign(h('section.tela', topo({ titulo: 'Treino' }), h('div.rola', h('div.meio.largo.pilha',
+    grupo('Para hoje', 4,
+      peca('personagens/pip-pensa', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : null, null, d), peca('objetos/clock', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'),
+      peca('personagens/pip-lupa', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), peca('objetos/lapis', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve no caderno e corrige', 'escritas', 'ing', w)),
+    grupo('Praticar', tres ? 3 : 4,
+      tres ? peca('personagens/pip-escreve', 'Problemas passo a passo', 'Ler, pensar, calcular e responder', 'problemas', 'mat', 0, '.tr-l') : null, peca('objetos/dado', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), peca('objetos/run', 'Treino infinito', 'Perguntas novas, até quereres parar', 'infinito', 'cn'), peca('objetos/livro', 'Testes', 'Rápido ou modelo, como na escola', 'teste', 'fq'), peca('objetos/play-video-games', 'Jogos', 'Sudoku, cofre, alvo e outros', 'jogos', 'em')),
+    grupo('Línguas e palavras', 4,
+      peca('objetos/sing', 'Fala', tres ? 'Diz frases em inglês e ouve-te' : 'Inglês e francês: diz e compara', 'fala', 'ing'), peca('objetos/play-cards', 'Cartões', k ? 'Há palavras à espera' : 'As palavras de cada unidade', 'cartoes', 'fr', k), peca('objetos/read', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), peca('objetos/write', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'port'))))), { aba: 'treino' });
+}
+
+/** Perguntas escritas: as que estão por rever e o caderno de cada unidade. */
+let discE = null;
+export function escritas() {
+  const p = perfil(), D = DISCIPLINAS(p.ano), w = porRever(p).length, corpo = h('div.pilha'), tela = h('section.tela', topo({ voltar: 'treino', titulo: 'Perguntas escritas' })); discE = D.some(d => d.id === discE) ? discE : foco(p)?.disc || 'mat';
+  const cartaoU = u => { const c = discE + '/' + u.id, f = p.unid[c]?.res || 0; return h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai(`u/${c}/resolve`); } }, h('span.mini', img(capaDe(p.ano, c))), h('span.cresce', h('b', u.titulo), h('small.sec', f >= 1 ? 'Caderno todo resolvido' : f ? 'A meio' : 'Por começar'), f ? barra(f) : null), f >= 1 ? h('span', { style: 'color:var(--bom)' }, ic('certo')) : ic('dir')); };
+  const pinta = () => { tela.dataset.disc = discE; enche(corpo, h('div.fita', D.map(d => chip(d.nome, d.id === discE, () => { discE = d.id; pinta(); }, d.id))), h('div.grelha', { style: { '--min': '290px' } }, D.filter(d => d.id === discE).flatMap(d => [...d.unidades, ...d.revisoes || []]).map(cartaoU))); };
+  pinta(); tela.append(h('div.rola', h('div.meio.largo.pilha', h('p.sec', p.ano === 3 ? 'Resolve no caderno, vê a resolução e diz como te correu.' : 'Resolve no papel, compara com a resolução e dá os pontos pelos critérios.'), w ? btn(`Rever ${plural(Math.min(w, 5), 'pergunta', 'perguntas')}`, () => vai('rever'), { i: 'rever', cls: 'toda' }) : null, corpo))); return Object.assign(tela, { aba: 'treino' });
 }
 
 export function contas() {
