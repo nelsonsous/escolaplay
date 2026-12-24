@@ -5,6 +5,7 @@
 .calc .e{grid-column:1;text-align:right}.calc .i{grid-column:2;color:var(--forte);font-weight:800}.calc .d{grid-column:3}.calc .t{grid-column:1/4}.calc small{grid-column:4;font-weight:600;color:var(--tinta2);line-height:1.25;padding-left:10px;border-left:2.5px solid color-mix(in srgb,var(--cor) 45%,transparent)}
 
 @container (max-width:420px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}
+@media(max-width:350px){.calc{padding-inline:10px;column-gap:6px;font-size:.94em}.rk-b,.rk-m{flex-wrap:wrap}}
 
 /* folha: enunciado e figura; depois, as perguntas */
 .cad-l h2{font-size:1.36rem}.cad-l>*+*{margin-top:12px}.cad-e{font-size:1.08rem;line-height:1.5}.cad-ps{display:grid;gap:14px;margin-top:18px}
@@ -44,7 +45,7 @@
 @media(max-width:759px){.cad-c>:not(.cad-q):not(.cad-pt):not(.cad-ops){margin-left:-54px}.cad-b{padding-left:2px}.rk-m{gap:1px}}
 /* iPad ao baixo: figura de um lado, perguntas do outro */
 @media(min-width:760px){.caderno .meio{max-width:760px}.cad-p{padding:18px 20px 14px}}
-@media(min-width:1000px) and (orientation:landscape){.leitor.caderno .palco-ex>.meio.lado{max-width:1140px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:30px;align-items:start}.leitor.caderno .palco-ex>.meio:has(>.cad-g),.leitor.caderno .palco-ex>.meio.cad-i{max-width:1140px}.caderno .palco-ex{padding-top:14px}.leitor.caderno .palco-ex>.meio.lado>.cad-l{display:block;position:sticky;top:0;max-height:calc(100dvh - 170px);overflow-y:auto}.lado .cad-ps{margin-top:0}.lado .cad-l .v-fig .fg{--fw:560px}}
+@media(min-width:1000px) and (orientation:landscape),(orientation:landscape) and (max-height:480px){.leitor.caderno .palco-ex>.meio.lado{max-width:1140px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:30px;align-items:start}.leitor.caderno .palco-ex>.meio:has(>.cad-g),.leitor.caderno .palco-ex>.meio.cad-i{max-width:1140px}.caderno .palco-ex{padding-top:14px}.leitor.caderno .palco-ex>.meio.lado>.cad-l{display:block;position:sticky;top:0;max-height:calc(100dvh - 170px);overflow-y:auto}.lado .cad-ps{margin-top:0}.lado .cad-l .v-fig .fg{--fw:560px}}
 
 @supports not (container-type:inline-size){@media(max-width:500px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}}
 @supports not (color:color-mix(in srgb,red,blue)){.calc small{border-left:2.5px solid var(--cor)}.cad-r{background:var(--bom-c)}}

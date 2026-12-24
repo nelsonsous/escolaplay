@@ -149,3 +149,9 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 119. Causas e consequências: duas opções que serviam ambas já não aparecem juntas.
 120. As contas curtas («7 × 5») não se partem no fim da linha, em nenhum texto.
 121. «Porém» e «portanto»: a teoria dá as duas designações que os manuais usam, e só se classificam «mas» e «logo».
+122. No iPad deitado, as teclas dos números apareciam fora de ordem nos exercícios. Corrigido, e os robôs passam a ler a ordem das teclas em todos os tamanhos.
+123. iPhone deitado: figura à esquerda, resposta à direita, teclas em duas filas e mapa ao lado das disciplinas.
+124. Fala no iPhone deitado: o microfone fica ao lado do cartão.
+125. iPhone pequeno, ou com «Zoom do ecrã» ligado: letra e teclas ajustadas para a figura ficar à vista.
+126. Com o teclado aberto num ecrã baixo, a barra do topo esconde-se e os acentos ficam numa só fila.
+127. A aplicação inteira percorrida em mais dez tamanhos, do iPhone SE ao iPad Pro, com ecrã dividido e com o entalhe de lado.

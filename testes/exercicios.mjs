@@ -2,7 +2,7 @@
 //   node testes/exercicios.mjs [3|7] [largura] [disc/unidade…] [--lista]   (sem nada: os dois anos, a 390; «mat/» é a disciplina toda)
 //   --infinito [--vezes n]: em vez dos exercícios da unidade, os do treino infinito, n de cada tipo de pergunta (1 se não se disser)
 import { abre } from './navegador.mjs';
-const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(Number), so = arg.filter(a => a.includes('/')), [larg, alt] = (l => [l, l > 1000 ? 820 : l > 700 ? 1180 : l < 380 ? 667 : 844])(+arg.find(a => +a > 100) || 390), inf = arg.includes('--infinito') ? +(arg[arg.indexOf('--vezes') + 1] || 0) * arg.includes('--vezes') || 1 : 0; let mal = 0;
+const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(Number), so = arg.filter(a => a.includes('/')), [larg, alt] = (l => [l, l > 1000 ? 820 : l === 844 ? 390 : l > 700 ? 1180 : l < 340 ? 568 : l < 380 ? 667 : 844])(+arg.find(a => +a > 100) || 390), inf = arg.includes('--infinito') ? +(arg[arg.indexOf('--vezes') + 1] || 0) * arg.includes('--vezes') || 1 : 0; let mal = 0;
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha, teclado } = await abre({ ano, tam: [larg, alt], depressa: true, teclado: true }), T0 = Date.now();
   const R = await p.evaluate(async ({ ano, so, inf, teclado }) => {
@@ -28,6 +28,9 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
           if (tela.querySelector('.fg, .visual svg')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
           cabe(ex.id, 'pergunta'); const rol = tela.querySelector('.palco-ex'), cs = getComputedStyle(rol), alto = rol.firstElementChild.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); const tc = tela.querySelector('.ex-num'), fg = ex.visual && tela.querySelector('.visual .fg, .visual svg'); if (tc && fg && getComputedStyle(tc).position === 'sticky' && fg.getBoundingClientRect().bottom > tc.getBoundingClientRect().top + 8) tapa.push(`${c}[${lista.indexOf(ex)}] ${ex.visual.v} ${Math.round(fg.getBoundingClientRect().bottom - tc.getBoundingClientRect().top)}`);
           if (!ex.textoLer && alto > rol.clientHeight + 4) desliza.push(`${c}[${lista.indexOf(ex)}] ${ex.tipo} ${ex.visual ? ex.visual.v + (ex.visual.id ? ':' + ex.visual.id : '') : 'sem'} (${(alto / rol.clientHeight).toFixed(2)})`); if (!tela.querySelector('.rodape .principal').disabled) F('dá para verificar sem responder');
+          if (tc) { // os números do teclado leem-se por ordem: 789 456 123 0, ou 1 a 5 e 6 a 0
+            const d = [...tc.querySelectorAll('.tecla')].map(b => [b.textContent, b.getBoundingClientRect()]).filter(([x]) => /^\d$/.test(x)).sort(([, a], [, b]) => Math.round((a.top - b.top) / 12) || a.left - b.left).map(x => x[0]).join(''); if (!['7894561230', '1234567890'].includes(d)) F('teclas fora de ordem: ' + d);
+          }
           if (ex.tipo === 'escreve') { // com o teclado do aparelho aberto, o campo e o botão têm de ficar à vista
             const i = tela.querySelector('.escr'), be = i.parentElement.querySelector('.acentos'); i.focus(); await pausa(170); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             const lim = innerHeight - teclado, ri = i.getBoundingClientRect(), rr = rol.getBoundingClientRect(), rb = tela.querySelector('.rodape .principal').getBoundingClientRect(); if (rb.bottom > lim + 1) F('botão atrás do teclado do aparelho (' + Math.round(rb.bottom - lim) + ')'); if (ri.bottom > rr.bottom + 1 || ri.top < rr.top - 1) F('campo escondido com o teclado do aparelho aberto'); if (be && be.getBoundingClientRect().bottom > rr.bottom + 1) F('acentos escondidos com o teclado do aparelho aberto'); i.blur(); await pausa(170);

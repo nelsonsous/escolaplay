@@ -1,7 +1,7 @@
 // Um robô resolve o caderno de todas as unidades e um teste modelo por disciplina: abre as ajudas e as resoluções, dá-se pontos e vê se tudo cabe no ecrã.
 //   node testes/caderno.mjs [3|7] [largura] [disc/unidade…]
 import { abre } from './navegador.mjs';
-const A = process.argv.slice(2), anos = A.filter(a => /^[37]$/.test(a)).map(Number), larg = +A.find(a => +a > 100) || 390, alt = larg > 1000 ? 820 : larg > 700 ? 1180 : 844, so = A.filter(a => a.includes('/')); let mal = 0;
+const A = process.argv.slice(2), anos = A.filter(a => /^[37]$/.test(a)).map(Number), larg = +A.find(a => +a > 100) || 390, alt = larg > 1000 ? 820 : larg === 844 ? 390 : larg > 700 ? 1180 : larg < 340 ? 568 : 844, so = A.filter(a => a.includes('/')); let mal = 0;
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha } = await abre({ ano, tam: [larg, alt], depressa: true });
   const R = await p.evaluate(async ({ ano, so }) => {

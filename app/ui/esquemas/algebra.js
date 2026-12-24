@@ -231,10 +231,11 @@ export default {
     return { w: 360, h: h + 40, max: 440, corpo: s + legenda(bolas, 180, h + 24), partes: {}, alt: `Saco com ${n} bolas: ${bolas.map(([c, v]) => `${v} ${c}`).join(', ')}.` };
   },
   /** Dados vistos de cima. faces: [5, 3]. */
-  dados(v) {
-    v.nomes ??= false; const { faces = [5, 3] } = v, n = faces.length, q = Math.min(96, 330 / n - 14), PT = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }, p = {};
-    const s = faces.map((f, i) => { const x = 180 + (i - (n - 1) / 2) * (q + 18), y = 12 + q / 2; p['d' + (i + 1)] = [x, y + q / 2, `dado ${i + 1}`, `Saiu o ${f}.`, 'b']; return R(x - q / 2, y - q / 2 + 5, q, q, q * .2, 'var(--vs)') + R(x - q / 2, y - q / 2, q, q, q * .2, '#fff', `stroke="${K(n < 4 && i % 2)}" stroke-width="3.5"`) + PT[f].map(([a, b]) => C(x + a * q * .26, y + b * q * .26, q * .085, K(n < 4 && i % 2))).join(''); }).join('');
-    return { w: 360, h: q + 34, max: 420, corpo: s, partes: p, alt: `${n === 1 ? 'Um dado com a face' : 'Dados com as faces'} ${faces.join(', ')} para cima.` };
+  dados(v, op) {
+    v.nomes ??= false; const { faces = [5, 3] } = v, n = faces.length, rot = v.nomes || v.letras || v.alvo || op?.vagas, m = n > 4 && rot ? Math.ceil(n / 2) : n, // com nomes, mais de quatro dados ficam em duas filas
+      q = Math.min(96, 330 / m - 14), PT = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }, p = {};
+    const s = faces.map((f, i) => { const l = Math.floor(i / m), k = Math.min(m, n - l * m), x = 180 + (i % m - (k - 1) / 2) * (q + 18), y = 12 + q / 2 + l * (q + 56); p['d' + (i + 1)] = [x, y + q / 2, `dado ${i + 1}`, `Saiu o ${f}.`, 'b']; return R(x - q / 2, y - q / 2 + 5, q, q, q * .2, 'var(--vs)') + R(x - q / 2, y - q / 2, q, q, q * .2, '#fff', `stroke="${K(n < 4 && i % 2)}" stroke-width="3.5"`) + PT[f].map(([a, b]) => C(x + a * q * .26, y + b * q * .26, q * .085, K(n < 4 && i % 2))).join(''); }).join('');
+    return { w: 360, h: q + (rot ? 58 : 34) + (m < n) * (q + 56), max: 420, corpo: s, partes: p, alt: `${n === 1 ? 'Um dado com a face' : 'Dados com as faces'} ${faces.join(', ')} para cima.` };
   },
   /** Diagrama em árvore. niveis: os resultados possíveis de cada experiência, por ordem. */
   arvore({ niveis = [['cara', 'coroa'], ['cara', 'coroa']] }) {

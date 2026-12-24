@@ -9,7 +9,7 @@ const ECRAS = ano => [
   ['juntar frases', 'escrita/junta', []], ['plano do texto', 'escrita/novo', []], ['texto', 'escrita/novo?2', ['Começar a escrever']],
   ['prémio', 'premios', ['Combinar um prémio']], ['mudar o nome', 'perfil', ['Mudar o nome']], ['nome novo', 'novo', ['Começar']],
 ];
-for (const ano of anos.length ? anos : [3, 7]) await Promise.all([[390, 844], [375, 667], [820, 1180], [1180, 820]].map(async tam => {
+for (const ano of anos.length ? anos : [3, 7]) await Promise.all([[390, 844], [375, 667], [320, 568], [844, 390], [820, 1180], [1180, 820]].map(async tam => {
   const { p, erros, fecha, teclado } = await abre({ ano, tam, teclado: true, dados: perfil(ano, { xp: 300, def: { som: false, voz: false, calma: true, letra: ano === 3 ? 1 : 0 } }) }), pausa = ms => p.waitForTimeout(ms);
   for (const [nome, rota, toques] of ECRAS(ano)) try {
     await p.evaluate(r => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = '#/' + r; }, rota); await pausa(600); for (const t of toques) { await p.getByRole('button', { name: t }).first().click({ timeout: 4000 }); await pausa(450); }

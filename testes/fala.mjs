@@ -19,7 +19,7 @@ const mede = onde => S.p.evaluate(async onde => {
   const pe = T.querySelector('.rodape').getBoundingClientRect(), m = T.querySelector('.fl-m'); if (pe.bottom > innerHeight + 1) N('rodapé cortado'); if (m.scrollWidth > m.clientWidth + 1) N('sai do ecrã na horizontal');
   if (!m.matches('.fl-con') && m.scrollHeight > m.clientHeight + 2) N(`o cartão não cabe (${m.scrollHeight - m.clientHeight} px a mais)`);
   for (const e of T.querySelectorAll('.fl-f,.fl-pt,.fl-dica,.fl-o,.fl-bal,.fl-lado small,.fl-meio small,.fl-modos button,.fl-ch .chip,.fl-nota')) { const a = e.getBoundingClientRect(); if (!a.width) continue; if (a.left < -1 || a.right > innerWidth + 1) N(`«${e.textContent.slice(0, 30)}» fora do ecrã`); if (e.scrollWidth > e.clientWidth + 2) N(`«${e.textContent.slice(0, 30)}» cortado`); }
-  const im = T.querySelector('.fl-im')?.getBoundingClientRect(); if (im && im.height < (T.querySelector('.fl-nota:not([hidden])') ? 60 : 80)) N(`imagem pequena (${Math.round(im.height)} px)`); if (/undefined|NaN|\[object|\*\*/.test(T.textContent)) N('texto estragado'); return r;
+  const im = T.querySelector('.fl-im')?.getBoundingClientRect(); if (im && im.height < (T.querySelector('.fl-nota:not([hidden])') ? 60 : 80) * (innerHeight < 600 ? .75 : 1)) N(`imagem pequena (${Math.round(im.height)} px)`); if (/undefined|NaN|\[object|\*\*/.test(T.textContent)) N('texto estragado'); return r;
 }, onde).then(l => falhas.push(...l));
 /** O que a voz disse por último tem de estar na língua da unidade. */
 const ouviu = async (lg, onde) => { const d = await S.p.evaluate(() => (window.__dito || []).at(-1)); if (!d || !d[0].startsWith(lg)) falhas.push(`${onde}: a voz disse ${JSON.stringify(d)}`); };
