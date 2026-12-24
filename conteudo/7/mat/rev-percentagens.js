@@ -6,8 +6,8 @@ export default {
     'Consigo resolver problemas com percentagens, descontos e aumentos.',
   ],
   licao: [
-    { t: 'exemplo', titulo: 'Um número, três maneiras', visual: { v: 'cem', pinta: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25] }, passos: [
-      'Estão pintados 25 de 100: {25/100} = {1/4} = 0,25 = 25%.',
+    { t: 'exemplo', titulo: 'Um número, três maneiras', visual: { v: 'foto', id: 'chocolate-quartos' }, passos: [
+      'A tablete tem 4 filas iguais e 1 está separada: {1/4} = 0,25 = 25%.',
       'Fração para dízima: divide o numerador pelo denominador. {3/8} = 3 : 8 = 0,375.',
       'Dízima para percentagem: multiplica por 100. 0,375 é 37,5%.',
       'Percentagem para fração: 40% = {40/100} = {2/5}.',
@@ -32,8 +32,8 @@ export default {
       'Ficam 30 − 10 = 20 €.'] },
     { t: 'texto', titulo: 'Percentagem de um valor', visual: { v: 'barraPercentagem', total: 80, p: 25, parte: 20 },
       corpo: '**25%** quer dizer 25 em cada 100.\n> 25% de 80 = 0,25 × 80 = 20\n\nAtalhos: 10% é dividir por 10; 5% é metade de 10%; 1% é dividir por 100.\n> 15% de 60 = 6 + 3 = 9' },
-    { t: 'compara', titulo: 'Desconto e aumento', visual: { v: 'cartaz', titulo: 'Saldos', texto: 'Casaco a 60 €, com 25% de desconto.', preco: '60 €' },
-      a: { titulo: 'Desconto', corpo: 'Calcula a parte e **tira**.\n25% de 60 = 15\n60 − 15 = 45 €\nOu: pagas 75% de 60.' },
+    { t: 'compara', titulo: 'Desconto e aumento', visual: { v: 'foto', id: 'cena-feira' },
+      a: { titulo: 'Desconto', corpo: 'Um cabaz custa 60 €. Calcula a parte e **tira**.\n25% de 60 = 15\n60 − 15 = 45 €\nOu: pagas 75% de 60.' },
       b: { titulo: 'Aumento', corpo: 'Calcula a parte e **junta**.\n10% de 60 = 6\n60 + 6 = 66 €\nOu: pagas 110% de 60.' } },
     { t: 'exemplo', titulo: 'Que percentagem é?', visual: { v: 'barraPercentagem', total: 25, p: 48, parte: 12 }, passos: [
       'Em 25 lugares de um autocarro, 12 estão ocupados.',
@@ -48,8 +48,8 @@ export default {
   exercicios: [
     { tipo: 'pinta', n: 1, q: 'Pinta 75% da barra.', forma: 'barra', partes: 8, certa: 6,
       porque: '75% é {3/4}. Um quarto de 8 partes são 2 partes, por isso três quartos são 6.' },
-    { tipo: 'mc', n: 1, q: 'Que percentagem do círculo está pintada?', visual: { v: 'fracao', forma: 'circulo', partes: 5, pintadas: 2 }, ops: ['25%', '40%', '20%'], certa: 1,
-      porque: 'Estão pintadas 2 de 5 partes. Cada quinto vale 20%, por isso são 40%.' },
+    { tipo: 'mc', n: 1, q: 'Que percentagem dos setores da roleta é azul?', visual: { v: 'foto', id: 'roleta-oito' }, ops: ['50%', '40%', '4%'], certa: 0,
+      porque: 'Há 4 setores azuis em 8 iguais. {4/8} é metade, ou seja, 50%. O 4 é só o número de setores.' },
     { tipo: 'reta', n: 1, q: 'Marca o número {3/4} na reta.', min: 0, max: 2, passo: 0.25, certa: 0.75,
       porque: 'Cada unidade tem 4 espaços. Dá 3 saltos a partir do 0: é o mesmo que 0,75.' },
     { tipo: 'num', n: 1, q: 'Escreve a abcissa do ponto A em dízima.', visual: { v: 'reta7', min: 0, max: 2, passo: 0.25, pontos: { A: 1.25 } }, certa: 1.25,
@@ -64,8 +64,8 @@ export default {
       porque: 'Há 5 espaços entre 0 e 1 (e só 4 tracinhos no meio). P está a 3 saltos: {3/5}.' },
     { tipo: 'mc', n: 2, q: 'Cada salto vale {1/4}. Em que fração acabam os saltos?', visual: { v: 'saltos', ini: 0, saltos: [[0.25, '1'], [0.25, '2'], [0.25, '3'], [0.25, '4'], [0.25, '5']], esconde: [1, 2, 3, 4, 5] }, ops: ['{5/4}', '{4/5}', '{1/4}'], certa: 0,
       porque: 'Cinco saltos de um quarto dão {5/4}. É mais do que uma unidade: {4/4} mais {1/4}.' },
-    { tipo: 'num', n: 2, q: 'Numa visita vão 60 lugares no autocarro e 30% estão vazios. Quantos lugares estão vazios?', visual: { v: 'barraPercentagem', total: 60, p: 30 }, certa: 18,
-      porque: '10% de 60 é 6, por isso 30% é três vezes 6: 18 lugares.' },
+    { tipo: 'num', n: 2, q: 'Se ficarem ocupadas 6 destas cadeiras, que percentagem das cadeiras fica ocupada?', visual: { v: 'foto', id: 'cena-cadeiras' }, certa: 25, unidade: '%',
+      porque: 'São 3 filas de 8, ou seja, 24 cadeiras. {6/24} = {1/4}, que é 25%.' },
     { tipo: 'num', n: 2, q: 'Quanto se paga pela mochila, em euros?', visual: { v: 'cartaz', titulo: 'Mochilas', texto: 'Hoje com 15% de desconto.', preco: '40 €' }, certa: 34, unidade: '€',
       porque: '15% de 40 é 4 + 2 = 6. Tira o desconto: 40 − 6 = 34 €.' },
     { tipo: 'num', n: 2, q: 'O passe aumentou 5%. Qual é o novo preço, em euros?', visual: { v: 'tabela', cab: ['Passe', 'Preço antigo', 'Aumento'], linhas: [['mensal', '60 €', '5%']] }, certa: 63, unidade: '€',
@@ -92,8 +92,8 @@ export default {
       porque: 'Um quarto de 48 e um terço de 36 dão 12. Já 15% de 60 são 9 e {3/4} de 18 são 13,5.' },
     { tipo: 'num', n: 3, q: 'Usa-se {2/5} da água que está no jarro. Quantos mililitros ficam?', visual: { v: 'jarro', cap: 1000, nivel: 750, passo: 250 }, certa: 450, unidade: 'ml',
       porque: 'No jarro há 750 ml. Um quinto são 150 ml, gastam-se 300 ml e ficam 450 ml. Não uses os 1000 ml.' },
-    { tipo: 'escreve', n: 1, q: 'Como se chama o número de uma fração que diz em quantas partes iguais se divide a unidade?', visual: { v: 'fracao', forma: 'barra', partes: 6, pintadas: 1 }, certas: ['denominador', 'o denominador'],
-      porque: 'É o denominador, o número de baixo. O numerador diz quantas dessas partes se tomam.' },
+    { tipo: 'num', n: 2, q: 'Que percentagem da pizza ficou junta?', visual: { v: 'foto', id: 'pizza-oitavos' }, certa: 62.5, unidade: '%',
+      porque: 'A pizza tem 8 fatias iguais e ficaram 5 juntas: {5/8} = 0,625, ou seja, 62,5%.' },
   ],
   caderno: [
     { t: 'Três pontos na reta', q: 'Na reta numérica estão assinalados os pontos A, B e C.', visual: { v: 'reta7', min: -1, max: 2, passo: 0.25, pontos: { A: -0.75, B: 0.5, C: 1.75 } }, itens: [
@@ -106,10 +106,10 @@ export default {
       { p: 5, q: '**Calcula** o novo preço da camisola.', r: '> 5% de 20 = 1 | aumento\n> 20 + 1 = 21\n**R.:** Passa a custar 21 €.', c: [[5, 'Aumento de 1 € e preço de 21 €.'], [2, 'Só calcula o aumento.']], l: 3 },
       { p: 6, q: 'Com 60 €, é possível comprar as duas peças? **Justifica**.', r: '> 36 + 21 = 57\n**R.:** Sim, porque 57 € é menos do que 60 € e ainda sobram 3 €.', c: [[6, 'Soma, compara com 60 € e responde.'], [3, 'Responde sim sem mostrar a soma.']], l: 3 },
     ] },
-    { t: 'A fruta preferida', q: 'A tabela mostra a fruta preferida de 40 pessoas.', visual: { v: 'tabela', cab: ['Fruta', 'maçã', 'banana', 'pera', 'uva'], linhas: [['Pessoas', '14', '10', '6', '10']] }, itens: [
-      { p: 4, q: '**Indica** a fração irredutível de pessoas que preferem banana.', r: '{10/40} = {1/4}.', c: [[4, 'Fração simplificada.'], [2, 'Escreve {10/40} sem simplificar.']], l: 1 },
-      { p: 6, q: '**Calcula** a percentagem de pessoas que preferem maçã.', r: '> {14/40} = {7/20} = {35/100} = 35%', c: [[6, 'Passos escritos e 35%.'], [3, 'Escreve a fração certa, mas não chega à percentagem.']], l: 3 },
-      { p: 6, q: 'Alguém diz: «6% preferem pera.» **Explica** o erro.', r: '6 é o número de pessoas, não a percentagem. Como são 40 pessoas: {6/40} = {15/100} = 15%.', c: [[6, 'Explica que 6 são pessoas e calcula 15%.'], [3, 'Só diz que está errado ou só escreve 15%.']], l: 3 },
+    { t: 'A roleta', q: 'A roleta está dividida em setores iguais.', visual: { v: 'foto', id: 'roleta-oito' }, itens: [
+      { p: 4, q: '**Indica** a fração irredutível de setores azuis.', r: '{4/8} = {1/2}.', c: [[4, 'Fração simplificada.'], [2, 'Escreve {4/8} sem simplificar.']], l: 1 },
+      { p: 6, q: '**Calcula** a percentagem de setores amarelos.', r: '> {3/8} = 3 : 8 = 0,375 = 37,5%', c: [[6, 'Passos escritos e 37,5%.'], [3, 'Escreve {3/8}, mas não chega à percentagem.']], l: 3 },
+      { p: 6, q: 'Alguém diz: «1% da roleta é vermelho, porque há 1 setor.» **Explica** o erro.', r: '1 é o número de setores, não a percentagem. São 8 setores iguais: {1/8} = 0,125 = 12,5%.', c: [[6, 'Explica que 1 é um número de setores e calcula 12,5%.'], [3, 'Só diz que está errado ou só escreve 12,5%.']], l: 3 },
     ] },
     { t: 'A mesada', q: 'A Yara recebeu 36 €. Gastou {1/3} em transportes e, depois, {3/8} do resto num presente.', visual: { v: 'barra', total: 36, partes: [['passes', '?'], ['presente', '?'], ['fica', '?']] }, itens: [
       { p: 3, q: '**Calcula** o dinheiro gasto em transportes.', r: '> 36 : 3 = 12\n**R.:** Gastou 12 €.', c: [[3, '12 €.']], l: 2 },

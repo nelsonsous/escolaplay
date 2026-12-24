@@ -8,8 +8,8 @@ export default {
     'Sei classificar orações subordinadas adverbiais, completivas e relativas.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Conta os verbos', visual: ensina([['O Rui chegou', 'oração 1'], ['e sentou-se.', 'oração 2']]),
-      corpo: 'Uma **frase simples** tem um só verbo principal (ou um só grupo verbal, como «vai sair»).\nUma **frase complexa** tem duas ou mais orações. Cada verbo principal é o centro de uma oração.' },
+    { t: 'texto', titulo: 'Conta os verbos', visual: { v: 'foto', id: 'cena-piscina' },
+      corpo: 'Uma **frase simples** tem um só verbo principal (ou um só grupo verbal, como «vai sair»).\nUma **frase complexa** tem duas ou mais orações. Cada verbo principal é o centro de uma oração.\nNa imagem: «Alguém **nada** e alguém **acena**.» São duas orações.' },
     { t: 'tabela', titulo: 'Orações coordenadas', visual: ensina([['Choveu,', 'oração coordenada'], ['mas saímos.', 'coordenada adversativa']]), cab: ['Tipo', 'Ideia', 'Conjunções'], linhas: [
       ['Copulativa', 'soma', 'e, nem, não só… mas também'], ['Adversativa', 'contraste', 'mas, porém, contudo'], ['Disjuntiva', 'alternativa', 'ou, ou… ou, quer… quer'],
       ['Conclusiva', 'conclusão', 'logo, portanto'], ['Explicativa', 'justifica o que se disse', 'pois, que']] },
@@ -67,6 +67,12 @@ export default {
       porque: '«Como», no início, quer dizer «porque»: responde a «porque se deitou?». «E adormeceu» é coordenada copulativa.' },
     { tipo: 'legenda', n: 3, q: 'Leva cada nome para a sua oração.', visual: an([['Se terminares cedo,', 'subordinada condicional'], ['telefona-me,', 'subordinante'], ['para combinarmos o passeio.', 'subordinada final']]), partes: ['p1', 'p2', 'p3'], banco: ['subordinada causal'],
       porque: '«Se» põe uma condição, «telefona-me» é a oração de que as outras dependem e «para combinarmos» diz para quê.' },
+    { tipo: 'mc', n: 2, q: 'Que frase está de acordo com a imagem e tem uma oração temporal?', visual: { v: 'foto', id: 'texto-janela' }, ops: ['A pessoa está em casa porque faz sol.', 'A pessoa está em casa, enquanto chove lá fora.', 'A pessoa está na praia, quando chove.'], certa: 1,
+      porque: '«Enquanto chove» responde a «quando?». Na imagem a pessoa está dentro de casa, de noite, a olhar para a chuva.' },
+    { tipo: 'lacunas', n: 2, q: 'Observa o galinheiro e completa.', visual: { v: 'foto', id: 'cena-quinta-ovos' }, frase: 'O cesto está cheio de ovos, ___ há um ovo no chão. Uma galinha está à porta ___ espreita cá para fora.', certas: ['mas', 'e'], banco: ['mas', 'e', 'ou', 'se'],
+      porque: '«Mas» marca o contraste entre o cesto e o ovo que ficou de fora; «e» soma duas ações da mesma galinha.' },
+    { tipo: 'mc', n: 3, q: 'Que frase tem uma oração relativa e está de acordo com a imagem?', visual: { v: 'foto', id: 'cena-feira' }, ops: ['Os cestos que estão na banca só têm maçãs vermelhas.', 'A banca tem um toldo porque está a chover.', 'Os cestos que estão no chão têm laranjas e maçãs.'], certa: 2,
+      porque: '«Que estão no chão» diz de que cestos se fala: é relativa restritiva. Na banca há também laranjas e maçãs verdes.' },
   ],
   caderno: [
     { t: 'Na cozinha', q: 'As letras assinalam três orações.', visual: an(['Enquanto a Matilde cozinhava,', 'o irmão pôs a mesa', 'e o pai abriu a janela.'], { letras: ['p1', 'p2', 'p3'] }), itens: [
@@ -83,6 +89,10 @@ export default {
       { p: 8, q: '**Explica** quem recebeu a medalha em cada frase.', r: 'Na frase 1, só os atletas que treinaram muito (relativa **restritiva**). Na frase 2, todos os atletas, que aliás treinaram muito (relativa **explicativa**).', c: [[8, 'Os dois sentidos certos.'], [4, 'Só um sentido certo ou só os nomes das orações.']], l: 4 },
       { p: 6, q: '**Completa** a união de «Estava a chover.» e «Levei o guarda-chuva.» numa frase com uma oração subordinada causal.', r: '«Levei o guarda-chuva **porque** estava a chover.» (ou «**Como** estava a chover, levei o guarda-chuva.»)', c: [[6, 'Frase correta com uma conjunção causal.'], [3, 'A ideia está certa, mas a frase tem erros.']], l: 2 },
       { p: 6, q: '**Completa** agora a união das mesmas duas frases com uma coordenada conclusiva.', r: '«Estava a chover, **portanto** levei o guarda-chuva.» (ou «logo»)', c: [[6, 'Usa «portanto» ou «logo», pela ordem certa: causa e depois conclusão.'], [3, 'Conjunção conclusiva, mas a ordem das ideias está trocada.']], l: 2 },
+    ] },
+    { t: 'Na horta', q: 'Observa a imagem.', visual: { v: 'foto', id: 'cena-horta' }, itens: [
+      { p: 6, q: '**Completa** a união de «A pessoa está contente.» e «As cenouras cresceram.» com uma oração causal.', r: '«A pessoa está contente **porque** as cenouras cresceram.»', c: [[6, 'Frase correta, com a causa na oração subordinada.'], [3, 'Usa uma conjunção causal, mas troca a causa com a consequência.']], l: 2 },
+      { p: 8, q: '**Completa** com uma frase tua sobre o cesto que tenha uma oração relativa e transcreve essa oração.', r: 'Por exemplo: «O cesto **que está à esquerda** tem cenouras.» Oração relativa: «que está à esquerda».', c: [[8, 'Frase de acordo com a imagem, com «que» a retomar um nome, e oração bem transcrita.'], [4, 'Só a frase ou só a transcrição está certa.']], dica: 'O «que» tem de poder trocar-se por «o qual».', l: 3 },
     ] },
   ],
 };

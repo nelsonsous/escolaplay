@@ -10,8 +10,8 @@ export default {
     'Sei multiplicar e dividir por um número e resolver problemas com unidades.',
   ],
   licao: [
-    { t: 'texto', titulo: 'O que é uma potência', visual: { v: 'matriz', l: 5, c: 5 },
-      corpo: 'Uma **potência** é uma multiplicação de fatores iguais. A **base** é o fator que se repete e o **expoente** diz quantas vezes.\n> 5² = 5 × 5 = 25\n> 2³ = 2 × 2 × 2 = 8\nNa base 10, o expoente é o número de zeros **da potência**:\n> 10⁴ = 10 000' },
+    { t: 'texto', titulo: 'O que é uma potência', visual: { v: 'foto', id: 'material-mab' },
+      corpo: 'Uma **potência** é uma multiplicação de fatores iguais. A **base** repete-se e o **expoente** diz quantas vezes.\n> 5² = 5 × 5 = 25\n> 2³ = 2 × 2 × 2 = 8\nAs peças da figura são potências de 10: 1, 10, 10² = 100 e 10³ = 1000. Na base 10, o expoente é o número de zeros **da potência**.' },
     { t: 'texto', titulo: 'A regra da notação científica', visual: pot('3,02', 9),
       corpo: 'Um número está em **notação científica** quando se escreve a × 10ⁿ, com **a maior ou igual a 1 e menor do que 10** e n um número natural.\n- Sim: 3,02 × 10⁹ e 1 × 10⁵\n- Não: 30,2 × 10⁸ (30,2 passa de 10)\n- Não: 0,45 × 10⁸ (0,45 é menor do que 1)\n- Não: 10 × 10⁴ (10 não é menor do que 10)' },
     { t: 'exemplo', titulo: 'Escrever e voltar', visual: pot('7,02', 9, { completa: true }), passos: [
@@ -23,8 +23,8 @@ export default {
     { t: 'compara', titulo: 'Acertar o primeiro fator', visual: tab(['Antes', 'Depois'], [['36,7 × 10³', '3,67 × 10⁴'], ['0,084 × 10³', '8,4 × 10¹']]),
       a: { titulo: 'O fator é 10 ou mais', corpo: 'A vírgula anda para a **esquerda** e o expoente **sobe** uma unidade por cada casa.' },
       b: { titulo: 'O fator é menor do que 1', corpo: 'A vírgula anda para a **direita** e o expoente **desce** uma unidade por cada casa.' } },
-    { t: 'texto', titulo: 'Comparar e ordenar', visual: { v: 'ordensGrandeza', de: 3, ate: 8, marcos: [[5, '9,1 × 10⁵'], [6, '8,2 × 10⁶'], [7, '4,09 × 10⁷ e 4,5 × 10⁷']] },
-      corpo: 'Primeiro põe todos em notação científica.\n- É maior o que tem **maior expoente**: 9,1 × 10⁵ < 8,2 × 10⁶\n- Com o **mesmo expoente**, compara o primeiro fator: 4,09 × 10⁷ < 4,5 × 10⁷, porque 4,09 < 4,50.' },
+    { t: 'texto', titulo: 'Comparar e ordenar', visual: { v: 'foto', id: 'sistema-solar', nomes: ['terra', 'marte'] },
+      corpo: 'Primeiro põe todos em notação científica.\n- É maior o que tem **maior expoente**: 9,1 × 10⁵ < 8,2 × 10⁶\n- Com o **mesmo expoente**, compara o primeiro fator: 4,09 × 10⁷ < 4,5 × 10⁷, porque 4,09 < 4,50.\nTerra e Marte ao Sol: 1,5 × 10⁸ km < 2,28 × 10⁸ km.' },
     { t: 'exemplo', titulo: 'Somar e subtrair', visual: tab(['Parcela', 'Valor'], [['5,6 × 10⁴', '56 000'], ['4,4 × 10⁴', '44 000'], ['Soma', '100 000']]), passos: [
       'Só se somam diretamente os fatores se o **expoente for igual**.',
       '> 5,6 × 10⁴ + 4,4 × 10⁴ = 10 × 10⁴',
@@ -40,12 +40,12 @@ export default {
       porque: 'O primeiro fator fica 10 vezes menor, por isso o expoente sobe 1: passa de 3 para 4. O valor continua a ser 52 000.' },
   ],
   exercicios: [
-    { tipo: 'mc', n: 1, q: 'Segue o padrão da régua. Quanto vale 10⁴?', visual: { v: 'ordensGrandeza', de: 0, ate: 4, marcos: [[1, '10'], [2, '100'], [3, '1000']] }, ops: ['40', '1000', '10 000', '100 000'], certa: 2,
-      porque: 'Cada degrau multiplica por 10. Depois de 1000 vem 10 000, com quatro zeros. Não é 10 × 4.' },
-    { tipo: 'num', n: 1, q: 'O quadrado tem 5 filas de 5. Quanto vale 5²?', visual: { v: 'matriz', l: 5, c: 5 }, certa: 25,
-      porque: 'O expoente 2 manda usar a base duas vezes: 5 × 5 = 25. O erro comum é fazer 5 × 2.' },
-    { tipo: 'num', n: 1, q: 'Um cubo grande tem 3 cubinhos em cada aresta. Quantos cubinhos tem, ou seja, quanto é 3³?', visual: { v: 'solido', s: 'cubo' }, certa: 27,
-      porque: 'São 3 camadas de 3 × 3 cubinhos: 3 × 3 × 3 = 27. Repara que 3 × 3 dá só uma camada.' },
+    { tipo: 'toca', n: 1, q: 'Toca na peça feita de 10² cubinhos.', visual: { v: 'foto', id: 'material-mab' }, certa: 'centena',
+      porque: '10² = 10 × 10 = 100. É a placa: 10 filas de 10 cubinhos. A barra tem só 10 e o cubo grande tem 1000.' },
+    { tipo: 'num', n: 1, q: 'Cada página da caderneta tem 3 filas de 3 lugares. Quantos lugares tem uma página, ou seja, quanto é 3²?', visual: { v: 'foto', id: 'cena-cromos' }, certa: 9,
+      porque: 'São 3 filas de 3: 3 × 3 = 9. O expoente 2 manda usar a base duas vezes, não é 3 × 2.' },
+    { tipo: 'num', n: 1, q: 'São 6 caixas iguais e cada uma leva 6 ovos. Quantos ovos são, ou seja, quanto é 6²?', visual: { v: 'foto', id: 'cena-ovos' }, unidade: 'ovos', certa: 36,
+      porque: 'São 6 grupos de 6: 6 × 6 = 36. Escrever 6² é uma forma curta de dizer 6 × 6.' },
     { tipo: 'vf', n: 1, q: 'A potência 2⁴ é igual a 8.', certa: false,
       porque: '2⁴ = 2 × 2 × 2 × 2 = 16. O 8 sai de multiplicar 2 por 4, que não é o que o expoente manda fazer.' },
     { tipo: 'legenda', n: 1, q: 'Leva cada nome à sua parte da escrita.', visual: pot('2,7', 8), partes: ['coeficiente', 'base', 'expoente'], banco: ['resultado'],
@@ -95,10 +95,10 @@ export default {
       { p: 6, q: '**Representa** o número na forma decimal, sem potências.', r: '> 8,04 × 10⁷ = 80 400 000\n**R.:** 80 400 000.', c: [[6, 'Número certo.'], [3, 'Perde o zero do meio ou engana-se numa casa.']], l: 2 },
       { p: 6, q: '**Explica** porque é que o expoente 7 não é o número de zeros deste número.', r: 'O expoente é o número de casas que a vírgula anda. Das 7 casas, uma é ocupada pelo 4, por isso só há 6 zeros (um no meio e cinco no fim).', c: [[6, 'Diz que o expoente conta casas e que o 4 ocupa uma delas.'], [3, 'Só diz quantos zeros há.']], l: 3 },
     ] },
-    { t: 'Quatro planetas', q: 'A tabela mostra o diâmetro aproximado de quatro planetas.', visual: tab(['Planeta', 'Diâmetro (km)'], [['Terra', '1,3 × 10⁴'], ['Mercúrio', '4,9 × 10³'], ['Júpiter', '1,4 × 10⁵'], ['Marte', '6,8 × 10³']]), itens: [
-      { p: 4, q: '**Identifica** o planeta maior e o planeta mais pequeno.', r: 'Maior: Júpiter. Mais pequeno: Mercúrio.', c: [[4, 'Os dois certos.'], [2, 'Só um certo.']], l: 2 },
-      { p: 6, q: '**Compara** os diâmetros de Marte e da Terra, usando < ou >, e justifica.', r: '6,8 × 10³ < 1,3 × 10⁴, porque o expoente 3 é menor do que o expoente 4, mesmo sendo 6,8 maior do que 1,3.', c: [[6, 'Sinal certo e justificação pelo expoente.'], [3, 'Sinal certo sem justificar.']], l: 3 },
-      { p: 6, q: '**Calcula** quantos quilómetros o diâmetro de Marte tem a mais do que o de Mercúrio. Apresenta os cálculos em notação científica.', r: '> 6,8 × 10³ − 4,9 × 10³ = 1,9 × 10³\n**R.:** 1,9 × 10³ km a mais.', c: [[6, 'Conta, resultado em notação científica e unidade.'], [3, 'Resultado certo sem cálculos ou sem unidade.']], l: 3 },
+    { t: 'Quatro planetas', q: 'Na imagem do Sistema Solar, as letras A, B, C e D assinalam quatro planetas. Diâmetros aproximados, em km: A, 1,3 × 10⁴; B, 4,9 × 10³; C, 1,4 × 10⁵; D, 6,8 × 10³.', visual: { v: 'foto', id: 'sistema-solar', letras: ['terra', 'mercurio', 'jupiter', 'marte'] }, itens: [
+      { p: 4, q: '**Identifica**, pelo nome, o planeta maior e o mais pequeno dos quatro.', r: 'Maior: C, Júpiter. Mais pequeno: B, Mercúrio.', c: [[4, 'Os dois certos.'], [2, 'Só um certo.']], l: 2 },
+      { p: 6, q: '**Compara** os diâmetros de D e de A, escrevendo o nome de cada planeta, com < ou >, e justifica.', r: 'D é Marte e A é a Terra: 6,8 × 10³ < 1,3 × 10⁴, porque o expoente 3 é menor do que o expoente 4, mesmo sendo 6,8 maior do que 1,3.', c: [[6, 'Sinal certo e justificação pelo expoente.'], [3, 'Sinal certo sem justificar.']], l: 3 },
+      { p: 6, q: '**Calcula** quantos quilómetros o diâmetro de D tem a mais do que o de B. Apresenta os cálculos em notação científica.', r: '> 6,8 × 10³ − 4,9 × 10³ = 1,9 × 10³\n**R.:** 1,9 × 10³ km a mais.', c: [[6, 'Conta, resultado em notação científica e unidade.'], [3, 'Resultado certo sem cálculos ou sem unidade.']], l: 3 },
     ] },
     { t: 'Dois armazéns de livros', q: 'Lê o documento.', visual: { v: 'doc', n: 1, titulo: 'Contagem anual', texto: 'O armazém A guarda **6,5 × 10⁵** livros e o armazém B guarda **4,8 × 10⁵**. Os livros do armazém B vão ser repartidos igualmente por 60 bibliotecas. Há um projeto para juntar tudo num só edifício com lugar para **1 × 10⁶** livros.', fonte: 'Texto da EscolaPlay' }, itens: [
       { p: 8, q: '**Calcula** o total de livros dos dois armazéns, em notação científica.', r: '> 6,5 × 10⁵ + 4,8 × 10⁵ = 11,3 × 10⁵ | mesmo expoente\n> 11,3 × 10⁵ = 1,13 × 10⁶ | acertar\n**R.:** 1,13 × 10⁶ livros.', c: [[8, 'Soma os fatores, acerta e responde com a unidade.'], [5, 'Fica em 11,3 × 10⁵.'], [2, 'Começa bem mas soma os expoentes.']], l: 4 },

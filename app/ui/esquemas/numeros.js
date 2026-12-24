@@ -86,11 +86,11 @@ export default {
     });
     return { w: W, h: linhas.length * a + 8, max: 520, corpo: s, partes: {}, alt: `Parede de frações com filas divididas em ${linhas.join(', ')} partes iguais${pinta.length ? '; ' + pinta.map(([d, q]) => `${q} de ${d} pintadas`).join(', ') : ''}.` };
   },
-  /** Quadro de 1 a 100. pinta: números pintados; esconde: casas em branco. */
-  cem({ pinta = [], esconde = [] }) {
-    const q = 34; let s = R(2, 2, 10 * q + 4, 10 * q + 4, 10, 'var(--vf)');
-    for (let i = 0; i < 100; i++) { const n = i + 1, x = 4 + i % 10 * q, y = 4 + Math.floor(i / 10) * q, on = pinta.includes(n), e = esconde.includes(n); s += R(x + 1, y + 1, q - 2, q - 2, on ? 16 : 5, on ? escura(0, 92) : '#fff', e ? `stroke="${K(1)}" stroke-width="2.5" stroke-dasharray="4 3"` : ''); if (!e) s += T(x + q / 2, y + q / 2 + 5, n, { s: 14, w: on ? 800 : 500, c: on ? '#fff' : 'var(--vt)' }); }
-    return { w: 348, h: 348, max: 480, corpo: s, partes: {}, alt: `Quadro dos números de 1 a 100${pinta.length ? ` com ${pinta.length} números pintados` : ''}${esconde.length ? ` e ${esconde.length} casas em branco` : ''}.` };
+  /** Quadro de 1 a 100, só com as linhas que os números pedem (mínimo 50). pinta: números pintados; esconde: casas em branco; ate: último número. */
+  cem({ pinta = [], esconde = [], ate }) {
+    const q = 34, n = Math.min(10, Math.max(5, Math.ceil((ate || Math.max(0, ...pinta, ...esconde)) / 10))); let s = R(2, 2, 10 * q + 4, n * q + 4, 10, 'var(--vf)');
+    for (let i = 0; i < n * 10; i++) { const n = i + 1, x = 4 + i % 10 * q, y = 4 + Math.floor(i / 10) * q, on = pinta.includes(n), e = esconde.includes(n); s += R(x + 1, y + 1, q - 2, q - 2, on ? 16 : 5, on ? escura(0, 92) : '#fff', e ? `stroke="${K(1)}" stroke-width="2.5" stroke-dasharray="4 3"` : ''); if (!e) s += T(x + q / 2, y + q / 2 + 5, n, { s: 14, w: on ? 800 : 500, c: on ? '#fff' : 'var(--vt)' }); }
+    return { w: 348, h: n * q + 8, max: 480, corpo: s, partes: {}, alt: `Quadro dos números de 1 a ${n * 10}${pinta.length ? ` com ${pinta.length} números pintados` : ''}${esconde.length ? ` e ${esconde.length} casas em branco` : ''}.` };
   },
   /** Régua em centímetros com um objeto de `de` a `ate` (obj: 'lapis', 'folha' ou 'borracha'). */
   regua({ de = 0, ate = 7, max, obj = 'lapis' }) {

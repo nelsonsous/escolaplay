@@ -55,7 +55,7 @@ export default {
       porque: 'Calcula a imagem de 3: 3 × 3 − 1 = 8. Como coincide com a segunda coordenada, o ponto está no gráfico.' },
     { tipo: 'num', n: 2, q: 'No gráfico, quantos quilómetros percorreu a Matilde na primeira hora?', visual: { v: 'cartesiano', x: [0, 3], y: [0, 10], passo: [1, 1], eixos: ['t (h)', 'd (km)'], segmentos: [[0, 0, 1, 5], [1, 5, 2, 8], [2, 8, 3, 8]] }, certa: 5, unidade: 'km',
       porque: 'Sobe na vertical a partir de t = 1 até à linha e lê a distância no eixo vertical.' },
-    { tipo: 'num', n: 3, q: 'O gráfico mostra o preço de uma viagem de táxi: 3 € de partida mais 2 € por quilómetro. Quantos quilómetros custam 19 €?', visual: { v: 'cartesiano', x: [0, 10], y: [0, 24], passo: [1, 2], eixos: ['km', '€'], retas: [[2, 3]] }, certa: 8, unidade: 'km',
+    { tipo: 'num', n: 3, q: 'O táxi do gráfico cobra 3 € de partida e 2 € por quilómetro. Quantos quilómetros custam 19 €?', visual: { v: 'cartesiano', x: [0, 10], y: [0, 24], passo: [1, 2], eixos: ['km', '€'], retas: [[2, 3]] }, certa: 8, unidade: 'km',
       porque: 'A função é p(x) = 2x + 3. Resolve 2x + 3 = 19: x = 8.' },
     { tipo: 'mc', n: 3, q: 'Em que intervalo o ciclista foi mais depressa?', visual: { v: 'cartesiano', x: [0, 4], y: [0, 56], passo: [1, 4], eixos: ['t (h)', 'd (km)'], segmentos: [[0, 0, 1, 12], [1, 12, 2, 32], [2, 32, 4, 56]] }, ops: ['Na primeira hora', 'Na segunda hora', 'Nas duas últimas horas'], certa: 1,
       porque: 'Calcula os quilómetros por hora em cada troço: 12, 20 e 24 : 2 = 12. O troço mais inclinado é o segundo.' },

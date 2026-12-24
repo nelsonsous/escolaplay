@@ -13,6 +13,19 @@ export const imagem = (id, lg) => objeto(id, nomeObjeto(id, lg));
 /** Letras pedidas, como {chave: letra}. */
 export const asLetras = (v, b) => !v.letras ? {} : v.letras === true ? Object.fromEntries(Object.keys(b.partes).map((k, i) => [k, ABC[i]])) : Array.isArray(v.letras) ? Object.fromEntries(v.letras.map((k, i) => [k, ABC[i]])) : v.letras;
 
+/** Encolhe a figura até a pergunta inteira caber no ecrã (com o teclado, se houver), sem descer abaixo do tamanho em que ainda se lê. */
+export function encolhe(rol, zona) {
+  const f = zona?.querySelector('.fg') || zona?.querySelector('svg'); if (!rol.clientHeight || rol.querySelector('.textao')) return;
+  const mede = () => { const r = f.getBoundingClientRect(); return [r.width, r.height]; }, cs = getComputedStyle(rol), sobra = () => rol.firstElementChild.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) - rol.clientHeight, teclado = rol.querySelector('.ex-num'), mexe = rol.querySelector('.mexe.rl'), limpa = () => { if (f) f.style.width = f.style.height = ''; if (mexe) mexe.style.maxWidth = '300px'; }; limpa(); teclado?.classList.remove('tc-2');
+  let falta = sobra(); if (falta > 3) { const m = rol.querySelector('.monte'); if (m && !m.dataset.visto) { m.dataset.visto = 1; m.classList.add('poucas'); falta = sobra(); } } if (!f || falta < 3) return; const [w, a] = mede(); if (w < 100) return;
+  const svg = f.matches('svg') ? f : f.querySelector('svg.fg-i'), esc = svg?.getScreenCTM()?.a || 1, letra = Math.min(99, ...[...(svg?.querySelectorAll('text') || [])].map(t => parseFloat(getComputedStyle(t).fontSize) * esc));
+  const rot = f.querySelectorAll('.fg-n,.fg-l,.fg-q,.fg-v').length, min = Math.min(w, Math.max(letra < 99 ? w * 10.8 / letra : 0, rot > 2 ? 300 : rot ? 220 : 0, (!teclado ? 150 : rol.clientHeight < 540 ? 122 : 175) * w / a)), cabe = () => w * (a - falta - 2) / a;
+  if (teclado && cabe() < min) { teclado.classList.add('tc-2'); falta = sobra(); if (falta < 3) return; }
+  const quer = Math.max(min, cabe(), teclado || cabe() >= min ? 0 : Math.min(w, 190 * w / a)); // se nem assim cabe, fica de tamanho médio e desliza-se
+  f.style.width = quer + 'px'; if (f === svg) f.style.height = 'auto';
+  if (falta - sobra() < (a - quer * a / w) * .6) return limpa(); // ao lado das opções (iPad deitado) não adianta
+  if (mexe && sobra() > 3) mexe.style.maxWidth = Math.max(210, mexe.getBoundingClientRect().width - sobra() - 2) + 'px';
+}
 export function figura(v, op = {}) {
   if (DE_OBJETOS.includes(v.v)) return objetos(v, op);
   const b = base(v, op), raiz = h('div.visual.v-fig' + (b?.img ? '.foto' : '')); if (!b) return raiz;

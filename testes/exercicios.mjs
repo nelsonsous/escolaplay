@@ -2,12 +2,12 @@
 //   node testes/exercicios.mjs [3|7] [largura] [disc/unidade…] [--lista]   (sem nada: os dois anos, a 390)
 //   --infinito [--vezes n]: em vez dos exercícios da unidade, os do treino infinito, n de cada tipo de pergunta (1 se não se disser)
 import { abre } from './navegador.mjs';
-const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(Number), so = arg.filter(a => a.includes('/')), larg = +arg.find(a => +a > 100) || 390, alt = larg > 1000 ? 820 : larg > 700 ? 1180 : 844, inf = arg.includes('--infinito') ? +(arg[arg.indexOf('--vezes') + 1] || 0) * arg.includes('--vezes') || 1 : 0; let mal = 0;
+const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(Number), so = arg.filter(a => a.includes('/')), [larg, alt] = (l => [l, l > 1000 ? 820 : l > 700 ? 1180 : l < 380 ? 667 : 844])(+arg.find(a => +a > 100) || 390), inf = arg.includes('--infinito') ? +(arg[arg.indexOf('--vezes') + 1] || 0) * arg.includes('--vezes') || 1 : 0; let mal = 0;
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha } = await abre({ ano, tam: [larg, alt], depressa: true }), T0 = Date.now();
   const R = await p.evaluate(async ({ ano, so, inf }) => {
     const { joga } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
-    const app = document.getElementById('app'), pausa = ms => new Promise(r => setTimeout(r, ms * 40)), todos = s => [...app.querySelectorAll(s)], falhas = [], conta = {}, desliza = []; let n = 0;
+    const app = document.getElementById('app'), pausa = ms => new Promise(r => setTimeout(r, ms * 40)), todos = s => [...app.querySelectorAll(s)], falhas = [], conta = {}, desliza = [], tapa = []; let n = 0;
     const cabe = (id, onde) => {
       const w = innerWidth, sai = todos('.palco-ex *').find(e => { if (e.closest('.tab-rola, svg') && !e.matches('svg')) return false; const r = e.getBoundingClientRect(); return r.width && (r.right > w + 1 || r.left < -1); });
       if (sai) falhas.push([id, onde + ': sai do ecrã: ' + sai.className + ' «' + sai.textContent.slice(0, 40) + '»']);
@@ -20,8 +20,9 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
         n++; conta[ex.tipo] = (conta[ex.tipo] || 0) + 1; let acabou = null; const tela = joga({ p: perfil(), titulo: '', disc: u.disc, lista: [ex], sair() {}, fim: r => { acabou = r; } }); app.replaceChildren(tela);
         const F = t => falhas.push([ex.id, ex.tipo + ': ' + t]), segue = async ms => { clica(tela.querySelector('.fb .btn')); await pausa(ms); };
         try {
-          if (tela.querySelector('.fg')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
-          cabe(ex.id, 'pergunta'); const rol = tela.querySelector('.palco-ex'); if (!ex.textoLer && rol.scrollHeight > rol.clientHeight + 4) desliza.push(`${ex.id} ${ex.tipo} (${(rol.scrollHeight / rol.clientHeight).toFixed(2)})`); if (!tela.querySelector('.rodape .principal').disabled) F('dá para verificar sem responder');
+          if (tela.querySelector('.fg, .visual svg')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
+          cabe(ex.id, 'pergunta'); const rol = tela.querySelector('.palco-ex'), cs = getComputedStyle(rol), alto = rol.firstElementChild.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); const tc = tela.querySelector('.ex-num'), fg = ex.visual && tela.querySelector('.visual .fg, .visual svg'); if (tc && fg && getComputedStyle(tc).position === 'sticky' && fg.getBoundingClientRect().bottom > tc.getBoundingClientRect().top + 8) tapa.push(`${c}[${lista.indexOf(ex)}] ${ex.visual.v} ${Math.round(fg.getBoundingClientRect().bottom - tc.getBoundingClientRect().top)}`);
+          if (!ex.textoLer && alto > rol.clientHeight + 4) desliza.push(`${c}[${lista.indexOf(ex)}] ${ex.tipo} ${ex.visual ? ex.visual.v + (ex.visual.id ? ':' + ex.visual.id : '') : 'sem'} (${(alto / rol.clientHeight).toFixed(2)})`); if (!tela.querySelector('.rodape .principal').disabled) F('dá para verificar sem responder');
           const a = responde(tela, false), uma = ex.tipo === 'vf'; if (a === 'ok') { F('aceitou uma resposta errada'); continue; } if (a !== (uma ? 'mal' : 'quase')) F('retorno errado na 1.ª tentativa: ' + a);
           await pausa(24); await segue(1); if (uma && !tela.querySelector('.selo')) F('não voltou a perguntar');
           const b = responde(tela, true); if (b !== 'ok') { F('não aceitou a certa: ' + b); continue; } if (!tela.querySelector('.fb .pq').textContent.trim()) F('sem explicação'); cabe(ex.id, 'certo'); await segue(1);
@@ -29,9 +30,9 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
         } catch (e) { F('rebentou: ' + e.message); }
       }
     }
-    return { n, conta, falhas, desliza };
+    return { n, conta, falhas, desliza, tapa };
   }, { ano, so, inf });
-  console.log(`${ano}.º ano, ${larg} de largura: ${R.n} exercícios em ${((Date.now() - T0) / 1000).toFixed(0)} s, ${R.falhas.length} falhas; em ${R.desliza.length} é preciso deslizar`, JSON.stringify(R.conta)); if (arg.includes('--lista')) console.log('  ' + R.desliza.join('\n  '));
+  console.log(`${ano}.º ano, ${larg} de largura: ${R.n} exercícios em ${((Date.now() - T0) / 1000).toFixed(0)} s, ${R.falhas.length} falhas; em ${R.desliza.length} é preciso deslizar`, JSON.stringify(R.conta)); if (R.tapa.length) console.log(`  figura atrás do teclado em ${R.tapa.length}: ` + R.tapa.join(' · ')); if (arg.includes('--lista')) console.log('  ' + R.desliza.join('\n  '));
   const por = {}; for (const [id, t] of R.falhas) (por[t.replace(/«.*»|\(\d+\)/g, '').slice(0, 60)] ||= []).push(id + ' ' + t); for (const [k, l] of Object.entries(por)) console.log(`  ${l.length} × ${k}\n     ` + l.slice(0, 6).join('\n     '));
   if (erros.length) console.log([...new Set(erros)].slice(0, 10).join('\n')); mal += R.falhas.length + erros.length; await fecha();
 }));

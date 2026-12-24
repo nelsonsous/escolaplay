@@ -23,7 +23,7 @@ export default {
       'Junta os positivos: 3 + 12 = 15.',
       'Junta os negativos: −8 − 5 = −13.',
       'Faz a diferença: 15 − 13 = 2. O sinal é o dos positivos.'] },
-    { t: 'texto', titulo: 'Problemas com inteiros', visual: { v: 'temperatura', t: -4 },
+    { t: 'texto', titulo: 'Problemas com inteiros', visual: { v: 'foto', id: 'termometro-negativos' },
       corpo: 'Abaixo de zero, dívidas e profundidades são **negativos**.\n\n**Amplitude térmica** = máxima − mínima:\n> 7 − (−4) = 7 + 4 = 11 °C\n\nA distância entre dois pontos é a abcissa maior menos a menor.' },
     { t: 'tabela', titulo: 'Sinais no produto e no quociente', visual: { v: 'saltos', ini: 0, saltos: [[-4, '−4'], [-4, '−4'], [-4, '−4']] }, cab: ['Sinais', 'Resultado', 'Exemplo'], linhas: [
       ['iguais', '+', '(−6) × (−2) = 12'], ['iguais', '+', '(−20) : (−5) = 4'],
@@ -45,7 +45,7 @@ export default {
       porque: 'P está 7 unidades à esquerda da origem. À esquerda do 0 os números são negativos: −7.' },
     { tipo: 'grupos', n: 1, q: 'Cada situação é representada por um número positivo ou negativo?', grupos: ['Positivo', 'Negativo'], itens: [['3 pisos abaixo do chão', 1], ['ganho de 8 pontos', 0], ['dívida de 12 €', 1], ['200 m de altitude', 0], ['15 m de profundidade', 1], ['5 graus acima de zero', 0]],
       porque: 'Abaixo, dívida e profundidade pedem o sinal menos. Ganhos, altitude acima do mar e graus acima de zero são positivos.' },
-    { tipo: 'mc', n: 1, q: 'O termómetro marca −4 °C. A temperatura desce 5 graus. Quanto passa a marcar?', visual: { v: 'temperatura', t: -4 }, ops: ['1 °C', '−9 °C', '9 °C'], certa: 1,
+    { tipo: 'mc', n: 1, q: 'Observa o termómetro. A temperatura desce 5 graus. Quanto passa a marcar?', visual: { v: 'foto', id: 'termometro-negativos' }, ops: ['1 °C', '−9 °C', '9 °C'], certa: 1,
       porque: 'Descer é subtrair: −4 − 5 = −9. Ficou ainda mais frio, por isso o resultado não pode ser positivo.' },
     { tipo: 'num', n: 1, q: 'Quantas unidades separam os pontos A e B?', visual: { v: 'reta7', min: -8, max: 5, pontos: { A: -6, B: 3 }, distancia: ['A', 'B'] }, certa: 9,
       porque: 'De −6 até ao 0 são 6 unidades e do 0 até 3 são mais 3. Também se faz 3 − (−6) = 9.' },
@@ -61,8 +61,8 @@ export default {
       porque: 'Um liso e um riscado anulam-se. Quatro pares dão zero e sobram 5 riscados: −5.' },
     { tipo: 'pares', n: 2, q: 'Liga cada operação ao resultado.', pares: [['(−8) + (+3)', '−5'], ['(−8) − (+3)', '−11'], ['(+8) − (−3)', '11'], ['(+8) + (−3)', '5']],
       porque: 'Primeiro desembaraça de parênteses: −8 + 3, −8 − 3, 8 + 3 e 8 − 3. Depois calcula.' },
-    { tipo: 'lacunas', n: 2, q: 'Completa as igualdades.', frase: '−(−7) = ___ e −|−7| = ___.', certas: ['7', '−7'], banco: ['7', '−7', '0', '14'],
-      porque: 'O simétrico de −7 é 7. No segundo caso, calcula primeiro o valor absoluto, que é 7, e só depois troca o sinal.' },
+    { tipo: 'num', n: 2, q: 'Quantos graus tem de subir o termómetro para marcar o simétrico do que marca agora?', visual: { v: 'foto', id: 'termometro-negativos' }, certa: 8,
+      porque: 'Marca −4 °C e o simétrico é 4 °C. Do −4 ao zero são 4 graus e do zero ao 4 são mais 4.' },
     { tipo: 'mc', n: 2, q: 'Ao tirar os parênteses a 10 − (4 − 9 + 2), o que fica?', ops: ['10 − 4 + 9 − 2', '10 − 4 − 9 + 2', '10 + 4 − 9 + 2'], certa: 0,
       porque: 'Há um sinal − antes do parêntese, por isso trocam-se os sinais de todos os números lá dentro.' },
     { tipo: 'num', n: 2, q: 'Calcula o fim do caminho: −7 + 12 − 4 − 6 + 3', visual: { v: 'saltos', ini: -7, saltos: [[12, '+12'], [-4, '−4'], [-6, '−6'], [3, '+3']], esconde: [1, 2, 3, 4] }, certa: -2,
@@ -93,9 +93,9 @@ export default {
       { p: 6, q: '**Calcula** a distância entre A e D.', r: '> 5 − (−7) = 5 + 7\n> = 12\n**R.:** A distância é de 12 unidades.', c: [[6, 'Cálculo escrito e resposta 12.'], [4, 'Resposta 12 sem cálculo.'], [2, 'Escreve 5 − (−7), mas erra o resultado.']], l: 3 },
       { p: 6, q: 'Há um ponto à mesma distância de A e de C. **Identifica-o** e **justifica**.', r: 'É o ponto **B**: de A (−7) a B (−3) vão 4 unidades e de B a C (1) também vão 4.', c: [[6, 'Indica B e mostra as duas distâncias.'], [3, 'Indica B sem justificar.']], dica: 'Calcula primeiro a distância de A a C.', l: 3 },
     ] },
-    { t: 'Um fim de semana gelado', q: 'A tabela mostra as temperaturas registadas numa serra.', visual: { v: 'tabela', cab: ['Dia', 'Sáb', 'Dom'], linhas: [['Máxima (°C)', '4', '−1'], ['Mínima (°C)', '−5', '−9']] }, itens: [
-      { p: 3, q: '**Indica** a temperatura mais baixa e o dia em que foi registada.', r: '−9 °C, no domingo.', c: [[3, 'Temperatura e dia certos.'], [1, 'Só um dos dois.']], l: 1 },
-      { p: 6, q: '**Calcula** a amplitude térmica de cada dia.', r: '> 4 − (−5) = 9 | sábado\n> −1 − (−9) = 8 | domingo\n**R.:** Sábado 9 °C e domingo 8 °C.', c: [[6, 'As duas certas, com cálculos.'], [3, 'Só uma certa.']], l: 3 },
+    { t: 'Um fim de semana gelado', q: 'O termómetro mostra a mínima de sábado numa serra. Nesse dia, a máxima foi 5 °C. No domingo, a máxima foi −1 °C e a mínima −9 °C.', visual: { v: 'foto', id: 'termometro-negativos' }, itens: [
+      { p: 3, q: '**Identifica** a mínima de sábado e **indica** o dia com a mínima mais baixa.', r: 'No sábado a mínima foi −4 °C. A mais baixa foi no domingo (−9 °C).', c: [[3, 'Temperatura lida e dia certos.'], [1, 'Só um dos dois.']], l: 2 },
+      { p: 6, q: '**Calcula** a amplitude térmica de cada dia.', r: '> 5 − (−4) = 9 | sábado\n> −1 − (−9) = 8 | domingo\n**R.:** Sábado 9 °C e domingo 8 °C.', c: [[6, 'As duas certas, com cálculos.'], [3, 'Só uma certa.']], l: 3 },
       { p: 8, q: 'Na segunda, a mínima subiu 6 graus em relação a domingo e a amplitude foi de 11 graus. **Calcula** a máxima de segunda.', r: '> −9 + 6 = −3 | mínima\n> −3 + 11 = 8 | máxima\n**R.:** A máxima de segunda foi 8 °C.', c: [[8, 'Calcula a mínima (−3) e a máxima (8), com unidade.'], [4, 'Só calcula bem a mínima.']], dica: 'Começa pela mínima de segunda.', l: 4 },
     ] },
     { t: 'Onde está o erro?', q: 'Lê a resolução que alguém fez.', visual: { v: 'doc', n: 1, titulo: 'Uma resolução', texto: '−9 − (3 − 8) = −9 − 3 − 8 = **−20**', fonte: 'Texto da EscolaPlay' }, itens: [

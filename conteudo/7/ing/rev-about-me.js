@@ -13,11 +13,11 @@ export default {
     'Consigo descrever uma pessoa por fora e por dentro.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Who are you?', visual: { v: 'dialogo', lg: 'en', falas: [['Maya', 'What’s your name?'], ['Luca', 'My name’s Luca.'], ['Maya', 'How old are you?'], ['Luca', 'I’m twelve.'], ['Maya', 'When’s your birthday?'], ['Luca', 'It’s on 8th June.']] },
+    { t: 'texto', titulo: 'Who are you?', visual: { v: 'foto', id: 'pip-dialogo', nomes: true, rot: { 'balao-pip': 'How old are you?', 'balao-coelho': 'I’m twelve.' } },
       corpo: 'A idade diz-se com **to be**: *I **am** twelve* (nunca «I have twelve»).\n- **on** + data completa: *on 8th June*\n- **in** + só o mês: *in June*\nOrdinais: 1st first, 2nd second, 3rd third, 21st twenty-first.' },
     { t: 'tabela', titulo: 'Países e nacionalidades', visual: { v: 'cartao', lg: 'en', titulo: 'Student card', avatar: 'raposa', campos: [['Name', 'Ana Luz'], ['From', 'Portugal'], ['Nationality', 'Portuguese']] }, cab: ['Country', 'Nationality'], linhas: [
       ['Portugal · Spain', 'Portuguese · Spanish'], ['France · Brazil', 'French · Brazilian'], ['the USA · China', 'American · Chinese'], ['England (London)', 'English'], ['Scotland (Edinburgh)', 'Scottish'], ['Wales (Cardiff)', 'Welsh'], ['Northern Ireland (Belfast)', 'Northern Irish']] },
-    { t: 'exemplo', titulo: 'Hobbies: play, go, do', visual: priya, passos: [
+    { t: 'exemplo', titulo: 'Hobbies: play, go, do', visual: { v: 'vocab', lg: 'en', ids: ['play-football', 'play-the-piano', 'swim', 'ride-a-bike'] }, passos: [
       '**play** com jogos com bola, jogos e instrumentos: *play football, play chess, play the violin*.',
       '**go** com atividades em -ing: *go swimming, go cycling*.',
       '**do** com artes marciais e ginástica: *do judo, do gymnastics*.',
@@ -28,7 +28,7 @@ export default {
     { t: 'compara', titulo: '’s: is, has ou posse?', visual: fr([['Tom’s', 'posse: do Tom'], ['dog', 'o que é dele'], ['’s', 'is'], ['funny', 'como é']], true),
       a: { titulo: 'is ou has', corpo: '*She’s tall.* = She **is** tall.\n*She’s got a bike.* = She **has** got.\nSe vem **got**, é **has**.' },
       b: { titulo: 'posse', corpo: '*Nia’s bag*: a mala da Nia.\nPlural em -s: *my parents’ car*.\nPlural irregular: *the children’s toys*.' } },
-    { t: 'tabela', titulo: 'Pronomes e possessivos', visual: { v: 'dialogo', lg: 'en', falas: [['Maya', 'This is Luca and this is **his** sister.'], ['Noah', 'And that is **her** cat. **Its** name is Pip.']] }, cab: ['Pronome', 'Possessivo'], linhas: [
+    { t: 'tabela', titulo: 'Pronomes e possessivos', visual: { v: 'foto', id: 'familia', lg: 'en' }, cab: ['Pronome', 'Possessivo'], linhas: [
       ['I', 'my'], ['you', 'your'], ['he · she', 'his · her'], ['it (animal, coisa)', 'its'], ['we · they', 'our · their']] },
     { t: 'tabela', titulo: 'Perguntar', visual: { v: 'dialogo', lg: 'en', falas: [['Nia', 'What does «shy» mean?'], ['Teacher', 'It means «tímido».'], ['Nia', 'How do you spell it?']] }, cab: ['Question word', 'Pergunta por'], linhas: [
       ['What · Which', 'o quê · qual (entre opções)'], ['Where · When', 'onde · quando'], ['Who · Whose', 'quem · de quem'], ['Why · How', 'porquê · como'], ['How old · How many', 'idade · quantos']] },
@@ -45,16 +45,16 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 1, voz: 'en', q: 'What nationality is Owen?', visual: owen, ops: ['English', 'Scottish', 'Welsh'], certa: 2,
       porque: 'O cartão diz **From: Wales**. Quem é de Wales é **Welsh**.' },
-    { tipo: 'vf', n: 1, voz: 'en', q: '«Owen is thirteen.»', visual: owen, certa: false,
-      porque: 'No cartão, a idade é 12: *Owen is **twelve***. **Thirteen** é 13.' },
+    { tipo: 'vf', n: 1, voz: 'en', q: 'Observa a imagem. «He plays the piano.»', visual: { v: 'objeto', id: 'play-the-guitar' }, certa: false,
+      porque: 'Na imagem, o rapaz toca guitarra: *He plays **the guitar***. Os instrumentos vão com **play**.' },
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga cada pergunta à resposta.', pares: [['What’s your name?', 'It’s Maya.'], ['How old are you?', 'I’m eleven.'], ['Where are you from?', 'I’m from Spain.'], ['When’s your birthday?', 'It’s in July.']],
       porque: 'A palavra de pergunta diz o que se quer: **what** nome, **how old** idade, **where** lugar, **when** data.' },
-    { tipo: 'grupos', n: 1, voz: 'en', q: 'play, go ou do?', grupos: ['play', 'go', 'do'], itens: [['volleyball', 0], ['swimming', 1], ['karate', 2], ['the piano', 0], ['cycling', 1], ['gymnastics', 2]],
+    { tipo: 'grupos', n: 1, voz: 'en', q: 'play, go ou do? Junta cada atividade ao seu verbo.', grupos: ['play', 'go', 'do'], itens: [['img:play-football|football', 0], ['img:swim|swimming', 1], ['karate', 2], ['img:play-the-piano|the piano', 0], ['img:ride-a-bike|cycling', 1], ['gymnastics', 2]],
       porque: '**play** com jogos e instrumentos, **go** com -ing e **do** com artes marciais e ginástica.' },
     { tipo: 'escreve', n: 1, voz: 'en', q: 'Completa com um verbo: «On Tuesday, Priya ___ judo.»', visual: priya, certas: ['does'],
       porque: 'O judo pede **do**. Com *she*, o verbo fica **does**.' },
-    { tipo: 'mc', n: 1, voz: 'en', q: 'Completa: «On Monday, Priya goes ___.»', visual: priya, ops: ['swimming', 'swiming', 'to swim'], certa: 0,
-      porque: 'Depois de **go** vem -ing, e *swim* dobra o **m**: **swimming**.' },
+    { tipo: 'mc', n: 1, voz: 'en', q: 'Observa a imagem. Completa: «She loves ___.»', visual: { v: 'objeto', id: 'ride-a-bike' }, ops: ['riding her bike', 'skating', 'rideing her bike'], certa: 0,
+      porque: 'A imagem mostra uma bicicleta. Depois de **love** vem -ing, e *ride* perde o **e**: **riding**.' },
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga o pronome ao possessivo.', pares: [['I', 'my'], ['he', 'his'], ['she', 'her'], ['we', 'our'], ['they', 'their']],
       porque: 'Cada pronome tem o seu possessivo. **Their** é deles ou delas; **our** é nosso.' },
     { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa com o verbo to be.', visual: noah, frase: 'Noah ___ from Scotland. Isla ___ his sister. Yara, you ___ his new friend!', certas: ['is', 'is', 'are'], banco: ['is', 'is', 'are', 'am', 'has'],
@@ -79,8 +79,8 @@ export default {
       porque: 'São precisas as três pistas: **tall**, **short black hair** e **glasses**. Só o Oscar tem as três.' },
     { tipo: 'grupos', n: 3, voz: 'en', q: 'Que valor tem o **’s** em cada frase?', grupos: ['is', 'has', 'posse'], itens: [['He’s my cousin.', 0], ['She’s got a kite.', 1], ['This is Nia’s hat.', 2], ['It’s very cold.', 0], ['Oscar’s got braces.', 1], ['My dad’s car is old.', 2]],
       porque: 'Com **got** é *has*; antes de um nome que pertence a alguém é posse; nos outros casos é *is*.' },
-    { tipo: 'escreve', n: 3, voz: 'en', q: 'Completa com o possessivo: «The rabbit is eating ___ food.»', visual: owen, certas: ['its'],
-      porque: 'Para um animal usa-se **its**, sem apóstrofo. **It’s** quer dizer *it is*.' },
+    { tipo: 'escreve', n: 3, voz: 'en', q: 'Observa o animal. Completa: «The ___ is eating its food.»', visual: { v: 'objeto', id: 'rabbit' }, certas: ['rabbit'],
+      porque: 'O animal da imagem é um coelho, **rabbit**. **Its** é o possessivo dos animais; *it’s* quer dizer *it is*.' },
     { tipo: 'lacunas', n: 3, voz: 'en', q: 'Completa as perguntas a partir das respostas.', visual: { v: 'dialogo', lg: 'en', falas: [['A', '___ is your name?'], ['B', 'Ethan.'], ['A', '___ are you from?'], ['B', 'Belfast.'], ['A', '___ old are you?'], ['B', 'Eleven.']] }, frase: '___ is your name? ___ are you from? ___ old are you?', certas: ['What', 'Where', 'How'], banco: ['What', 'Where', 'How', 'Who', 'When'],
       porque: '**What** pergunta o nome, **where** o lugar e **how old** a idade.' },
     { tipo: 'mc', n: 3, voz: 'en', q: 'Que pergunta fez o Luca?', visual: { v: 'dialogo', lg: 'en', falas: [['Luca', '…?'], ['Maya', 'She’s very generous, but a bit shy.']] }, ops: ['What does she look like?', 'What is she like?', 'What does she like?'], certa: 1,
@@ -91,8 +91,8 @@ export default {
       porque: 'Diz-se *She **has** got* e *I **am** twelve*. Na resposta curta não se contrai, e *children* leva **’s**.' },
     { tipo: 'ordena', n: 2, voz: 'en', q: 'Ordena as palavras para descreveres o cabelo.', itens: ['Nia has got', 'short', 'wavy', 'black', 'hair.'],
       porque: 'Comprimento (**short**), tipo (**wavy**), cor (**black**) e o nome no fim.' },
-    { tipo: 'escreve', n: 3, voz: 'en', q: 'Escreve o contrário de **lazy**.', visual: { v: 'dialogo', lg: 'en', falas: [['Teacher', 'Ethan isn’t lazy at all. He’s very …']] }, certas: ['hard-working', 'hardworking'],
-      porque: 'O contrário de **lazy** (preguiçoso) é **hard-working** (trabalhador).' },
+    { tipo: 'multi', n: 3, voz: 'en', q: 'Observa a família. Quais são as duas frases certas?', visual: { v: 'foto', id: 'familia', nomes: false }, ops: ['The grandfather has got glasses.', 'The father hasn’t got a beard.', 'The mother has got a bag.', 'The baby has got a ball.'], certas: [0, 2],
+      porque: 'O avô usa óculos e a mãe traz uma mala. O pai **tem** barba, e a bola é do rapaz do boné.' },
   ],
   caderno: [
     { t: 'A new pen friend', q: 'Lê a mensagem de Noah.', visual: noah, itens: [
@@ -111,7 +111,7 @@ export default {
       { p: 6, q: '**Completa** com possessivos: a) «We love ___ school.» b) «Bia and ___ brother are here.» c) «The cat is in ___ basket.»', r: 'a) our b) her c) its', c: [[6, 'Três certos.'], [4, 'Dois certos.'], [2, 'Um certo.']], l: 2 },
       { p: 6, q: '**Representa** com o possessivo «’s»: a) the bike / Oscar; b) the books / the students; c) the shoes / the men.', r: 'a) Oscar’s bike b) the students’ books c) the men’s shoes', c: [[6, 'Três certos.'], [4, 'Dois certos.'], [2, 'Um certo.']], dica: 'O plural acaba em -s ou é irregular?', l: 3 },
     ] },
-    { t: 'About me', q: 'Escreve sobre ti. As perguntas do diálogo ajudam.', visual: { v: 'dialogo', lg: 'en', falas: [['Friend', 'What’s your name and how old are you?'], ['Friend', 'What do you look like?'], ['Friend', 'What are you like?'], ['Friend', 'What do you love doing?']] }, itens: [
+    { t: 'About me', q: 'Escreve sobre ti. As imagens dão ideias de passatempos.', visual: { v: 'vocab', lg: 'en', ids: ['play-football', 'play-the-guitar', 'read', 'swim', 'ride-a-bike', 'draw'] }, itens: [
       { p: 12, q: '**Descreve-te**: *Write 50 to 70 words about you.* Diz quem és, como és por fora e por dentro e do que gostas. Usa **to be** e **have got**.', r: 'Exemplo: Hello! My name’s Gil and I’m twelve. I’m Portuguese. My birthday is in April. I’m of medium height and I’ve got short straight brown hair and green eyes. I’m friendly and hard-working, but sometimes I’m impatient. I love drawing and I go cycling at the weekend. I’ve got a dog. His name is Bolt.',
         c: [[12, 'Trata os quatro temas, usa bem to be e have got e quase não tem erros.'], [9, 'Trata os quatro temas, com alguns erros.'], [6, 'Faltam um ou dois temas ou há muitos erros.'], [3, 'Só algumas frases soltas.']], l: 8 },
     ] },

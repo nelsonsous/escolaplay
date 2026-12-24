@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const RAIZ = path.resolve(import.meta.dirname, '..'), P = path.join(RAIZ, 'estudio/partes'), F = {}, O = {}; let erros = 0;
-// lado preferido de um nome quando o sítio automático não serve: 'c' cima, 'b' baixo, 'e' esquerda, 'd' direita
+// lado preferido de um nome quando o sítio automático não serve: 'c' cima, 'b' baixo, 'e' esquerda, 'd' direita; largo: largura máxima dos nomes (% da figura)
 const LADOS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'estudio/lados.json'), 'utf8'));
 const erro = (...a) => { erros++; console.log('ERRO', ...a); }, aviso = (...a) => process.argv.includes('--ver') || console.log('aviso', ...a), ha = p => fs.existsSync(path.join(RAIZ, p));
 for (const f of fs.existsSync(P) ? fs.readdirSync(P).filter(f => f.endsWith('.json')).sort() : []) {
@@ -36,6 +36,6 @@ if (process.argv[2] === '--ver') {
   process.exit(0);
 }
 const linha = (k, v) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`, ord = o => Object.keys(o).sort().map(k => linha(k, o[k])).join(',\n');
-for (const [id, L] of Object.entries(LADOS)) for (const [k, l] of Object.entries(L)) { const p = F[id]?.partes.find(p => p[0] === k); if (!p) erro(id, 'lado de uma parte que não existe:', k); else { p[4] ||= ''; p[5] = l; } }
+for (const [id, L] of Object.entries(LADOS)) for (const [k, l] of Object.entries(L)) { if (k === 'largo') { if (F[id]) F[id].largo = l; continue; } const p = F[id]?.partes.find(p => p[0] === k); if (!p) erro(id, 'lado de uma parte que não existe:', k); else { p[4] ||= ''; p[5] = l; } }
 fs.writeFileSync(path.join(RAIZ, 'conteudo/figuras.js'), `// Feito por ferramentas/figuras.mjs a partir de estudio/partes: não mexer à mão.\n// FIGURAS[id] = {w, h, alt, partes: [[chave, nome, x, y, explicação, lado]]} (x e y de 0 a 1); OBJETOS[id] = [português, inglês, francês].\nexport const FIGURAS = {\n${ord(F)}\n};\nexport const OBJETOS = {\n${ord(O)}\n};\n`);
 console.log(`${Object.keys(F).length} figuras, ${Object.values(F).reduce((s, v) => s + v.partes.length, 0)} partes, ${Object.keys(O).length} objetos, ${erros} erros`); process.exitCode = erros ? 1 : 0;

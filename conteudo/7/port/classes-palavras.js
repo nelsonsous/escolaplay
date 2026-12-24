@@ -9,6 +9,8 @@ export default {
     'Consigo colocar corretamente o pronome átono.',
   ],
   licao: [
+    { t: 'texto', titulo: 'Cada palavra tem uma classe', visual: { v: 'foto', id: 'cena-aniversario' },
+      corpo: '«**Seis** balões **coloridos** enfeitam **a** festa.»\n- *Seis*: quantificador numeral\n- *balões*: nome\n- *coloridos*: adjetivo\n- *enfeitam*: verbo\n- *a*: artigo' },
     { t: 'tabela', titulo: 'As palavras que dizem o quê e como', visual: ensina([['Ontem,', 'advérbio'], ['o', 'artigo'], ['gato', 'nome'], ['preto', 'adjetivo'], ['dormiu.', 'verbo']]), cab: ['Classe', 'Exemplos'], linhas: [
       ['Nome', 'casa, Rui, alegria'], ['Verbo', 'correr, ser, chover'], ['Adjetivo qualificativo', 'alto, feliz'], ['Adjetivo numeral', 'primeiro, segundo'],
       ['Advérbio', 'ontem, muito, não'], ['Interjeição', 'Ah!, Bravo!']] },
@@ -73,6 +75,12 @@ export default {
       porque: '«Três» é um quantificador numeral. «Aquela» é determinante demonstrativo e «simpática» é adjetivo.' },
     { tipo: 'legenda', n: 3, q: 'Leva cada classe para a sua palavra.', visual: an([['Nós', 'pronome pessoal'], 'vimos', ['alguns', 'quantificador'], 'filmes', ['ontem.', 'advérbio']]), partes: ['p1', 'p3', 'p5'], banco: ['preposição', 'determinante artigo'],
       porque: '«Nós» substitui nomes, «alguns» indica uma quantidade de filmes e «ontem» diz quando, sem variar.' },
+    { tipo: 'mc', n: 1, q: 'Completa de acordo com a imagem: «O cesto está ___ canteiro.»', visual: { v: 'foto', id: 'cena-horta' }, ops: ['dentro do', 'ao lado do', 'em cima do'], certa: 1,
+      porque: '«Ao lado de» é uma locução prepositiva: várias palavras que funcionam como uma preposição. O cesto está à esquerda do canteiro, pousado na relva.' },
+    { tipo: 'lacunas', n: 2, q: 'Completa com os quantificadores certos, de acordo com a imagem.', visual: { v: 'foto', id: 'cena-jarras' }, frase: 'Há ___ jarras na mesa e ___ uma tem flores.', certas: ['três', 'cada'], banco: ['três', 'cada', 'quatro', 'nenhuma'],
+      porque: '«Três» é um quantificador numeral: conta as jarras. «Cada» refere todas, uma a uma.' },
+    { tipo: 'mc', n: 2, q: 'Que advérbio completa a frase de acordo com a imagem? «A pilha da esquerda é ___ alta do que a da direita.»', visual: { v: 'foto', id: 'cena-leitura' }, ops: ['menos', 'tão', 'mais'], certa: 2,
+      porque: 'A pilha da esquerda tem mais altura. «Mais», que não varia, é um advérbio e forma o grau comparativo de superioridade.' },
   ],
   caderno: [
     { t: 'O clube da escola', q: 'Observa a frase. As letras assinalam quatro palavras.', visual: an(['Alguns', 'alunos', 'do', 'nosso', 'clube', 'plantaram', 'hoje', 'duas', 'árvores.'], { letras: ['p1', 'p4', 'p7', 'p3'] }), itens: [
@@ -88,6 +96,10 @@ export default {
     { t: 'A mesma palavra duas vezes', q: 'Lê o documento.', visual: { v: 'doc', n: 1, titulo: 'Na cozinha', texto: '«O jantar foi ótimo», disse a avó. «Amanhã vamos jantar mais cedo. Conto-te o segredo da receita.»', fonte: 'Texto da EscolaPlay' }, itens: [
       { p: 8, q: '**Classifica** «jantar» nas duas vezes em que aparece e **justifica**.', r: 'Em «O jantar» é um **nome**: tem um determinante. Em «vamos jantar» é um **verbo**: indica uma ação, depois do auxiliar «vamos».', c: [[8, 'As duas classes certas e justificadas.'], [5, 'As duas classes, sem justificar.'], [3, 'Só uma certa.']], l: 4 },
       { p: 8, q: '**Completa** duas reescritas de «Conto-te o segredo»: no futuro simples e depois começando por «Não».', r: 'Futuro: «**Contar-te-ei** o segredo.»\nNegativa: «**Não te conto** o segredo.»', c: [[8, 'As duas frases certas.'], [4, 'Só uma certa.']], l: 3 },
+    ] },
+    { t: 'No galinheiro', q: 'Observa a imagem.', visual: { v: 'foto', id: 'cena-quinta-ovos' }, itens: [
+      { p: 6, q: '**Completa**: «Há muitos ovos ___ cesto e um ovo ___ chão.» Indica a classe das palavras de ligação que usaste.', r: '«**dentro do** cesto» (locução prepositiva) e «**no** chão» (preposição «em» contraída com o artigo «o»).', c: [[6, 'As duas lacunas e as classes certas.'], [3, 'Lacunas certas, sem as classes.']], l: 3 },
+      { p: 6, q: '**Completa** com uma frase tua sobre as galinhas que tenha um quantificador numeral e um adjetivo.', r: 'Por exemplo: «Há **duas** galinhas **castanhas**.»', c: [[6, 'Frase de acordo com a imagem, com quantificador numeral e adjetivo.'], [3, 'Falta um dos dois ou a contagem não bate certo.']], l: 2 },
     ] },
   ],
 };

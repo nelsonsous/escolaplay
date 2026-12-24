@@ -15,7 +15,7 @@ export const nomeObjeto = (id, lg = 'pt') => OBJETOS[id]?.[LG[lg] || 0] || OBJET
 /** {w, h, alt, img | corpo, partes: {chave: {n, x, y, d}}} com x e y de 0 a 1; null se não existir. O esquema pode escolher (v.nomes ??= …) os nomes que a teoria mostra. */
 export function base(v, op) {
   let b;
-  if (v.v === 'foto') { const f = FIGURAS[v.id]; if (!f) return null; b = { w: f.w, h: f.h, alt: f.alt, img: `media/figuras/${v.id}.webp`, partes: Object.fromEntries(f.partes.map(([k, n, x, y, d, l]) => [k, { n, x, y, d, l }])) }; }
+  if (v.v === 'foto') { const f = FIGURAS[v.id]; if (!f) return null; b = { w: f.w, h: f.h, alt: f.alt, largo: f.largo, img: `media/figuras/${v.id}.webp`, partes: Object.fromEntries(f.partes.map(([k, n, x, y, d, l]) => [k, { n, x, y, d, l }])) }; }
   else { const f = ESQUEMAS[v.v]; if (!f) return null; const c = { ...v }, e = f(c, op); b = { ...e, nomes: v.nomes ?? c.nomes, partes: Object.fromEntries(Object.entries(e.partes || {}).map(([k, [x, y, n, d, l]]) => [k, { n, x: x / e.w, y: y / e.h, d, l }])) }; }
   if (v.so) b.partes = Object.fromEntries(Object.entries(b.partes).filter(([k]) => v.so.includes(k)));
   for (const [k, p] of Object.entries(b.partes)) { if (v.lg && OBJETOS[k]) p.n = nomeObjeto(k, v.lg); if (v.rot?.[k] != null) p.n = v.rot[k]; }

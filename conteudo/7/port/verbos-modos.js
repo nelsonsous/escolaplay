@@ -11,7 +11,7 @@ export default {
     'Consigo passar uma frase ativa para a passiva.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'O modo mostra a atitude', visual: recado('Arruma a mochila! Talvez chova. Eu levaria um casaco. O autocarro parte às oito.'), cab: ['Modo', 'Exprime', 'Exemplo'], linhas: [
+    { t: 'tabela', titulo: 'O modo mostra a atitude', visual: { v: 'foto', id: 'cena-autocarro' }, cab: ['Modo', 'Exprime', 'Exemplo'], linhas: [
       ['Indicativo', 'facto, certeza', 'O autocarro **parte**.'], ['Conjuntivo', 'dúvida, desejo', 'Talvez **chova**.'],
       ['Condicional', 'hipótese', 'Eu **levaria**.'], ['Imperativo', 'ordem, pedido', '**Arruma**!']] },
     { t: 'tabela', titulo: 'Indicativo: verbo «falar» (eu)', visual: tp([['passado', 'eu falei', 'perfeito'], ['presente', 'eu falo', 'presente'], ['futuro', 'eu falarei', 'futuro']]), cab: ['Tempo', 'Forma', 'Quando'], linhas: [
@@ -35,8 +35,8 @@ export default {
       'O complemento direto passa a sujeito: «O muro…»',
       'Põe **ser** no mesmo tempo do verbo, mais o particípio, que concorda: «…**foi pintado**…»',
       'O sujeito antigo passa a agente da passiva: «…**pelo Rui**.»'] },
-    { t: 'erro', titulo: 'Fizeste ou fizestes?',
-      corpo: '- Para **tu**, no pretérito perfeito, não há «s» final: **fizeste**, **disseste** («fizestes» é de «vós»).\n- Numa hipótese: «**Se eu fosse** tu» (conjuntivo), e não «se eu era».' },
+    { t: 'erro', titulo: 'Fizeste ou fizestes?', visual: { v: 'foto', id: 'cena-aniversario' },
+      corpo: '«**Fizeste** este bolo?»\n- Para **tu**, no pretérito perfeito, não há «s» final: **fizeste**, **disseste** («fizestes» é de «vós»).\n- Numa hipótese: «**Se eu fosse** tu» (conjuntivo), e não «se eu era».' },
     { t: 'verifica', q: 'Em que tempo está o verbo da caixa A?', visual: tp([['passado', 'o jogo já acabara'], ['passado', 'nós entrámos']], { letras: ['t1'] }), ops: ['Pretérito imperfeito', 'Pretérito mais-que-perfeito', 'Futuro'], certa: 1,
       porque: 'O jogo acabou antes de entrarmos: é um passado anterior a outro passado. Equivale a «tinha acabado».' },
   ],
@@ -79,6 +79,12 @@ export default {
       porque: 'A árvore caiu antes de os bombeiros chegarem. «Derrubara» (terminação -ra) é o mais-que-perfeito simples.' },
     { tipo: 'mc', n: 3, q: 'Na notícia, em que modo e tempo está «reabra»?', visual: tempestade, ops: ['Indicativo, presente', 'Conjuntivo, presente', 'Imperativo', 'Conjuntivo, futuro'], certa: 1,
       porque: '«Talvez» exprime dúvida e pede o conjuntivo: «reabra». O presente do indicativo seria «reabre» e o futuro do conjuntivo «reabrir».' },
+    { tipo: 'mc', n: 1, q: 'Que frase está de acordo com a imagem e no presente do indicativo?', visual: { v: 'foto', id: 'cena-piscina' }, ops: ['Alguém nada na piscina.', 'Alguém nadará na piscina.', 'Alguém lê dentro da piscina.'], certa: 0,
+      porque: '«Nada» é o presente e é o que se vê. «Nadará» é futuro; «lê» está no presente, mas não está de acordo com a imagem.' },
+    { tipo: 'lacunas', n: 2, q: 'Observa a estação e completa.', visual: { v: 'foto', id: 'cena-comboio' }, frase: 'Os passageiros já ___ nas carruagens. A locomotiva ___ fumo. Talvez o comboio ___ em breve.', certas: ['entraram', 'deita', 'parta'], banco: ['entraram', 'deita', 'parta', 'entrarão', 'parte'],
+      porque: '«Já» aponta para uma ação acabada (entraram); o fumo vê-se agora (deita); «talvez» pede o conjuntivo (parta).' },
+    { tipo: 'mc', n: 3, q: 'Que frase está de acordo com a imagem e usa bem os tempos?', visual: { v: 'foto', id: 'cena-girassois' }, ops: ['Se o girassol da esquerda crescesse, alcançaria o da direita.', 'Se o girassol da direita crescesse, alcançaria o da esquerda.', 'Se o girassol da direita cresce, alcançaria o da esquerda.'], certa: 1,
+      porque: 'O girassol mais baixo é o da direita. A hipótese pede o imperfeito do conjuntivo («crescesse») com o condicional («alcançaria»).' },
   ],
   caderno: [
     { t: 'Uma chamada a meio do estudo', q: 'A linha do tempo mostra o que aconteceu à Leonor.', visual: tp([['passado', 'a Leonor estudava', null, 'dura'], ['passado', 'o telefone tocou'], ['presente', 'ela atende'], ['futuro', 'depois sairá']], { letras: ['t1', 't2', 't4'] }), itens: [
@@ -95,6 +101,11 @@ export default {
       { p: 6, q: '**Corrige** «fizestes» e **justifica**.', r: '**fizeste**. O Dinis fala com uma só pessoa (tu); «fizestes» é a forma de «vós».', c: [[6, 'Forma certa e justificação com «tu».'], [3, 'Só a forma certa.']], l: 2 },
       { p: 6, q: '**Corrige** «Quando eu vir cá» e **justifica**.', r: '**Quando eu vier cá**. É o futuro do conjuntivo do verbo «vir»; «vir», nesta frase, seria o do verbo «ver».', c: [[6, 'Forma certa e distinção entre «ver» e «vir».'], [3, 'Só a forma certa.']], l: 3 },
       { p: 6, q: '**Corrige** «Se eu era tu» e indica o modo e o tempo da forma correta.', r: '**Se eu fosse tu**: pretérito imperfeito do conjuntivo.', c: [[6, 'Forma, modo e tempo certos.'], [3, 'Só a forma certa.']], l: 2 },
+    ] },
+    { t: 'À porta do museu', q: 'Observa a imagem: há visitantes a chegar a um museu.', visual: { v: 'foto', id: 'cena-museu' }, itens: [
+      { p: 4, q: '**Completa** com um aviso a um visitante (tu), usando o imperativo.', r: 'Por exemplo: «**Fala** baixo dentro do museu.»', c: [[4, 'Aviso adequado, com o verbo no imperativo (tu).'], [2, 'A ideia está certa, mas o verbo não está no imperativo.']], l: 2 },
+      { p: 6, q: '**Completa**: «Quando as crianças ___ (ver) as colunas, vão ficar admiradas.» Indica o tempo e o modo.', r: '**virem**: futuro do conjuntivo do verbo «ver».', c: [[6, 'Forma, tempo e modo certos.'], [3, 'Só a forma certa.']], l: 2 },
+      { p: 4, q: '**Completa**: «Talvez as pessoas ___ (entrar) daqui a pouco.»', r: '**entrem** (presente do conjuntivo).', c: [[4, '«entrem».']], l: 1 },
     ] },
   ],
 };

@@ -8,6 +8,7 @@ import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
 import { monta, COM_FIGURA } from './exercicio.js';
 import { visual } from './visuais.js';
+import { encolhe } from './figura.js';
 
 const DIZ = {
   3: { ok: ['Boa!', 'Isso mesmo!', 'Conseguiste!', 'Muito bem!', 'Certíssimo!'], outra: ['Ainda não. Tenta outra vez!', 'Quase! Vê com calma.', 'Não faz mal. Pensa mais um bocadinho.'], fim: ['Vamos ver como se faz.', 'Vê a explicação.', 'Esta era difícil. Olha:'], volta: 'Boa! Desta vez conseguiste.' },
@@ -41,14 +42,14 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   function sai() { if (!itens.length) return acaba(true); if (infinito) return acaba(); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
   function acaba(cedo) { vivo = false; cala(); removeEventListener('keydown', teclas); cedo ? sair() : fim({ certas: itens.filter(x => x.ok).length, total: itens.length, xp, tempo: Date.now() - t0, itens }); }
   function teclas(e) { if (document.querySelector('dialog[open]') || !vivo) return; if (e.key === 'Enter' && e.target.tagName !== 'INPUT') { const b = tela.querySelector('.fb .btn, .rodape .btn.principal:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } } else if (!preso && !/INPUT|TEXTAREA/.test(e.target.tagName) && atual?.tecla?.(e)) e.preventDefault(); }
-  addEventListener('keydown', teclas);
+  addEventListener('keydown', teclas); new ResizeObserver(() => encolhe(rol, atual?.figura)).observe(rol);
 
   function mostra() {
     const { ex, volta } = fila[i], d = ex.disc || (ex.unid ? ex.unid.split('/')[0] : disc); tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', infinito ? i % 10 / 10 : i / fila.length); infinito ? cont.replaceChildren(ic('chama'), String(infinito.serie)) : cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
     const figura = ex.visual && !COM_FIGURA.includes(ex.tipo) ? visual(ex.visual) : null; ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
     atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() }); atual.figura = figura;
     const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
-    meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; rodape(ex);
+    meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; rodape(ex); encolhe(rol, figura);
   }
   function rodape(ex) {
     const v = btn(prova ? 'Responder' : 'Verificar', verifica, { cls: 'principal' }); v.disabled = !atual.completo();

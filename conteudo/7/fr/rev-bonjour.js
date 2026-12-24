@@ -14,10 +14,10 @@ export default {
     'Sei o nome das cores.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'Cumprimentar', visual: dlg([['Léo', 'Salut, Inès ! Ça va ?'], ['Inès', 'Ça va bien, merci. Et toi ?'], ['Léo', 'Très bien. Au revoir !']]), cab: ['Francês', 'Quando se usa'], linhas: [
+    { t: 'tabela', titulo: 'Cumprimentar', visual: { v: 'foto', id: 'pip-dialogo', nomes: true, rot: { 'balao-pip': 'Salut ! Ça va ?', 'balao-coelho': 'Ça va, merci !' } }, cab: ['Francês', 'Quando se usa'], linhas: [
       ['Bonjour', 'bom dia, boa tarde'], ['Salut', 'olá, entre amigos'], ['Bonsoir', 'boa noite, ao chegar'], ['Bonne nuit', 'boa noite, ao ir dormir'], ['Au revoir · À bientôt', 'adeus · até breve'], ['Ça va ?', 'tudo bem?']] },
-    { t: 'compara', titulo: 'tu ou vous?', visual: dlg([['Inès', 'Comment tu t’appelles ?'], ['Inès', 'Bonjour, madame. Comment vous appelez-vous ?']]),
-      a: { titulo: 'tu', corpo: 'Uma pessoa que é próxima: um amigo, um irmão, uma criança.\n*Tu as quel âge ?*' },
+    { t: 'compara', titulo: 'tu ou vous?', visual: { v: 'foto', id: 'familia', nomes: false },
+      a: { titulo: 'tu', corpo: 'Uma pessoa próxima: um amigo, alguém da família, uma criança.\n*Tu as quel âge ?*' },
       b: { titulo: 'vous', corpo: 'Um adulto que não conheces, a professora. Ou **várias** pessoas, mesmo amigas.\n*Vous avez quel âge ?*' } },
     { t: 'texto', titulo: 'Apresentar-se e dizer a idade', visual: fr([['J’ai', 'tenho (avoir)'], ['douze', '12'], ['ans.', 'anos']], true),
       corpo: '- *Comment tu t’appelles ? Je m’appelle Nino.*\n- *Où habites-tu ? J’habite à Nantes.*\n- *Quel âge as-tu ? J’ai douze ans.*\nA idade **tem-se**, como em português: usa-se **avoir**, e a palavra **ans** não se esquece.\n**je** passa a **j’** antes de vogal ou h: *j’ai, j’habite*. Mas: *je suis, je m’appelle*.' },
@@ -55,12 +55,12 @@ export default {
       porque: 'O cartão diz 11: **onze**. A idade diz-se com *avoir*: *Nino **a** onze ans*.' },
     { tipo: 'mc', n: 1, voz: 'fr', q: 'Combien de chaises ?', visual: { v: 'objetos', lista: [['chair', 6]] }, ops: ['six', 'seize', 'dix'], certa: 0,
       porque: 'São 6 cadeiras: **six**. *Seize* é 16 e *dix* é 10.' },
-    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga o número à palavra.', pares: [['12', 'douze'], ['13', 'treize'], ['15', 'quinze'], ['20', 'vingt'], ['30', 'trente']],
-      porque: 'Cuidado com os parecidos: **treize** é 13 e **trente** é 30.' },
+    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada imagem à sua cor.', pares: [['img:livro', 'rouge'], ['img:estrela', 'jaune'], ['img:balao', 'violet'], ['img:tree', 'vert']],
+      porque: 'O livro é **rouge** (vermelho), a estrela **jaune** (amarela), o balão **violet** e a árvore **vert**.' },
     { tipo: 'escreve', n: 2, voz: 'fr', q: 'Escreve em francês o número a que se chega.', visual: { v: 'saltos', ini: 15, saltos: [[6, '+6']], esconde: [1] }, certas: ['vingt et un', 'vingt-et-un'],
       porque: '15 + 6 = 21. O 21 leva **et**: *vingt et un*.' },
-    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Escreve em francês o número dos **minutos**.', visual: { v: 'digital', h: '17:24' }, certas: ['vingt-quatre'],
-      porque: 'Os minutos são os dois algarismos da direita: 24, *vingt* e *quatre*, com hífen.' },
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Combien de crayons ? Conta e escreve o número em francês.', visual: { v: 'objetos', lista: [['lapis', 12]] }, certas: ['douze'],
+      porque: 'São 12 lápis: **douze**. Não confundas com *deux* (2).' },
     { tipo: 'mc', n: 2, voz: 'fr', q: 'Le 9 octobre, c’est quel jour ?', visual: cal('octobre', 3, 31, [9]), ops: ['mardi', 'jeudi', 'mercredi', 'vendredi'], certa: 1,
       porque: 'No calendário, o 9 está na coluna da quinta-feira: em francês, **jeudi**.' },
     { tipo: 'ordena', n: 1, voz: 'fr', q: 'Ordena os dias, a começar na terça-feira.', itens: ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
@@ -93,8 +93,8 @@ export default {
       porque: 'Amanhã é *mercredi* e depois de amanhã é **jeudi**.' },
     { tipo: 'escreve', n: 3, voz: 'fr', q: 'Tira **deux** a **trente**. Escreve o resultado em francês.', visual: { v: 'saltos', ini: 30, saltos: [[-2, '−2']], esconde: [1] }, certas: ['vingt-huit'],
       porque: '30 − 2 = 28: *vingt* mais *huit*, ligados por hífen.' },
-    { tipo: 'vf', n: 1, voz: 'fr', q: '«Bonsoir» diz-se quando se chega, ao fim do dia.', visual: { v: 'digital', h: '20:00' }, certa: true,
-      porque: '**Bonsoir** cumprimenta à noite. Ao ir dormir diz-se *Bonne nuit*.' },
+    { tipo: 'vf', n: 1, voz: 'fr', q: 'Observa a imagem. Nesta altura diz-se «Bonne nuit !»', visual: { v: 'objeto', id: 'sleep' }, certa: true,
+      porque: 'É de noite e a criança vai dormir: **Bonne nuit**. *Bonsoir* é para cumprimentar quem chega.' },
   ],
   caderno: [
     { t: 'Deux nouveaux amis', q: 'Lê o diálogo entre Samir e Zoé.', visual: dlg([['Samir', 'Salut ! Je m’appelle Samir. Et toi ?'], ['Zoé', 'Moi, c’est Zoé. J’ai douze ans.'], ['Samir', 'Moi, j’ai treize ans. J’habite à Lille.'], ['Zoé', 'J’habite à Dijon. Mon anniversaire, c’est le trois mai.'], ['Samir', 'Ma couleur préférée, c’est le rouge.']]), itens: [
@@ -113,6 +113,10 @@ export default {
       { p: 6, q: '**Completa** três perguntas para fazeres a Lina, com «tu»: o nome, a idade e a cidade.', r: 'Comment tu t’appelles ? Quel âge as-tu ? Où habites-tu ?', c: [[6, 'Três perguntas certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 3 },
       { p: 12, q: '**Descreve-te**: *Écris 5 à 7 phrases.* Cumprimenta, diz o nome, a idade, a cidade, o aniversário e a cor preferida, e despede-te.', r: 'Exemplo: Salut ! Je m’appelle Gil. J’ai douze ans. J’habite à Nantes. Mon anniversaire, c’est le cinq avril. Ma couleur préférée, c’est le vert. Au revoir !',
         c: [[12, 'Cumprimento, despedida e cinco informações, quase sem erros.'], [9, 'Tudo o que se pede, com alguns erros.'], [6, 'Faltam uma ou duas informações ou há muitos erros.'], [3, 'Só algumas frases soltas.']], l: 8 },
+    ] },
+    { t: 'En classe', q: 'Observa o material que está na imagem.', visual: { v: 'objetos', lista: [['livro', 13], ['balao', 2]] }, itens: [
+      { p: 4, q: '**Completa** em francês, com números por extenso: «Il y a ___ livres et ___ ballons.»', r: 'Il y a **treize** livres et **deux** ballons.', c: [[4, 'Os dois números certos.'], [2, 'Só um certo.']], l: 2 },
+      { p: 4, q: '**Identifica** em francês a cor dos livros e a cor dos balões.', r: 'Livres: **rouge**. Ballons: **violet**.', c: [[4, 'As duas cores certas.'], [2, 'Só uma cor certa.']], l: 2 },
     ] },
   ],
 };

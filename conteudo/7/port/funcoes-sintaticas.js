@@ -9,10 +9,12 @@ export default {
     'Sei reconhecer o predicativo do sujeito, o agente da passiva, os modificadores e o vocativo.',
   ],
   licao: [
+    { t: 'texto', titulo: 'Cada grupo tem um papel', visual: { v: 'foto', id: 'cena-biblioteca' },
+      corpo: 'Na imagem: «O menino **lê um livro**.»\nUma frase organiza-se em grupos, e cada um tem uma **função sintática**.\n- **Quem?** O menino.\n- **O que faz?** Lê um livro.' },
     { t: 'texto', titulo: 'Sujeito e predicado', visual: ensina([['Os alunos', 'sujeito'], ['chegaram cedo.', 'predicado']]),
       corpo: 'O **sujeito** e o verbo concordam: se um muda de número, o outro também muda.\n> Os alunos chegaram. → O aluno chegou.\nO **predicado** é o verbo com os seus complementos e modificadores.\n**Pergunta-teste:** «Quem é que chegou?» A resposta é o sujeito.' },
-    { t: 'tabela', titulo: 'Tipos de sujeito', visual: ensina([['A Inês e o Rui', 'sujeito composto'], ['cantam.', 'predicado']]), cab: ['Tipo', 'Exemplo'], linhas: [
-      ['Simples (um núcleo)', '**Os gatos** dormem.'], ['Composto (dois ou mais núcleos)', '**A Inês e o Rui** cantam.'],
+    { t: 'tabela', titulo: 'Tipos de sujeito', visual: { v: 'foto', id: 'cena-leitura' }, cab: ['Tipo', 'Exemplo'], linhas: [
+      ['Simples (um núcleo)', '**Os gatos** dormem.'], ['Composto (dois ou mais núcleos)', '**A Inês e o Rui** gostam de ler.'],
       ['Nulo subentendido (sabe-se quem é)', 'Cantámos. (nós)'], ['Nulo indeterminado (não se sabe quem é)', '**Dizem** que vai nevar.']] },
     { t: 'exemplo', titulo: 'Direto ou indireto?', visual: ensina([['A Matilde', 'sujeito'], ['ofereceu', 'verbo'], ['um livro', 'compl. direto'], ['ao avô.', 'compl. indireto']]), passos: [
       'Frase: «A Matilde ofereceu um livro ao avô.»',
@@ -75,6 +77,12 @@ export default {
       porque: 'Sem vírgulas, limita o grupo: só venceram os atletas que treinaram muito. Com vírgulas, diria que todos treinaram.' },
     { tipo: 'ordena', n: 3, q: 'Ordena os grupos para formar: sujeito, verbo, complemento direto, complemento indireto, modificador.', itens: ['O carteiro', 'entregou', 'a encomenda', 'à vizinha', 'de manhã'],
       porque: 'Quem faz (o carteiro), a ação, o que se entrega (substituível por «a»), a quem (substituível por «lhe») e a circunstância de tempo.' },
+    { tipo: 'mc', n: 1, q: 'Que frase está de acordo com a imagem e tem um predicativo do sujeito?', visual: { v: 'foto', id: 'cena-aquario' }, ops: ['O aquário está vazio.', 'Os peixes nadam no aquário.', 'Os peixes são coloridos.'], certa: 2,
+      porque: '«Ser» é copulativo e «coloridos» caracteriza os peixes. «O aquário está vazio» tem predicativo, mas é falso; «nadam» não é copulativo.' },
+    { tipo: 'lacunas', n: 2, q: 'Completa com os sujeitos certos, de acordo com a imagem.', visual: { v: 'foto', id: 'cena-estadio' }, frase: 'No estádio, ___ enche as bancadas e ___ está no círculo central.', certas: ['o público', 'a bola'], banco: ['o público', 'a bola', 'o árbitro', 'o cão'],
+      porque: 'Pergunta «quem é que enche?» e «o que é que está?». Na imagem há muita gente nas bancadas e a bola no meio; não há árbitro nem cão.' },
+    { tipo: 'mc', n: 3, q: 'Que frase está de acordo com a imagem e tem sujeito composto?', visual: { v: 'foto', id: 'cena-cinema' }, ops: ['O balde de pipocas é às riscas.', 'As pipocas e os bilhetes estão à frente do ecrã.', 'Um cão e um gato veem o filme.'], certa: 1,
+      porque: '«As pipocas e os bilhetes» tem dois núcleos. A primeira frase é verdadeira, mas o sujeito é simples; a última não se vê na imagem.' },
   ],
   caderno: [
     { t: 'Uma bicicleta emprestada', q: 'Observa a frase. As letras assinalam quatro grupos.', visual: an(['Na sexta-feira,', 'o Gonçalo', 'emprestou', 'a bicicleta', 'à prima.'], { letras: ['p2', 'p4', 'p5', 'p1'] }), itens: [
@@ -92,6 +100,11 @@ export default {
       { p: 10, q: '**Compara** a função de «em Braga» nas duas primeiras falas. Usa o teste de tirar.', r: 'Na fala do Rui é **complemento oblíquo**: «Eu moro» fica incompleta. Na fala da Matilde é **modificador do grupo verbal**: «Eu estudo» continua completa.', c: [[10, 'As duas funções certas, cada uma com o teste.'], [6, 'As duas funções certas, sem o teste.'], [3, 'Só uma função certa.']], l: 5 },
       { p: 6, q: '**Identifica** o sujeito de «chegou o autocarro» e **prova** a tua resposta.', r: 'O sujeito é «o autocarro». No plural o verbo muda: «chega**ram** os autocarros».', c: [[6, 'Sujeito certo e prova pela concordância.'], [3, 'Só o sujeito.']], l: 3 },
       { p: 4, q: '**Identifica** a função de «Matilde» na última fala.', r: '**Vocativo**: serve para chamar a pessoa com quem se fala.', c: [[4, 'Vocativo.']], l: 1 },
+    ] },
+    { t: 'Na padaria', q: 'Observa a imagem e lê a frase: «Na padaria, a padeira está contente.»', visual: { v: 'foto', id: 'cena-padaria' }, itens: [
+      { p: 6, q: '**Identifica** o sujeito e o predicativo do sujeito.', r: 'Sujeito: «a padeira». Predicativo do sujeito: «contente».', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
+      { p: 4, q: '**Classifica** a função de «Na padaria».', r: 'É um **modificador** (indica o lugar): pode retirar-se e a frase continua completa.', c: [[4, 'Modificador.']], l: 2 },
+      { p: 8, q: '**Completa** com uma frase tua sobre a imagem que tenha complemento direto e sublinha-o.', r: 'Por exemplo: «O cesto tem <u>quatro baguetes</u>.»', c: [[8, 'Frase de acordo com a imagem e complemento direto bem sublinhado.'], [4, 'Só a frase ou só o complemento está certo.']], dica: 'Confirma trocando o complemento por o, a, os, as.', l: 3 },
     ] },
   ],
 };

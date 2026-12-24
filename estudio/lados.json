@@ -13,6 +13,7 @@
   "imagem": "c"
  },
  "termometro-negativos": {
+  "largo": 24,
   "positivos": "d",
   "negativos": "d",
   "valor": "e"
