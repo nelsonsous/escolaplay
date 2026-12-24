@@ -10,10 +10,11 @@ const S = globalThis.speechSynthesis;
 let vozes = [], turno = 0, ligada = true, ritmo = .95;
 const carrega = () => { vozes = S?.getVoices() || []; };
 if (S) { carrega(); S.addEventListener?.('voiceschanged', carrega); }
-// O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz um texto vazio.
+// O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz uma letra sem som.
 // O toque ouve-se à ida e à volta: se for ele a ligar a voz, ou a escolher a fluente, já serve.
 const noToque = (f, liga = true) => { for (const ida of [true, false]) globalThis[liga ? 'addEventListener' : 'removeEventListener']?.('click', f, ida); };
-const solta = () => { if (!ligada) return; noToque(solta, false); if (S.speaking || S.pending) return; S.speak(new SpeechSynthesisUtterance('')); };
+let surda = null, solto = false, calou = 0, muda = false, falhou = 0, aoCalar = () => {}; // a letra sem som, enquanto se diz; já houve esse toque; quando se mandou calar a voz; ela não respondeu da última vez, em que leitura, e quem o quer saber
+const solta = () => { if (!ligada) return; noToque(solta, false); solto = true; if (S.speaking || S.pending) return; const u = surda = new SpeechSynthesisUtterance('a'); u.volume = 0; u.lang = 'pt-PT'; u.onend = u.onerror = () => { if (surda === u) surda = null; }; S.speak(u); };
 if (S) noToque(solta);
 const destranca = () => { if (!ligada || !viva.escolhida()) return; noToque(destranca, false); viva.solta(); };
 noToque(destranca);
@@ -27,7 +28,11 @@ function voz(lg) {
 }
 const nota = v => (/premium/i.test(v.name + v.voiceURI) ? 4 : 0) + (/enhanced|melhorada/i.test(v.name + v.voiceURI) ? 2 : 0) + (BOAS.test(v.name) ? 1 : 0);
 export { dito, fracDita, cola };
-export const temVoz = lg => viva.pronta() || !!voz(lg), temFluente = viva.pronta, temServidor = viva.existe;
+/** O aparelho tem voz nesta língua? Nos da Apple há sempre uma, mesmo quando a lista de vozes vem vazia: basta dizer a língua. */
+const podeDizer = lg => !!S && (!!voz(lg) || !vozes.length || /Apple/.test(globalThis.navigator?.vendor || ''));
+/** f corre quando a voz do aparelho deixar de responder. */
+export const seCalar = f => { aoCalar = f; };
+export const temVoz = lg => viva.pronta() || !muda && podeDizer(lg), temFluente = viva.pronta, temServidor = viva.existe;
 /** Se se mandar ler agora, ouve-se alguma voz? */
 export const vaiFalar = (lg = 'pt') => ligada && temVoz(lg);
 
@@ -61,21 +66,35 @@ export function marca(el, disc) {
 }
 
 // ——— falar ———
-export function cala() { turno++; S?.cancel(); viva.para(); document.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
+/** Cala a voz do aparelho, só se ela estiver a falar. No iOS, mandar calar e falar logo a seguir corta a frase nova na primeira letra; por isso a letra sem som acaba por si, e depois de calar esperam-se 250 ms. */
+function calaS() { if (!S || !(surda ? S.pending : S.speaking || S.pending)) return; S.cancel(); surda = null; calou = Date.now(); }
+export function cala() { turno++; calaS(); viva.para(); document.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
-/** Diz uma lista de palavras; aoPalavra(i) corre quando a i-ésima começa. Sem voz, segue o mesmo compasso em silêncio. */
-function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
-  return new Promise(fim => {
-    const v = voz(lg), txt = palavras.join(' '), ini = []; let n = 0; for (const p of palavras) { ini.push(n); n += p.length + 1; }
-    const r = ritmo * fator * (lg === 'pt' ? 1 : .92), total = 300 + txt.length * 68 / r; let feito = false, viu = false, tm = [], acaba = () => { if (!feito) { feito = true; tm.forEach(clearTimeout); fim(); } };
-    const compasso = () => palavras.forEach((_, i) => tm.push(setTimeout(() => meu === turno && !viu && aoPalavra?.(i), ini[i] / Math.max(1, txt.length) * (total - 300))));
-    if (!S || !v) { if (aoPalavra) { compasso(); tm.push(setTimeout(acaba, total)); } else acaba(); return; }
-    const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = r; u.pitch = tom;
-    let ouve = false; u.onstart = () => { ouve = true; tm.push(setTimeout(() => !viu && compasso(), 500)); }; u.onend = u.onerror = acaba;
-    u.onboundary = e => { if (e.name && e.name !== 'word') return; ouve = viu = true; let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; if (meu === turno) aoPalavra?.(i); };
-    tm.push(setTimeout(() => { if (!ouve) { S.cancel(); acaba(); } }, 4000), setTimeout(acaba, total * 2.5 + 4000)); // às vezes o iOS aceita e não chega a falar
-    S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
-  });
+const LETRA = 68, palavraEm = (t, k) => /^\S*/.exec(t.slice(k))[0]; // milissegundos por letra, em média
+/** Uma tentativa de ler um texto com a voz do aparelho; aoPonto(k) corre quando ela chega à letra k. Dá Infinity se leu tudo, a letra em que ficou se foi cortada e -1 se nem começou. */
+const tenta = (txt, v, lg, r, tom, aoComeco, aoPonto) => new Promise(f => {
+  const u = new SpeechSynthesisUtterance(txt), pedido = Date.now(); let onde = -1, t0 = 0, tp = 0, id = 0; // onde vai, quando começou e quando avisou a última palavra
+  /** Leu tudo? Se a voz avisa palavra a palavra, vê-se onde ficou; no resto, acabar cedo de mais é ter sido cortada. acabou: ela disse que acabou, ou é só silêncio há muito tempo? */
+  const leu = acabou => { const p = tp ? onde + palavraEm(txt, onde).length : 0, falta = txt.length - p; return !/[\p{L}\p{N}]/u.test(txt.slice(p)) || (!tp || acabou && falta < 12) && Date.now() - (tp || t0 || pedido) > 80 + (txt.length - (tp ? onde : 0)) * 22 / r; };
+  const acaba = x => { clearTimeout(id); u.onstart = u.onend = u.onerror = u.onboundary = null; f(x); }, vigia = ms => { clearTimeout(id); id = setTimeout(() => acaba(t0 && leu() ? Infinity : onde), ms); };
+  const comeca = () => { if (t0) return; t0 = Date.now(); onde = 0; vigia(txt.length * LETRA / r * 2.5 + 4000); aoComeco(); };
+  if (v) u.voice = v; u.lang = v?.lang || COD[lg][0]; u.rate = r; u.pitch = tom; u.onstart = comeca; u.onend = () => acaba(leu(true) ? Infinity : onde); u.onerror = () => acaba(t0 && leu(true) ? Infinity : onde);
+  u.onboundary = e => { if (e.name && e.name !== 'word') return; comeca(); tp = Date.now(); onde = e.charIndex; vigia(palavraEm(txt, onde).replace(/\d/g, '0123456789').length * LETRA / r * 3 + 2500); aoPonto(onde); }; // um número grande leva muito tempo a dizer
+  vigia(solto && !muda ? 2500 : 900); S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
+});
+/** Diz uma lista de palavras com a voz do aparelho; aoPalavra(i) corre quando a i-ésima começa. Se o iOS a cortar, continua na palavra em que ela ia, e com a voz que o sistema escolher. Se não houver maneira, segue o mesmo compasso em silêncio. */
+async function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
+  const r = ritmo * fator * (lg === 'pt' ? 1 : .92), ha = podeDizer(lg); let de = 0, mal = 0, tm = []; const larga = () => { tm.forEach(clearTimeout); tm = []; };
+  const compasso = () => { let n = 0; for (let i = de; i < palavras.length; i++) { tm.push(setTimeout(() => meu === turno && aoPalavra?.(i), n * LETRA / r)); n += palavras[i].length + 1; } return n * LETRA / r; };
+  while (ha && mal < (falhou === meu ? 0 : solto && !muda ? 3 : 1)) {
+    const falta = calou + 250 - Date.now(); if (falta > 0) await pausa(falta); if (meu !== turno) return;
+    const ini = []; let n = 0, viu = false; for (const p of palavras.slice(de)) { ini.push(n); n += p.length + 1; } const qual = k => { let i = 0; while (i + 1 < ini.length && ini[i + 1] <= k) i++; return de + i; };
+    const x = await tenta(palavras.slice(de).join(' '), mal ? null : voz(lg), lg, r, tom, () => tm.push(setTimeout(() => viu || compasso(), 500)), k => { if (!viu) larga(); viu = true; if (meu === turno) aoPalavra?.(qual(k)); });
+    larga(); if (meu !== turno) return; if (x === Infinity) { muda = false; return; }
+    const k = qual(x); mal = k > de + 3 ? 0 : mal + 1; de = k; calaS(); calou = Date.now(); if (x < 0 && mal > 1) break; S.resume?.();
+  }
+  if (ha) falhou = meu; if (ha && solto && !muda) { muda = true; aoCalar(); }
+  if (aoPalavra) await pausa(300 + compasso());
 }
 /** Instante (ms) em que começa cada palavra: os que o servidor mediu e, para as que faltarem, à proporção das letras. */
 export function compassos(palavras, P) {

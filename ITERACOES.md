@@ -188,3 +188,7 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 155. O vídeo e o perfil avisam que a voz do aparelho não se ouve com o iPhone em modo silencioso.
 156. Robô novo: vê os 18 vídeos do princípio ao fim com as regras de som do iPhone a fingir, também com a voz lenta, com uma voz que não arranca, com as legendas atrasadas e com a página escondida.
 157. Enquanto não houver servidor de voz, a app não espera por ele nem mostra as vozes dele. Quando houver, a Raquel e o Duarte aparecem sozinhos no perfil, sem publicar a app outra vez.
+158. A voz do aparelho já não fica na primeira letra: a app deixou de a mandar calar sem ser preciso e espera um instante antes da frase seguinte. Se o iPhone a cortar a meio, ela continua na palavra em que ia.
+159. Se o iPhone não disser que vozes tem, a app pede-lhe uma voz de português na mesma, em vez de acender as palavras em silêncio. Se nenhuma responder, avisa.
+160. Vídeos: se as legendas falharem, tocar outra vez vai buscá-las; sem elas, andar para trás anda mesmo 10 segundos; arrastar a barra até ao fim só conta como visto quando se larga e se ouve a última frase.
+161. Da primeira vez, o vídeo só se guarda no aparelho quando já há 20 segundos de folga, para não tirar rede ao que se está a ver. As legendas de todos os vídeos já vêm com a app.

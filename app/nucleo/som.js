@@ -5,7 +5,8 @@ function abre() {
   if (ctx) return ctx; const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return null;
   ctx = new A(); const c = ctx.createDynamicsCompressor(); saida = ctx.createGain(); saida.gain.value = .5; saida.connect(c).connect(ctx.destination); return ctx;
 }
-export function acorda() { const c = abre(); if (c?.state === 'suspended' || c?.state === 'interrupted') c.resume().catch(() => {}); }
+/** Enquanto a voz do aparelho fala, não se mexe na saída de som: no iOS, isso pode cortá-la. */
+export function acorda() { const c = abre(); if (globalThis.speechSynthesis?.speaking) return; if (c?.state === 'suspended' || c?.state === 'interrupted') c.resume().catch(() => {}); }
 /** Nota de marimba: fundamental + 4.º harmónico, com ataque seco. */
 function nota(f, quando = 0, dur = .5, vol = .5, tipo = 'sine') {
   const t = ctx.currentTime + quando;
