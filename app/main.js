@@ -71,7 +71,7 @@ quando('medalha', l => festas(l.map(m => () => festaMedalha(m)))); quando('premi
 quando('sequencia', n => n > 1 && setTimeout(() => toast(`${n} dias seguidos!`, 'chama'), 900));
 quando('erro-guardar', () => toast('Não há espaço para guardar o progresso neste aparelho.', 'aviso', 6000));
 quando('perfil', p => { aplica(p); });
-addEventListener('pointerdown', acorda, { passive: true }); ligaTeclado();
+for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, acorda, { passive: true, capture: true }); ligaTeclado(); // no iOS só o levantar do dedo conta como toque
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('click', e => { const x = e.target.closest('.est[lang]'); if (x && !x.closest('button')) fala(x.textContent, x.lang.slice(0, 2)); });
 document.addEventListener('visibilitychange', () => document.hidden && cala());

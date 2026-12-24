@@ -54,4 +54,8 @@ for (const c of chaves) {
   const e = await S.p.evaluate(async c => { const { perfil } = await import('/app/nucleo/estado.js'), p = perfil(); return { f: Object.values(p.fala[c].f).filter(x => x[0] === 2).length, c: p.fala[c].c[0], xp: p.xp, d: JSON.stringify(p.fala) }; }, c); if (!comMicro && e.f !== 8 || e.c !== 2) falhas.push(`${c}: registo errado ${JSON.stringify(e)}`); if (/blob|url/.test(e.d)) falhas.push(`${c}: guardou a voz`);
 }
 const mic = comMicro ? await S.p.evaluate(() => navigator.mediaDevices.enumerateDevices().then(() => document.querySelectorAll('.tela').length)) : 0, er = [...new Set(S.erros)]; await S.fecha();
+if (!so.length && !comMicro) { // no iOS, a app só pode falar por iniciativa própria depois de ter falado uma vez dentro de um toque
+  const V = await abre({ ano, tam, voz: 'ios', dados: perfil(ano, { def: { som: false, voz: true, calma: true } }) }), diz = () => V.p.evaluate(async () => { const { fala } = await import('/app/nucleo/voz.js'); await Promise.race([fala('olá'), new Promise(r => setTimeout(r, 900))]); return window.__dito.length; });
+  if (await diz()) falhas.push('regra do iOS mal simulada: falou antes do primeiro toque'); await V.p.locator('.aba button').nth(1).click(); await V.p.waitForTimeout(1300); if (await diz() !== 1) falhas.push('depois do primeiro toque, a app continua sem poder falar sozinha'); await V.fecha();
+}
 console.log(`${ano}.º ano, ${tam.join('x')}${comMicro ? ', com microfone' : ''}: ${chaves.length} unidades; ${falhas.length} falhas; ${er.length} erros${mic > 1 ? '; ficaram ecrãs por fechar' : ''}`); [...new Set(falhas)].slice(0, 30).forEach(f => console.log('  ' + f)); er.slice(0, 10).forEach(e => console.log('  ' + e)); process.exit(falhas.length || er.length ? 1 : 0);
