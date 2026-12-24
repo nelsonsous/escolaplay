@@ -50,12 +50,13 @@ export default {
     let s = '', partes = {};
     for (const e of E) { const cor = K(2 + e.i % 4), a = X(e.a), b = X(e.b); s += R(a, topo, b - a, fimM - topo, 4, cor, 'opacity=".13"') + R(a, fimM - 5, b - a, 5, 2.5, cor) + linhas(e.cx, fimM + 17 + e.lin * altE, e.l, { s: 14, w: 700 }); partes['e' + (e.i + 1)] = [(a + b) / 2, y, e.t, `De ${anoLongo(e.a)} a ${anoLongo(e.b)}.`, 'c']; }
     s += L(x0 - 8, y, x1 + 8, y, 'var(--vt)', 3) + P(`M${x1 + 6} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 3);
-    const cada = Math.max(1, Math.ceil(34 / (X(passo) - X(0))));
-    for (let a = Math.ceil(de / passo) * passo; a <= ate; a += passo) { const g = Math.round(a / passo) % cada === 0; s += L(X(a), y - (g ? 6 : 4), X(a), y + (g ? 6 : 4), 'var(--vt)', 2); if (g && !(era && a === 0)) s += T(X(a), y + 22, Math.abs(a) || 1, { s: 13, c: 'var(--v2)' }); }
+    const cada = Math.max(1, Math.ceil(34 / (X(passo) - X(0)))), numeros = era ? [[X(0), 1]] : [];
+    for (let a = Math.ceil(de / passo) * passo; a <= ate; a += passo) { const g = Math.round(a / passo) % cada === 0; s += L(X(a), y - (g ? 6 : 4), X(a), y + (g ? 6 : 4), 'var(--vt)', 2); if (g && !(era && a === 0)) numeros.push([X(a), Math.abs(a) || 1]); if (g && !(era && a === 0)) s += T(X(a), y + 22, Math.abs(a) || 1, { s: 13, c: 'var(--v2)' }); }
     if (era) { const z = X(0); s += L(z, 6, z, y + 10, K(3), 3, 'stroke-dasharray="7 5"') + C(z, y, 7, K(3), 'stroke="#fff" stroke-width="2"') + T(z - 10, 17, '← a.C.', { a: 'end', s: 15, w: 800 }) + T(z + 10, 17, 'd.C. →', { a: 'start', s: 15, w: 800 }) + T(z, y + 22, '1', { s: 14, w: 800 }); }
     else s += T(10, 17, de < 0 ? 'anos a.C.' : 'anos d.C.', { a: 'start', s: 15, w: 800 });
     for (const o of postos) { const by = o.lado < 0 ? y - folga - o.andar * alt - o.h : yb + o.andar * alt, cor = K(o.lado < 0 ? 0 : 1);
-      s += L(o.x, o.lado < 0 ? by + o.h : y, o.x, o.lado < 0 ? y : by, cor, 2) + caixa(o.bx, by, o.w, o.h, o.lado < 0 ? 0 : 1) + T(o.bx + o.w / 2, by + 17, anoLongo(o.a), { s: 14.5, w: 800 }) + linhas(o.bx + o.w / 2, by + 34, o.l, { s: 14, w: 600 }) + C(o.x, y, 5.5, cor, 'stroke="#fff" stroke-width="2"');
+      const tapa = o.lado > 0 && numeros.some(([x, n]) => Math.abs(o.x - x) < String(n).length * 3.7 + 3);
+      s += (o.lado < 0 ? L(o.x, by + o.h, o.x, y, cor, 2) : tapa ? L(o.x, y, o.x, y + 9, cor, 2) + L(o.x, y + 28, o.x, by, cor, 2) : L(o.x, y, o.x, by, cor, 2)) + caixa(o.bx, by, o.w, o.h, o.lado < 0 ? 0 : 1) + T(o.bx + o.w / 2, by + 17, anoLongo(o.a), { s: 14.5, w: 800 }) + linhas(o.bx + o.w / 2, by + 34, o.l, { s: 14, w: 600 }) + C(o.x, y, 5.5, cor, 'stroke="#fff" stroke-width="2"');
       partes['m' + (o.i + 1)] = [o.x, y, o.t, anoLongo(o.a) + '.', o.lado < 0 ? 'c' : 'b']; }
     return { w, h, max: 560, corpo: s, partes, alt: `Friso cronológico de ${anoLongo(de)} a ${anoLongo(ate)}, com ${marcos.length} acontecimentos marcados.` };
   },
@@ -107,12 +108,12 @@ export default {
     return { w, h, max: 520, corpo: c, partes, alt: 'Organograma: os cidadãos formam a assembleia; um conselho prepara as leis, há dez eleitos para o exército, magistrados e um tribunal.' };
   },
   /** Organograma genérico: caixas [[chave, nome, o que faz]] empilhadas; setas [[de, para, texto]] por índice. */
-  instituicoes({ caixas, setas = [] }) {
+  instituicoes({ caixas, setas = [] }, op) {
     const n = caixas.length, longa = setas.some(([a, b]) => Math.abs(a - b) > 1), w = 360, bw = longa ? 250 : 280, x = (w - bw) / 2;
     const Y = []; let y = 4, c = '', partes = {};
     caixas.forEach((q, i) => { const l = q[2] ? quebra(q[2], longa ? 27 : 31) : [], bh = 44 + l.length * 18 + 6; Y.push([y, bh, l]); y += bh + 44; });
     const h = y - 40;
-    caixas.forEach(([k, nome, desc], i) => { const [by, bh, l] = Y[i]; c += caixa(x, by, bw, bh, i % 6) + linhas(w / 2, by + 56, l, { s: 14.5 }); partes[k] = [w / 2, by + 41, nome, desc || '', 'c']; });
+    caixas.forEach(([k, nome, desc], i) => { const [by, bh, l] = Y[i]; c += caixa(x, by, bw, bh, i % 6) + linhas(w / 2, by + 56, l, { s: 14.5 }); partes[k] = [w / 2, by + (op?.toca ? 26 : 41), nome, desc || '', 'c']; });
     let esq = 0, dir = 0;
     for (const [a, b, t] of setas) {
       const [ya, ha] = Y[a], [yb, hb] = Y[b];

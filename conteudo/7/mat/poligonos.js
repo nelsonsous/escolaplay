@@ -6,6 +6,8 @@ export default {
     'Consigo calcular áreas de paralelogramos, losangos e trapézios.',
   ],
   licao: [
+    { t: 'texto', titulo: 'Polígonos à tua volta', visual: { v: 'foto', id: 'poligonos-convexos' },
+      corpo: 'Um **polígono** é uma figura plana fechada, limitada por segmentos de reta. O nome vem do número de lados.\n- **convexo**: todos os ângulos internos medem menos de 180°\n- **regular**: lados todos iguais e ângulos todos iguais' },
     { t: 'exemplo', titulo: 'Partir em triângulos', visual: { v: 'externo', lados: 6, triangulos: true }, passos: [
       'Escolhe um vértice do hexágono e traça as diagonais que partem dele.',
       'O hexágono fica dividido em 4 triângulos: menos 2 do que o número de lados.',
@@ -19,7 +21,7 @@ export default {
       '> S = (8 − 2) × 180° | soma dos ângulos internos\n> S = 1080°',
       'São 8 ângulos iguais:\n> interno = 1080° : 8\n> interno = 135°',
       'Atalho pelo externo:\n> externo = 360° : 8 | os externos somam 360°\n> externo = 45°\nCom efeito, 135° + 45° = 180°.'] },
-    { t: 'tabela', titulo: 'Família dos quadriláteros', visual: { v: 'quadrilateros' }, cab: ['Quadrilátero', 'O que o distingue'], linhas: [
+    { t: 'tabela', titulo: 'Família dos quadriláteros', visual: { v: 'foto', id: 'quadrilateros-familia' }, cab: ['Quadrilátero', 'O que o distingue'], linhas: [
       ['Paralelogramo', 'Lados opostos paralelos e iguais'], ['Retângulo', 'Paralelogramo com 4 ângulos retos'],
       ['Losango', 'Paralelogramo com 4 lados iguais'], ['Quadrado', 'É retângulo e losango ao mesmo tempo'], ['Trapézio', 'Tem dois lados paralelos, as bases'], ['Papagaio', 'Dois pares de lados consecutivos iguais']] },
     { t: 'texto', titulo: 'Ângulos e diagonais', visual: { v: 'quadrilateros', lista: ['paralelogramo', 'retangulo', 'losango'] },
@@ -29,8 +31,8 @@ export default {
     { t: 'exemplo', titulo: 'Área de um trapézio', visual: { v: 'areaFig', forma: 'trapezio', b: 5, B: 9, h: 4 }, passos: [
       'Bases de 9 cm e 5 cm e altura de 4 cm.',
       '> A = (9 + 5) : 2 × 4 | fórmula do trapézio\n> A = 7 × 4\n> A = 28',
-      'A área é **28 cm²**. As unidades de área levam o 2.'] },
-    { t: 'erro', titulo: 'A altura não é o lado inclinado', corpo: 'Num paralelogramo de base 8 cm, lado inclinado 5 cm e altura 4 cm, a área é 8 × 4 = 32 cm², e não 40 cm².\nA **altura** mede-se sempre na **perpendicular** à base.' },
+      'A área é **28 cm²**. As unidades de área levam o 2.',
+      'Cuidado: a **altura** é perpendicular à base, não é o lado inclinado. Num paralelogramo de base 8, lado 5 e altura 4, a área é 8 × 4 = 32 e não 40.'] },
     { t: 'verifica', q: 'Quanto vale a soma dos ângulos internos de um pentágono convexo?', visual: { v: 'poligono', lados: 5 }, ops: ['900°', '540°', '360°'], certa: 1,
       porque: 'Um pentágono divide-se em 3 triângulos: 3 × 180° = 540°. Os 900° vêm de multiplicar 5 por 180, sem tirar os 2.' },
   ],
@@ -45,8 +47,8 @@ export default {
       porque: 'Um losango é um quadrilátero com os quatro lados iguais, e o quadrado tem-nos. Além disso, o quadrado tem ângulos retos.' },
     { tipo: 'pares', n: 1, q: 'Liga cada polígono à soma dos seus ângulos internos.', pares: [['Triângulo', '180°'], ['Quadrilátero', '360°'], ['Pentágono', '540°'], ['Hexágono', '720°']],
       porque: 'Cada lado a mais acrescenta um triângulo, ou seja, mais 180° à soma.' },
-    { tipo: 'toca', n: 1, q: 'Toca no quadrilátero que tem um só par de lados paralelos.', visual: { v: 'quadrilateros' }, certa: 'trapezio',
-      porque: 'O trapézio tem as duas bases paralelas e os outros lados não. O papagaio não tem lados paralelos e os paralelogramos têm dois pares.' },
+    { tipo: 'toca', n: 1, q: 'Toca no quadrilátero que tem um só par de lados paralelos.', visual: { v: 'foto', id: 'quadrilateros-familia' }, certa: 'trapezio',
+      porque: 'O trapézio, roxo, tem as duas bases paralelas e os outros lados não. O papagaio não tem lados paralelos e os paralelogramos têm dois pares.' },
     { tipo: 'toca', n: 2, q: 'Toca no quadrilátero com os 4 lados iguais e sem ângulos retos.', visual: { v: 'quadrilateros' }, certa: 'losango',
       porque: 'Os tracinhos iguais mostram 4 lados iguais no quadrado e no losango. Só o quadrado tem os ângulos retos marcados.' },
     { tipo: 'num', n: 2, q: 'Quanto mede cada ângulo interno de um octógono regular?', visual: { v: 'externo', lados: 8 }, certa: 135, unidade: '°',
@@ -71,10 +73,18 @@ export default {
       porque: 'Desfaz a fórmula: o produto das diagonais é o dobro da área, 96. Depois divide pela diagonal conhecida: 96 : 12.' },
     { tipo: 'mc', n: 3, q: 'Um quadrilátero tem diagonais iguais, perpendiculares e que se bissetam. O que é?', ops: ['Um retângulo não quadrado', 'Um quadrado', 'Um losango não quadrado'], certa: 1,
       porque: 'Bissetam-se: é paralelogramo. Diagonais iguais fazem dele um retângulo e perpendiculares um losango. Sendo os dois, é quadrado.' },
+    { tipo: 'num', n: 2, q: 'Quanto somam os ângulos internos do polígono roxo?', visual: { v: 'foto', id: 'poligonos-convexos' }, certa: 1080, unidade: '°',
+      porque: 'O polígono roxo tem 8 lados. Divide-se em 6 triângulos: (8 − 2) × 180° = 1080°.' },
+    { tipo: 'toca', n: 2, q: 'Toca no polígono cujos ângulos internos somam 540°.', visual: { v: 'foto', id: 'poligonos-convexos' }, certa: 'pentagono',
+      porque: '540° : 180° = 3 triângulos, por isso o polígono tem 3 + 2 = 5 lados: é o pentágono.' },
+    { tipo: 'num', n: 2, q: 'As peças são polígonos regulares. Quanto mede cada ângulo interno da peça amarela?', visual: { v: 'foto', id: 'azulejos-hexagono' }, certa: 120, unidade: '°',
+      porque: 'A peça amarela é um hexágono: (6 − 2) × 180° = 720° e 720° : 6 = 120°.' },
+    { tipo: 'mc', n: 3, q: 'As peças são regulares. Porque é que encaixam sem folgas no vértice assinalado?', visual: { v: 'foto', id: 'azulejos-hexagono' }, ops: ['120° + 90° + 60° = 270°', '6 + 4 + 3 = 13 lados', '120° + 90° + 60° + 90° = 360°'], certa: 2,
+      porque: 'No vértice juntam-se um hexágono, um quadrado, um triângulo e outro quadrado. Os ângulos têm de completar uma volta: 360°.' },
   ],
   caderno: [
-    { t: 'O pentágono e os seus ângulos', q: 'A figura mostra um pentágono regular com os ângulos internos marcados.', visual: { v: 'externo', lados: 5 }, itens: [
-      { p: 6, q: '**Calcula** a soma dos ângulos internos do pentágono.', r: '> S = (5 − 2) × 180° | fórmula da soma dos internos\n> S = 3 × 180°\n> S = 540°\n**R.:** Os ângulos internos somam 540°.', c: [[6, 'Usa (n − 2) × 180° e obtém 540°.'], [3, 'Fórmula certa com erro na conta.'], [1, 'Escreve só 540°.']], l: 3 },
+    { t: 'Os ângulos da peça A', q: 'A peça A da figura é um polígono regular.', visual: { v: 'foto', id: 'poligonos-convexos', letras: ['pentagono'] }, itens: [
+      { p: 6, q: '**Calcula** a soma dos ângulos internos do polígono A.', r: '> S = (5 − 2) × 180° | fórmula da soma dos internos\n> S = 3 × 180°\n> S = 540°\n**R.:** Os ângulos internos somam 540°.', c: [[6, 'Usa (n − 2) × 180° e obtém 540°.'], [3, 'Fórmula certa com erro na conta.'], [1, 'Escreve só 540°.']], l: 3 },
       { p: 6, q: '**Calcula** a amplitude de cada ângulo interno e de cada ângulo externo.', r: '> interno = 540° : 5 | o polígono é regular\n> interno = 108°\n> externo = 180° − 108° | ângulos suplementares\n> externo = 72°\n**R.:** Cada interno mede 108° e cada externo mede 72°.', c: [[6, 'Obtém 108° e 72°, com os cálculos.'], [3, 'Só um dos dois certo.']], l: 4 },
       { p: 4, q: '**Justifica** que os cinco ângulos externos somam 360°, usando o valor que calculaste.', r: '> 5 × 72° = 360° | cinco ângulos externos iguais\nÉ uma volta completa, como em qualquer polígono convexo.', c: [[4, 'Calcula 5 × 72° e liga a uma volta completa.'], [2, 'Só a conta.']], l: 2 },
       { p: 8, q: '**Explica** porque é que, na fórmula da soma dos internos, aparece n − 2.', r: 'As diagonais que partem de um vértice dividem o polígono em triângulos. Há 2 lados que tocam nesse vértice e não formam um triângulo à parte, por isso há **n − 2** triângulos. Cada um tem 180°.', c: [[8, 'Refere as diagonais de um vértice, os n − 2 triângulos e os 180° de cada um.'], [5, 'Refere os triângulos e os 180°, sem explicar o n − 2.'], [2, 'Só diz que se usa 180°.']], l: 4 },

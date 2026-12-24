@@ -10,9 +10,9 @@ export default {
     'Consigo dar conselhos com should e shouldn\'t.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'Comida e bebida', visual: menu, cab: ['English', 'Português'], linhas: [
+    { t: 'tabela', titulo: 'Comida e bebida', visual: { v: 'foto', id: 'prato-saudavel', lg: 'en', rot: { carbohydrates: 'carbohydrates', protein: 'protein' }, nomes: true }, cab: ['English', 'Português'], linhas: [
       ['fruit', 'fruta'], ['vegetables', 'legumes'], ['rice', 'arroz'], ['bread', 'pão'], ['cheese', 'queijo'], ['butter', 'manteiga'], ['fizzy drink', 'refrigerante'], ['sweets', 'doces'], ['crisps', 'batatas fritas de pacote'], ['breakfast', 'pequeno-almoço']] },
-    { t: 'compara', titulo: 'Contável ou incontável?', visual: { v: 'tabela', cab: ['Countable', 'Uncountable'], linhas: [['one egg, two eggs', 'some water'], ['an apple, three apples', 'some rice']] },
+    { t: 'compara', titulo: 'Contável ou incontável?', visual: { v: 'vocab', ids: ['egg', 'apple', 'water', 'rice'], lg: 'en', nomes: true, rot: { egg: 'an egg', apple: 'an apple', water: 'some water', rice: 'some rice' } },
       a: { titulo: 'Countable', corpo: 'Dá para contar um a um. Tem plural e aceita *a / an*.\n*an egg, two apples, some carrots*' },
       b: { titulo: 'Uncountable', corpo: 'Não se conta diretamente. Não tem plural nem leva *a*.\n*water, rice, bread, milk, money, advice*' } },
     { t: 'texto', titulo: 'some e any', visual: { v: 'dialogo', lg: 'en', falas: [['Ana', 'Is there any milk?'], ['Dad', "No, there isn't any milk. But there is some juice."], ['Ana', 'Can I have some, please?']] },
@@ -64,6 +64,10 @@ export default {
       porque: '*Advice*, *bread* e *money* são incontáveis: não têm plural nem levam *many*. *A lot of* serve com plurais.' },
     { tipo: 'grupos', n: 3, voz: 'en', q: '**How much** ou **How many**?', grupos: ['How much', 'How many'], itens: [['pasta', 0], ['sandwiches', 1], ['fruit juice', 0], ['potatoes', 1], ['money', 0], ['glasses of milk', 1]],
       porque: 'Olha para a palavra que se conta: em *glasses of milk* contam-se os **copos**, não o leite.' },
+    { tipo: 'mc', n: 1, voz: 'en', q: 'Observa o pequeno-almoço. Que frase está de acordo com a imagem?', visual: { v: 'foto', id: 'pequeno-almoco', lg: 'en', nomes: false }, ops: ['There are some eggs.', 'There is an apple.', 'There isn\'t any milk.'], certa: 1, porque: 'Há **uma** maçã. Só há um ovo e há um pacote de leite.' },
+    { tipo: 'legenda', n: 2, voz: 'en', q: 'Observa o prato. Leva cada nome para o sítio certo.', visual: { v: 'foto', id: 'prato-saudavel', lg: 'en', rot: { carbohydrates: 'carbohydrates', protein: 'protein' } }, partes: ['vegetables', 'fruit', 'carbohydrates', 'protein'], banco: ['sweets'], porque: '**Vegetables** são legumes, **fruit** fruta, **carbohydrates** pão e arroz, **protein** peixe e ovo.' },
+    { tipo: 'mc', n: 2, voz: 'en', q: 'Observa a lancheira. Que frase está de acordo com a imagem?', visual: { v: 'foto', id: 'texto-lunch', lg: 'en', nomes: false }, ops: ['There isn\'t any fruit.', 'There are a lot of sweets.', 'There is a bottle of water.'], certa: 2, porque: 'Ao lado da lancheira há **a bottle of water**. Há fruta e não há muitos doces.' },
+    { tipo: 'multi', n: 3, voz: 'en', q: 'Observa a banca. Quais são as duas frases certas?', visual: { v: 'foto', id: 'cena-feira', lg: 'en', nomes: false }, ops: ['There are a lot of oranges.', 'There are some bananas.', 'There aren\'t any bananas.', 'There is a lot of milk.'], certas: [0, 2], porque: 'Há muitas laranjas e maçãs, mas nenhuma banana: **there aren\'t any bananas**.' },
   ],
   caderno: [
     { t: "Yara's kitchen", q: 'A tabela mostra o que há em casa de Yara.', visual: { v: 'tabela', cab: ['Food', 'How much?'], linhas: [['apples', '5'], ['milk', 'a lot'], ['bread', 'none'], ['eggs', 'none'], ['orange juice', 'a little']] }, itens: [
@@ -81,5 +85,6 @@ export default {
       { p: 12, q: '**Descreve** os teus hábitos: *Write 40 to 60 words about what you eat and drink and give some advice.* Usa **some**, **any** ou **a lot of**, **should** e **because**.', r: "Exemplo: For breakfast I usually have some bread with cheese and a glass of milk. At lunch I eat a lot of vegetables, but I don't eat any fish. I sometimes have a few sweets. I should drink more water because it is good for me. You shouldn't skip breakfast!",
         c: [[12, 'Fala do que come e bebe, usa as quantidades e should certos, liga as ideias e quase não tem erros (40 a 60 palavras).'], [9, 'Cumpre quase tudo, com alguns erros nas quantidades ou na ortografia.'], [6, 'Texto curto, sem conselho ou com vários erros.'], [3, 'Só frases soltas ou listas de alimentos.']], dica: 'Antes de cada alimento pergunta: conta-se ou não?', l: 8 },
     ] },
+    { t: 'At the baker\'s', q: 'Observa a padaria.', visual: { v: 'foto', id: 'cena-padaria', lg: 'en', nomes: false }, itens: [{ p: 6, q: '**Completa** com **some**, **any** ou **much**: a) «There is ___ bread.» b) «There aren\'t ___ bananas.» c) «How ___ bread do you want?»', r: 'a) some; b) any; c) much.', c: [[6, 'As três certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 3 }, { p: 6, q: '**Responde** com respostas curtas: a) Are there any baguettes in the basket? b) Is there any milk on the counter?', r: 'a) Yes, there are.\nb) No, there isn\'t.', c: [[6, 'As duas respostas curtas certas.'], [3, 'Só uma certa, ou só «yes» e «no».']], l: 2 }] },
   ],
 };

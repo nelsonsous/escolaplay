@@ -12,13 +12,13 @@ export default {
     amina: { titulo: 'Le message d’Amina', corpo: 'Salut Tom ! Tu veux connaître mes loisirs ? J’adore la musique et je joue de la guitare le mardi. Le mercredi, je fais de la natation avec mon cousin. J’aime bien le vélo, mais je préfère la danse. Je ne joue jamais au foot : je déteste ça ! Le samedi, je joue souvent aux cartes avec mes parents. Le dimanche, parfois, je vais au cinéma. Et toi, qu’est-ce que tu aimes ? Amina' },
   },
   licao: [
-    { t: 'tabela', titulo: 'Os gostos', visual: sondage, cab: ['Expressão', 'Significado'], linhas: [
-      ['j’adore', 'adoro'], ['j’aime beaucoup', 'gosto muito'], ['j’aime', 'gosto'], ['je n’aime pas', 'não gosto'], ['je déteste', 'detesto'], ['je préfère', 'prefiro']] },
-    { t: 'texto', titulo: 'Gostar leva artigo', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['J’aime', 'gostar'], ['le', 'artigo'], ['sport', 'nome']] },
-      corpo: 'Depois de *aimer, adorer, détester* e *préférer* vem **le, la, l’, les**: *J’aime **le** sport. Je préfère **la** danse.*\nEm português dizemos «gosto **de** dança», mas em francês não se usa *de*.\nCom um verbo, este fica no infinitivo: *J’aime nager.*' },
-    { t: 'tabela', titulo: 'As atividades', visual: lea, cab: ['Francês', 'Português'], linhas: [
+    { t: 'tabela', titulo: 'As atividades', visual: { v: 'vocab', lg: 'fr', ids: ['play-football', 'swim', 'ride-a-bike', 'ski', 'play-the-guitar', 'play-chess'], rot: { 'play-football': 'jouer au foot', swim: 'faire de la natation', 'ride-a-bike': 'faire du vélo', ski: 'faire du ski', 'play-the-guitar': 'jouer de la guitare', 'play-chess': 'jouer aux échecs' } }, cab: ['Francês', 'Português'], linhas: [
       ['le foot, le tennis, le golf', 'futebol, ténis, golfe'], ['le vélo, le judo, le ski', 'bicicleta, judo, esqui'], ['la danse, la natation', 'dança, natação'],
       ['la voile, la gymnastique', 'vela, ginástica'], ['l’athlétisme, l’équitation', 'atletismo, equitação'], ['les échecs, les cartes', 'xadrez, cartas'], ['la guitare, le piano', 'guitarra, piano']] },
+    { t: 'tabela', titulo: 'Os gostos', visual: sondage, cab: ['Expressão', 'Significado'], linhas: [
+      ['j’adore', 'adoro'], ['j’aime beaucoup', 'gosto muito'], ['j’aime', 'gosto'], ['je n’aime pas', 'não gosto'], ['je déteste', 'detesto'], ['je préfère', 'prefiro']] },
+    { t: 'texto', titulo: 'Gostar leva artigo', visual: { v: 'vocab', lg: 'fr', ids: ['listen-to-music', 'draw', 'read'], rot: { 'listen-to-music': 'J’aime la musique.', draw: 'J’aime dessiner.', read: 'J’aime lire.' } },
+      corpo: 'Depois de *aimer, adorer, détester* e *préférer* vem **le, la, l’, les**: *J’aime **le** sport. Je préfère **la** danse.*\nEm português dizemos «gosto **de** dança», mas em francês não se usa *de*.\nCom um verbo, este fica no infinitivo: *J’aime nager.*' },
     { t: 'compara', titulo: 'Faire ou jouer?', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Je fais', 'faire'], ['du judo', 'de + le'], ['et', 'e'], ['je joue', 'jouer'], ['au foot', 'à + le']] },
       a: { titulo: 'faire + de', corpo: 'Para praticar uma atividade:\n- **du** vélo (masculino)\n- **de la** natation (feminino)\n- **de l’**athlétisme (vogal)\n\n*Je fais du judo.*' },
       b: { titulo: 'jouer + à', corpo: 'Para desportos de equipa e jogos:\n- **au** foot (à + le)\n- **à la** pétanque\n- **aux** échecs (à + les)\n\nCom instrumentos é **de**: *je joue du piano, de la guitare*.' } },
@@ -37,8 +37,8 @@ export default {
   exercicios: [
     { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada dia ao português.', pares: [['lundi', 'segunda-feira'], ['mercredi', 'quarta-feira'], ['jeudi', 'quinta-feira'], ['samedi', 'sábado'], ['dimanche', 'domingo']],
       porque: 'De segunda a sábado os dias acabam em -di. Só o domingo, «dimanche», começa por essas letras.' },
-    { tipo: 'escreve', n: 1, voz: 'fr', q: 'Regarde. Completa: «Le jeudi, Léa joue aux …»', visual: lea, certas: ['échecs', 'aux échecs'],
-      porque: 'Na linha de «jeudi» está «échecs», o xadrez. Com um plural, «à les» dá «aux».' },
+    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada imagem à palavra.', pares: [['img:swim', 'la natation'], ['img:ride-a-bike', 'le vélo'], ['img:ski', 'le ski'], ['img:play-chess', 'les échecs'], ['img:play-cards', 'les cartes']],
+      porque: '«Natation» é natação, «vélo» bicicleta, «ski» esqui, «échecs» xadrez e «cartes» cartas.' },
     { tipo: 'ordena', n: 1, voz: 'fr', q: 'Ordena os gostos, do mais negativo ao mais positivo.', itens: ['je déteste', 'je n’aime pas', 'j’aime', 'j’adore'],
       porque: '«Détester» é o pior, depois não gostar. Do lado positivo, «adorer» é mais forte do que «aimer».' },
     { tipo: 'mc', n: 1, voz: 'fr', q: 'Regarde. Quel jour est-ce que Léa fait de la natation ?', visual: lea, ops: ['Le lundi', 'Le mercredi', 'Le vendredi'], certa: 1,
@@ -55,7 +55,7 @@ export default {
       porque: 'Lê a barra de «danse»: chega ao número 6.' },
     { tipo: 'lacunas', n: 2, voz: 'fr', visual: { v: 'semana', lg: 'fr', dias: ['lundi', 'jeudi'], horas: ['17 h'], celas: [['athlétisme', 'échecs']] }, q: 'Completa as frases.', frase: 'Je fais ___ et je joue ___ échecs.', certas: ['de l’athlétisme', 'aux'], banco: ['de l’athlétisme', 'aux', 'au', 'du athlétisme'],
       porque: '«Athlétisme» começa por vogal: «de l’». «Échecs» (xadrez) é plural, por isso «à + les» dá «aux».' },
-    { tipo: 'mc', n: 2, voz: 'fr', texto: 'amina', q: 'Que fait Amina le mercredi ?', ops: ['Elle fait de la natation.', 'Elle joue de la guitare.', 'Elle joue aux cartes.'], certa: 0,
+    { tipo: 'mc', n: 2, voz: 'fr', visual: { v: 'foto', id: 'texto-amina' }, texto: 'amina', q: 'Que fait Amina le mercredi ?', ops: ['Elle fait de la natation.', 'Elle joue de la guitare.', 'Elle joue aux cartes.'], certa: 0,
       porque: 'Procura «le mercredi» no texto: «je fais de la natation». A guitarra é à terça e as cartas ao sábado.' },
     { tipo: 'vf', n: 2, voz: 'fr', texto: 'amina', q: 'Amina préfère le vélo à la danse.', certa: false,
       porque: 'Ela gosta de bicicleta, «mais je préfère la danse»: depois de «préfère» vem aquilo de que gosta mais.' },
@@ -67,14 +67,18 @@ export default {
       porque: '«À les» dá «aux», nunca «au échecs». À sexta a Léa faz dança, não natação.' },
     { tipo: 'multi', n: 3, voz: 'fr', q: 'Quais são as duas frases corretas?', ops: ['Je n’aime pas la danse.', 'Je ne fais pas de la danse.', 'Elle ne joue jamais au golf.', 'Tu détestes de nager.'], certas: [0, 2],
       porque: 'Com «aimer» o artigo mantém-se; com «faire» negado fica «de»; «détester» junta-se diretamente ao infinitivo.' },
-    { tipo: 'mc', n: 1, voz: 'fr', visual: { v: 'cartaz', lg: 'fr', titulo: 'Tournoi de foot', quando: 'samedi, 10 h', onde: 'au stade' }, q: 'Completa: « Je joue ___ foot. »', ops: ['du', 'à le', 'au'], certa: 2,
-      porque: 'Jogos levam «jouer à», e «à + le» junta-se obrigatoriamente em «au».' },
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Observa a imagem. Completa com «jouer»: «Elle … tennis.»', visual: { v: 'objeto', id: 'play-tennis' }, certas: ['joue au', 'elle joue au'],
+      porque: 'Com «elle» é «joue». Ténis é um jogo masculino: «à + le» dá «au».' },
     { tipo: 'escreve', n: 3, voz: 'fr', texto: 'amina', q: 'Quel sport est-ce qu’Amina déteste ? Escreve o nome em francês.', certas: ['le foot', 'foot', 'le football', 'football'],
       porque: 'A pista é «Je ne joue jamais au foot : je déteste ça», em que «ça» retoma o futebol.' },
     { tipo: 'mc', n: 3, voz: 'fr', visual: { v: 'semana', lg: 'fr', dias: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'], horas: ['18 h'], celas: [['natation', '', 'natation', '', 'natation']] }, q: 'Dinis nada à segunda, à quarta e à sexta. Que frase o descreve melhor?', ops: ['Il ne nage jamais.', 'Il nage souvent.', 'Il nage le dimanche.'], certa: 1,
       porque: 'Três vezes por semana é muitas vezes: «souvent». «Jamais» é nunca e o domingo não está na lista.' },
     { tipo: 'lacunas', n: 3, voz: 'fr', visual: { v: 'cartaz', lg: 'fr', titulo: 'Club de voile', quando: 'le samedi', onde: 'au port' }, q: 'Completa na negativa, com «nunca».', frase: 'Elle fait de la voile. → Elle ___ fait ___ voile.', certas: ['ne', 'jamais de'], banco: ['ne', 'jamais de', 'pas de la', 'de'],
       porque: '«Nunca» é «ne… jamais». Como qualquer negação, transforma «de la» em «de».' },
+    { tipo: 'mc', n: 2, voz: 'fr', q: 'Observa a imagem. Que fait-il ?', visual: { v: 'objeto', id: 'play-the-guitar' }, ops: ['Il joue à la guitare.', 'Il fait de la guitare.', 'Il joue de la guitare.'], certa: 2,
+      porque: 'Com instrumentos diz-se «jouer de»: «jouer de la guitare». «Jouer à» é para jogos.' },
+    { tipo: 'grupos', n: 2, voz: 'fr', q: 'Olha para as imagens. Diz-se com «je joue» ou com «je fais»?', grupos: ['Je joue', 'Je fais'], itens: [['img:play-football', 0], ['img:swim', 1], ['img:play-chess', 0], ['img:ski', 1], ['img:play-the-piano', 0], ['img:ride-a-bike', 1]],
+      porque: 'Jogos e instrumentos pedem «jouer» (au foot, aux échecs, du piano). Natação, esqui e bicicleta pedem «faire».' },
   ],
   caderno: [
     { t: 'Le message de Hugo', q: 'Lê a mensagem e responde em francês.', visual: { v: 'mensagem', lg: 'fr', de: 'hugo@exemple.fr', para: 'sam@exemple.fr', assunto: 'Mes loisirs', texto: 'Salut Sam !\nJ’adore le sport. Le mardi, je fais de l’athlétisme.\nLe samedi, je joue au basket avec mon cousin.\nJe n’aime pas la natation. Je préfère le vélo.\nEt toi ?\nHugo' }, itens: [
@@ -89,7 +93,7 @@ export default {
       { p: 6, q: '**Completa** com «souvent» ou «jamais»: «Chloé joue ___ au tennis. Elle ne fait ___ de judo.»', r: 'Chloé joue **souvent** au tennis. Elle ne fait **jamais** de judo.', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
       { p: 8, q: '**Completa** na negativa a resposta: «Chloé, tu fais de la danse ?» «Non, je …»', r: 'Non, je **ne fais pas de danse**.', c: [[8, '«ne fais pas de danse» completo.'], [5, 'Falta o «ne» ou fica «de la danse».'], [2, 'Só a ideia de negar, com erros.']], l: 2 },
     ] },
-    { t: 'Mes loisirs', q: 'Apresenta os teus tempos livres. Usa o inquérito para teres ideias.', visual: sondage, itens: [
+    { t: 'Mes loisirs', q: 'Apresenta os teus tempos livres. Usa as imagens para teres ideias.', visual: { v: 'vocab', lg: 'fr', ids: ['play-football', 'swim', 'read', 'listen-to-music', 'ride-a-bike', 'play-video-games'] }, itens: [
       { p: 14, q: '**Escreve** de 25 a 40 palavras: uma coisa que adoras, uma que não gostas, duas atividades e os dias.', r: 'Por exemplo: J’adore la danse, mais je n’aime pas le foot. Le lundi, je fais de la natation. Le samedi, je joue aux cartes avec ma sœur. J’aime beaucoup le samedi !',
         c: [[14, 'Gosto e não gosto com artigo, duas atividades com «faire» ou «jouer» corretos e os dias.'], [10, 'Tudo presente, com alguns erros que não impedem de perceber.'], [7, 'Falta uma das partes.'], [3, 'Só frases soltas, com um gosto certo.']], dica: 'Começa por «J’adore…, mais je n’aime pas…».', l: 6 },
     ] },

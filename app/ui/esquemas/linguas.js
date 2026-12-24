@@ -174,33 +174,35 @@ export default {
     return { w, h: h - 6, max: 460, corpo: R(8, chao, 324, 6, 3, 'var(--vg)') + c(), partes: {}, alt: pos === 'between' ? 'Um gato e duas caixas.' : pos === 'under' ? 'Um gato e uma mesa.' : 'Um gato e uma caixa.' };
   },
   /** pessoas {chave: [nome, 'm'|'f']}, chaves: avo, ava (pais do pai), avo2, ava2 (pais da mãe), pai, mae, tio, tia (irmãos do pai), eu, irmao, irma, primo, prima. */
-  arvoreFamilia({ pessoas, lg = 'pt' }) {
+  arvoreFamilia({ pessoas, lg = 'pt' }, op) {
     const tem = k => !!pessoas[k], G = [['avo', 'ava', 'avo2', 'ava2'], ['tia', 'tio', 'pai', 'mae'], ['prima', 'primo', 'eu', 'irmao', 'irma']].map(g => g.filter(tem)).filter(g => g.length);
     const w = 360, passo = 150, pos = {}; G.forEach((g, i) => g.forEach((k, j) => { pos[k] = [f1((j + .5) * 360 / g.length), 30 + i * passo]; }));
     let c = '', partes = {};
     const casal = (a, b) => { if (!pos[a] && !pos[b]) return null; const p = pos[a] || pos[b], q = pos[b] || pos[a]; if (pos[a] && pos[b]) c += L(p[0] + 24, p[1], q[0] - 24, q[1], 'var(--vt)', 2.5); return [(p[0] + q[0]) / 2, p[1], !!(pos[a] && pos[b])]; };
-    const filhos = (m, lista, desvio) => { const f = lista.filter(k => pos[k]); if (!m || !f.length) return; const yb = pos[f[0]][1] - 36 + desvio, xs = [...f.map(k => pos[k][0]), m[0]]; c += P(`M${f1(m[0])} ${m[1] + (m[2] ? 0 : 76)}V${yb}M${f1(Math.min(...xs))} ${yb}H${f1(Math.max(...xs))}` + f.map(k => `M${pos[k][0]} ${yb}V${pos[k][1] - 24}`).join(''), 'none', 'var(--vs)', 2.5); };
+    const filhos = (m, lista, desvio) => { const f = lista.filter(k => pos[k]); if (!m || !f.length) return; const yb = pos[f[0]][1] - 36 + desvio, xs = [...f.map(k => pos[k][0]), m[0]]; c += P(`M${f1(m[0])} ${m[1] + (m[2] ? 0 : 50)}V${yb}M${f1(Math.min(...xs))} ${yb}H${f1(Math.max(...xs))}` + f.map(k => `M${pos[k][0]} ${yb}V${pos[k][1] - 24}`).join(''), 'none', 'var(--vs)', 2.5); };
     filhos(casal('avo', 'ava'), ['tia', 'tio', 'pai'], -4); filhos(casal('avo2', 'ava2'), ['mae'], 4);
     filhos(casal('pai', 'mae'), ['eu', 'irmao', 'irma'], 4); filhos(casal('tio', 'tia'), ['prima', 'primo'], -4);
     for (const [k, [x, y]] of Object.entries(pos)) { const [nome, sx] = pessoas[k], i = PARENTE.indexOf(k); c += R(x - 27, y - 26, 54, 72, 6, '#fff') + retrato(x, y, sx, k === 'eu' ? 1 : sx === 'f' ? 4 : 0) + T(x, y + 42, nome, { s: 15, w: k === 'eu' ? 800 : 600 });
-      partes[k] = [x, y + 48, PARENTES[lg]?.[i] || k, '', 'b']; }
+      // a tocar, o ponto vai para o canto do retrato, para não tapar o nome
+      partes[k] = [...(op?.toca ? [x + 21, y + 12] : [x, y + 48]), PARENTES[lg]?.[i] || k, '', op?.toca ? 'c' : 'b']; }
     const h = 30 + (G.length - 1) * passo + 96;
     return { w, h, max: 560, corpo: c, partes, alt: `Árvore genealógica com ${Object.keys(pos).length} pessoas.` };
   },
   /** Horário da semana (até 5 colunas): dias, horas e celas[linha][coluna]. */
-  semana(v) {
+  semana(v, op) {
     const { dias, horas = [], celas, lg } = v; v.nomes ??= false;
     const w = 340, longa = Math.max(...celas.flat().join(' ').split(' ').map(t => t.length)), col0 = (w - (horas.length ? 52 : 4)) / dias.length;
     // com palavras compridas, os dias passam para as linhas e as horas para as colunas
     const vira = horas.length > 0 && horas.length <= 3 && longa * 7.5 > col0 - 6, cols = vira ? horas : dias;
     const x0 = vira ? 92 : horas.length ? 50 : 2, col = (w - x0 - 2) / cols.length, porLinha = Math.max(5, Math.floor(col / 7.4));
     const grelha = vira ? dias.map((_, j) => horas.map((_, i) => celas[i]?.[j] || '')) : celas.map(l => dias.map((_, j) => l[j] || ''));
-    const txt = grelha.map(l => l.map(t => t ? quebra(t, porLinha) : [])), alt = txt.map(l => Math.max(vira ? 1.5 : 2, ...l.map(t => t.length)) * 17 + 14);
+    const txt = grelha.map(l => l.map(t => t ? quebra(t, porLinha) : [])), alt = txt.map(l => Math.max(vira ? 1.5 : 2, ...l.map(t => t.length)) * 17 + 14 + (vira && op?.toca ? 24 : 0));
     const F = t => f1(Math.min(14.5, (col - 6) / (t.length * .53)));
-    let c = '', partes = {}, y = 36; const cores = {}; let n = 0;
-    const cabeca = (t, x, yy, q, a, f) => R(x + 1.5, yy + 1.5, q - 3, a - 3, 8, K(0), 'opacity=".24"') + T(x + q / 2, yy + a / 2 + 5, t, { s: f, w: 800 });
-    cols.forEach((d, j) => { const x = x0 + j * col; c += cabeca(d, x, 0, col, 33, F(d)); if (!vira) partes['d' + (j + 1)] = [x + col / 2, 30, d, '', 'b']; });
-    txt.forEach((l, i) => { if (vira) { c += cabeca(dias[i], 0, y, x0, alt[i], f1(Math.min(14.5, (x0 - 8) / (dias[i].length * .55)))); partes['d' + (i + 1)] = [x0 - 6, y + alt[i] / 2, dias[i], '', 'd']; }
+    // a tocar, sobra uma faixa para os pontos não taparem os dias
+    const folga = op?.toca ? 26 : 0; let c = '', partes = {}, y = 36 + (vira ? 0 : folga); const cores = {}; let n = 0;
+    const cabeca = (t, x, yy, q, a, f, dy = 0) => R(x + 1.5, yy + 1.5, q - 3, a - 3, 8, K(0), 'opacity=".24"') + T(x + q / 2, yy + a / 2 + 5 + dy, t, { s: f, w: 800 });
+    cols.forEach((d, j) => { const x = x0 + j * col; c += cabeca(d, x, 0, col, 33, F(d)); if (!vira) partes['d' + (j + 1)] = [x + col / 2, op?.toca ? 47 : 30, d, '', op?.toca ? 'c' : 'b']; });
+    txt.forEach((l, i) => { if (vira) { c += cabeca(dias[i], 0, y, x0, alt[i], f1(Math.min(14.5, (x0 - 8) / (dias[i].length * .55))), folga ? -11 : 0); partes['d' + (i + 1)] = [folga ? x0 / 2 : x0 - 6, y + alt[i] / 2 + (folga ? 13 : 0), dias[i], '', folga ? 'c' : 'd']; }
       else if (horas[i]) c += T(x0 - 5, y + alt[i] / 2 + 5, horas[i], { a: 'end', s: 13, c: 'var(--v2)' });
       l.forEach((t, j) => { const x = x0 + j * col, nome = grelha[i][j]; if (nome && !(nome in cores)) cores[nome] = n++; c += R(x + 1.5, y + 1.5, col - 3, alt[i] - 3, 8, nome ? clara(cores[nome] % 6, 18) : 'var(--vf)'); t.forEach((s, k) => { c += T(x + col / 2, y + alt[i] / 2 + (k - (t.length - 1) / 2) * 17 + 5, s, { s: F(s) }); }); });
       y += alt[i]; });

@@ -9,9 +9,11 @@ export default {
     'Sei mudar de linha sem estragar a palavra.',
   ],
   licao: [
+    { t: 'texto', titulo: 'Diz o nome devagar', visual: { v: 'vocab', ids: ['banana'] },
+      corpo: 'Olha e diz o nome: ba-na-na.\nA boca abre três vezes.\nCada vez é um bocado da palavra.' },
     { t: 'texto', titulo: 'Palavras aos bocados', visual: S(['ja', 'ne', 'la']),
       corpo: 'Uma **sílaba** é um som que dizes de uma vez.\nBate uma palma por cada uma: ja, ne, la.\nTrês palmas, três sílabas.' },
-    { t: 'tabela', titulo: 'O nome conforme o número', visual: S(['bor', 'bo', 'le', 'ta']), cab: ['Sílabas', 'Nome', 'Exemplo'],
+    { t: 'tabela', titulo: 'O nome conforme o número', visual: { v: 'vocab', ids: ['cow', 'horse'] }, cab: ['Sílabas', 'Nome', 'Exemplo'],
       linhas: [['1', 'monossílabo', 'pão'], ['2', 'dissílabo', 'ga-to'], ['3', 'trissílabo', 'es-co-la'], ['4 ou mais', 'polissílabo', 'bor-bo-le-ta']] },
     { t: 'compara', titulo: 'O que se separa e o que fica junto', visual: S(['car', 'ro', 'ça']),
       a: { titulo: 'Separa', corpo: 'rr, ss e sc: car-ro, pás-sa-ro, pis-ci-na.' }, b: { titulo: 'Fica junto', corpo: 'ch, lh, nh, qu, gu: cha-ve, fi-lho, ni-nho, quei-jo.' } },
@@ -29,10 +31,10 @@ export default {
       porque: 'O «ch» fica junto e «ei» diz-se de uma vez: chu-vei-ro.' },
   ],
   exercicios: [
-    { tipo: 'num', n: 1, q: 'Quantas sílabas tem a palavra da figura?', visual: S(['cho', 'co', 'la', 'te']), certa: 4,
+    { tipo: 'num', n: 1, q: 'Diz o nome do que vês. Quantas sílabas tem?', visual: { v: 'vocab', ids: ['chocolate'], nomes: false }, certa: 4,
       porque: 'Bate uma palma por sílaba: cho-co-la-te. O «ch» fica junto na primeira.' },
-    { tipo: 'mc', n: 1, q: 'Que nome tem uma palavra com duas sílabas?', visual: S(['li', 'vro']), ops: ['dissílabo', 'trissílabo', 'monossílabo'], certa: 0,
-      porque: '«Di» quer dizer dois: li-vro é um dissílabo.' },
+    { tipo: 'mc', n: 1, q: 'Diz o nome do animal. Pelo número de sílabas, é um…', visual: { v: 'vocab', ids: ['duck'], nomes: false }, ops: ['dissílabo', 'trissílabo', 'monossílabo'], certa: 0,
+      porque: 'Pa-to tem duas sílabas. «Di» quer dizer dois: é um dissílabo.' },
     { tipo: 'toca', n: 1, q: 'Toca na sílaba tónica de «boneca».', visual: S(['bo', 'ne', 'ca']), certa: 's2',
       porque: 'Chama a palavra: bo-NEEE-ca. A sílaba que estica é a tónica.' },
     { tipo: 'mc', n: 1, q: 'Qual é a divisão certa de «passeio»?', ops: ['pa-ssei-o', 'pas-se-io', 'pas-sei-o'], certa: 2,
@@ -69,12 +71,16 @@ export default {
       porque: 'mel tem uma, ni-nho duas, sa-pa-to três e te-le-fo-ne quatro.' },
     { tipo: 'mc', n: 3, q: 'Porque é que «relâmpago» é esdrúxula?', visual: S(['re', 'lâm', 'pa', 'go']), ops: ['Porque a tónica é a antepenúltima', 'Porque tem quatro sílabas', 'Porque a tónica é a última'], certa: 0,
       porque: 'Conta do fim: go, pa, lâm. A força está na terceira a contar do fim.' },
+    { tipo: 'mc', n: 2, q: 'Diz o nome do fruto que vês. Qual é a sílaba tónica?', visual: { v: 'vocab', ids: ['strawberry'], nomes: false }, ops: ['mo', 'ran', 'go'], certa: 1,
+      porque: 'Chama a palavra: mo-RAAAN-go. A força está em «ran».' },
+    { tipo: 'escreve', n: 2, q: 'Escreve o nome do legume que vês, dividido em sílabas com hífenes.', visual: { v: 'vocab', ids: ['carrot'], nomes: false }, certas: ['ce-nou-ra'],
+      porque: 'É uma cenoura: ce-nou-ra. O «ou» diz-se de uma vez e fica junto.' },
   ],
   caderno: [
-    { t: 'A palavra em peças', q: 'A figura mostra uma palavra partida em sílabas.', visual: S(['ca', 'ra', 'col']), itens: [
-      { p: 4, q: '**Escreve** quantas sílabas tem e o nome que se dá.', r: '**R.:** Tem 3 sílabas. É um trissílabo.', c: [[4, 'Número e nome certos.'], [2, 'Só um dos dois.']], l: 2 },
-      { p: 6, q: '**Copia** a sílaba tónica e as átonas. Classifica a palavra.', r: 'Tónica: col. Átonas: ca e ra.\n**R.:** É uma palavra aguda.', c: [[6, 'Tónica, átonas e «aguda».'], [3, 'Acerta só a tónica.']], dica: 'Chama a palavra ao longe.', l: 3 },
-      { p: 6, q: '**Escreve** todas as formas de a cortar no fim da linha.', r: 'ca-|racol\ncara-|col', c: [[6, 'Os dois cortes certos.'], [3, 'Só um corte certo.']], l: 2 },
+    { t: 'A palavra em peças', q: 'Diz o nome do animal que vês.', visual: { v: 'vocab', ids: ['horse'], nomes: false }, itens: [
+      { p: 4, q: '**Escreve** quantas sílabas tem e o nome que se dá.', r: 'ca-va-lo\n**R.:** Tem 3 sílabas. É um trissílabo.', c: [[4, 'Número e nome certos.'], [2, 'Só um dos dois.']], l: 2 },
+      { p: 6, q: '**Copia** a sílaba tónica e as átonas. Classifica a palavra.', r: 'Tónica: va. Átonas: ca e lo.\n**R.:** É uma palavra grave.', c: [[6, 'Tónica, átonas e «grave».'], [3, 'Acerta só a tónica.']], dica: 'Chama a palavra ao longe.', l: 3 },
+      { p: 6, q: '**Escreve** todas as formas de a cortar no fim da linha.', r: 'ca-|valo\ncava-|lo', c: [[6, 'Os dois cortes certos.'], [3, 'Só um corte certo.']], l: 2 },
     ] },
     { t: 'O recado da turma', q: 'Lê o recado.', visual: { v: 'doc', titulo: 'Recado', texto: 'Amanhã vamos à quinta. Levem chapéu, água e uma sandes. O autocarro sai cedo.', fonte: 'Texto da EscolaPlay' }, itens: [
       { p: 6, q: '**Copia** do recado uma palavra aguda, uma grave e um monossílabo.', r: 'Aguda: chapéu (ou amanhã). Grave: quinta (ou sandes, cedo). Monossílabo: sai (ou à, e, o).', c: [[6, 'Três palavras certas.'], [4, 'Duas palavras certas.'], [2, 'Uma palavra certa.']], l: 3 },

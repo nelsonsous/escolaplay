@@ -24,12 +24,12 @@ export default {
       corpo: 'A cidade mostrava o novo modo de vida: **fórum**, templos, **termas**, teatro, muralhas e aquedutos.\nNos **municípios**, havia governo local, e as famílias importantes da região podiam ocupar cargos. Assim, muitas passaram a querer viver como os Romanos.' },
     { t: 'texto', titulo: 'Casas ricas', visual: { v: 'foto', id: 'domus' },
       corpo: 'Os mais ricos viviam em casas como esta, com **átrio**, **peristilo** (jardim com colunas) e sala de banquetes.\nEm **Conímbriga**, perto de Condeixa-a-Nova, ainda se veem casas com **mosaicos**: desenhos feitos com pequenas peças de pedra.' },
-    { t: 'tabela', titulo: 'Vestígios em Portugal', visual: { v: 'foto', id: 'arco-abobada' }, cab: ['Vestígio', 'Onde'], linhas: [
-      ['Casas, mosaicos e termas', 'Conímbriga'], ['Templo romano', 'Évora'], ['Ponte de Trajano (arcos)', 'Chaves'], ['Tanques de salga de peixe', 'Troia']] },
+    { t: 'tabela', titulo: 'Vestígios em Portugal', visual: { v: 'foto', id: 'vestigios-romanos' }, cab: ['Vestígio', 'Onde'], linhas: [
+      ['Casas, mosaicos e termas', 'Conímbriga'], ['Templo romano', 'Évora'], ['Ponte de Trajano (arcos)', 'Chaves'], ['Salga de peixe (vendido em ânforas)', 'Troia']] },
     { t: 'exemplo', titulo: 'Do latim ao português', visual: { v: 'cadeia', elos: ['latim', 'português'] }, passos: [
       'O latim falado pelo povo foi mudando ao longo dos séculos.', '**aqua** deu **água**; **oculu** deu **olho**.', '**nocte** deu **noite** e **lacte** deu **leite**.', 'Repara no padrão: o grupo **ct** passou a **it**.'] },
-    { t: 'verifica', q: 'Qual destes é um agente da romanização?', ops: ['A resistência de Viriato', 'O latim', 'A guerrilha nas montanhas'], certa: 1,
-      porque: 'Agente é o que espalha o modo de vida romano. A resistência fazia o contrário: tentava travar os Romanos.' },
+    { t: 'verifica', q: 'Porque é que os legionários também ajudaram a romanizar?', visual: { v: 'foto', id: 'legionario', nomes: ['elmo', 'couraca', 'escudo', 'gladio', 'pilo', 'sandalias'] }, ops: ['Porque proibiam os povos de trabalhar', 'Porque conviviam com os povos e levavam os seus costumes', 'Porque só falavam a língua dos Lusitanos'], certa: 1,
+      porque: 'O exército conquistava, mas também construía estradas e, com os colonos, levava o latim e o modo de vida romano. O pilo era o dardo que lançavam.' },
     { t: 'explora', titulo: 'Como era viver ali', corpo: 'No laboratório, observa a cidade romana. Que edifícios podiam existir numa cidade como Conímbriga? Qual deles mostraria melhor a um Lusitano um novo modo de vida?' },
   ],
   exercicios: [
@@ -37,10 +37,10 @@ export default {
       porque: 'Viriato venceu várias vezes os Romanos com ataques de surpresa, aproveitando o conhecimento do terreno.' },
     { tipo: 'toca', n: 1, q: 'Toca na cidade de Olisipo, a atual Lisboa.', visual: MAPA, certa: 'olisipo',
       porque: 'Olisipo ficava junto à foz do Tejo, no litoral, um bom lugar para o comércio por mar.' },
-    { tipo: 'toca', n: 1, q: 'Toca no que indicava as distâncias a quem viajava.', visual: { v: 'foto', id: 'estrada-romana' }, certa: 'marco',
-      porque: 'É o marco miliário, uma coluna de pedra à beira da estrada, com inscrições.' },
-    { tipo: 'toca', n: 1, q: 'Numa casa rica, toca no jardim rodeado de colunas.', visual: { v: 'foto', id: 'domus' }, certa: 'peristilo',
-      porque: 'É o peristilo. O átrio, com o tanque da chuva, também é aberto em cima, mas não tem o jardim.' },
+    { tipo: 'toca', n: 2, q: 'Toca na arma que o legionário lançava contra o inimigo.', visual: { v: 'foto', id: 'legionario' }, certa: 'pilo',
+      porque: 'É o pilo, um dardo comprido. O gládio era a espada curta, usada no combate corpo a corpo.' },
+    { tipo: 'toca', n: 1, q: 'Toca no vestígio que servia para transportar azeite, vinho ou molhos de peixe.', visual: { v: 'foto', id: 'vestigios-romanos' }, certa: 'anfora',
+      porque: 'É a ânfora, um grande vaso de barro. Os fragmentos encontrados mostram o que se produzia e para onde se vendia.' },
     { tipo: 'vf', n: 1, q: 'A conquista da Península pelos Romanos demorou cerca de dois séculos.', visual: FRISO, certa: true,
       porque: 'Começou em 218 a.C. e só terminou em 19 a.C., também por causa da resistência de vários povos.' },
     { tipo: 'pares', n: 1, q: 'Liga cada vestígio ao seu lugar.', pares: [['Templo romano', 'Évora'], ['Ponte de Trajano', 'Chaves'], ['Mosaicos', 'Conímbriga'], ['Salga de peixe', 'Troia']],

@@ -32,8 +32,8 @@ export default [
   { v: 'arvore' }, { v: 'arvore', niveis: [['sopa', 'salada'], ['peixe', 'carne', 'massa'], ['fruta', 'doce']] },
   // escala01: probabilidade de 0 a 1. pontos
   { v: 'escala01', pontos: { A: 0, B: 0.25, C: 0.5, D: 0.9 } }, { v: 'escala01', pontos: { A: 0.75, B: 0.8 } },
-  // mediana: estatística. valores (por qualquer ordem)
-  { v: 'mediana' }, { v: 'mediana', valores: [12, 4, 9, 7, 15, 10] }, { v: 'mediana', valores: [1, 2, 2, 3, 4, 4, 5, 6, 7, 8, 9] },
+  // mediana: estatística. valores (por qualquer ordem); mostra: false não assinala o do meio (quando se pergunta a mediana)
+  { v: 'mediana' }, { v: 'mediana', valores: [7, 3, 9, 4, 6], mostra: false }, { v: 'mediana', valores: [12, 4, 9, 7, 15, 10] }, { v: 'mediana', valores: [1, 2, 2, 3, 4, 4, 5, 6, 7, 8, 9] },
   // potencias: notação científica. n (coeficiente), e; completa: true escreve os zeros
   { v: 'potencias' }, { v: 'potencias', n: '1,205', e: 11 }, { v: 'potencias', n: '7,05', e: 4, completa: true },
   // ordensGrandeza: de, ate (expoentes); marcos [[expoente, texto]]

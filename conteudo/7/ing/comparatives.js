@@ -7,8 +7,10 @@ export default {
     'Consigo comparar duas coisas com than, less… than e as…as.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Para que serve', visual: { v: 'comparativo', u: 'cm', lista: [['Tom', 140, 'tall'], ['Ana', 175, 'taller']] },
-      corpo: 'O **comparativo** compara **duas** pessoas ou coisas e pede **than**:\n*Ana is taller than Tom.*\nO **superlativo** destaca **um** num grupo e pede **the**:\n*Ana is the tallest in the family.*' },
+    { t: 'texto', titulo: 'Para que serve', visual: { v: 'foto', id: 'texto-towns', lg: 'en' },
+      corpo: 'O **comparativo** compara **duas** pessoas ou coisas e pede **than**:\n*Ana is taller than Tom.*\nO **superlativo** destaca **um** num grupo e pede **the**:\n*Ana is the tallest in the family.*\n*The city is bigger than the village.*' },
+    { t: 'texto', titulo: 'A forma em esquema', visual: { v: 'comparativo', u: 'cm', lista: [['Tom', 140, 'tall'], ['Ana', 175, 'taller']] },
+      corpo: 'Comparamos **duas** coisas com a forma comparativa e **than**.' },
     { t: 'tabela', titulo: 'Adjetivos curtos e em -y', visual: { v: 'comparativo', u: 'cm', lista: [['Leo', 135, 'tall'], ['Mia', 155, 'taller'], ['Sam', 180, 'the tallest']] }, cab: ['Adjetivo', 'Comparativo', 'Superlativo'], linhas: [
       ['tall', 'taller', 'the tallest'], ['nice', 'nicer', 'the nicest'], ['big', 'bigger', 'the biggest'], ['happy', 'happier', 'the happiest']] },
     { t: 'compara', titulo: 'Adjetivos longos', visual: { v: 'barras', titulo: 'Price of the bikes', eixo: '£', dados: [['Bike A', 80], ['Bike B', 120], ['Bike C', 200]] },
@@ -16,7 +18,7 @@ export default {
       b: { titulo: 'Superlativo', corpo: '**the most** + adjetivo\n*Bike C is the most expensive.*' } },
     { t: 'tabela', titulo: 'Os irregulares', visual: { v: 'frase', partes: [['good', '7 out of 10'], ['better', '8 out of 10'], ['the best', '10 out of 10']] }, cab: ['Adjetivo', 'Comparativo', 'Superlativo'], linhas: [
       ['good', 'better', 'the best'], ['bad', 'worse', 'the worst'], ['far', 'farther / further', 'the farthest / furthest']] },
-    { t: 'exemplo', titulo: 'Como escolher a forma', visual: { v: 'frase', partes: [['This bag', '1.ª coisa'], ['is cheaper', 'comparativo'], ['than', 'do que'], ['that one.', '2.ª coisa']] }, passos: [
+    { t: 'exemplo', titulo: 'Como escolher a forma', visual: { v: 'vocab', ids: ['elephant', 'mouse'], lg: 'en', nomes: true }, passos: [
       'Conta as sílabas do adjetivo: *cheap* tem 1, *expensive* tem 3.', 'Curto: junta **-er** ou **-est**: *cheaper, the cheapest*.', 'Longo: usa **more** ou **the most**: *more expensive*.', 'Compara dois? **than**. Destacas um num grupo? **the** + superlativo.'] },
     { t: 'texto', titulo: 'as…as: igualdade', visual: { v: 'comparativo', u: 'cm', lista: [['Rui', 160], ['Inês', 160]] },
       corpo: '**as** + adjetivo + **as** quer dizer *tão… como*:\n*Rui is as tall as Inês.*\nCom **not**, o primeiro fica abaixo:\n*A bike is not as fast as a car.*\nAqui o adjetivo não muda.' },
@@ -63,6 +65,10 @@ export default {
       porque: 'Entre todos os dias: superlativo, com **the**. Entre hoje e ontem: comparativo, **worse**.' },
     { tipo: 'ordena', n: 3, voz: 'en', q: 'Ordena do mais barato para o mais caro, seguindo as pistas.', visual: { v: 'frase', partes: [['The bus is cheaper than the train.', 'clue 1'], ['The plane is the most expensive.', 'clue 2'], ['Walking is cheaper than the bus.', 'clue 3']] }, itens: ['walking', 'the bus', 'the train', 'the plane'],
       porque: 'Encadeia as pistas: walking, depois bus, depois train. O avião é o superlativo, por isso fica no fim.' },
+    { tipo: 'mc', n: 1, voz: 'en', q: 'Observa os animais. Completa: «Animal B is ___ than animal A.»', visual: { v: 'vocab', ids: ['tortoise', 'cheetah'], lg: 'en', letras: true, nomes: false }, ops: ['faster', 'more fast', 'fastest'], certa: 0, porque: 'O animal **B** é a chita, muito rápida. **Fast** é curto: **faster**.' },
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Observa os animais. Completa com **tall**: «In real life, animal A is ___ than animal B.»', visual: { v: 'vocab', ids: ['giraffe', 'dog'], lg: 'en', letras: true, nomes: false }, certas: ['taller'], porque: 'A é a girafa e B é o cão. **Tall** é curto: **taller**.' },
+    { tipo: 'mc', n: 2, voz: 'en', q: 'Observa a imagem. Que frase está de acordo com ela?', visual: { v: 'foto', id: 'cena-girassois', lg: 'en', nomes: false }, ops: ['The sunflower on the right is taller than the one on the left.', 'The two sunflowers are the same height.', 'The sunflower on the left is taller than the one on the right.'], certa: 2, porque: 'O girassol da esquerda chega mais alto: **taller than**.' },
+    { tipo: 'lacunas', n: 3, voz: 'en', q: 'Observa as pilhas de livros e completa.', visual: { v: 'foto', id: 'cena-leitura', lg: 'en', nomes: false }, frase: 'The pile on the left is ___ than the pile on the right. The pile on the right has got ___ books.', certas: ['taller', 'fewer'], banco: ['taller', 'fewer', 'shorter', 'more', 'less'], porque: 'A pilha da esquerda é mais alta (**taller**). A da direita tem **menos** livros: **fewer**, porque se contam.' },
   ],
   caderno: [
     { t: 'Three phones', q: 'Compara os três telemóveis da tabela.', visual: { v: 'tabela', cab: ['Phone', 'Price', 'Weight'], linhas: [['Alpha', '£90', '210 g'], ['Beta', '£150', '180 g'], ['Gamma', '£300', '160 g']] }, itens: [
@@ -81,5 +87,6 @@ export default {
       { p: 12, q: '**Descreve** e compara: *Write 40 to 60 words comparing two places you know.* Usa pelo menos um **comparativo**, um **superlativo**, **but** e **because**.', r: "Exemplo: I know two nice places: Porto and my grandparents' village. Porto is bigger and noisier than the village, but it is more exciting. The village is quieter and the air is cleaner. For me, the village is the best place in summer because I can swim in the river and sleep well.",
         c: [[12, 'Compara os dois lugares, usa comparativo e superlativo certos, liga as ideias e quase não tem erros (40 a 60 palavras).'], [9, 'Cumpre quase tudo, com alguns erros nas formas ou na ortografia.'], [6, 'Texto curto, só com comparativos simples ou com vários erros.'], [3, 'Só frases soltas, quase sem comparação.']], dica: 'Confirma que não escreveste «more» antes de uma forma com -er.', l: 8 },
     ] },
+    { t: 'City and village', q: 'Observa a imagem: à esquerda há uma cidade, à direita uma aldeia.', visual: { v: 'foto', id: 'texto-towns', lg: 'en', nomes: false }, itens: [{ p: 8, q: '**Completa**: a) «The buildings in the city are ___ (tall) than the houses.» b) «The village is ___ (small) than the city.»', r: 'a) The buildings in the city are **taller** than the houses.\nb) The village is **smaller** than the city.', c: [[8, 'As duas certas.'], [4, 'Só uma certa.']], l: 2 }, { p: 9, q: '**Descreve** três diferenças em três frases, com comparativos.', r: 'The city is noisier than the village. The village is greener than the city. The buildings are taller than the houses.\nTambém certo: The village is quieter / more beautiful than the city.', c: [[9, 'Três frases certas, com than.'], [6, 'Duas frases certas.'], [3, 'Uma frase certa.']], l: 4 }] },
   ],
 };

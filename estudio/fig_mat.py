@@ -172,8 +172,8 @@ def relogio_10h10(nums, tam):
         for i in range(60):
             a = math.radians(90 - i * 6); g = i % 5 == 0; l = .15 if g else .075; r = R * .93 - l / 2
             caixa(r * math.cos(a), r * math.sin(a), .03, l, .045 if g else .018, .025, 'tinta', r=.004, rot=(0, 0, 90 - i * 6))
-        for i, s in enumerate(nums, 1): a = math.radians(90 - i * 30); texto(s, tam, 'tinta', R * .69 * math.cos(a), R * .69 * math.sin(a) - tam * .35, .05, rot=(0, 0, 0), prof=.04, r=.005)
-        tubo([(0, 0, .1), (R * .46 * math.cos(h), R * .46 * math.sin(h), .1)], .07, 'tinta', suave=False); tubo([(0, 0, .17), (R * .84 * math.cos(m), R * .84 * math.sin(m), .17)], .037, 'azul', suave=False)
+        for i, s in enumerate(nums, 1): a = math.radians(90 - i * 30); texto(s, tam, 'tinta', R * .73 * math.cos(a), R * .73 * math.sin(a) - tam * .35, .05, rot=(0, 0, 0), prof=.04, r=.005)
+        tubo([(0, 0, .1), (R * .41 * math.cos(h), R * .41 * math.sin(h), .1)], .07, 'tinta', suave=False); tubo([(0, 0, .17), (R * .6 * math.cos(m), R * .6 * math.sin(m), .17)], .037, 'azul', suave=False)
         cilindro(0, 0, .06, .1, .17, 'amarelo', bis=.02)
     return lambda k, ang, f=1: (R * f * math.cos(math.radians(ang)), k, z + R * f * math.sin(math.radians(ang)))
 
@@ -181,16 +181,16 @@ def relogio_10h10(nums, tam):
 @figura('relogio-parede', 'Relógio de parede a marcar 10 horas e 10 minutos, com os números de 1 a 12 e os 60 traços dos minutos.', fundo='#D5E8FF', elev=0, tam=(900, 840), chao=-3, margem=.06)
 def _():
     P = relogio_10h10([str(i) for i in range(1, 13)], .27)
-    parte('ponteiro-horas', 'ponteiro das horas', P(-.19, 145, .34), 'O ponteiro curto mostra as horas.')
-    parte('ponteiro-minutos', 'ponteiro dos minutos', P(-.23, 30, .55), 'O ponteiro comprido mostra os minutos.')
+    parte('ponteiro-horas', 'ponteiro das horas', P(-.19, 145, .27), 'O ponteiro curto mostra as horas.')
+    parte('ponteiro-minutos', 'ponteiro dos minutos', P(-.23, 30, .42), 'O ponteiro comprido mostra os minutos.')
     parte('mostrador', 'mostrador', P(-.1, 270, .4), 'Parte do relógio com os números e os traços.')
 
 
 @figura('relogio-romano', 'Relógio de parede com os números romanos de I a XII, a marcar 10 horas e 10 minutos.', fundo='#FFEFCF', elev=0, tam=(900, 840), chao=-3, margem=.06)
 def _():
     P = relogio_10h10(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'], .25)
-    parte('curto', 'ponteiro das horas', P(-.19, 145, .34), 'O ponteiro curto mostra as horas.')
-    parte('comprido', 'ponteiro dos minutos', P(-.23, 30, .55), 'O ponteiro comprido mostra os minutos.')
+    parte('curto', 'ponteiro das horas', P(-.19, 145, .27), 'O ponteiro curto mostra as horas.')
+    parte('comprido', 'ponteiro dos minutos', P(-.23, 30, .42), 'O ponteiro comprido mostra os minutos.')
     for k, ang, v in (('iv', -30, 4), ('vi', 270, 6), ('ix', 180, 9), ('xii', 90, 12)):
         parte(k, k.upper(), P(-.12, ang, .53), f'Em numeração romana, {k.upper()} é o número {v}.')
 
@@ -347,7 +347,7 @@ def _():
 FR = dict(elev=6, azim=0)
 
 
-@objeto('livro', 'livro', 'book', 'un livre', elev=8, azim=-12)
+@objeto('livro', 'livro', 'book', 'un livre', elev=10, azim=18)
 def _():
     caixa(.03, 0, .04, .7, .2, .92, 'creme', r=.02); caixa(0, -.12, 0, .76, .06, 1.0, 'coral', r=.02); caixa(0, .12, 0, .76, .06, 1.0, 'coral', r=.02); caixa(-.36, 0, 0, .1, .3, 1.0, '#D93A3A', r=.04)
     caixa(.06, -.16, .62, .46, .03, .18, 'branco', r=.012)
@@ -380,7 +380,7 @@ def _():
     A = [math.radians(70 + 220 * i / 30) for i in range(31)]; fora = [(.55 * math.cos(a), .55 * math.sin(a)) for a in A]
     (x0, z0), (x1, z1) = fora[0], fora[-1]; cx = x0 + .3; r = math.hypot(x0 - cx, z0); b = math.atan2(z0, x0 - cx)
     dentro = [(cx + r * math.cos(t), r * math.sin(t)) for t in (2 * math.pi - b - (2 * math.pi - 2 * b) * i / 24 for i in range(1, 24))]
-    plano(fora + dentro, '#6C7BE8', z=.55, a=.22, r=.05)
+    plano(fora + dentro, '#6C7BE8', z=.55, a=.22, r=.018)
 
 
 @objeto('lapis', 'lápis', 'pencil', 'un crayon', **FR)
@@ -469,16 +469,16 @@ def _():
 
 @figura('sombra-arvore', 'Uma árvore e uma estaca ao sol: a árvore é 3 vezes mais alta que a estaca e a sua sombra é 3 vezes mais comprida.', fundo='#FFF0C9', elev=24, lente=110, margem=.06)
 def _():
-    k = 1.125; H = 2.4; h = H / 1.08; S = '#3F6B45'; xa, xe = -3.0, 1.2
-    caixa(-.35, 0, -.2, 7.0, 2.2, .2, '#9AD47A', r=.04, **LISO)
-    arvore(xa, 0, h, 0, cor='#2E9E55'); caixa(xe, 0, 0, .12, .12, H / 3, 'madeirae', r=.02)
+    k = 1.125; H = 2.4; h = H / 1.08; S = '#3F6B45'; xa, xe = -2.6, .7
+    caixa(-.9, 0, -.2, 5.6, 2.2, .2, '#9AD47A', r=.04, **LISO)
+    arvore(xa, 0, h, 0, cor='#2E9E55'); caixa(xe, 0, 0, .18, .18, H / 3, 'madeirae', r=.02)
     chapa([(xa, -.07), (xa + k * .6 * h, -.07), (xa + k * .6 * h, .07), (xa, .07)], S, .001, .006, .002, **LISO)
     for i, (a, c, r) in enumerate(((0, .75, .33), (.2, .62, .22), (-.2, .64, .23), (.03, .6, .2))):
         cx = xa + k * c * h + a * h; rx = min(k * r * h, xa + k * H - cx)
         chapa([(cx + rx * math.cos(t * math.pi / 24), r * h * math.sin(t * math.pi / 24)) for t in range(48)], S, .002 + i * .001, .006, .002, **LISO)
-    chapa([(xe, -.06), (xe + k * H / 3, -.06), (xe + k * H / 3, .06), (xe, .06)], S, .002, .01, .003, **LISO)
+    chapa([(xe, -.09), (xe + k * H / 3, -.09), (xe + k * H / 3, .09), (xe, .09)], S, .002, .01, .003, **LISO)
     parte('arvore', 'árvore', (xa - .25, -.6, .78 * h), 'É 3 vezes mais alta do que a estaca.')
-    parte('estaca', 'estaca', (xe, -.08, .55), 'Tem uma altura fácil de medir.')
+    parte('estaca', 'estaca', (xe, -.11, .55), 'Tem uma altura fácil de medir.')
     parte('sombra-arvore', 'sombra da árvore', (xa + k * H * .78, -.1, .02), 'É 3 vezes mais comprida do que a sombra da estaca.')
     parte('sombra-estaca', 'sombra da estaca', (xe + k * H / 3 * .7, -.07, .02), 'Cresce na mesma proporção que a da árvore.')
 
@@ -503,7 +503,7 @@ def _():
 def deitada(pts, x, y, cor): chapa([(x + a, y + b) for a, b in pts], cor, 0, .26, .045, **LISO)
 
 
-@figura('poligonos-convexos', 'Cinco peças: um triângulo, um quadrilátero, um pentágono, um hexágono e um octógono.', fundo='#DDF6E5', elev=62)
+@figura('poligonos-convexos', 'Cinco peças: um triângulo, um quadrilátero, um pentágono, um hexágono e um octógono.', fundo='#DDF6E5', elev=74, lente=90)
 def _():
     for ch, nome, n, x, y, pts, c in (('triangulo', 'triângulo', 3, -1.9, .85, poli_pts(3, .95), 'coral'), ('quadrilatero', 'quadrilátero', 4, 0, .85, [(-.85, -.6), (.8, -.7), (.55, .65), (-.55, .5)], 'laranja'),
                                   ('pentagono', 'pentágono', 5, 1.9, .85, poli_pts(5, .85), 'verde'), ('hexagono', 'hexágono', 6, -.95, -.9, poli_pts(6, .82, 0), 'azul'), ('octogono', 'octógono', 8, .95, -.9, poli_pts(8, .82, 22.5), 'violeta')):
@@ -525,7 +525,7 @@ def _():
     t = V[5] + (n[4] + n[5]) / 3; parte('triangulo', 'triângulo', (t.x, t.y, .16), 'Triângulo equilátero: cada ângulo mede 60°.')
 
 
-@figura('quadrilateros-familia', 'Seis peças: quadrado, retângulo, losango, paralelogramo, trapézio e papagaio.', fundo='#DDE9FF', elev=66)
+@figura('quadrilateros-familia', 'Seis peças: quadrado, retângulo, losango, paralelogramo, trapézio e papagaio.', fundo='#DDE9FF', elev=83, lente=110)
 def _():
     for ch, nome, x, y, pts, c, d in (
             ('quadrado', 'quadrado', -2.1, .9, [(-.6, -.6), (.6, -.6), (.6, .6), (-.6, .6)], 'coral', 'Quatro lados iguais e quatro ângulos retos.'),
@@ -537,9 +537,9 @@ def _():
         deitada(pts, x, y, c); parte(ch, nome, (x, y, .28), d)
 
 
-@figura('dados-lancados', 'Dois dados lançados: um com a face 5 para cima e outro com a face 3 para cima.', fundo='#E3F6EA', elev=56, azim=0)
+@figura('dados-lancados', 'Dois dados lançados: um com a face 5 para cima e outro com a face 3 para cima.', fundo='#E3F6EA', elev=62, azim=0)
 def _():
-    dado(-1.0, 0, 0, 1.3, 'branco', 'tinta', (0, 0, 16), (5, 4, 6)); dado(1.0, 0, 0, 1.3, 'branco', 'tinta', (0, 0, -14), (3, 2, 1))
+    dado(-1.0, 0, 0, 1.3, 'coral', 'branco', (0, 0, 16), (5, 4, 6)); dado(1.0, 0, 0, 1.3, 'azul', 'branco', (0, 0, -14), (3, 2, 1))
 
 
 @figura('roleta-oito', 'Roleta com 8 setores iguais: 4 azuis, 3 amarelos e 1 vermelho, com um ponteiro em cima.', fundo='#FFE4DF', elev=5, tam=(900, 840))
@@ -548,7 +548,7 @@ def _():
     with grupo(0, 0, z, (90, 0, 0)): cilindro(0, 0, -.22, R + .14, .22, 'tinta', bis=.05, n=128)
     for i, c in enumerate(K): plano(setor(0, z, R, 67.5 + i * 45 + .7, 112.5 + i * 45 - .7), c, y=-.04, a=.1, r=.012)
     esfera(0, -.12, z, .17, 'branco')
-    plano([(-.22, z + R + .35), (0, z + R - .25), (.22, z + R + .35)], 'branco', y=-.22, a=.12, r=.03)
+    plano([(-.22, z + R + .35), (0, z + R - .25), (.22, z + R + .35)], 'tinta', y=-.22, a=.12, r=.03)
     caixa(0, .2, 0, .3, .2, z - .2, 'cinzae', r=.05); caixa(0, .1, 0, 1.6, .8, .2, 'tinta', r=.08)
 
 
@@ -587,7 +587,7 @@ def _():
         esfera(dx, -.6, .3, .25, ('#F3D3A8', '#E9BE8C')[i], esc=(1, 1, 1.3), rug=.5); toro(dx, -.6, .05, .17, .055, 'azul')
     prato(1.05, -.5, 0, 1.25)
     for px, py in ((-.45, -.42), (.45, -.42), (-.45, .42), (.45, .42)):
-        cilindro(1.05 + px, -.5 + py, .1, .4, .11, '#E9A94B', bis=.05, rug=.7); cilindro(1.05 + px, -.5 + py, .19, .3, .03, '#C87E2C', bis=.012, rug=.6)
+        cilindro(1.05 + px, -.5 + py, .1, .4, .11, '#E9A94B', bis=.05, rug=.7); cilindro(1.05 + px, -.5 + py, .19, .3, .03, '#C87E2C', bis=.012, rug=.6); caixa(1.05 + px, -.5 + py, .21, .17, .17, .07, 'amareloc', r=.02, rot=(0, 0, 20))
     parte('ovos', 'ovos', (-2.0, -.85, .35), 'São 2 ovos para 4 pessoas.')
     parte('farinha', 'farinha', (-1.3, .38, 1.15), 'É 1 pacote de farinha para 4 pessoas.')
     parte('leite', 'leite', (.35, .36, 1.05), 'É 1 garrafa de leite para 4 pessoas.')

@@ -6,7 +6,7 @@ export default {
     'Consigo ler gráficos e reconhecer quando enganam.',
   ],
   licao: [
-    { t: 'texto', titulo: 'A quem perguntas e o que perguntas', visual: { v: 'tabela', cab: ['Variável', 'Tipo'], linhas: [['cor preferida', 'qualitativa'], ['número de irmãos', 'quantitativa discreta'], ['altura', 'quantitativa contínua']] },
+    { t: 'texto', titulo: 'A quem perguntas e o que perguntas', visual: { v: 'objetos', lista: [['apple', 5], ['banana', 3], ['pear', 2]] },
       corpo: 'A **população** é o conjunto de todos os que queres estudar. A **amostra** é a parte que realmente observas.\nA **variável** é o que registas:\n- **qualitativa**: uma qualidade\n- **quantitativa discreta**: resulta de contar\n- **quantitativa contínua**: resulta de medir' },
     { t: 'exemplo', titulo: 'Três maneiras de resumir', visual: { v: 'mediana', valores: [2, 4, 1, 2, 6] }, passos: [
       'Golos marcados em 5 jogos: 2, 4, 1, 2, 6.',
@@ -24,7 +24,7 @@ export default {
     { t: 'compara', titulo: 'Um valor muito afastado', visual: { v: 'mediana', valores: [10, 10, 10, 10, 60] },
       a: { titulo: 'Média', corpo: 'Usa todos os valores. Nas mesadas 10, 10, 10, 10 e 60 euros, a média é 20 €, mais do que recebem quase todos.' },
       b: { titulo: 'Mediana', corpo: 'Só olha para o meio dos dados ordenados. Nas mesmas mesadas é 10 €. Quase não sente o valor extremo.' } },
-    { t: 'tabela', titulo: 'Que gráfico escolher', visual: { v: 'linha', titulo: 'Temperatura máxima em 5 dias', x: 'dia', y: '°C', pontos: [[1, 10], [2, 15], [3, 19], [4, 16], [5, 12]] }, cab: ['Gráfico', 'Serve para'], linhas: [
+    { t: 'tabela', titulo: 'Que gráfico escolher', visual: { v: 'foto', id: 'grafico-blocos', nomes: false }, cab: ['Gráfico', 'Serve para'], linhas: [
       ['Barras', 'Comparar categorias'], ['Linhas', 'Ver a evolução ao longo do tempo'], ['Circular', 'Ver partes de um todo'], ['Caule-e-folhas', 'Arrumar números sem perder nenhum']] },
     { t: 'texto', titulo: 'Ler um caule-e-folhas', visual: { v: 'caule', titulo: 'Idades (anos)', dados: [[1, [2, 5, 9]], [2, [0, 3]]] },
       corpo: 'O **caule** é o algarismo das dezenas e cada **folha** é o das unidades. Aqui há 12, 15, 19, 20 e 23.\nAs folhas já vêm por ordem, o que ajuda a achar a mediana: o 3.º de 5 valores é 19.' },
@@ -71,14 +71,22 @@ export default {
       porque: 'Lê os cinco valores do gráfico, soma-os (25 km) e divide pelo número de dias.' },
     { tipo: 'ordena', n: 3, q: 'Ordena os passos para achar a mediana a partir de uma tabela de frequências.', itens: ['Somar as frequências para saber quantos dados há', 'Descobrir a posição ou posições centrais', 'Acumular frequências até chegar a essa posição', 'Ler o valor que ocupa a posição central'],
       porque: 'Sem o total não sabes onde é o meio. Depois vais acumulando as frequências até chegares a essa posição.' },
+    { tipo: 'mc', n: 1, q: 'Cada fruta é o voto de um aluno. Qual é a moda?', visual: { v: 'objetos', lista: [['pear', 2], ['strawberry', 6], ['banana', 4]] }, ops: ['Morango', '6', 'Banana'], certa: 0,
+      porque: 'A moda é o valor mais frequente: o morango, com 6 votos. O 6 é a frequência, não é a moda.' },
+    { tipo: 'num', n: 2, q: 'Cada fruta é o voto de um aluno. Que percentagem votou na banana?', visual: { v: 'objetos', lista: [['apple', 5], ['banana', 3], ['orange', 2]] }, certa: 30, unidade: '%',
+      porque: 'Conta os votos: 5 + 3 + 2 = 10. A banana tem 3 em 10, ou seja, 30 em 100.' },
+    { tipo: 'num', n: 2, q: 'Cada cubo é um golo e cada coluna um jogo. Qual é a média de golos por jogo?', visual: { v: 'foto', id: 'grafico-blocos' }, certa: 3.5,
+      porque: 'Há 3, 5, 2 e 4 golos: 14 no total. A dividir por 4 jogos dá 3,5.' },
+    { tipo: 'mc', n: 3, q: 'Cada coluna é um jogo e cada cubo um golo. Num 5.º jogo há 11 golos. O que aumenta mais?', visual: { v: 'foto', id: 'grafico-blocos' }, ops: ['A média', 'A mediana', 'Aumentam o mesmo'], certa: 0,
+      porque: 'A média passa de 14 : 4 = 3,5 para 25 : 5 = 5. A mediana passa de 3,5 para 4. O valor afastado puxa sobretudo a média.' },
   ],
   caderno: [
-    { t: 'Livros lidos nas férias', q: 'O gráfico mostra quantos livros leu cada aluno de uma turma.', visual: { v: 'barras', titulo: 'Livros lidos nas férias', eixo: 'alunos', dados: [['0', 2], ['1', 6], ['2', 7], ['3', 4], ['4', 1]] }, itens: [
+    { t: 'Livros lidos nas férias', q: 'Cada cubo é um aluno. Da esquerda para a direita, as colunas mostram quantos alunos leram 1, 2, 3 e 4 livros.', visual: { v: 'foto', id: 'grafico-blocos' }, itens: [
       { p: 4, q: '**Classifica** a variável «número de livros lidos».', r: 'É uma variável **quantitativa discreta**, porque resulta de uma contagem.', c: [[4, 'Diz quantitativa discreta.'], [2, 'Diz só quantitativa.']], l: 2 },
-      { p: 6, q: '**Indica** o número de alunos da turma e a moda.', r: '> n = 2 + 6 + 7 + 4 + 1 | soma das frequências\n> n = 20\nA moda é **2** livros, o valor com a barra mais alta.', c: [[6, 'Obtém 20 alunos e moda 2 livros.'], [3, 'Só um dos dois certo.']], l: 3 },
-      { p: 10, q: '**Calcula** a média de livros lidos por aluno.', r: '> soma = 0 × 2 + 1 × 6 + 2 × 7 + 3 × 4 + 4 × 1 | valor × frequência\n> soma = 36\n> média = 36 : 20\n> média = 1,8\n**R.:** A média é 1,8 livros por aluno.', c: [[10, 'Multiplica cada valor pela frequência, soma 36, divide por 20 e obtém 1,8.'], [6, 'Soma certa, mas erra a divisão.'], [2, 'Soma só as frequências ou só os valores.']], dica: 'Seis alunos leram 1 livro: conta 6 vezes.', l: 6 },
-      { p: 8, q: '**Determina** a mediana. Explica como a encontraste.', r: 'São 20 dados, por isso a mediana é a média do 10.º e do 11.º valores. Acumulando: até ao 0 há 2, até ao 1 há 8, até ao 2 há 15. O 10.º e o 11.º valem 2.\n**R.:** A mediana é 2 livros.', c: [[8, 'Indica as posições 10.ª e 11.ª, acumula as frequências e obtém 2.'], [5, 'Obtém 2 com a explicação incompleta.'], [2, 'Escreve só 2.']], l: 4 },
-      { p: 6, q: '**Calcula** a percentagem de alunos que leu 3 ou mais livros.', r: '> alunos = 4 + 1 | 3 livros ou 4 livros\n> alunos = 5\n> percentagem = 5 : 20 × 100 | frequência relativa\n> percentagem = 25\n**R.:** 25% dos alunos.', c: [[6, 'Soma 4 + 1, divide por 20 e obtém 25%.'], [3, 'Só conta os alunos com 3 livros (20%).']], l: 3 },
+      { p: 6, q: '**Indica** o número de alunos e a moda.', r: '> n = 3 + 5 + 2 + 4 | cubos de todas as colunas\n> n = 14\nA moda é **2** livros, a coluna mais alta.', c: [[6, 'Obtém 14 alunos e moda 2 livros.'], [3, 'Só um dos dois certo.']], l: 3 },
+      { p: 10, q: '**Calcula** a média de livros lidos por aluno.', r: '> soma = 1 × 3 + 2 × 5 + 3 × 2 + 4 × 4 | valor × frequência\n> soma = 35\n> média = 35 : 14\n> média = 2,5\n**R.:** A média é 2,5 livros por aluno.', c: [[10, 'Multiplica cada valor pela frequência, soma 35, divide por 14 e obtém 2,5.'], [6, 'Soma certa, mas erra a divisão.'], [2, 'Soma só as frequências ou só os valores.']], dica: 'Cinco alunos leram 2 livros: conta 5 vezes.', l: 6 },
+      { p: 8, q: '**Determina** a mediana. Explica como a encontraste.', r: 'São 14 dados, por isso a mediana é a média do 7.º e do 8.º valores. Acumulando: até ao 1 há 3 e até ao 2 há 8. O 7.º e o 8.º valem 2.\n**R.:** A mediana é 2 livros.', c: [[8, 'Indica as posições 7.ª e 8.ª, acumula as frequências e obtém 2.'], [5, 'Obtém 2 com a explicação incompleta.'], [2, 'Escreve só 2.']], l: 4 },
+      { p: 6, q: '**Indica** a fração irredutível dos alunos que leram 3 ou mais livros.', r: '> alunos = 2 + 4 | 3 livros ou 4 livros\n> alunos = 6\n> fração = {6/14} | frequência relativa\n> fração = {3/7}\n**R.:** São 3/7 dos alunos.', c: [[6, 'Soma 2 + 4, escreve 6/14 e simplifica para 3/7.'], [4, 'Escreve 6/14 sem simplificar.'], [2, 'Só conta os alunos.']], l: 3 },
     ] },
     { t: 'Tempo até à escola', q: 'O diagrama mostra o tempo, em minutos, que nove alunos demoram a chegar à escola.', visual: { v: 'caule', titulo: 'Tempo (minutos)', dados: [[1, [2, 4, 8, 9]], [2, [1, 1, 4, 6]], [3, []], [4, [3]]] }, itens: [
       { p: 5, q: '**Indica** o menor tempo, o maior tempo e a moda.', r: 'Menor: 12 minutos; maior: 43 minutos; moda: 21 minutos.', c: [[5, 'Os três certos.'], [3, 'Dois certos.'], [1, 'Um certo.']], l: 2 },

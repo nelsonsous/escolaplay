@@ -6,7 +6,7 @@ export default {
     'Consigo traduzir um problema numa equação e interpretar a solução.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Uma balança equilibrada', visual: { v: 'balanca', esq: '2x + 3', dir: '11' },
+    { t: 'texto', titulo: 'Uma balança equilibrada', visual: { v: 'foto', id: 'balanca-equacao' },
       corpo: 'Uma **equação** é uma igualdade com pelo menos uma letra desconhecida, a **incógnita**.\nEm 2*x* + 3 = 11, o **1.º membro** é 2*x* + 3 e o **2.º membro** é 11. Os **termos** são 2*x*, 3 e 11.\n\nA **solução** é o número que torna a igualdade verdadeira. Aqui é 4, porque 2 × 4 + 3 = 11.' },
     { t: 'texto', titulo: 'É solução? Verifica', visual: { v: 'tabela', cab: ['x', '2', '3', '4'], linhas: [['2x + 3', '7', '9', '11']] },
       corpo: 'Para saber se um número é solução, troca a incógnita por ele e calcula os dois membros. Em 2*x* + 3 = 11:\n> 2 × 3 + 3 = 9 | diferente de 11: não é solução\n> 2 × 4 + 3 = 11 | igual: é solução' },
@@ -68,12 +68,18 @@ export default {
       porque: 'O comprimento é x + 4: 2x + 2(x + 4) = 40. Fica 4x = 32 e x = 8. Os 12 cm são o comprimento.' },
     { tipo: 'multi', n: 3, q: 'Quais são as duas equações que têm solução 2?', ops: ['3(x − 1) = 3', '4x + 1 = x + 5', '5 − x = x + 1', '2(x + 1) = 8'], certas: [0, 2],
       porque: 'Substitui x por 2 nos dois membros de cada uma. Só é solução se derem o mesmo valor.' },
+    { tipo: 'toca', n: 1, q: 'A balança representa uma equação. Toca no 2.º membro.', visual: { v: 'foto', id: 'balanca-equacao' }, certa: 'membro-2',
+      porque: 'O 2.º membro é o que está no prato da direita: 5 + 5 + 1. O da esquerda, x + x + 3, é o 1.º membro.' },
+    { tipo: 'mc', n: 2, q: 'Queres ficar só com as caixas x num dos pratos, sem perder o equilíbrio. O que fazes?', visual: { v: 'foto', id: 'balanca-equacao' }, ops: ['Tiras 3 só do prato das caixas', 'Tiras 3 unidades dos dois pratos', 'Tiras o 5 só do outro prato'], certa: 1,
+      porque: 'Tens de fazer o mesmo aos dois membros. Tirando 3 a cada um, ficam duas caixas de um lado e 8 do outro.' },
+    { tipo: 'num', n: 2, q: 'As maçãs são iguais e o ananás pesa 600 g. Quantos gramas pesa cada maçã?', visual: { v: 'foto', id: 'balanca-fruta' }, certa: 200, unidade: 'g',
+      porque: 'A balança está equilibrada: 3 maçãs pesam o mesmo que o ananás. A equação é 3m = 600, logo m = 200.' },
   ],
   caderno: [
-    { t: 'A balança', q: 'A balança está em equilíbrio. Cada caixa *x* tem a mesma massa.', visual: { v: 'balanca', esq: '3x + 2', dir: 'x + 10' }, itens: [
-      { p: 4, q: '**Identifica** o 1.º membro, o 2.º membro e a incógnita.', r: '1.º membro: 3x + 2; 2.º membro: x + 10; incógnita: x.', c: [[4, 'Os três certos.'], [2, 'Um ou dois certos.']], l: 2 },
-      { p: 10, q: '**Calcula** o valor de *x*, justificando cada passo.', r: '> 3x + 2 = x + 10\n> 3x − x = 10 − 2 | letras de um lado, números do outro\n> 2x = 8 | junta os semelhantes\n> x = 4 | divide os dois membros por 2', c: [[10, 'Chega a x = 4 com os passos justificados.'], [7, 'Chega a x = 4, mas sem justificar.'], [3, 'Faz bem só a mudança de termos.']], l: 5 },
-      { p: 6, q: '**Verifica** a solução na equação inicial.', r: '> 3 × 4 + 2 = 14 | 1.º membro\n> 4 + 10 = 14 | 2.º membro\nOs dois membros são iguais: x = 4 é solução.', c: [[6, 'Calcula os dois membros e conclui que é solução.'], [3, 'Calcula só um membro.']], l: 3 },
+    { t: 'O ananás e as maçãs', q: 'As maçãs são todas iguais, cada uma com *m* gramas. O ananás pesa mais 300 g do que uma maçã.', visual: { v: 'foto', id: 'balanca-fruta' }, itens: [
+      { p: 4, q: '**Escreve** a equação que a balança representa.', r: 'O ananás pesa m + 300 e do outro lado há 3 maçãs.\n> m + 300 = 3m', c: [[4, 'Escreve m + 300 = 3m (ou 3m = m + 300).'], [2, 'Escreve só um dos membros certo.']], l: 2 },
+      { p: 10, q: '**Calcula** o valor de *m*, justificando cada passo.', r: '> m + 300 = 3m\n> 300 = 3m − m | tira m aos dois membros\n> 300 = 2m | junta os semelhantes\n> 150 = m | divide os dois membros por 2\n**R.:** Cada maçã pesa 150 g.', c: [[10, 'Chega a m = 150 com os passos justificados.'], [7, 'Chega a 150, mas sem justificar.'], [3, 'Faz bem só a mudança de termos.']], l: 5 },
+      { p: 6, q: '**Calcula** a massa do ananás e **verifica** o equilíbrio.', r: '> 150 + 300 = 450 | ananás\n> 3 × 150 = 450 | três maçãs\nOs dois pratos têm 450 g.', c: [[6, 'Calcula os dois pratos e conclui que são iguais.'], [3, 'Calcula só a massa do ananás.']], l: 3 },
     ] },
     { t: 'Um passeio de grupo', q: 'Um grupo comprou 5 bilhetes iguais e pagou 4 € de estacionamento. Gastou 39 € no total.', visual: { v: 'barra', total: 39, partes: [['bilhete', null], ['bilhete', null], ['bilhete', null], ['bilhete', null], ['bilhete', null], ['estac.', 4]] }, itens: [
       { p: 6, q: '**Escreve** uma equação que represente a situação, explicando a incógnita.', r: 'x é o preço de um bilhete, em euros.\n> 5x + 4 = 39', c: [[6, 'Diz o que é x e escreve 5x + 4 = 39.'], [3, 'Só escreve a equação ou só define x.']], l: 2 },

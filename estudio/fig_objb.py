@@ -398,6 +398,14 @@ def _():
     nota_m(-1.0, 1.55, .85, 'coral'); nota_m(.68, 1.5, .9, 'azul', dupla=True); nota_m(.85, .85, .7, 'verde')
 
 
+@obj('dance', 'dançar', 'dance', 'danser', azim=-10)
+def _():
+    cilindro(0, 0, -.08, .95, .08, 'violeta')
+    gente(cor='rosa', calc='pele2', saia='rosa', pele='pele2', cab='#2B1B10', estilo='coque', sapato='coral', peito=(.06, 0, 1.11), be=((-.42, 0, 1.22), (-.62, -.04, 1.55)), bd=((.5, 0, .96), (.86, -.05, 1.1)),
+          pe=((-.15, 0, .34), (-.12, 0, .08)), pd=((.45, -.08, .42), (.76, -.1, .32)))
+    nota_m(-1.0, .8, .75, 'coral', dupla=True); nota_m(.85, 1.6, .85, 'azul'); nota_m(.45, 1.95, .6, 'verde')
+
+
 def folha_des(x, y, z, l=1.0, p=.75, rot=(0, 0, 0)):
     with grupo(x, y, z, rot):
         caixa(0, 0, 0, l, p, .035, 'branco', r=.012)
@@ -727,9 +735,9 @@ def _(): refeicao(dict(cor='verde', calc='azule', cab='#E0A030', estilo='rabo'),
 
 @obj('have-a-snack', 'lanchar', 'have a snack', 'goûter', azim=-10)
 def _():
-    gente(cor='azul', calc='tinta', cab='#B5451B', pele='pele2', be=((-.44, -.15, .86), (-.3, -.45, 1.08)), bd=((.4, -.24, .92), (.2, -.36, 1.28)), bs='o')
-    maca(.14, -.4, 1.18, .55, 'coral', True)
-    cilindro(-.3, -.47, 1.08, .12, .3, 'branco'); cilindro(-.3, -.47, 1.36, .1, .03, 'creme'); relogio(.95, 0, 0, .45, 5, 0, 'amarelo', False)
+    gente(cor='azul', calc='tinta', cab='#B5451B', pele='pele2', be=((-.44, -.15, .82), (-.48, -.36, .9)), bd=((.5, -.12, .86), (.6, -.34, 1.08)))
+    maca(.64, -.42, .98, .55, 'coral', True)
+    cilindro(-.5, -.42, .9, .12, .3, 'branco'); cilindro(-.5, -.42, 1.18, .1, .03, 'creme'); relogio(1.15, 0, 0, .45, 5, 0, 'amarelo', False)
 
 
 @obj('go-to-bed', 'ir para a cama', 'go to bed', 'se coucher', elev=18, azim=-10)
@@ -809,7 +817,7 @@ def _():
 
 @obj('hospital', 'hospital', 'hospital', 'l’hôpital')
 def _():
-    predio('branco', 'azulc', 2.5, 1.75, porta_c='turq'); caixa(0, 0, 1.9, .9, .9, .55, 'branco'); disco(0, -.52, 2.2, .38, 'branco'); cruz(0, -.66, 2.2, .52, 'coral')
+    predio('branco', 'azulc', 2.5, 1.75, porta_c='turq'); caixa(0, 0, 1.9, .9, .9, .55, 'branco'); disco(0, -.52, 2.2, .38, 'branco'); cruz(0, -.66, 2.2, .52, 'azul')
     for d in (1, -1): caixa(d * .75, -.62, 1.05, .5, .04, .4, '#8FD3FF', r=.02, **LUZ)
     cilindro(.95, .1, 1.88, .09, .14, 'coral'); esfera(.95, .1, 2.05, .1, 'coral', emis=1.5)
 
@@ -844,7 +852,7 @@ def _():
     corte([(1.0 * math.cos(math.radians(t)), 1.0 * math.sin(math.radians(t))) for t in range(0, 181, 15)], .7, '#E8925A', 0, .5, 1.42)
     disco(0, .38, 1.82, .38, 'branco', 'tinta'); tubo([(0, .29, 1.82), (0, .29, 2.08)], .03, 'tinta', suave=False); tubo([(0, .29, 1.82), (.19, .29, 1.82)], .035, 'tinta', suave=False)
     for x in (-.85, 0, .85): caixa(x, .48, 0, .45, .06, .95, 'azule', r=.2)
-    with grupo(0, -.5, .15, esc=.72): carris(-2.0, 2.0); comboio_loco(.3)
+    with grupo(.25, -.55, .1, esc=.55): carris(-2.4, 2.4); comboio_loco(.3)
 
 
 def pao(x, y, z, s=1):
@@ -1438,13 +1446,6 @@ def _():
     cilindro(0, 0, -.1, .55, .1, 'relva'); flor(0, 0, 0, 'coral', 2.2); flor(-.45, .15, 0, 'violeta', 1.3); flor(.48, .1, 0, 'rosa', 1.55)
 
 
-@obj('dog', 'cão', 'dog', 'le chien', azim=-12)
-def _():
-    bicho('#C98A4B', '#FFF1D6', '#7A4A24', 'nenhuma')
-    for d in (1, -1): esfera(d * .52, -.05, .98, .19, '#7A4A24', esc=(.75, .7, 1.8), rot=(0, -d * 18, 0))
-    tubo([(.35, .35, .3), (.75, .35, .5), (.85, .3, .9)], .09, '#C98A4B'); toro(0, -.02, .5, .53, .045, 'coral'); esfera(0, -.56, .45, .08, 'amarelo'); esfera(.03, -.6, .53, .06, 'coral', esc=(1, .5, 1.3))
-
-
 def gato(x=0, y=0, z=0, s=1, cor='#FF9F1C'):
     with grupo(x, y, z, esc=s):
         bicho(cor, '#FFF1D6', None, 'bico')
@@ -1452,10 +1453,6 @@ def gato(x=0, y=0, z=0, s=1, cor='#FF9F1C'):
         for d in (1, -1):
             for i in (0, 1): tubo([(d * .2, -.58, .66 - i * .06), (d * .52, -.55, .7 - i * .11)], .009, 'preto')
         for a in (-.16, 0, .16): tubo([(a, -.34, 1.3), (a * 1.15, -.2, 1.41)], .03, '#C96A0A')
-
-
-@obj('cat', 'gato', 'cat', 'le chat', azim=-12)
-def _(): gato()
 
 
 # ---------- figuras ----------

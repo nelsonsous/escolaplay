@@ -27,9 +27,9 @@ export default {
       b: { titulo: 'De a.C. para d.C.', corpo: '**Soma** os dois números e **tira 1**, porque não há ano zero.\nAugusto governou de 27 a.C. a 14 d.C.:\n> 27 + 14 − 1 = 40 anos' } },
     { t: 'texto', titulo: 'Ler um friso cronológico', visual: ROMA_PEN,
       corpo: 'Um **friso cronológico** mostra os acontecimentos por ordem numa linha.\n- à **esquerda** fica o mais antigo\n- os intervalos da linha têm todos o mesmo número de anos\n- a distância entre marcas mostra o tempo que passou\nPara completar um friso, localiza primeiro a data e só depois escreve o nome.' },
-    { t: 'tabela', titulo: 'As fontes da História', visual: { v: 'foto', id: 'vasos-gregos', nomes: false }, cab: ['Fonte', 'Exemplos'], linhas: [
+    { t: 'tabela', titulo: 'As fontes da História', visual: { v: 'foto', id: 'fontes-historicas' }, cab: ['Fonte', 'Exemplos'], linhas: [
       ['**Escrita**', 'cartas, leis, livros, inscrições'], ['**Material**', 'ruínas, ferramentas, cerâmica, ossos, moedas'], ['**Iconográfica** (imagens)', 'pinturas, mosaicos, fotografias'],
-      ['Atenção', 'a mesma peça pode ser de vários tipos: um vaso pintado é material e tem imagens']] },
+      ['Atenção', 'a mesma peça pode ser de vários tipos: uma estátua é material e também iconográfica']] },
     { t: 'exemplo', titulo: 'Interpretar um documento', visual: LAPIDE, passos: [
       '**O que é?** Uma inscrição numa pedra: é fonte escrita e também material.', '**Quem e quando?** Foi a mulher que a mandou gravar, no tempo dos Romanos.', '**O que diz?** Que Lúcio era oleiro e viveu 42 anos.', '**O que prova?** Que havia quem vivesse de fazer cerâmica e quisesse ser lembrado. Não prova como era a vida de todos.'] },
     { t: 'texto', titulo: 'Causas e consequências', visual: { v: 'causas', causas: ['o Vesúvio entra em erupção no ano 79'], facto: 'Pompeia fica soterrada em cinza', efeitos: ['a cidade é abandonada', 'hoje os arqueólogos estudam-na'] },
@@ -48,8 +48,12 @@ export default {
       porque: 'Tapa os dois últimos algarismos: ficam 7. Como o ano não acaba em 00, soma 1: século VIII.' },
     { tipo: 'vf', n: 1, q: 'O ano 476 pertence ao século IV.', visual: { v: 'seculos', anos: [476], esconde: true }, certa: false,
       porque: 'Pertence ao século V, que vai de 401 a 500. Ficar só com o 4 e não somar 1 é o erro mais comum.' },
-    { tipo: 'grupos', n: 1, q: 'Que tipo de fonte é cada uma?', grupos: ['Escrita', 'Material', 'Iconográfica'], itens: [['uma carta', 0], ['um livro de leis', 0], ['uma espada de ferro', 1], ['ruínas de uma muralha', 1], ['uma pintura numa parede', 2], ['uma fotografia antiga', 2]],
-      porque: 'As escritas leem-se, as materiais são objetos e construções, e as iconográficas são imagens.' },
+    { tipo: 'grupos', n: 1, q: 'Arruma cada fonte pelo que mais dá a conhecer: um texto, o próprio objeto ou uma imagem.', visual: { v: 'foto', id: 'fontes-historicas' }, grupos: ['Escrita', 'Material', 'Iconográfica'], itens: [['o rolo de papiro', 0], ['a pedra com inscrição', 0], ['uma carta', 0], ['a ânfora sem pinturas', 1], ['uma espada de ferro', 1], ['o mosaico do peixe', 2], ['uma fotografia antiga', 2]],
+      porque: 'As escritas leem-se, as materiais são objetos e construções, e as iconográficas mostram imagens.' },
+    { tipo: 'legenda', n: 1, q: 'Coloca o nome de cada fonte no seu lugar.', visual: { v: 'foto', id: 'fontes-historicas', letras: ['papiro', 'moeda', 'mosaico', 'inscricao'] }, partes: ['papiro', 'moeda', 'mosaico', 'inscricao'],
+      porque: 'O papiro enrola-se, a moeda é um disco de metal, o mosaico faz-se de pedrinhas e a inscrição grava-se na pedra.' },
+    { tipo: 'multi', n: 2, q: 'Que letras assinalam fontes escritas? Escolhe todas.', visual: { v: 'foto', id: 'fontes-historicas', letras: ['anfora', 'inscricao', 'mosaico', 'papiro', 'estatua'] }, ops: ['A', 'B', 'C', 'D', 'E'], certas: [1, 3],
+      porque: 'A pedra gravada (B) e o rolo de papiro (D) têm texto para ler. As outras peças não têm palavras.' },
     { tipo: 'mc', n: 1, q: 'Enquanto objetos encontrados pelos arqueólogos, que tipo de fonte são estas ânforas?', visual: { v: 'foto', id: 'vasos-gregos' }, ops: ['Fontes escritas', 'Fontes materiais', 'Fontes orais'], certa: 1,
       porque: 'Um objeto feito e usado por pessoas é uma fonte material. As pinturas que as decoram dão também informação em imagens.' },
     { tipo: 'num', n: 2, q: 'Em que século fica o ano 1500? Escreve o número em algarismos.', visual: { v: 'seculos', anos: [1500], esconde: true }, certa: 15,
@@ -94,10 +98,10 @@ export default {
       { p: 6, q: '**Calcula** quantos anos passaram entre a fundação lendária de Roma e o fim do Império do Ocidente.', r: '> 753 + 476 = 1229\n> 1229 − 1 = 1228 | não há ano zero\n**R.:** Passaram 1228 anos.', c: [[6, '1228 anos, com os cálculos.'], [4, 'Soma as datas, mas não tira 1 (1229).'], [1, 'Só identifica as duas datas.']], dica: 'As duas datas estão do mesmo lado do nascimento de Cristo?', l: 4 },
       { p: 4, q: '**Justifica** a afirmação: «753 é um número maior do que 218, e 753 a.C. é mais antigo».', r: 'Antes de Cristo os anos contam para trás, até chegar ao ano 1 a.C. Por isso, quanto maior é o número, mais longe fica do nascimento de Cristo e mais antigo é o ano.', c: [[4, 'Diz que a.C. conta para trás e liga o número maior ao mais antigo.'], [2, 'Só uma das duas ideias.']], l: 3 },
     ] },
-    { t: 'O que contam dois vasos', q: 'A figura mostra duas ânforas gregas pintadas.', visual: { v: 'foto', id: 'vasos-gregos' }, itens: [
-      { p: 4, q: '**Classifica** as ânforas quanto ao tipo de fonte. Indica dois tipos.', r: 'São fontes **materiais**, porque são objetos, e também **iconográficas**, porque têm imagens pintadas.', c: [[4, 'Os dois tipos.'], [2, 'Só um tipo.']], l: 2 },
-      { p: 6, q: '**Explica** o que um historiador pode aprender com as ânforas. Dá dois exemplos.', r: 'Pode aprender como os Gregos faziam cerâmica e o que guardavam nestes vasos. Pelas pinturas pode conhecer roupas, objetos, atividades e histórias dos seus deuses.', c: [[6, 'Dois exemplos, ligados ao objeto ou às pinturas.'], [3, 'Só um exemplo.']], l: 4 },
-      { p: 6, q: '**Compara** estas ânforas com uma carta antiga, como fontes da História.', r: 'As duas dão informação sobre o passado. A carta é uma fonte escrita, que se lê; as ânforas são objetos com imagens, que se observam. Juntas completam-se.', c: [[6, 'Diz uma semelhança e uma diferença.'], [3, 'Só a semelhança ou só a diferença.']], l: 4 },
+    { t: 'Uma mesa de museu', q: 'A figura mostra uma mesa de museu. As letras assinalam cinco fontes históricas.', visual: { v: 'foto', id: 'fontes-historicas', letras: ['mosaico', 'inscricao', 'estatua', 'papiro', 'anfora'] }, itens: [
+      { p: 4, q: '**Classifica** a fonte C quanto ao tipo. Indica dois tipos.', r: 'É uma fonte **material**, porque é um objeto, e também **iconográfica**, porque é a imagem de uma pessoa.', c: [[4, 'Os dois tipos.'], [2, 'Só um tipo.']], l: 2 },
+      { p: 6, q: '**Identifica** as duas fontes escritas e explica o que um historiador pode aprender com elas.', r: 'São a B, uma pedra com inscrição, e a D, um rolo de papiro. Lendo os textos, o historiador pode conhecer nomes, datas, leis ou o que as pessoas pensavam.', c: [[6, 'As duas fontes e o que se aprende com os textos.'], [4, 'As duas fontes, sem explicar.'], [2, 'Só uma fonte.']], l: 4 },
+      { p: 6, q: '**Compara** as fontes A e D.', r: 'As duas dão informação sobre o passado. A A é um mosaico, uma fonte iconográfica, que se observa; a D é um papiro, uma fonte escrita, que se lê.', c: [[6, 'Diz uma semelhança e uma diferença.'], [3, 'Só a semelhança ou só a diferença.']], l: 4 },
     ] },
     { t: 'Ler o que um imperador escreveu', q: 'Lê o documento com atenção.', visual: AUGUSTO, itens: [
       { p: 6, q: '**Identifica** o tipo de fonte, o autor e a época do texto.', r: 'É uma fonte escrita, da autoria de Augusto, do início do século I d.C.', c: [[6, 'Tipo, autor e época.'], [4, 'Dois dos três.'], [2, 'Só um.']], l: 3 },

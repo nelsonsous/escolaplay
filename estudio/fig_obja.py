@@ -779,28 +779,30 @@ def meias(): meia(.42, .35, .28, ry=8); meia(-.2, -.1, 0, ry=-4)
 objeto('socks', 'meias', 'socks', 'les chaussettes', elev=10, azim=-10)(meias)
 
 
-def par(f): f(.42, .55, .2); f(-.2, -.3, 0)
+def par(f): f(.3, .55, 0); f(-.2, -.5, 0)
+
+
+def calcado(cor, sola, h, colar, x, y, z):
+    with grupo(x, y, z):
+        P = [(1.0 * math.cos(math.radians(a)), (.42 + .04 * -math.cos(math.radians(a))) * math.sin(math.radians(a))) for a in range(0, 360, 15)]
+        forma(P, h, sola, r=min(.09, h * .45))
+        esfera(-.4, 0, h + .14, .4, cor, esc=(1.4, .95, .65)); esfera(.02, 0, h + .2, .34, cor, esc=(1.4, 1.05, .95)); esfera(.46, 0, h + .3, .42, cor, esc=(1.12, .93, 1))
+        toro(.52, 0, h + .66, .24, .065, colar, esc=(1.15, 1, 1)); esfera(.52, 0, h + .66, .23, '#3A2418', esc=(1.15, 1, .22))
 
 
 def sapato(x, y, z):
+    calcado('#8A4A24', '#2E1A10', .14, '#B06A38', x, y, z)
     with grupo(x, y, z):
-        F([(-1.0, .12), (.82, .12), (.84, .7), (.5, .76), (.26, .5), (-.1, .66), (-.55, .5), (-.95, .4)], '#8A4A24', a=.62, r=.2)
-        F([(-1.04, .04), (.86, .04), (.86, .17), (-1.04, .17)], '#2E1A10', y=-.04, a=.7, r=.04); caixa(.58, .31, 0, .52, .68, .12, '#2E1A10', r=.03)
-        tubo([(-.28, -.02, .56), (.05, -.03, .4), (.3, -.02, .46)], .035, '#2E1A10')
-        for a in (-.22, -.06, .1): tubo([(a, .08, .62), (a + .05, .5, .62)], .035, 'amarelo', suave=False)
-        esfera(.43, .31, .72, .26, '#4A2410', esc=(1.1, .95, .2))
-objeto('shoes', 'sapatos', 'shoes', 'les chaussures', elev=20, azim=-14)(lambda: par(sapato))
+        tubo([(-.08, -.36, .42), (-.1, -.2, .66), (-.1, 0, .71), (-.1, .2, .66), (-.08, .36, .42)], .07, '#5A2E14'); esfera(-.09, -.34, .54, .07, 'amarelo', metal=.6, rug=.3)
+objeto('shoes', 'sapatos', 'shoes', 'les chaussures', elev=26, azim=-22)(lambda: par(sapato))
 
 
 def sapatilha(x, y, z):
+    calcado('#FFFFFF', 'turq', .26, 'coral', x, y, z)
     with grupo(x, y, z):
-        F([(-1.0, .24), (.82, .24), (.86, .86), (.52, .92), (.28, .68), (-.08, .92), (-.3, .9), (-.62, .58), (-.96, .5)], '#FFFFFF', a=.6, r=.2)
-        F([(-1.06, .02), (.9, .02), (.92, .3), (-1.02, .3)], 'turq', y=-.05, a=.7, r=.08)
-        tubo([(-.55, -.02, .38), (-.1, -.03, .4), (.3, -.03, .55), (.68, -.02, .72)], .065, 'coral', raios=[.4, 1.2, 1.1, .6])
-        F([(-1.0, .26), (-.62, .26), (-.64, .52), (-.95, .48)], 'turq', y=-.02, a=.64, r=.08)
-        for a, h in ((-.5, .7), (-.34, .83), (-.17, .92)): tubo([(a, .02, h - .03), (a + .1, .3, h + .06), (a, .56, h - .03)], .04, 'coral')
-        esfera(.45, .3, .88, .26, '#12807C', esc=(1.1, .95, .2))
-objeto('trainers', 'sapatilhas', 'trainers', 'les baskets', elev=20, azim=-14)(lambda: par(sapatilha))
+        for a, h in ((-.2, .78), (0, .82), (.18, .84)): tubo([(a, -.24, h - .1), (a, 0, h + .02), (a, .24, h - .1)], .045, 'coral')
+        tubo([(-.6, -.39, .42), (-.15, -.41, .42), (.3, -.41, .6), (.7, -.36, .74)], .06, 'coral', raios=[.4, 1.2, 1.1, .6])
+objeto('trainers', 'sapatilhas', 'trainers', 'les baskets', elev=26, azim=-22)(lambda: par(sapatilha))
 
 
 def bota(x, y, z):
@@ -950,13 +952,13 @@ def _():
     por(lambda: pacote_leite(), -.35, 1.3, 0, 1.25); copo(.72, .9, 0, '#FFFFFF', .95)
     por(sumo, 2.75, 1.0, 0, .9)
     por(manteiga, -2.4, -1.25, 0, .9)
-    por(apple, .2, -1.2, 0, 1.15)
+    por(apple, .2, -1.2, 0, .85)
     torno([(0, 0), (.45, 0), (.4, .1), (.16, .22), (.18, .4), (.5, .75), (.45, .77), (0, .6)], 2.5, -1.2, 0, 'turq'); ovo(2.5, -1.2, .55, .78)
     parte('bread', 'pão', (-2.85, .6, .75), 'Faz-se com farinha e coze no forno.')
     parte('milk', 'leite', (-.35, .78, .9), 'Bebida branca que vem da vaca.')
     parte('juice', 'sumo', (2.75, .5, .7), 'Bebida feita com fruta, como a laranja.')
     parte('butter', 'manteiga', (-2.55, -1.6, .55), 'Barra-se no pão e faz-se a partir do leite.')
-    parte('apple', 'maçã', (.2, -1.9, .65), 'Fruta redonda, vermelha ou verde.')
+    parte('apple', 'maçã', (.2, -1.7, .48), 'Fruta redonda, vermelha ou verde.')
     parte('egg', 'ovo', (2.5, -1.6, 1.1), 'É posto pela galinha.')
 
 
@@ -991,11 +993,12 @@ def _():
     R = 2.25
     cilindro(0, 0, -.1, R * .92, .12, 'branco', r2=R, bis=.04, n=128); toro(0, 0, .05, R, .09, 'azul')
     def sector(a0, a1, cor): forma([(0, 0)] + [(2.08 * math.cos(math.radians(a0 + (a1 - a0) * i / 30)), 2.08 * math.sin(math.radians(a0 + (a1 - a0) * i / 30))) for i in range(31)], .05, cor, r=.012, z=.02)
-    sector(90, 225, '#BFE8A8'); sector(225, 270, '#FFD3DD'); sector(270, 360, '#FFF0B8'); sector(0, 90, '#FFD6B5')
-    for a in (90, 225, 270, 360): tubo([(0, 0, .09), (2.1 * math.cos(math.radians(a)), 2.1 * math.sin(math.radians(a)), .09)], .035, 'branco', suave=False)
+    sector(90, 200, '#BFE8A8'); sector(200, 270, '#FFD3DD'); sector(270, 360, '#FFF0B8'); sector(0, 90, '#FFD6B5')
+    for a in (90, 200, 270, 360): tubo([(0, 0, .09), (2.1 * math.cos(math.radians(a)), 2.1 * math.sin(math.radians(a)), .09)], .035, 'branco', suave=False)
     por(lambda: brocolo(0, 0, 0, 1), -.75, 1.25, .05, .95); por(lambda: cenoura(0, 0, 0, 1, (0, 90, 0)), -1.85, .5, .38, .75, 20); por(tomate, -.65, .25, .05, .55); por(tomate, -1.45, -.35, .05, .5)
     for x, y in ((-.55, -.55), (-1.05, .85), (-1.55, 1.0)): rocha(x, y, .27, .3, '#5DBB3A', int(x * 7) % 9, esc=(1.2, 1, .6), ang=.4)
-    por(lambda: morango(), -.95, -1.25, .28, .55, 20); por(laranja, -.35, -1.5, .02, .45)
+    por(apple, -1.25, -.95, .05, .62); por(laranja, -.42, -.85, .05, .5)
+    with grupo(-.72, -1.55, .05, (0, 0, -20)): tubo([(-.6, .2, .14), (-.3, -.05, .14), (.1, -.1, .14), (.55, .12, .16)], .14, '#FFD93B', raios=[.45, 1, 1, .45]); esfera(.57, .13, .17, .055, '#5A4020')
     por(lambda: (baguete(0, 0, 0, .5, (0, 0, -35))), 1.35, -.65, .05)
     esfera(.65, -1.25, .12, .55, '#FFFDF5', esc=(1, 1, .5), rug=.8); random.seed(2)
     for _ in range(60): a = random.uniform(0, 6.28); q = math.sqrt(random.random()) * .5; esfera(.65 + q * math.cos(a), -1.25 + q * math.sin(a), .14 + .27 * math.sqrt(max(0, 1 - (q / .55) ** 2)), .045, 'branco', esc=(1.8, .8, .7), rot=(0, 0, a * 90), n=10)
@@ -1004,7 +1007,7 @@ def _():
     ovo(1.55, .4, .05, .55)
     copo(2.75, 1.35, -.1, '#4FC3F7', 1.15)
     parte('vegetables', 'legumes', (-.75, 1.0, .85), 'São a maior parte do prato.')
-    parte('fruit', 'fruta', (-.9, -1.4, .6), 'Fornece vitaminas e fibras.')
+    parte('fruit', 'fruta', (-1.25, -1.38, .48), 'Fornece vitaminas e fibras.')
     parte('carbohydrates', 'hidratos de carbono', (.65, -1.3, .45), 'Pão, arroz e massa: dão energia.')
     parte('protein', 'proteínas', (.95, 1.1, .55), 'Peixe, carne e ovos: ajudam a crescer.')
     parte('water', 'água', (2.75, .85, .8), 'É a melhor bebida para acompanhar as refeições.')

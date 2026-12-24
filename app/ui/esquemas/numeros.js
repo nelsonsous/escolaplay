@@ -33,16 +33,18 @@ const OBJ = {
 };
 
 export default {
-  /** Reta vazia com saltos. ini: onde se começa; saltos: [[quanto, texto]]; esconde: índices das paragens (0 = início) ou 's1'… para o valor de um salto. */
+  /** Reta vazia com saltos. ini: onde se começa; saltos: [[quanto, texto]]; esconde: índices das paragens (0 = início) ou 's1'… para o valor de um salto; baixo: arcos baixos, para caber por cima de um teclado. */
   saltos(v, op) {
-    v.nomes ??= false; const { ini, saltos, esconde = [] } = v, rot = rotulada(v, op);
+    v.nomes ??= false; const { ini, saltos, esconde = [], horas, baixo } = v, rot = rotulada(v, op), diz = horas ? hhmm : num;
     const vals = [ini]; for (const [d] of saltos) vals.push(vals.at(-1) + d);
-    const ord = [...new Set(vals)].sort((a, b) => a - b), n = ord.length - 1 || 1, W = 360, av = 292, base = Math.min(46, av / n), tot = ord.at(-1) - ord[0] || 1, X = new Map([[ord[0], 34]]);
-    for (let i = 1; i < ord.length; i++) X.set(ord[i], X.get(ord[i - 1]) + base + (av - n * base) * (ord[i] - ord[i - 1]) / tot);
+    const ord = [...new Set(vals)].sort((a, b) => a - b), n = ord.length - 1 || 1, W = 360, av = 292, tot = ord.at(-1) - ord[0] || 1, X = new Map([[ord[0], 34]]);
+    // Cada intervalo tem, pelo menos, a largura do número que fica por baixo e do texto do seu salto; o resto reparte-se à escala.
+    const min = ord.slice(1).map((o, i) => Math.max(horas ? 52 : 46, ...saltos.map(([, t], j) => Math.min(vals[j], vals[j + 1]) === ord[i] && Math.max(vals[j], vals[j + 1]) === o ? 8.8 * String(t).length + 8 : 0))), soma = min.reduce((a, b) => a + b, 0), ap = Math.min(1, av / soma);
+    for (let i = 1; i < ord.length; i++) X.set(ord[i], X.get(ord[i - 1]) + min[i - 1] * ap + Math.max(0, av - soma) * (ord[i] - ord[i - 1]) / tot);
     // Arcos que se cruzam: o mais comprido sobe até passar por cima do número do mais curto.
     const arcos = saltos.map((_, i) => { const a = X.get(vals[i]), b = X.get(vals[i + 1]); return { i, a: Math.min(a, b), b: Math.max(a, b), h: 0 }; }), feitos = [];
     for (const c of [...arcos].sort((p, q) => (p.b - p.a) - (q.b - q.a))) {
-      c.h = Math.max(24, Math.min(68, (c.b - c.a) * .5));
+      c.h = Math.max(24, Math.min(baixo ? 32 : 68, (c.b - c.a) * .5));
       for (const d of feitos) { const m = (d.a + d.b) / 2, f = (m - c.a) / (c.b - c.a || 1); if (f > .08 && f < .92) c.h = Math.max(c.h, (d.h + 30) / (4 * f * (1 - f))); }
       c.h = Math.min(150, c.h); feitos.push(c);
     }
@@ -57,9 +59,9 @@ export default {
     vals.forEach((v, i) => {
       const x = X.get(v); if (i) p['c' + i] = [x, y + 40, i === saltos.length ? 'chegada' : `${ORD[i - 1].replace('º', 'ª')} paragem`, '', 'b'];
       if (feito.has(v)) return; feito.add(v); const esc = vals.every((u, j) => u !== v || esconde.includes(j));
-      s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24) : T(x, y + 29, num(v), { s: 16, w: i ? 700 : 800 }));
+      s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24, horas ? 46 : 38) : T(x, y + 29, diz(v), { s: 16, w: i ? 700 : 800 }));
     });
-    return { w: W, h: rot ? y + 116 : y + 44, max: 540, corpo: s, partes: p, alt: `Reta numérica que começa em ${esconde.includes(0) ? 'um número escondido' : num(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
+    return { w: W, h: rot ? y + 116 : y + 44, max: 540, corpo: s, partes: p, alt: `${horas ? 'Linha do tempo' : 'Reta numérica'} que começa em ${esconde.includes(0) ? 'um número escondido' : diz(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
   },
   /** n rodas com k objetos em cada (obj: 'bola', 'maca' ou 'estrela'); resto: objetos que ficam de fora. */
   grupos(v) {
@@ -198,22 +200,29 @@ export default {
   },
   /** Problema em barras; um valor «?» (ou em falta) é o que se procura.
    *  juntar {partes, total} · tirar {total, tirou, resta} · comparar {a, b, dif, quem} · grupos {n, cada, total} · dois-passos {partes, tirou, resta} */
-  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada, maior }) {
+  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada, maior, de, ate, dura }) {
     const W = 360, con = v => typeof v === 'number', txt = v => con(v) ? num(v) : '?';
     const barra = (x, y, w, v, i) => con(v) ? R(x + 1, y, w - 2, 44, 8, escura(i, 90)) + T(x + w / 2, y + 29, num(v), { s: w < 48 ? 14 : 19, w: 800, c: '#fff' }) : R(x + 2, y + 1, w - 4, 42, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(x + w / 2, y + 30, '?', { s: 22, w: 800 });
     const larguras = (vs, tot, L_ = 328) => { const sab = vs.filter(con).reduce((s, v) => s + v, 0), k = vs.filter(v => !con(v)).length, r = k ? Math.max(con(tot) && tot > sab ? (tot - sab) / k : sab / Math.max(1, vs.length - k) * .8, 1) : 0, t = vs.map(v => con(v) ? v : r), S = t.reduce((s, v) => s + v, 0) || 1, m = t.map(v => Math.max(v / S, Math.min(.16, 1 / vs.length))), F = m.reduce((s, v) => s + v, 0); return m.map(v => v / F * L_); };
     const chave = (x, w, y, v, cima) => { const d = cima ? -1 : 1, m = x + w / 2; return P(`M${f1(x + 2)} ${y}q0 ${8 * d} 8 ${8 * d}H${f1(m - 7)}q7 0 7 ${7 * d}q0 ${-7 * d} 7 ${-7 * d}H${f1(x + w - 10)}q8 0 8 ${-8 * d}`, 'none', 'var(--vs)', 2.2) + T(m, y + (cima ? -21 : 36), txt(v), { s: 20, w: 800 }); };
     const fila = (vs, ws, y, cor = 0) => { let x = 16; return vs.map((v, i) => { const o = barra(x, y, ws[i], v, cor + i); x += ws[i]; return o; }).join(''); };
     let s, h, alt;
-    if (tipo === 'comparar') {
+    if (tipo === 'tempo') {
+      const cx = (x, t, i) => (t === '?' ? R(x + 1, 27, 92, 44, 12, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) : R(x, 26, 94, 46, 12, escura(i, 90))) + T(x + 47, 57, t, { s: t === '?' ? 24 : 20, w: 800, c: t === '?' ? 'var(--vt)' : '#fff' });
+      s = cx(8, de, 0) + cx(258, ate, 1) + seta(110, 49, 248, 49, 'var(--vs)', 4) + (dura === '?' ? R(153, 5, 48, 32, 9, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(177, 29, '?', { s: 20, w: 800 }) : T(178, 32, dura, { s: 18, w: 800 })) + T(55, 92, 'começa', { s: 14, c: 'var(--v2)' }) + T(305, 92, 'acaba', { s: 14, c: 'var(--v2)' });
+      h = 100; alt = 'Linha do tempo com a hora em que começa, a duração e a hora em que acaba.';
+    } else if (tipo === 'agrupar' && !con(n)) {
+      s = chave(16, 328, 46, total, true); for (let i = 0; i < 3; i++) s += barra(16 + i * 66, 52, 66, cada, 0);
+      s += R(216, 53, 126, 42, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(279, 80, '…', { s: 24, w: 800 }) + T(180, 122, `? grupos de ${txt(cada)}`, { s: 15, w: 700 }); h = 134; alt = `Uma barra com o todo, cortada em grupos de ${txt(cada)}. Não se sabe quantos são.`;
+    } else if (tipo === 'comparar') {
       const max = Math.max(...[a, b].filter(con), 1), va = con(a) ? a : con(b) && con(dif) ? b + dif : max * 1.4, vb = con(b) ? b : con(a) && con(dif) ? (maior === 'b' ? a + dif : a - dif) : max * (maior === 'b' ? 1.4 : .6), m = Math.max(va, vb), wa = Math.max(60, va / m * 328), wb = Math.max(60, vb / m * 328), cur = Math.min(wa, wb), lon = Math.max(wa, wb), yc = wa < wb ? 30 : 112;
       s = T(16, 20, quem[0] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 30, wa, a, 0) + T(16, 102, quem[1] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 112, wb, b, 1);
       if (lon - cur > 8) { const x = 16 + cur, w = lon - cur; s += R(x + 2, yc + 2, w - 4, 40, 8, 'none', 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="5 5"') + (w >= 40 ? T(x + w / 2, yc + 29, txt(dif), { s: 19, w: 800 }) : chave(x, w, yc + 48, dif)); }
       h = 176; alt = 'Duas barras para comparar duas quantidades.';
-    } else if (tipo === 'grupos') {
+    } else if (tipo === 'grupos' || tipo === 'agrupar') {
       const q = 328 / n, curto = con(cada) && String(cada).length * 11 > q - 6;
       s = chave(16, 328, 46, total, true); for (let i = 0; i < n; i++) s += i && curto ? R(16 + i * q + 1, 52, q - 2, 44, 6, escura(0, 90)) : barra(16 + i * q, 52, q, cada, 0);
-      s += T(180, 122, `${txt(n)} partes iguais`, { s: 14, c: 'var(--v2)' }); h = 134; alt = `Uma barra dividida em ${n} partes iguais.`;
+      s += T(180, 122, tipo === 'agrupar' ? `${n} grupos de ${txt(cada)}` : `${txt(n)} partes iguais`, { s: 14, c: 'var(--v2)' }); h = 134; alt = `Uma barra dividida em ${n} partes iguais.`;
     } else if (tipo === 'tirar') {
       const vs = [tirou ?? '?', resta], ws = larguras(vs, total);
       s = chave(16, 328, 46, total, true) + fila(vs, ws, 52, 1); h = 108; alt = 'Uma barra com o todo, dividida no que se tira e no que fica.';

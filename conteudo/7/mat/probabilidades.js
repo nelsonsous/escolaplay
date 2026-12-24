@@ -6,7 +6,7 @@ export default {
     'Consigo escrever uma probabilidade em fração, decimal e percentagem.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Quando é o acaso que manda', visual: { v: 'dados', faces: [1, 2, 3, 4, 5, 6], nomes: false },
+    { t: 'texto', titulo: 'Quando é o acaso que manda', visual: { v: 'foto', id: 'dados-lancados' },
       corpo: 'Lançar um dado é uma **experiência aleatória**: conheces os resultados possíveis, mas não sabes qual vai sair.\nUm **acontecimento** é um conjunto de resultados:\n- **elementar**: um só («sair 3»)\n- **composto**: mais do que um («sair par»)\n- **certo**: acontece sempre («sair menos de 7»)\n- **impossível**: nunca acontece («sair 8»)' },
     { t: 'exemplo', titulo: 'Contar casos', visual: { v: 'roleta', setores: [['azul', 3], ['vermelho', 1]] }, passos: [
       'Nesta roleta de setores iguais, qual é a probabilidade de sair azul?',
@@ -15,8 +15,8 @@ export default {
       '> P(azul) = {3/4} | favoráveis : possíveis\n> P(azul) = 0,75\nOu seja, **75%**.'] },
     { t: 'tabela', titulo: 'A escala vai de 0 a 1', visual: { v: 'escala01', pontos: { A: 0, B: 0.25, C: 0.5, D: 1 } }, cab: ['Ponto', 'Acontecimento', 'Fração', '%'], linhas: [
       ['A', 'Impossível', '0', '0%'], ['B', 'Azul numa roleta de 4 cores iguais', '1/4', '25%'], ['C', 'Cara numa moeda', '1/2', '50%'], ['D', 'Certo', '1', '100%']] },
-    { t: 'texto', titulo: 'O acontecimento contrário', visual: { v: 'urna', bolas: [['azul', 3], ['amarela', 2]] },
-      corpo: '«Não sair azul» é o **contrário** de «sair azul». Um dos dois acontece sempre, por isso as probabilidades somam 1.\n> P(não azul) = 1 − P(azul) | acontecimento contrário\n> P(não azul) = 1 − {3/5}\n> P(não azul) = {2/5}' },
+    { t: 'texto', titulo: 'O acontecimento contrário', visual: { v: 'foto', id: 'saco-bolas' },
+      corpo: '«Não sair azul» é o **contrário** de «sair azul». Um dos dois acontece sempre, por isso as probabilidades somam 1.\n> P(não azul) = 1 − P(azul) | acontecimento contrário\n> P(não azul) = 1 − {2/7}\n> P(não azul) = {5/7}' },
     { t: 'explora', titulo: 'Lança centenas de vezes', corpo: 'No laboratório, lança o dado 10 vezes e depois várias centenas. Em qual dos casos as barras ficam mais parecidas umas com as outras? De que valor se aproxima a frequência relativa do 6?' },
     { t: 'texto', titulo: 'Estimar com a experiência', visual: { v: 'barras', titulo: 'Pionés lançado 100 vezes', eixo: 'vezes', dados: [['De lado', 40], ['De ponta', 60]] },
       corpo: 'A **frequência relativa** é o número de vezes que aconteceu a dividir pelo número de ensaios.\nCom muitos ensaios aproxima-se da probabilidade. É a forma de estimar quando os casos **não** são igualmente prováveis.' },
@@ -34,8 +34,8 @@ export default {
       porque: 'Compara com os resultados possíveis, de 1 a 6: se todos servem, é certo; se nenhum serve, é impossível.' },
     { tipo: 'mc', n: 1, q: 'No lançamento de um dado, qual destes é um acontecimento composto?', ops: ['Sair 5', 'Sair um número par', 'Sair 7'], certa: 1,
       porque: '«Par» junta três resultados: 2, 4 e 6. «Sair 5» tem um só, é elementar, e «sair 7» é impossível.' },
-    { tipo: 'num', n: 1, q: 'Os setores são iguais. Qual é a probabilidade, em percentagem, de sair azul?', visual: { v: 'roleta', setores: [['azul', 2], ['vermelho', 1], ['verde', 1]] }, certa: 50, unidade: '%',
-      porque: 'Há 4 setores iguais e 2 são azuis: 2 em 4 é metade, 50%. Três cores não quer dizer um terço para cada.' },
+    { tipo: 'num', n: 1, q: 'Os setores são iguais. Qual é a probabilidade, em percentagem, de sair azul?', visual: { v: 'foto', id: 'roleta-oito' }, certa: 50, unidade: '%',
+      porque: 'Há 8 setores iguais e 4 são azuis: 4 em 8 é metade, 50%. Três cores não quer dizer um terço para cada.' },
     { tipo: 'vf', n: 1, q: 'Uma probabilidade pode ser igual a 1,5.', certa: false,
       porque: 'A probabilidade vai de 0 (impossível) a 1 (certo). Os casos favoráveis nunca são mais do que os possíveis.' },
     { tipo: 'pares', n: 1, q: 'Liga cada fração à percentagem correspondente.', pares: [['1/2', '50%'], ['1/4', '25%'], ['3/4', '75%'], ['1/5', '20%']],
@@ -52,8 +52,8 @@ export default {
       porque: 'Conta os casos favoráveis de cada um: 0, 1, 3, 5 e 6, sempre em 6 possíveis.' },
     { tipo: 'toca', n: 2, q: 'Um saco tem 3 bolas vermelhas e 1 azul. Toca no ponto que mostra a probabilidade de sair vermelha.', visual: { v: 'escala01', pontos: { A: 0.25, B: 0.5, C: 0.75, D: 1 } }, certa: 'C',
       porque: 'São 3 favoráveis em 4 bolas: 3/4 = 0,75. O ponto em 0,25 é a probabilidade de sair azul.' },
-    { tipo: 'mc', n: 2, q: 'Qual é a probabilidade de não sair vermelho nesta roleta de setores iguais?', visual: { v: 'roleta', setores: [['azul', 2], ['vermelho', 3], ['verde', 2], ['amarelo', 1]] }, ops: ['3/8', '5/8', '5/3'], certa: 1,
-      porque: 'Há 8 setores e 3 são vermelhos, por isso sobram 5: 5/8. Também dá 1 − 3/8. Uma probabilidade nunca passa de 1.' },
+    { tipo: 'mc', n: 2, q: 'Qual é a probabilidade de não sair vermelho nesta roleta de setores iguais?', visual: { v: 'foto', id: 'roleta-oito' }, ops: ['1/8', '7/8', '7/1'], certa: 1,
+      porque: 'Há 8 setores e 1 é vermelho, por isso sobram 7: 7/8. Também dá 1 − 1/8. Uma probabilidade nunca passa de 1.' },
     { tipo: 'vf', n: 2, q: 'Em 10 lançamentos de uma moeda equilibrada, têm de sair exatamente 5 caras.', certa: false,
       porque: 'A probabilidade 1/2 não garante metade em poucas tentativas. A frequência relativa só tende a aproximar-se ao fim de muitas.' },
     { tipo: 'num', n: 3, q: 'Juntam-se 2 bolas azuis ao saco. Qual é agora a probabilidade, em percentagem, de sair azul?', visual: { v: 'urna', bolas: [['vermelha', 6], ['azul', 4]] }, certa: 50, unidade: '%',
@@ -66,6 +66,12 @@ export default {
       porque: 'Primeiro a probabilidade: 2/5 = 0,4. Depois aplica-a às jogadas: 0,4 × 300. Na prática o valor pode variar um pouco.' },
     { tipo: 'mc', n: 3, q: 'Os dois lançaram o mesmo dado. Qual é a melhor estimativa da probabilidade de sair 6?', visual: { v: 'tabela', cab: ['Quem', 'Lançamentos', 'Saiu 6'], linhas: [['Inês', 10, 4], ['Tomás', 1000, 170]] }, ops: ['0,17', '0,40', '0,285'], certa: 0,
       porque: 'Com 1000 ensaios a frequência relativa é muito mais fiável: 170 : 1000. Fazer a média das duas daria peso a mais aos 10 lançamentos.' },
+    { tipo: 'mc', n: 2, q: 'Tira-se ao acaso uma destas bolas, iguais ao tato. Qual é a probabilidade de sair vermelha?', visual: { v: 'foto', id: 'saco-bolas' }, ops: ['5/7', '5/2', '2/7'], certa: 0,
+      porque: 'Há 7 bolas e 5 são vermelhas: 5/7. A fração 5/2 compara vermelhas com azuis e passa de 1, o que é impossível.' },
+    { tipo: 'num', n: 2, q: 'A figura mostra as duas faces de uma moeda equilibrada. Em 500 lançamentos, quantas vezes esperas, aproximadamente, a coroa?', visual: { v: 'foto', id: 'moedas-duas' }, certa: 250,
+      porque: 'Há duas faces igualmente prováveis, por isso P(coroa) = 1/2. Metade de 500 é 250; na prática o número pode variar.' },
+    { tipo: 'mc', n: 2, q: 'Voltas a lançar o dado vermelho. Qual é a probabilidade de sair o mesmo número que está agora para cima?', visual: { v: 'foto', id: 'dados-lancados' }, ops: ['0', '1/6', '1/2'], certa: 1,
+      porque: 'Saiu o 5, mas o dado não tem memória: no novo lançamento há 1 caso favorável em 6.' },
   ],
   caderno: [
     { t: 'A roleta da feira', q: 'A roleta tem setores iguais e é rodada uma vez.', visual: { v: 'roleta', setores: [['azul', 4], ['vermelho', 3], ['verde', 2], ['amarelo', 1]] }, itens: [
@@ -74,10 +80,10 @@ export default {
       { p: 6, q: '**Calcula** a probabilidade de não sair azul.', r: '> P(não azul) = 1 − {4/10} | acontecimento contrário\n> P(não azul) = {6/10}\n> P(não azul) = {3/5}\n**R.:** A probabilidade é 3/5.', c: [[6, 'Usa o contrário (ou conta 6 setores) e obtém 6/10 ou 3/5.'], [3, 'Calcula só a probabilidade de azul.']], l: 3 },
       { p: 8, q: 'A roleta é rodada 200 vezes. **Calcula** quantas vezes esperas que saia verde.', r: '> P(verde) = {2/10} | 2 setores em 10\n> esperado = {2/10} × 200\n> esperado = 40\n**R.:** Cerca de 40 vezes.', c: [[8, 'Calcula P(verde), multiplica por 200 e obtém cerca de 40.'], [5, 'Probabilidade certa com erro na multiplicação.'], [2, 'Só a probabilidade.']], l: 4 },
     ] },
-    { t: 'O saco das bolas', q: 'Tira-se uma bola ao acaso de um saco. As bolas são iguais ao tato.', visual: { v: 'urna', bolas: [['vermelha', 5], ['azul', 3], ['verde', 2]] }, itens: [
-      { p: 6, q: '**Calcula** a probabilidade de sair uma bola verde.', r: '> P(verde) = {2/10} | 2 verdes em 10 bolas\n> P(verde) = {1/5}\n**R.:** A probabilidade é 1/5.', c: [[6, 'Obtém 2/10 ou 1/5.'], [2, 'Divide pelo número de bolas das outras cores (2/8).']], l: 3 },
-      { p: 8, q: 'O Dinis diz: «Há três cores, por isso cada uma tem probabilidade {1/3}.» **Explica** se tem razão.', r: 'Não tem. Os casos igualmente prováveis são as **bolas** e não as cores. Há 5 vermelhas, 3 azuis e 2 verdes, por isso as probabilidades são 5/10, 3/10 e 2/10.', c: [[8, 'Diz que não, refere que o número de bolas de cada cor é diferente e dá as três probabilidades ou um exemplo.'], [5, 'Diz que não com a razão, sem valores.'], [2, 'Diz só que não.']], l: 4 },
-      { p: 8, q: 'Juntam-se algumas bolas verdes. **Determina** quantas, para a probabilidade de verde passar a ser {1/2}.', r: 'Há 8 bolas que não são verdes. Para ser metade, as verdes têm de ser tantas como essas: 8.\n> juntar = 8 − 2 | já havia 2 verdes\n> juntar = 6\n**R.:** Juntam-se 6 bolas verdes.', c: [[8, 'Justifica que precisa de 8 verdes e obtém 6.'], [5, 'Chega a 8 verdes, mas não tira as 2 que já havia.'], [2, 'Escreve 6 sem justificar.']], dica: 'Quantas bolas não são verdes?', l: 4 },
+    { t: 'A taça das bolas', q: 'Tira-se uma bola ao acaso desta taça. As bolas são iguais ao tato.', visual: { v: 'foto', id: 'saco-bolas' }, itens: [
+      { p: 6, q: '**Calcula** a probabilidade de sair uma bola azul.', r: '> P(azul) = {2/7} | 2 azuis em 7 bolas\n**R.:** A probabilidade é 2/7.', c: [[6, 'Conta 7 bolas, 2 azuis, e escreve 2/7.'], [2, 'Divide pelo número de vermelhas (2/5).']], l: 3 },
+      { p: 8, q: 'O Dinis diz: «Há duas cores, por isso cada uma tem probabilidade {1/2}.» **Explica** se tem razão.', r: 'Não tem. Os casos igualmente prováveis são as **bolas** e não as cores. Há 5 vermelhas e 2 azuis, por isso as probabilidades são 5/7 e 2/7.', c: [[8, 'Diz que não, refere que há números diferentes de bolas e dá as duas probabilidades.'], [5, 'Diz que não com a razão, sem valores.'], [2, 'Diz só que não.']], l: 4 },
+      { p: 8, q: 'Juntam-se algumas bolas azuis. **Determina** quantas, para a probabilidade de azul passar a ser {1/2}.', r: 'Há 5 bolas vermelhas. Para ser metade, as azuis têm de ser tantas como essas: 5.\n> juntar = 5 − 2 | já havia 2 azuis\n> juntar = 3\n**R.:** Juntam-se 3 bolas azuis.', c: [[8, 'Justifica que precisa de 5 azuis e obtém 3.'], [5, 'Chega a 5 azuis, mas não tira as 2 que já havia.'], [2, 'Escreve 3 sem justificar.']], dica: 'Quantas bolas não são azuis?', l: 4 },
     ] },
     { t: 'Duzentos lançamentos', q: 'Um dado foi lançado 200 vezes. A tabela mostra os resultados.', visual: { v: 'tabela', cab: ['Face', '1', '2', '3', '4', '5', '6'], linhas: [['Vezes', 31, 35, 34, 33, 32, 35]] }, itens: [
       { p: 6, q: '**Calcula** a frequência relativa de «sair par», em decimal.', r: '> vezes = 35 + 33 + 35 | faces 2, 4 e 6\n> vezes = 103\n> f = 103 : 200 | vezes : ensaios\n> f = 0,515\n**R.:** A frequência relativa é 0,515.', c: [[6, 'Soma 103, divide por 200 e obtém 0,515.'], [3, 'Soma certa, mas erra a divisão.']], l: 4 },

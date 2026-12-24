@@ -5,8 +5,8 @@ export default {
     'Consigo fazer o verbo combinar com quem faz a ação.',
   ],
   licao: [
-    { t: 'texto', titulo: 'O nome do verbo', visual: { v: 'tabela', cab: ['1.ª (-ar)', '2.ª (-er)', '3.ª (-ir)'], linhas: [['cantar', 'comer', 'partir'], ['saltar', 'beber', 'sorrir']] },
-      corpo: 'Os verbos dizem o que se faz ou como se está.\nO **infinitivo** é o nome do verbo: cantar, comer, partir.\nA terminação mostra a **conjugação**.' },
+    { t: 'texto', titulo: 'O nome do verbo', visual: { v: 'vocab', ids: ['jump', 'read', 'sleep'], rot: { jump: 'saltar', read: 'ler', sleep: 'dormir' } },
+      corpo: 'Os verbos dizem o que se faz.\nO **infinitivo** é o nome do verbo.\nAcaba em **-ar** (saltar), **-er** (ler) ou **-ir** (dormir).\nÉ a **conjugação**: 1.ª, 2.ª ou 3.ª.' },
     { t: 'tabela', titulo: 'Ontem, hoje, amanhã', visual: { v: 'tempos', marcos: [['passado', 'eu cantei', 'pretérito perfeito'], ['presente', 'eu canto', 'presente'], ['futuro', 'eu cantarei', 'futuro']] }, cab: ['Quando?', 'Tempo', 'Exemplo'],
       linhas: [['ontem', 'pretérito perfeito', 'Eu cantei.'], ['hoje', 'presente', 'Eu canto.'], ['amanhã', 'futuro', 'Eu cantarei.']] },
     { t: 'tabela', titulo: 'Quem faz a ação muda o verbo', visual: { v: 'analise', mostra: true, partes: [['Nós', 'quem faz'], ['comemos', 'verbo'], ['fruta.', 'o quê']] }, cab: ['Quem', 'Ontem', 'Hoje', 'Amanhã'],
@@ -18,14 +18,14 @@ export default {
     { t: 'compara', titulo: 'cantaram ou cantarão?', visual: { v: 'tempos', marcos: [['passado', 'eles cantaram', 'passado'], ['futuro', 'eles cantarão', 'futuro']] },
       a: { titulo: '-am: já passou', corpo: 'Ontem eles **cantaram**.\nA força está em «ta».' },
       b: { titulo: '-ão: vai acontecer', corpo: 'Amanhã eles **cantarão**.\nA força está no fim.' } },
-    { t: 'truque', titulo: 'Para achar o infinitivo', visual: { v: 'cadeia', elos: ['bebemos', 'eu vou…', 'beber'] },
-      corpo: 'Diz a frase: «Eu vou…» e acaba com o verbo.\n«Bebemos» vem de: eu vou **beber**.\n«Dormiu» vem de: eu vou **dormir**.' },
+    { t: 'truque', titulo: 'Para achar o infinitivo', visual: { v: 'foto', id: 'cena-piscina', nomes: false },
+      corpo: 'Diz a frase: «Eu vou…» e acaba com o verbo.\n«Nadamos» vem de: eu vou **nadar**.\n«Dormiu» vem de: eu vou **dormir**.' },
     { t: 'verifica', q: '«Amanhã os meninos ___ ao museu.» Que forma falta?', ops: ['foram', 'irão', 'vai'], certa: 1,
       porque: '«Amanhã» pede o futuro e «os meninos» são vários. «Foram» é passado e «vai» é para um só.' },
   ],
   exercicios: [
-    { tipo: 'mc', n: 1, q: 'Qual é o infinitivo de «saltamos»?', visual: { v: 'cadeia', elos: ['saltamos', 'eu vou…', '?'] }, ops: ['salto', 'saltar', 'saltou'], certa: 1,
-      porque: 'Diz «eu vou saltar». O infinitivo acaba em «ar», «er» ou «ir».' },
+    { tipo: 'mc', n: 1, q: 'Observa. Qual é o verbo da imagem, no infinitivo?', visual: { v: 'objeto', id: 'jump' }, ops: ['saltar', 'saltou', 'salto'], certa: 0,
+      porque: 'O infinitivo é o nome do verbo: eu vou saltar. «Saltou» já passou e «salto» é de agora.' },
     { tipo: 'grupos', n: 1, q: 'Arruma os verbos pela conjugação.', grupos: ['1.ª (-ar)', '2.ª (-er)', '3.ª (-ir)'], itens: [['pintar', 0], ['correr', 1], ['abrir', 2], ['nadar', 0], ['escrever', 1], ['subir', 2]],
       porque: 'Olha para o fim do infinitivo: «ar» é a primeira, «er» é a segunda e «ir» é a terceira.' },
     { tipo: 'mc', n: 1, q: 'Que frase fala de ontem?', ops: ['Eu jogo à bola.', 'Eu jogarei à bola.', 'Eu joguei à bola.'], certa: 2,
@@ -58,10 +58,16 @@ export default {
       porque: 'Primeiro o passado (plantei), depois o presente (rego) e só depois o futuro (verei).' },
     { tipo: 'escreve', n: 3, q: 'Passa o verbo para o futuro. Escreve só o verbo.', visual: { v: 'tempos', marcos: [['passado', 'os primos chegaram'], ['futuro', 'os primos ___']] }, certas: ['chegarão'],
       porque: 'São vários primos, por isso o futuro acaba em «ão»: chegarão. «Chegaram» é passado.' },
-    { tipo: 'mc', n: 1, q: 'Que letra marca o verbo?', visual: { v: 'analise', partes: [['A rã', 'quem'], ['salta', 'verbo'], ['no lago.', 'onde']], letras: ['p3', 'p2', 'p1'] }, ops: ['A', 'B', 'C'], certa: 1,
-      porque: '«Salta» diz o que a rã faz: é o verbo. «Rã» e «lago» são nomes.' },
+    { tipo: 'mc', n: 1, q: 'Observa o jogo. «Os jogadores ___ à bola.»', visual: { v: 'foto', id: 'cena-estadio', nomes: false }, ops: ['nadam', 'jogam', 'leem'], certa: 1,
+      porque: 'No relvado há uma bola e jogadores. «Jogam» está no presente e combina com «eles».' },
     { tipo: 'mc', n: 2, q: 'Que verbo do recado está no presente?', visual: { v: 'mensagem', de: 'Rui', para: 'avó', texto: 'Ontem joguei à bola.\nHoje estudo em casa.\nAmanhã visitarei a tia.' }, ops: ['joguei', 'visitarei', 'estudo'], certa: 2,
       porque: '«Estudo» acontece hoje: é presente. «Joguei» já passou e «visitarei» ainda vai acontecer.' },
+    { tipo: 'escreve', n: 2, q: 'Completa no presente, com o verbo da imagem: «A pessoa ___.»', visual: { v: 'objeto', id: 'swim' }, certas: ['nada', 'está a nadar'],
+      porque: 'A imagem mostra o verbo nadar. No presente, «a pessoa» pede «nada».' },
+    { tipo: 'escreve', n: 2, q: 'Completa no passado, com o verbo da imagem: «Ontem ela ___.»', visual: { v: 'objeto', id: 'sing' }, certas: ['cantou'],
+      porque: 'O verbo é cantar. «Ontem» pede o passado e «ela» pede «cantou».' },
+    { tipo: 'escreve', n: 3, q: 'Completa no futuro, com o verbo da imagem: «Amanhã eu ___.»', visual: { v: 'objeto', id: 'cook' }, certas: ['cozinharei'],
+      porque: 'O verbo é cozinhar. «Amanhã» pede o futuro e «eu» pede «cozinharei».' },
   ],
   caderno: [
     { t: 'O feijão do Dinis', q: 'O Dinis escreveu ao avô.', visual: { v: 'mensagem', de: 'Dinis', para: 'avô', texto: 'Ontem plantei um feijão.\nHoje rego o vaso.\nAmanhã mostrarei uma foto.' }, itens: [
@@ -77,6 +83,9 @@ export default {
     { t: 'A festa da escola', q: 'Lê o cartaz. No sábado há festa.', visual: { v: 'cartaz', titulo: 'Festa da escola', texto: 'Os meninos cantam e dançam.', quando: 'sábado', onde: 'no recreio', cor: 3 }, itens: [
       { p: 8, q: '**Copia** a frase «Os meninos cantam e dançam» no futuro.', r: 'Os meninos **cantarão** e **dançarão**.', c: [[8, 'Os dois verbos no futuro, com «ão».'], [4, 'Um verbo certo.']], l: 2 },
       { p: 12, q: '**Escreve** duas frases sobre a festa: uma no presente e outra no futuro.', r: 'A festa é no recreio.\nEu irei à festa.', c: [[12, 'Duas frases certas, com maiúscula e ponto.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
+    ] },
+    { t: 'O jogo no estádio', q: 'Observa o jogo.', visual: { v: 'foto', id: 'cena-estadio', nomes: false }, itens: [
+      { p: 8, q: '**Copia** «Os meninos jogam e correm» no futuro.', r: 'Os meninos **jogarão** e **correrão**.', c: [[8, 'Os dois verbos no futuro, com «ão».'], [4, 'Um verbo certo.']], l: 2 },
     ] },
   ],
 };

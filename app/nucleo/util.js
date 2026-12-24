@@ -26,6 +26,7 @@ export const limita = (x, a, b) => Math.min(b, Math.max(a, x));
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
 export const md = t => esc(t)
+  .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>') // «ajuda-te» não se parte no fim da linha
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
 /** «2x + 3 = 11 | tira 3»: uma linha de cálculo, alinhada pelo sinal, com a nota ao lado. */

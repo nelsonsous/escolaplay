@@ -4,6 +4,8 @@ export default [
   { v: 'saltos', ini: 268, saltos: [[2, '+2'], [30, '+30'], [3, '+3']] },
   { v: 'saltos', ini: 56, saltos: [[200, '+200'], [-2, '−2']], esconde: [2] },
   { v: 'saltos', ini: 85, saltos: [[-30, '−30'], [-2, '−2']], esconde: ['s2', 1] },
+  // horas: true → valores em minutos, escritos em h:mm
+  { v: 'saltos', ini: 895, horas: true, saltos: [[60, '+1 h'], [5, '+5 min'], [10, '+10 min']], esconde: [2, 3] }, { v: 'saltos', ini: 1095, horas: true, saltos: [[-60, '−1 h'], [-15, '−15 min'], [-15, '−15 min']] }, { v: 'saltos', ini: 940, horas: true, saltos: [[20, '+20 min'], [25, '+25 min']], esconde: ['s1', 's2'] },
   // grupos: multiplicar e dividir. n grupos com k em cada; resto; obj: 'bola' | 'maca' | 'estrela'
   { v: 'grupos', n: 3, k: 4 }, { v: 'grupos', n: 5, k: 7, obj: 'maca', resto: 3 }, { v: 'grupos', n: 8, k: 6, obj: 'estrela' }, { v: 'grupos', n: 10, k: 10 },
   // parede: frações equivalentes e comparar. linhas; pinta [[partes, quantas]]
@@ -28,7 +30,8 @@ export default [
   { v: 'ordens', n: 3407 }, { v: 'ordens', n: 58, ate: 'C' }, { v: 'ordens', n: 4572, esconde: ['D'] },
   // conta: algoritmo em pé. op '+', '−', '×' (b com 1 algarismo); vao: transportes; resultado: false = por fazer
   { v: 'conta', op: '+', a: 368, b: 245, vao: true }, { v: 'conta', op: '−', a: 603, b: 245, vao: true }, { v: 'conta', op: '×', a: 247, b: 6, vao: true }, { v: 'conta', op: '+', a: 1245, b: 368, resultado: false },
-  // modelo: problemas em barras; '?' é o que se procura. juntar {partes,total} · tirar {total,tirou,resta} · comparar {a,b,dif,quem} · grupos {n,cada,total} · dois-passos {partes,tirou,resta}
+  // modelo: problemas em barras; '?' é o que se procura. juntar {partes,total} · tirar {total,tirou,resta} · comparar {a,b,dif,quem} · grupos {n,cada,total} · dois-passos {partes,tirou,resta} · agrupar {total,cada,n} · tempo {de,dura,ate}
+  { v: 'modelo', tipo: 'agrupar', total: 30, cada: 6, n: '?' }, { v: 'modelo', tipo: 'agrupar', total: 70, cada: 10, n: 7 }, { v: 'modelo', tipo: 'tempo', de: '9:30', dura: '45 min', ate: '?' }, { v: 'modelo', tipo: 'tempo', de: '?', dura: '1 h 30 min', ate: '18:15' }, { v: 'modelo', tipo: 'tempo', de: '15:40', dura: '?', ate: '16:25' },
   { v: 'modelo', tipo: 'juntar', partes: [1245, 368], total: '?' }, { v: 'modelo', tipo: 'juntar', partes: [35, '?'], total: 120 }, { v: 'modelo', tipo: 'tirar', total: 240, tirou: 35, resta: '?' },
   { v: 'modelo', tipo: 'comparar', a: 132, b: 108, dif: '?', quem: ['Rita', 'Tomás'] }, { v: 'modelo', tipo: 'grupos', n: 6, cada: '?', total: 48 }, { v: 'modelo', tipo: 'grupos', n: 8, cada: 125, total: '?' }, { v: 'modelo', tipo: 'dois-passos', partes: [450, 375], tirou: 690, resta: '?' },
   // sequencia: padrões. termos (quantos em cada figura); forma 'quadrados' | 'pontos' | 'fosforos'; ate

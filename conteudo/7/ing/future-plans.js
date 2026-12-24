@@ -9,8 +9,10 @@ export default {
     'Consigo falar de tempos livres e de viagens no futuro.',
   ],
   licao: [
-    { t: 'texto', titulo: 'be going to: planos', visual: { v: 'tempos', lg: 'en', marcos: [['presente', 'I have a plan', 'now'], ['futuro', "I'm going to learn", 'going to']] },
-      corpo: 'Uma intenção que **já decidiste** antes de falar:\n*I\'m going to learn the guitar.*\nForma: **am / is / are + going to + verbo base**.\nTambém serve para prever pelo que se vê: *Look at those clouds! It\'s going to rain.*' },
+    { t: 'texto', titulo: 'be going to: planos', visual: { v: 'foto', id: 'texto-trip', lg: 'en' },
+      corpo: 'Uma intenção que **já decidiste** antes de falar:\n*I\'m going to learn the guitar.*\nForma: **am / is / are + going to + verbo base**.\nTambém serve para prever pelo que se vê: *Look at those clouds! It\'s going to rain.*\nA mala está aberta: *I\'m going to travel.*' },
+    { t: 'texto', titulo: 'Do agora para o futuro', visual: { v: 'tempos', lg: 'en', marcos: [['presente', 'I have a plan', 'now'], ['futuro', "I'm going to learn", 'going to']] },
+      corpo: 'O plano existe **agora**. A ação acontece **depois**.' },
     { t: 'compara', titulo: 'will: duas situações', visual: { v: 'dialogo', lg: 'en', falas: [['Ben', 'The phone is ringing.'], ['Mia', "I'll answer it!"], ['Ben', 'Will it rain tomorrow?'], ['Mia', 'I think it will.']] },
       a: { titulo: 'Previsão', corpo: 'Uma opinião sobre o futuro, muitas vezes com *I think*:\n*I think you will love Rome.*' },
       b: { titulo: 'Decisão no momento', corpo: 'Decides enquanto falas: uma oferta, uma promessa.\n*The phone is ringing. I\'ll answer it.*' } },
@@ -19,7 +21,7 @@ export default {
     { t: 'tabela', titulo: 'Negativa e pergunta', visual: { v: 'analise', partes: [['Are', 'verbo to be'], ['you', 'sujeito'], ['going to', 'going to'], ['travel?', 'verbo base']], mostra: true }, cab: ['Forma', 'Negativa', 'Pergunta'], linhas: [
       ['going to', "I'm not going to go.", 'Are you going to go?'], ['will', "I won't (will not) go.", 'Will you go?'], ['continuous', "I'm not going.", 'Are you going?']] },
     { t: 'exemplo', titulo: 'Qual escolher?', visual: semana, passos: ['Há bilhete, hora ou alguém à espera? **Present continuous**.', 'É uma intenção já pensada, sem combinação? **going to**.', 'Decidiste agora mesmo? **will**.', 'É só uma opinião sobre o que vai acontecer? **will**.'] },
-    { t: 'tabela', titulo: 'Viagens e tempos livres', visual: { v: 'cartaz', lg: 'en', titulo: 'Summer camp', texto: 'Camping, climbing and sailing.', quando: 'July', onde: 'Blue Lake', preco: '£90', cor: 2 }, cab: ['English', 'Português'], linhas: [
+    { t: 'tabela', titulo: 'Viagens e tempos livres', visual: { v: 'vocab', ids: ['suitcase', 'ticket', 'passport', 'plane', 'tent', 'train'], lg: 'en', nomes: true }, cab: ['English', 'Português'], linhas: [
       ['holiday', 'férias'], ['flight', 'voo'], ['suitcase', 'mala de viagem'], ['ticket', 'bilhete'], ['abroad', 'no estrangeiro'], ['pack', 'fazer a mala'], ['camp', 'acampar'], ['climbing', 'escalada'], ['sailing', 'vela']] },
     { t: 'exemplo', titulo: 'Escrever sobre planos', visual: { v: 'mensagem', lg: 'en', de: 'Ana', para: 'Gil', texto: "This summer I'm going to visit my cousins. We're flying on 2 August. I think it will be great!", hora: '17:40' }, passos: [
       'Começa pelo plano: *This summer I\'m **going to** visit my cousins.*', 'Junta o que já está marcado: *We\'re **flying** on 2 August.*', 'Acaba com uma opinião: *I think it **will** be great!*', 'Liga as ideias com **and**, **but**, **because**, **then**.'] },
@@ -64,6 +66,10 @@ export default {
       porque: 'Com bilhetes e dia marcado, é uma combinação: **present continuous**, *are seeing*.' },
     { tipo: 'ordena', n: 3, voz: 'en', q: 'Ordena as palavras para fazer uma pergunta.', itens: ['What', 'are', 'you', 'going to', 'do', 'tomorrow?'],
       porque: 'Ordem da pergunta: palavra interrogativa, **are**, sujeito, **going to**, verbo e tempo.' },
+    { tipo: 'mc', n: 1, voz: 'en', q: 'Observa a imagem. Que plano está de acordo com ela?', visual: { v: 'foto', id: 'texto-trip', lg: 'en', nomes: false }, ops: ['I\'m going to cook dinner.', 'I\'m going to travel.', 'I\'m going to have a swim.'], certa: 1, porque: 'Há uma mala aberta, roupa e uma máquina fotográfica: alguém vai **viajar**.' },
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Observa a imagem. Completa: «This summer we are going to sleep in a ___.»', visual: { v: 'objeto', id: 'tent', lg: 'en' }, certas: ['tent'], porque: 'A imagem mostra uma tenda: **tent**.' },
+    { tipo: 'mc', n: 2, voz: 'en', q: 'Observa o transporte. Completa: «We ___ to London on Friday.»', visual: { v: 'objeto', id: 'plane', lg: 'en' }, ops: ['are flying', 'are driving', 'are sailing'], certa: 0, porque: 'De avião usa-se **fly**. Combinação marcada: **are flying**.' },
+    { tipo: 'lacunas', n: 3, voz: 'en', q: 'Observa as imagens. Completa os planos de Rui pela ordem A, B, C.', visual: { v: 'vocab', ids: ['ride-a-bike', 'swim', 'cook'], lg: 'en', letras: true, nomes: false }, frase: 'On Saturday Rui is going to ___, then ___ and then ___.', certas: ['ride a bike', 'swim', 'cook'], banco: ['ride a bike', 'swim', 'cook', 'read', 'sleep'], porque: 'Depois de **going to** vem o verbo base: **ride a bike**, **swim**, **cook**.' },
   ],
   caderno: [
     { t: 'A holiday email', q: 'Lê o email de Sam para Kim.', visual: { v: 'mensagem', lg: 'en', de: 'sam@exemplo.pt', para: 'kim@exemplo.pt', assunto: 'Summer plans', texto: "Hi Kim!\nIn August we're travelling to Italy by train. We've got the tickets! We're staying with my aunt in Verona.\nI'm going to visit the old town and I'm going to try real ice cream. My sister is going to learn some Italian words. I think it will be very hot.\nWrite soon!\nSam" }, itens: [
@@ -81,5 +87,6 @@ export default {
       { p: 12, q: '**Descreve** os teus planos: *Write 40 to 60 words about your next holidays.* Usa **going to**, **will** e **because** ou **but**.', r: "Exemplo: In my next holidays I'm going to visit my grandparents in the north. I'm going to ride my bike and help in the garden. My cousins are coming on Friday, so we're going to the river. I think it will be fun because we love swimming. I won't get bored!",
         c: [[12, 'Fala de planos, usa going to e will bem, liga as ideias e quase não tem erros (40 a 60 palavras).'], [9, 'Cumpre quase tudo, com alguns erros nas formas ou na ortografia.'], [6, 'Texto curto, só com uma forma de futuro ou com vários erros.'], [3, 'Só frases soltas, quase sem futuro.']], dica: 'Não te esqueças do am, is ou are antes de «going to».', l: 8 },
     ] },
+    { t: 'Tomorrow', q: 'Este é o dia de um rapaz. Amanhã vai fazer o mesmo.', visual: { v: 'foto', id: 'rotina-dia', lg: 'en', nomes: false }, itens: [{ p: 8, q: '**Responde** com frases completas: a) What is he going to do in the afternoon? b) What is he going to do at night?', r: 'a) He is going to play football.\nb) He is going to sleep. (ou: go to bed)', c: [[8, 'Duas respostas completas com is going to.'], [4, 'Só uma certa.']], l: 3 }, { p: 6, q: '**Completa** com **going to** e **have**: «At noon he ___ lunch.»', r: 'At noon he **is going to have** lunch.', c: [[6, 'Forma completa: is going to have.'], [3, 'Falta o is ou há outro erro pequeno.']], l: 1 }] },
   ],
 };

@@ -203,7 +203,7 @@ export default {
     else v = [[x0 + desvio * k, y0], [x0 + w, y0], [x0 + bb * k, y1], [x0, y1]];
     s = P('M' + v.map(q => q.map(f1).join(' ')).join('L') + 'Z', clara(0, 22), K(0), 4);
     const cota = (x, y, txt, a = 'middle') => T(x, y, txt, { s: 16, w: 800, a, x: HALO }), tr = 'stroke-dasharray="7 5"';
-    if (los) { const [a, d, c, e] = v; s += L(...a, ...c, K(1), 3, tr) + L(...e, ...d, K(1), 3, tr) + P(`M${f1(a[0] + 11)} ${f1(d[1])}v-11h-11`, 'none', 'var(--vt)', 2) + cota((d[0] + a[0]) / 2, d[1] - 8, t(b)) + cota(a[0] + 9, y0 + H * .27, t(h), 'start'); p = { base: [(a[0] + d[0]) / 2 - (d[0] - a[0]) * .1, e[1], 'diagonal menor', '', 'd'], altura: [a[0], y0 + H * .76, 'diagonal maior', '', 'd'] }; p.base = [e[0] + (a[0] - e[0]) * .35, e[1], 'diagonal menor', '', 'b']; }
+    if (los) { const [a, d, c, e] = v; s += L(...a, ...c, K(1), 3, tr) + L(...e, ...d, K(1), 3, tr) + P(`M${f1(a[0] + 11)} ${f1(d[1])}v-11h-11`, 'none', 'var(--vt)', 2) + cota(a[0] + (d[0] - a[0]) * .42, d[1] + 21, t(b)) + cota(a[0] + 9, y0 + H * .27, t(h), 'start'); p = { base: [(a[0] + d[0]) / 2 - (d[0] - a[0]) * .1, e[1], 'diagonal menor', '', 'd'], altura: [a[0], y0 + H * .76, 'diagonal maior', '', 'd'] }; p.base = [e[0] + (a[0] - e[0]) * .35, e[1], 'diagonal menor', '', 'b']; }
     else {
       const xh = forma === 'triangulo' ? v[0][0] : trap ? v[0][0] : v[0][0], yb = y1; s += L(xh, y0, xh, yb, K(1), 3, tr) + P(`M${f1(xh + 11)} ${yb}v-11h-11`, 'none', 'var(--vt)', 2) + cota(xh + 8, y0 + H / 2 + 6, t(h), 'start');
       const bx0 = trap ? v[3][0] : forma === 'triangulo' ? v[2][0] : v[3][0], bx1 = trap ? v[2][0] : forma === 'triangulo' ? v[1][0] : v[2][0], mb = (bx0 + bx1) / 2;
@@ -253,12 +253,12 @@ export default {
     for (const [nome, v] of Object.entries(pontos).sort((a, b) => a[1] - b[1])) { const x = X(Math.max(0, Math.min(1, v))), alto = usados.some(o => Math.abs(o - x) < 34) ? 1 : 0; if (!alto) usados.push(x); const y = 46 + D - alto * 30; s += L(x, y + 10, x, 81 + D, 'var(--vt)', 2) + C(x, 81 + D, 6.5, K(1), 'stroke="#fff" stroke-width="2"') + C(x, y, 13, '#fff', 'stroke="var(--vt)" stroke-width="2"') + (letras ? '' : T(x, y + 5.5, nome, { s: 16, w: 800 })); p[nome] = [x, op?.toca ? 81 + D : y - 12, `ponto ${nome}`, '', 'c']; }
     return { w: 380, h: 160 + D, max: 540, corpo: s, partes: p, alt: `Escala da probabilidade de 0 a 1${Object.keys(pontos).length ? ` com os pontos ${Object.keys(pontos).join(', ')}` : ''}.` };
   },
-  /** Valores por ordem em cartões, com o do meio (ou os dois do meio) assinalado. */
-  mediana({ valores = [3, 5, 5, 8, 20] }) {
+  /** Valores por ordem em cartões, com o do meio (ou os dois do meio) assinalado; mostra: false não assinala (para perguntar a mediana). */
+  mediana({ valores = [3, 5, 5, 8, 20], mostra = true }) {
     const o = [...valores].sort((a, b) => a - b), n = o.length, col = n > 9 ? Math.ceil(n / 2) : n, q = Math.min(58, 340 / col), meio = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2]; let s = ''; const pos = i => [190 + (i % col - (Math.min(col, n - Math.floor(i / col) * col) - 1) / 2) * q, 42 + Math.floor(i / col) * 76];
-    o.forEach((x, i) => { const [cx, y] = pos(i), m = meio.includes(i), t = MENOS(x); s += R(cx - q / 2 + 3, y, q - 6, 54, 9, m ? clara(3, 45) : '#fff', `stroke="${m ? escura(3) : 'var(--vs)'}" stroke-width="${m ? 3.5 : 2}"`) + T(cx, y + 34, t, { s: t.length > 3 && q < 46 ? 14 : 20, w: m ? 900 : 700 }); if (m) s += P(`M${f1(cx)} ${y + 58}l7 10h-14Z`, escura(3)); });
+    o.forEach((x, i) => { const [cx, y] = pos(i), m = mostra && meio.includes(i), t = MENOS(x); s += R(cx - q / 2 + 3, y, q - 6, 54, 9, m ? clara(3, 45) : '#fff', `stroke="${m ? escura(3) : 'var(--vs)'}" stroke-width="${m ? 3.5 : 2}"`) + T(cx, y + 34, t, { s: t.length > 3 && q < 46 ? 14 : 20, w: m ? 900 : 700 }); if (m) s += P(`M${f1(cx)} ${y + 58}l7 10h-14Z`, escura(3)); });
     const [mx, my] = meio.length > 1 ? [(pos(meio[0])[0] + pos(meio[1])[0]) / 2, pos(meio[0])[1]] : pos(meio[0]);
-    return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: { minimo: [pos(0)[0], pos(0)[1], 'mínimo', 'O menor valor.', 'c'], mediana: [mx, my + 68, 'mediana', meio.length > 1 ? 'É a média dos dois valores do meio.' : 'O valor do meio, depois de ordenar.', 'b'], maximo: [pos(n - 1)[0], pos(n - 1)[1] + (n > col ? 58 : 0), 'máximo', 'O maior valor.', n > col ? 'b' : 'c'] }, alt: `${n} valores ordenados em cartões: ${o.map(MENOS).join('; ')}.` };
+    return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: { minimo: [pos(0)[0], pos(0)[1], 'mínimo', 'O menor valor.', 'c'], ...(mostra && { mediana: [mx, my + 68, 'mediana', meio.length > 1 ? 'É a média dos dois valores do meio.' : 'O valor do meio, depois de ordenar.', 'b'] }), maximo: [pos(n - 1)[0], pos(n - 1)[1] + (n > col ? 58 : 0), 'máximo', 'O maior valor.', n > col ? 'b' : 'c'] }, alt: `${n} valores ordenados em cartões: ${o.map(MENOS).join('; ')}.` };
   },
   /** Notação científica: n × 10^e, com a vírgula a saltar e casas. completa: true escreve os zeros. */
   potencias(v, op) {

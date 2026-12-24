@@ -6,13 +6,13 @@ export default {
     'Consigo decidir o que fazer ao resto num problema.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Repartir por igual', visual: { v: 'grupos', n: 3, k: 4 },
+    { t: 'texto', titulo: 'Repartir por igual', visual: { v: 'foto', id: 'repartir' },
       corpo: 'Há 12 bolachas e 3 pratos.\nPõe uma em cada prato, até acabarem.\nCada prato fica com 4.\n**12 ÷ 3 = 4**. Lê-se «doze a dividir por três».' },
     { t: 'compara', titulo: 'Repartir ou fazer grupos', visual: { v: 'grupos', n: 4, k: 3 }, a: { titulo: 'Repartir', corpo: '12 bolachas por 4 pratos. Quantas ficam em cada prato? São 3.' },
       b: { titulo: 'Fazer grupos', corpo: '12 bolachas, 3 em cada saco. Quantos sacos enches? São 4.' } },
     { t: 'explora', titulo: 'Sobram bolachas?', visual: { v: 'matriz', l: 2, c: 7 }, corpo: 'No laboratório, reparte 14 bolachas por 4 pratos. Quantas ficam em cada prato? Quantas sobram?' },
-    { t: 'texto', titulo: 'Uma família de contas', visual: { v: 'matriz', l: 3, c: 4 },
-      corpo: 'Este desenho dá três contas:\n**3 × 4 = 12**\n**12 ÷ 3 = 4**\n**12 ÷ 4 = 3**\nPara fazer 35 ÷ 5, pergunta: 5 vezes quanto dá 35?' },
+    { t: 'texto', titulo: 'Uma família de contas', visual: { v: 'foto', id: 'cena-jarras' },
+      corpo: '3 jarras com 5 flores dão três contas:\n**3 × 5 = 15**\n**15 ÷ 3 = 5**\n**15 ÷ 5 = 3**\nPara fazer 35 ÷ 5, pergunta: 5 vezes quanto dá 35?' },
     { t: 'tabela', titulo: 'Metade, terça e quarta parte', visual: { v: 'matriz', l: 2, c: 6 }, cab: ['Quero', 'Divido por', 'De 12 são'],
       linhas: [['a metade', '2', '6'], ['a terça parte', '3', '4'], ['a quarta parte', '4', '3']] },
     { t: 'exemplo', titulo: 'O que faço ao resto?', visual: { v: 'grupos', n: 4, k: 5, resto: 3 },
@@ -25,7 +25,7 @@ export default {
   exercicios: [
     { tipo: 'num', n: 1, q: 'Há 10 maçãs em 2 taças, por igual. Quantas tem cada taça?', visual: { v: 'grupos', n: 2, k: 5, obj: 'maca' }, certa: 5, unidade: 'maçãs',
       porque: 'Dá uma maçã a cada taça, à vez. No fim, cada uma tem 5, porque 2 × 5 = 10.' },
-    { tipo: 'num', n: 1, q: 'Reparte 18 berlindes por 3 sacos. Quantos ficam em cada saco?', visual: { v: 'modelo', tipo: 'grupos', n: 3, cada: '?', total: 18 }, certa: 6, unidade: 'berlindes',
+    { tipo: 'num', n: 1, q: 'Reparte 18 berlindes por estes sacos, por igual. Quantos ficam em cada saco?', visual: { v: 'foto', id: 'cena-berlindes' }, certa: 6, unidade: 'berlindes',
       porque: 'Pensa: 3 vezes quanto dá 18? Como 3 × 6 = 18, cada saco fica com 6.' },
     { tipo: 'mc', n: 1, q: 'Há 20 flores, 5 em cada jarra. Que conta dá o número de jarras?', visual: { v: 'grupos', n: 4, k: 5, obj: 'estrela' }, ops: ['20 + 5', '20 − 5', '20 ÷ 5'], certa: 2,
       porque: 'Queres saber quantos grupos de 5 há em 20. Fazer grupos iguais é dividir.' },
@@ -59,12 +59,18 @@ export default {
       porque: '23 são 4 grupos de 5 e sobram 3. 27 são 4 grupos de 6 e sobram 3. Nas outras sobram 2.' },
     { tipo: 'mc', n: 2, q: 'Que conta mostra o desenho?', visual: { v: 'grupos', n: 3, k: 5, obj: 'estrela' }, ops: ['15 ÷ 3 = 5', '15 − 3 = 12', '15 ÷ 5 = 5'], certa: 0,
       porque: 'São 15 estrelas em 3 grupos iguais, com 5 em cada um. Isso é 15 ÷ 3 = 5.' },
+    { tipo: 'mc', n: 1, q: 'Que divisão mostra a imagem?', visual: { v: 'foto', id: 'grupos-iguais' }, ops: ['12 ÷ 2 = 6', '12 ÷ 4 = 3', '12 ÷ 6 = 2'], certa: 1,
+      porque: 'São 12 bolinhos em 4 pratos iguais, com 3 em cada um.' },
+    { tipo: 'num', n: 2, q: 'Reparte as bolachas do tabuleiro pelos 3 pratos. Quantas vão para cada um?', visual: { v: 'foto', id: 'cena-bolachas' }, certa: 7, unidade: 'bolachas', dica: 'Conta só as do tabuleiro.',
+      porque: 'No tabuleiro há 21 bolachas. 21 ÷ 3 = 7, porque 3 × 7 = 21.' },
+    { tipo: 'num', n: 2, q: 'Reparte estas bolachas por 6 amigos. Quantas recebe cada um?', visual: { v: 'foto', id: 'repartir' }, certa: 2, unidade: 'bolachas',
+      porque: 'São 3 pratos com 4, ou seja, 12 bolachas. 12 ÷ 6 = 2.' },
   ],
   caderno: [
-    { t: 'Os sacos do Dinis', q: 'O Dinis repartiu berlindes por sacos, por igual.', visual: { v: 'grupos', n: 4, k: 6 }, itens: [
-      { p: 4, q: 'Quantos sacos há? Quantos berlindes tem cada um? **Escreve**.', r: 'Há **4 sacos**. Cada um tem **6 berlindes**.', c: [[4, 'Os dois números.'], [2, 'Só um.']], l: 2 },
-      { p: 6, q: '**Escreve** uma divisão e uma multiplicação do desenho.', r: '> 24 ÷ 4 = 6\n> 4 × 6 = 24', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
-      { p: 8, q: 'A Yara diz: «24 ÷ 6 dá 4.» Tem razão? **Explica** como pensaste.', r: 'Tem razão. Se fizeres grupos de 6 com 24 berlindes, fazes 4 grupos, porque 4 × 6 = 24.', c: [[8, 'Disse que sim e expliquei.'], [4, 'Disse que sim, sem explicar.']], l: 3 },
+    { t: 'Os sacos do Dinis', q: 'O Dinis quer repartir 18 berlindes por estes sacos, por igual.', visual: { v: 'foto', id: 'cena-berlindes' }, itens: [
+      { p: 4, q: 'Quantos sacos há? Quantos berlindes vão para cada um? **Escreve**.', r: 'Há **3 sacos**. Vão **6 berlindes** para cada um.', c: [[4, 'Os dois números.'], [2, 'Só um.']], l: 2 },
+      { p: 6, q: '**Escreve** uma divisão e uma multiplicação para estes sacos.', visual: { v: 'grupos', n: 3, k: 6 }, r: '> 18 ÷ 3 = 6\n> 3 × 6 = 18', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
+      { p: 8, q: 'A Yara diz: «18 ÷ 6 dá 3.» Tem razão? **Explica** como pensaste.', r: 'Tem razão. Com 18 berlindes, fazes 3 grupos de 6, porque 3 × 6 = 18.', c: [[8, 'Disse que sim e expliquei.'], [4, 'Disse que sim, sem explicar.']], l: 3 },
     ] },
     { t: 'O passeio ao museu', q: 'Vão 26 alunos. Cada carrinha leva 4. O desenho mostra os grupos.', visual: { v: 'grupos', n: 6, k: 4, resto: 2, nomes: false }, itens: [
       { p: 6, q: '**Calcula** 26 ÷ 4. Escreve o resto.', r: '> 26 ÷ 4 = 6 e sobram 2 | 6 × 4 = 24', c: [[6, '6 e resto 2.'], [3, 'Só um dos dois certo.']], l: 2 },

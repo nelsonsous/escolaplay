@@ -12,11 +12,11 @@ export default {
     cafe: { titulo: 'Au café', corpo: 'Le serveur : Bonjour ! Vous désirez ?\nSarah : Bonjour. Je voudrais un chocolat chaud et un croissant, s’il vous plaît.\nLe serveur : Et pour vous, monsieur ?\nPaul : Moi, je voudrais un sandwich au fromage et de l’eau.\nLe serveur : Une petite bouteille ?\nPaul : Oui, merci. Je ne bois pas de soda.\nSarah : L’addition, s’il vous plaît. C’est combien ?\nLe serveur : Ça fait onze euros.\nSarah : Voilà. Au revoir !' },
   },
   licao: [
-    { t: 'tabela', titulo: 'As refeições', visual: { v: 'horario', lg: 'fr', titulo: 'Les repas', cab: ['Heure', 'Repas'], linhas: [['7 h 30', 'le petit-déjeuner'], ['12 h 30', 'le déjeuner'], ['16 h 30', 'le goûter'], ['20 h 00', 'le dîner']] }, cab: ['Refeição', 'Em português', 'Exemplo'], linhas: [
+    { t: 'tabela', titulo: 'Os alimentos', visual: { v: 'vocab', lg: 'fr', ids: ['meat', 'fish-food', 'cheese', 'rice', 'vegetables', 'soup'] }, cab: ['Francês', 'Português'], linhas: [
+      ['le pain, le beurre, le lait', 'pão, manteiga, leite'], ['la viande, le poisson', 'carne, peixe'], ['le riz, la soupe', 'arroz, sopa'], ['les légumes, les frites', 'legumes, batatas fritas'], ['la pomme, la banane, la tomate', 'maçã, banana, tomate'], ['l’œuf, la farine', 'ovo, farinha'], ['le fromage, la confiture', 'queijo, doce de fruta'], ['l’eau, le jus, l’huile', 'água, sumo, óleo']] },
+    { t: 'tabela', titulo: 'As refeições', visual: { v: 'foto', id: 'pequeno-almoco', lg: 'fr', rot: { bread: 'le pain', milk: 'le lait', juice: 'le jus', butter: 'le beurre', apple: 'la pomme', egg: 'l’œuf' } }, cab: ['Refeição', 'Em português', 'Exemplo'], linhas: [
       ['le petit-déjeuner', 'pequeno-almoço', 'du pain, du lait'], ['le déjeuner', 'almoço', 'de la viande, des légumes'],
       ['le goûter', 'lanche', 'un fruit, un yaourt'], ['le dîner', 'jantar', 'de la soupe, du poisson']] },
-    { t: 'tabela', titulo: 'Os alimentos', visual: crepes, cab: ['Francês', 'Português'], linhas: [
-      ['le pain, le beurre, le lait', 'pão, manteiga, leite'], ['la viande, le poisson', 'carne, peixe'], ['le riz, la soupe', 'arroz, sopa'], ['les légumes, les frites', 'legumes, batatas fritas'], ['la pomme, la banane, la tomate', 'maçã, banana, tomate'], ['l’œuf, la farine', 'ovo, farinha'], ['le fromage, la confiture', 'queijo, doce de fruta'], ['l’eau, le jus, l’huile', 'água, sumo, óleo']] },
     { t: 'texto', titulo: 'Partitivos: uma parte de', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [["Je mange", "verbo"], ["du", "de + le"], ["pain", "masculino"]] },
       corpo: 'Quando não se diz quanto, o francês põe um **partitivo** onde nós não pomos nada: *Je mange **du** pain* (como pão).\n- **du** + masculino: *du riz*\n- **de la** + feminino: *de la soupe*\n- **de l’** + vogal: *de l’eau*\n- **des** + plural: *des frites*' },
     { t: 'compara', titulo: 'Quando fica só «de»', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [["Je ne mange", "verbo"], ["pas de", "negação"], ["viande", "nome"]] },
@@ -34,14 +34,14 @@ export default {
       porque: 'Na afirmativa é «du lait», mas depois de «ne… pas» o partitivo reduz-se a «de».' },
   ],
   exercicios: [
-    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada alimento à tradução.', pares: [['le poisson', 'o peixe'], ['la viande', 'a carne'], ['le fromage', 'o queijo'], ['la pomme', 'a maçã'], ['les légumes', 'os legumes']],
+    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada imagem ao nome em francês.', pares: [['img:fish-food', 'le poisson'], ['img:meat', 'la viande'], ['img:cheese', 'le fromage'], ['img:apple', 'la pomme'], ['img:vegetables', 'les légumes']],
       porque: 'Aprende cada palavra já com o artigo: o género é preciso para escolher o partitivo.' },
     { tipo: 'mc', n: 1, voz: 'fr', q: 'Como se chama a refeição das 7 h 30?', visual: { v: 'horario', lg: 'fr', titulo: 'Les repas', cab: ['Heure', 'Repas'], linhas: [['7 h 30', '?'], ['12 h 30', 'le déjeuner'], ['16 h 30', 'le goûter'], ['20 h 00', 'le dîner']] }, ops: ['le déjeuner', 'le goûter', 'le petit-déjeuner', 'le dîner'], certa: 2,
       porque: '«Petit-déjeuner» é o pequeno-almoço, a primeira refeição. «Déjeuner», sem «petit», é o almoço.' },
-    { tipo: 'grupos', n: 1, voz: 'fr', q: 'Separa: o que se come e o que se bebe.', grupos: ['On mange', 'On boit'], itens: [['du pain', 0], ['du lait', 1], ['des frites', 0], ['de l’eau', 1], ['du riz', 0], ['du jus d’orange', 1]],
-      porque: '«Lait» é leite, «eau» é água e «jus» é sumo. O resto é pão, batatas fritas e arroz.' },
-    { tipo: 'mc', n: 1, voz: 'fr', visual: { v: 'ementa', lg: 'fr', titulo: 'Menu du jour', seccoes: [['Entrée', [['soupe de légumes', '3 €']]], ['Plat', [['poisson et riz', '8 €']]]] }, q: 'Completa: « Je mange ___ soupe. »', ops: ['de la', 'du', 'des'], certa: 0,
-      porque: '«Soupe» é feminino e singular, por isso leva «de la». «Du» é para o masculino.' },
+    { tipo: 'grupos', n: 1, voz: 'fr', q: 'Olha para as imagens. Separa: o que se come e o que se bebe.', grupos: ['On mange', 'On boit'], itens: [['img:bread', 0], ['img:milk', 1], ['img:chips', 0], ['img:water', 1], ['img:rice', 0], ['img:juice', 1]],
+      porque: 'Pão, batatas fritas e arroz comem-se («on mange»). Leite, água e sumo bebem-se («on boit»).' },
+    { tipo: 'mc', n: 1, voz: 'fr', q: 'Observa a imagem. Completa: « Je mange … »', visual: { v: 'objeto', id: 'soup' }, ops: ['de la soupe', 'du soupe', 'des soupe'], certa: 0,
+      porque: 'A imagem mostra sopa. «Soupe» é feminino e singular, por isso leva «de la».' },
     { tipo: 'vf', n: 1, voz: 'fr', q: 'Neste diálogo, Noé pede de forma educada.', visual: { v: 'dialogo', lg: 'fr', falas: [['Serveur', 'Bonjour ! Vous désirez ?'], ['Noé', 'Je voudrais un croissant, s’il vous plaît.']] }, certa: true,
       porque: '«Je voudrais» é «eu queria» e «s’il vous plaît» é «por favor». É mais delicado do que «je veux».' },
     { tipo: 'mc', n: 1, voz: 'fr', ouvir: 'Je voudrais une bouteille d’eau, s’il vous plaît.', q: 'Ouve. O que pede o cliente?', ops: ['Um copo de leite', 'Uma garrafa de água', 'Uma chávena de chá'], certa: 1,
@@ -50,9 +50,9 @@ export default {
       porque: 'Procura o preço «2 €» e segue a linha até ao nome: «un café».' },
     { tipo: 'num', n: 1, voz: 'fr', q: 'Regarde la recette. Combien d’œufs faut-il ?', visual: crepes, certa: 3,
       porque: 'Procura «œufs» nos ingredientes: são 3. «Faut-il» quer dizer «são precisos».' },
-    { tipo: 'lacunas', n: 2, voz: 'fr', visual: { v: 'horario', lg: 'fr', titulo: 'Mon petit-déjeuner', cab: ['Dans mon assiette'], linhas: [['pain'], ['confiture']] }, q: 'Completa com os partitivos.', frase: 'Au petit-déjeuner, je prends ___ pain et ___ confiture.', certas: ['du', 'de la'], banco: ['du', 'de la', 'de l’', 'des'],
-      porque: '«Pain» é masculino (du) e «confiture», o doce de fruta, é feminino (de la).' },
-    { tipo: 'mc', n: 2, voz: 'fr', texto: 'cafe', q: 'Qu’est-ce que Sarah commande ?', ops: ['Un chocolat chaud et un croissant', 'Un sandwich au fromage et de l’eau', 'Un soda et un croissant'], certa: 0,
+    { tipo: 'lacunas', n: 2, voz: 'fr', q: 'Observa a mesa e completa.', visual: { v: 'foto', id: 'pequeno-almoco' }, frase: 'Sur la table, il y a ___ pain, ___ lait et ___ pomme.', certas: ['du', 'du', 'une'], banco: ['du', 'du', 'une', 'de la', 'des'],
+      porque: '«Pain» e «lait» são masculinos e não se contam aqui: «du». Na mesa há uma maçã inteira: «une pomme».' },
+    { tipo: 'mc', n: 2, voz: 'fr', visual: { v: 'foto', id: 'texto-cafe' }, texto: 'cafe', q: 'Qu’est-ce que Sarah commande ?', ops: ['Un chocolat chaud et un croissant', 'Un sandwich au fromage et de l’eau', 'Un soda et un croissant'], certa: 0,
       porque: 'Atenção a quem fala: o primeiro pedido é da Sarah. O sandes e a água são do Paul.' },
     { tipo: 'vf', n: 2, voz: 'fr', texto: 'cafe', q: 'Paul boit du soda.', certa: false,
       porque: 'Paul diz «Je ne bois pas de soda»: a negação «ne… pas de» mostra que não bebe refrigerantes.' },
@@ -74,6 +74,8 @@ export default {
       porque: 'Depois de «un paquet» e depois de «pas» fica só «de». Antes de vogal ou h mudo, como em «huile», é «d’».' },
     { tipo: 'mc', n: 3, voz: 'fr', q: 'Je prends deux cafés et un croissant. Ça fait combien ?', visual: menu, ops: ['3,50 €', '7 €', '5,50 €'], certa: 2,
       porque: 'Dois cafés são 4 € e o croissant 1,50 €. No total, 5,50 €. Não esqueças que são dois cafés.' },
+    { tipo: 'multi', n: 2, voz: 'fr', q: 'Observa o prato. Quais são as duas frases de acordo com a imagem?', visual: { v: 'foto', id: 'prato-saudavel' }, ops: ['Il y a du poisson.', 'Il y a de la soupe.', 'Il y a du riz.', 'Il y a des frites.'], certas: [0, 2],
+      porque: 'No prato há peixe e arroz, além de legumes, fruta, um ovo e pão. Não há sopa nem batatas fritas.' },
   ],
   caderno: [
     { t: 'Au restaurant Le Soleil', q: 'Lê a ementa do restaurante.', visual: { v: 'ementa', lg: 'fr', titulo: 'Le Soleil', seccoes: [['Entrées', [['soupe de légumes', '3 €'], ['salade de tomates', '4 €']]], ['Plats', [['poulet avec des frites', '9 €'], ['poisson avec du riz', '10 €']]], ['Desserts', [['mousse au chocolat', '3 €'], ['salade de fruits', '2,50 €']]]] }, itens: [
@@ -87,6 +89,10 @@ export default {
         c: [[8, 'As quatro quantidades com «de» ou «d’» certos.'], [5, 'Três certas.'], [2, 'Uma ou duas certas.']], l: 3 },
       { p: 6, q: '**Explica** porque se escreve «d’huile» e não «de huile».', r: '«Huile» começa por h mudo, que conta como vogal. Por isso «de» perde o e e fica «d’».', c: [[6, 'Refere o h mudo (ou o som de vogal) e o «d’».'], [3, 'Diz só que é antes de vogal ou só que se usa «d’».']], l: 2 },
       { p: 6, q: '**Completa** na negativa: «Il y a du beurre ? Non, il n’y a ___ beurre.»', r: 'Non, il n’y a **pas de** beurre.', c: [[6, 'Escrevi «pas de».'], [3, 'Escrevi «pas du».']], l: 1 },
+    ] },
+    { t: 'La table du matin', q: 'Observa a mesa do pequeno-almoço.', visual: { v: 'foto', id: 'pequeno-almoco' }, itens: [
+      { p: 8, q: '**Descreve** a mesa em francês: começa por «Il y a» e refere quatro alimentos.', r: 'Por exemplo: Il y a du pain, du beurre, du lait et une pomme.\nPode também referir-se «du jus» e «un œuf».',
+        c: [[8, 'Quatro alimentos da imagem, com o artigo certo.'], [6, 'Três certos, ou quatro com um erro no artigo.'], [4, 'Dois certos.'], [2, 'Um certo.']], l: 3 },
     ] },
     { t: 'Au café', q: 'Escreve um diálogo num café. Podes usar a ementa.', visual: menu, itens: [
       { p: 6, q: '**Responde** com uma frase completa: «Combien coûte un sandwich au fromage ?»', r: '**Un sandwich au fromage coûte quatre euros.**',

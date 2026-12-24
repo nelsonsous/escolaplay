@@ -6,8 +6,8 @@ export default {
     'Consigo encontrar a expressão geradora de uma sequência.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Uma letra guarda o lugar de um número', visual: { v: 'maquina', ent: 'n', passos: ['× 6'], sai: '6n' },
-      corpo: 'Um bilhete custa 6 €. Por 2 bilhetes pagas 6 × 2 e por 10 pagas 6 × 10. Por *n* bilhetes pagas 6 × *n*, que se escreve 6*n*.\n\nA letra é uma **variável**: representa um número que pode mudar. A expressão serve para todos os casos de uma vez.' },
+    { t: 'texto', titulo: 'Uma letra guarda o lugar de um número', visual: { v: 'foto', id: 'grupos-iguais' },
+      corpo: 'Há 4 pratos com 3 bolinhos: são 4 × 3. Se cada prato tivesse *n* bolinhos, seriam 4 × *n*, que se escreve 4*n*.\n\nA letra é uma **variável**: representa um número que pode mudar. A expressão serve para todos os casos de uma vez.' },
     { t: 'tabela', titulo: 'Das palavras para os símbolos', cab: ['Frase', 'Expressão'], linhas: [
       ['o dobro de um número', '2x'], ['um número mais 5', 'x + 5'], ['a diferença entre um número e 3', 'x − 3'],
       ['a terça parte de um número', 'x/3'], ['o dobro da soma de um número com 1', '2(x + 1)'], ['o quadrado de um número', 'x²']] },
@@ -42,8 +42,8 @@ export default {
       porque: 'Triplo é multiplicar por 3, terça parte é dividir por 3 e cubo é usar o número três vezes como fator.' },
     { tipo: 'num', n: 1, q: 'Qual é o coeficiente do termo −8y?', certa: -8,
       porque: 'O coeficiente é o número que multiplica a parte literal, com o seu sinal. A parte literal é y.' },
-    { tipo: 'vf', n: 1, q: 'Os termos 4a e −9a são semelhantes.', certa: true,
-      porque: 'Têm a mesma parte literal, a. Os coeficientes podem ser diferentes, até com sinais contrários.' },
+    { tipo: 'mc', n: 1, q: 'Imagina que em cada um destes pratos há b bolinhos. Que expressão dá o total?', visual: { v: 'foto', id: 'grupos-iguais' }, ops: ['b + 4', '4b', 'b⁴'], certa: 1,
+      porque: 'Há 4 pratos iguais: b + b + b + b = 4b. Em b + 4 só juntavas 4 bolinhos.' },
     { tipo: 'num', n: 1, q: 'A máquina calcula 2x + 5. Entra x = 4. Que número sai?', visual: { v: 'maquina', ent: 4, passos: ['× 2', '+ 5'] }, certa: 13,
       porque: 'Substitui x por 4 e respeita a ordem: primeiro 2 × 4 = 8, depois 8 + 5 = 13.' },
     { tipo: 'grupos', n: 2, q: 'Agrupa os termos semelhantes.', grupos: ['Semelhantes a 3x', 'Semelhantes a 3x²', 'Semelhantes a 3'], itens: [['−x', 0], ['x/2', 0], ['5x²', 1], ['−x²', 1], ['−7', 2], ['10', 2]],
@@ -72,12 +72,16 @@ export default {
       porque: 'A Yara tem 2x − 4. Junta o que o Rui tem: x + 2x − 4 = 3x − 4. A opção 2x − 4 é só a Yara.' },
     { tipo: 'ordena', n: 3, q: 'Quando x = 2, ordena as expressões do menor valor para o maior.', itens: ['x − 5', '1 − x', '3x − 6', 'x²', '2(x + 1)'],
       porque: 'Calcula cada uma com x = 2: dão −3, −1, 0, 4 e 6. Depois ordena como na reta numérica.' },
+    { tipo: 'num', n: 2, q: 'As torres continuam a crescer da mesma maneira. Quantos cubos terá a 10.ª torre?', visual: { v: 'foto', id: 'sequencia-blocos' }, certa: 19,
+      porque: 'As torres têm 1, 3, 5, 7: cada uma tem mais 2. A expressão é 2n − 1 e, com n = 10, dá 19.' },
+    { tipo: 'mc', n: 2, q: 'Para n receitas como esta, que expressão dá o número de ovos mais o número de panquecas?', visual: { v: 'foto', id: 'receita-panquecas' }, ops: ['6n', '8n', 'n + 6'], certa: 0,
+      porque: 'Uma receita leva 2 ovos e dá 4 panquecas. Em n receitas: 2n + 4n = 6n, porque são termos semelhantes.' },
   ],
   caderno: [
-    { t: 'Mesas e cadeiras', q: 'Numa festa juntam-se mesas em fila. A tabela mostra quantas cadeiras cabem.', visual: { v: 'tabela', cab: ['mesas', '1', '2', '3', '4'], linhas: [['cadeiras', '6', '10', '14', '18']] }, itens: [
-      { p: 4, q: '**Completa** a tabela: quantas cadeiras cabem com 5 mesas?', r: 'De cada vez juntam-se 4 cadeiras: 18 + 4 = **22** cadeiras.', c: [[4, 'Escreve 22.'], [2, 'Diz que se somam 4, mas erra a conta.']], l: 1 },
-      { p: 8, q: '**Escreve** a expressão geradora para *n* mesas e **explica** como a encontraste.', r: 'As cadeiras aumentam de 4 em 4, por isso começa em 4*n*. Para n = 1 dá 4 e faltam 2.\n> cadeiras = 4n + 2\nConfirmação: 4 × 4 + 2 = 18.', c: [[8, 'Escreve 4n + 2 e explica o 4 e o 2.'], [5, 'Escreve 4n + 2 sem explicar.'], [2, 'Refere que aumenta 4, mas erra a expressão.']], l: 4 },
-      { p: 8, q: 'Há 42 cadeiras. **Calcula** quantas mesas estão em fila.', r: 'Desfaz a expressão 4n + 2: primeiro tira 2, depois divide por 4.\n> 42 − 2 = 40\n> 40 : 4 = 10\n**R.:** Estão 10 mesas em fila. Confirmação: 4 × 10 + 2 = 42.', c: [[8, 'Chega a 10 com os cálculos e responde.'], [4, 'Faz só um dos passos certos.']], dica: 'Desfaz as operações pela ordem inversa.', l: 3 },
+    { t: 'Torres de cubos', q: 'As torres de cubos seguem sempre a mesma regra.', visual: { v: 'foto', id: 'sequencia-blocos' }, itens: [
+      { p: 4, q: '**Completa** a sequência: quantos cubos terá a 5.ª torre?', r: 'As torres têm 1, 3, 5 e 7 cubos. Somam-se 2 de cada vez: a 5.ª tem **9** cubos.', c: [[4, 'Escreve 9.'], [2, 'Diz que se somam 2, mas erra a conta.']], l: 1 },
+      { p: 8, q: '**Escreve** a expressão geradora da sequência e **explica** como a encontraste.', r: 'Aumenta 2 em 2, por isso começa em 2*n*. Para n = 1 dá 2 e há só 1 cubo: tira-se 1.\n> cubos = 2n − 1\nConfirmação: 2 × 4 − 1 = 7.', c: [[8, 'Escreve 2n − 1 e explica o 2 e o −1.'], [5, 'Escreve 2n − 1 sem explicar.'], [2, 'Refere que aumenta 2, mas erra a expressão.']], l: 4 },
+      { p: 8, q: 'Uma torre desta sequência tem 41 cubos. **Calcula** a sua ordem.', r: 'Desfaz a expressão 2n − 1: primeiro soma 1, depois divide por 2.\n> 41 + 1 = 42\n> 42 : 2 = 21\n**R.:** É a 21.ª torre.', c: [[8, 'Chega a 21 com os cálculos e responde.'], [4, 'Faz só um dos passos certos.']], dica: 'Desfaz as operações pela ordem inversa.', l: 3 },
     ] },
     { t: 'O canteiro', q: 'Um canteiro retangular tem lados x + 4 e 3, em metros.', visual: { v: 'areaLetras', lados: [['x', '4'], '3'] }, itens: [
       { p: 6, q: '**Escreve** a área de cada uma das duas partes.', r: 'A parte da esquerda tem área **3x** e a da direita **12** (3 × 4).', c: [[6, 'As duas áreas certas.'], [3, 'Só uma certa.']], l: 2 },

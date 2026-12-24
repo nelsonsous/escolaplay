@@ -12,8 +12,10 @@ export default {
     'Consigo pedir e dar indicações.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'Lugares e serviços', visual: cidade, cab: ['English', 'Português'], linhas: [
+    { t: 'tabela', titulo: 'Lugares e serviços', visual: { v: 'vocab', ids: ['library', 'bookshop', 'bakery', 'post-office', 'police-station', 'town-hall'], lg: 'en', nomes: true }, cab: ['English', 'Português'], linhas: [
       ["chemist's", 'farmácia'], ['post office', 'correios'], ['library', 'biblioteca'], ['bakery', 'padaria'], ['police station', 'esquadra'], ['town hall', 'câmara municipal'], ['bookshop', 'livraria'], ['bank', 'banco'], ['church', 'igreja'], ['bridge', 'ponte'], ['traffic lights', 'semáforo']] },
+    { t: 'texto', titulo: 'Numa planta', visual: cidade,
+      corpo: '*The library is next to the post office.*\n*The police station is in the middle of the town.*' },
     { t: 'tabela', titulo: 'Onde fica?', visual: onde, cab: ['Preposição', 'Significado'], linhas: [
       ['in', 'dentro de'], ['on', 'em cima de'], ['under', 'debaixo de'], ['next to / beside', 'ao lado de'], ['between… and…', 'entre… e…'], ['opposite / across from', 'em frente, do outro lado'], ['behind', 'atrás de'], ['in front of', 'à frente de'], ['on the corner', 'na esquina']] },
     { t: 'compara', titulo: 'opposite ou in front of?', visual: planta,
@@ -29,7 +31,7 @@ export default {
       corpo: '**left**: esquerda. **right**: direita.\nDepende para onde olhas. Virado para **N**, a tua esquerda é **W** e a direita é **E**.\nSe deres meia-volta, os lados trocam.' },
     { t: 'verifica', q: 'Que palavra completa: «The library is ___ the bank and the café»?', visual: planta, ops: ['opposite', 'between', 'behind'], certa: 1,
       porque: 'A biblioteca está no meio, com dois pontos de referência ligados por **and**: **between… and…**.' },
-    { t: 'erro', titulo: 'library não é livraria', corpo: '**Library** é a biblioteca: emprestam livros.\n**Bookshop** é a livraria: vendem livros.' },
+    { t: 'erro', titulo: 'library não é livraria', visual: { v: 'vocab', ids: ['library', 'bookshop'], lg: 'en', nomes: true }, corpo: '**Library** é a biblioteca: emprestam livros.\n**Bookshop** é a livraria: vendem livros.' },
   ],
   exercicios: [
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga cada lugar ao que lá fazes.', pares: [["chemist's", 'buy medicine'], ['library', 'borrow books'], ['bakery', 'buy bread'], ['post office', 'send a parcel'], ['bank', 'change money']],
@@ -68,6 +70,10 @@ export default {
       porque: 'O café continua a Oeste. Virado para Sul, o Oeste fica à tua direita: **on your right**.' },
     { tipo: 'grupos', n: 3, voz: 'en', q: 'Pedir ou dar indicações?', grupos: ['Asking', 'Giving'], itens: [['Is there a bank near here?', 0], ['Go past the school.', 1], ['Where is the post office, please?', 0], ["It's on your right.", 1], ['Could you tell me the way to the museum?', 0], ['Take the first turning.', 1]],
       porque: 'Quem pede usa perguntas. Quem dá usa o imperativo (*go, take*) ou diz onde fica (*It\'s…*).' },
+    { tipo: 'mc', n: 1, voz: 'en', q: 'Observa a imagem. Que lugar é este?', visual: { v: 'objeto', id: 'hospital', lg: 'en' }, ops: ['Hospital', 'Chemist\'s', 'Town hall'], certa: 0, porque: 'A cruz vermelha marca o **hospital**.' },
+    { tipo: 'escreve', n: 2, voz: 'en', q: 'Observa a imagem. Completa: «I need some stamps. I\'m going to the ___.»', visual: { v: 'objeto', id: 'post-office', lg: 'en' }, certas: ['post office'], porque: 'O envelope e o marco do correio mostram os correios: **post office**.' },
+    { tipo: 'legenda', n: 2, voz: 'en', q: 'Observa o bairro visto de cima. Leva cada nome para o lugar certo.', visual: { v: 'foto', id: 'bairro', lg: 'en', rot: { escola: 'school', biblioteca: 'library', piscina: 'swimming pool', estacao: 'station', parque: 'park', mercado: 'market', igreja: 'church', castelo: 'castle', hospital: 'hospital' } }, partes: ['hospital', 'biblioteca', 'castelo', 'mercado'], banco: ['bakery'], porque: 'O **hospital** tem a cruz, a **library** um livro, o **castle** torres e o **market** toldos.' },
+    { tipo: 'mc', n: 3, voz: 'en', q: 'Observa o bairro. Que frase está certa?', visual: { v: 'foto', id: 'bairro', lg: 'en', rot: { escola: 'school', biblioteca: 'library', piscina: 'swimming pool', estacao: 'station', parque: 'park', mercado: 'market', igreja: 'church', castelo: 'castle', hospital: 'hospital' }, nomes: false }, ops: ['The library is between the castle and the station.', 'The school is between the castle and the station.', 'The park is next to the castle.'], certa: 1, porque: 'A escola está no meio, entre o castelo e a estação: **between… and…**.' },
   ],
   caderno: [
     { t: 'The new square', q: 'Observa a planta. Os lugares de cima e de baixo estão frente a frente, com a King Street no meio.', visual: rua('King Street', { farmacia: [0, 0], livraria: [0, 1], padaria: [0, 2], correios: [1, 0], museu: [1, 1], cinema: [1, 2] }), itens: [
@@ -86,5 +92,6 @@ export default {
       { p: 12, q: '**Descreve** um caminho: *Write 40 to 60 words explaining how to get from your school to a place you like.* Usa **first**, **then**, **finally** e duas preposições de lugar.', r: "Exemplo: Leave the school and turn left. First, go straight on until you see the church. Then take the second turning on the right and walk past the bank. Cross the road at the traffic lights. Finally, you will see the park on your left. It is next to the library, opposite a small café.",
         c: [[12, 'O caminho percebe-se do princípio ao fim, usa imperativo, conectores e duas preposições, quase sem erros (40 a 60 palavras).'], [9, 'Cumpre quase tudo, com alguns erros.'], [6, 'Texto curto ou sem conectores, com vários erros.'], [3, 'Só expressões soltas.']], dica: 'Nas indicações o verbo começa a frase: Go, Turn, Cross.', l: 8 },
     ] },
+    { t: 'Around the school', q: 'Observa o bairro visto de cima. A escola está no centro.', visual: { v: 'foto', id: 'bairro', lg: 'en', rot: { escola: 'school', biblioteca: 'library', piscina: 'swimming pool', estacao: 'station', parque: 'park', mercado: 'market', igreja: 'church', castelo: 'castle', hospital: 'hospital' }, nomes: false }, itens: [{ p: 8, q: '**Responde** com frases completas: a) Where is the school? b) Is there a museum?', r: 'a) The school is between the castle and the station. (ou: between the library and the market)\nb) No, there isn\'t.', c: [[8, 'Duas respostas completas e certas.'], [6, 'As ideias certas, com pequenos erros.'], [4, 'Só uma resposta certa.']], l: 3 }, { p: 6, q: '**Completa**: «The market is ___ the church ___ the park.»', r: 'The market is **between** the church **and** the park.', c: [[6, 'As duas palavras certas.'], [3, 'Só uma certa.']], l: 1 }] },
   ],
 };

@@ -72,7 +72,7 @@ export default {
       porque: 'Os Romanos organizaram as leis por escrito e definiram princípios de julgamento que ainda hoje influenciam os tribunais.' },
     { tipo: 'vf', n: 3, q: 'No seu auge, o Império Romano tinha territórios em três continentes.', visual: { ...MAPA, nomes: false }, certa: true,
       porque: 'Rodeava o Mediterrâneo, por isso tinha províncias na Europa, no norte de África e na Ásia.' },
-    { tipo: 'mc', n: 3, q: 'Porque é que uma moeda aceite em todo o império favorecia o comércio?', ops: ['Permitia comprar e vender entre províncias', 'Acabava com todos os impostos', 'Tornava todos igualmente ricos'], certa: 0,
+    { tipo: 'mc', n: 3, q: 'Neste mar imaginado circulam navios entre cidades. Porque é que uma moeda comum favorecia o comércio?', visual: { v: 'foto', id: 'mare-nostrum' }, ops: ['Permitia comprar e vender entre províncias', 'Acabava com todos os impostos', 'Tornava todos igualmente ricos'], certa: 0,
       porque: 'Sem ter de trocar produto por produto nem de mudar de dinheiro, os mercadores negociavam entre regiões distantes com facilidade.' },
   ],
   caderno: [

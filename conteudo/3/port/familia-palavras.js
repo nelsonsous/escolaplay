@@ -5,8 +5,8 @@ export default {
     'Consigo usar sinónimos e antónimos para melhorar frases.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Palavras parentes', visual: { v: 'palavraFamilia', r: 'mar', suf: ['é', 'ítimo', 'inheiro'] },
-      corpo: 'Uma **família de palavras** nasce da mesma palavra.\nMar, marinheiro e maré falam todas do mar.\nParecer igual não chega: **martelo** não é da família.' },
+    { t: 'texto', titulo: 'Palavras parentes', visual: { v: 'foto', id: 'familia-palavras', rot: { raiz: 'mar', ramo: 'marinheiro' } },
+      corpo: 'Uma **família de palavras** nasce da mesma palavra.\nÉ como uma árvore: a raiz alimenta os ramos.\nMar, marinheiro e maré falam do mar.\nParecer igual não chega: **martelo** não é da família.' },
     { t: 'compara', titulo: 'Antes ou depois', visual: { v: 'palavraFamilia', r: 'feliz', pref: ['in'], suf: ['mente'] },
       a: { titulo: 'Prefixo: antes', corpo: '**in**feliz\n**des**fazer\n**re**ler' },
       b: { titulo: 'Sufixo: depois', corpo: 'sapat**eiro**: quem faz\nsapat**aria**: o lugar' } },
@@ -15,7 +15,7 @@ export default {
     { t: 'compara', titulo: 'Sinónimos e antónimos', visual: { v: 'tabela', cab: ['Palavra', 'Sinónimo', 'Antónimo'], linhas: [['bonito', 'belo', 'feio'], ['alegre', 'contente', 'triste'], ['rápido', 'veloz', 'lento'], ['começar', 'iniciar', 'acabar']] },
       a: { titulo: 'Sinónimos', corpo: 'Querem dizer quase o mesmo.\nbonito, belo' },
       b: { titulo: 'Antónimos', corpo: 'Querem dizer o contrário.\ncheio, vazio' } },
-    { t: 'texto', titulo: 'Palavras compostas', visual: { v: 'frase', partes: [['guarda', 'palavra'], ['chuva', 'palavra']] },
+    { t: 'texto', titulo: 'Palavras compostas', visual: { v: 'objeto', id: 'umbrella' },
       corpo: 'Duas palavras juntas fazem uma palavra **composta**.\n**Guarda-chuva** guarda-nos da chuva.\nOutras: couve-flor, abre-latas, porta-chaves.' },
     { t: 'exemplo', titulo: 'Melhorar uma frase', visual: { v: 'analise', mostra: true, partes: [['O menino contente', 'quem'], ['viu', 'fez'], ['um palhaço contente.', 'o quê']] },
       passos: ['Frase: «O menino contente viu um palhaço contente.»', '«Contente» aparece duas vezes.', 'Procura um sinónimo: alegre, divertido.', 'Fica: «O menino contente viu um palhaço divertido.»'] },
@@ -31,8 +31,8 @@ export default {
       porque: 'O antónimo é o contrário. Pensa: um copo que não está cheio pode estar vazio.' },
     { tipo: 'vf', n: 1, q: 'Na conversa, «começar» e «iniciar» são sinónimos.', visual: { v: 'dialogo', falas: [['Rui', 'Vamos começar o jogo?'], ['Yara', 'Sim, vamos iniciar!']] }, certa: true,
       porque: 'As duas querem dizer o mesmo. Podes trocar uma pela outra: vou começar o jogo, vou iniciar o jogo.' },
-    { tipo: 'mc', n: 1, q: 'Qual é uma palavra composta?', ops: ['sapateiro', 'guardador', 'saca-rolhas'], certa: 2,
-      porque: '«Saca-rolhas» junta duas palavras: sacar e rolhas. «Sapateiro» tem só uma palavra e um sufixo.' },
+    { tipo: 'escreve', n: 1, q: 'Como se chama a loja da imagem? Usa a família de «livro».', visual: { v: 'objeto', id: 'bookshop' }, certas: ['livraria', 'a livraria', 'uma livraria'],
+      porque: 'O sufixo «aria» diz o lugar: livraria é a loja dos livros.' },
     { tipo: 'escreve', n: 1, q: 'Junta o prefixo à palavra. Escreve o resultado.', visual: { v: 'palavraFamilia', r: 'fazer', pref: ['des'] }, certas: ['desfazer'],
       porque: 'O prefixo vai antes da palavra: des + fazer. Desfazer é o contrário de fazer.' },
     { tipo: 'grupos', n: 1, q: 'Onde foi acrescentado o pedaço?', grupos: ['Antes (prefixo)', 'Depois (sufixo)'], itens: [['reler', 0], ['pedreiro', 1], ['injusto', 0], ['livraria', 1], ['desligar', 0], ['gatinho', 1]],
@@ -43,7 +43,7 @@ export default {
       porque: 'Marinheiro e maré têm a ver com o mar. Março e martelo começam por «mar», mas falam de outras coisas.' },
     { tipo: 'lacunas', n: 2, q: 'Completa com palavras da família de «sapato».', visual: { v: 'palavraFamilia', r: 'sapat', suf: ['o', 'inho'] }, frase: 'O ___ trabalha na ___.', certas: ['sapateiro', 'sapataria'], banco: ['sapateiro', 'sapataria', 'sapatinho', 'sapatada'],
       porque: 'O sufixo «eiro» diz quem trabalha e «aria» diz o lugar: sapateiro, sapataria.' },
-    { tipo: 'escreve', n: 2, q: 'Que palavra composta nos protege da chuva?', visual: { v: 'cadeia', elos: ['guarda', '?'] }, certas: ['guarda-chuva', 'o guarda-chuva', 'um guarda-chuva', 'chapéu de chuva', 'o chapéu de chuva', 'um chapéu de chuva'],
+    { tipo: 'escreve', n: 2, q: 'Escreve o nome do objeto. É uma palavra composta.', visual: { v: 'objeto', id: 'umbrella' }, certas: ['guarda-chuva', 'o guarda-chuva', 'um guarda-chuva'],
       porque: 'Junta «guarda» e «chuva», com um tracinho no meio: guarda-chuva.' },
     { tipo: 'mc', n: 2, q: 'Que palavra pode trocar «bonito» nesta frase?', visual: { v: 'analise', partes: [['Vi', 'verbo'], ['um jardim', 'o quê'], ['bonito.', 'como é']] }, ops: ['belo', 'feio', 'grande'], certa: 0,
       porque: '«Belo» é sinónimo de «bonito». «Feio» é o contrário e «grande» fala de tamanho.' },
@@ -65,6 +65,10 @@ export default {
       porque: 'O radical é a parte comum. O prefixo fica antes dele e o sufixo fica depois.' },
     { tipo: 'mc', n: 2, q: 'Lê o cartaz. Que palavra é composta?', visual: { v: 'cartaz', titulo: 'Oficina de flores', texto: 'Traz um avental e o teu porta-lápis.', quando: 'sexta-feira', onde: 'sala 2', cor: 0 }, ops: ['avental', 'porta-lápis', 'oficina'], certa: 1,
       porque: '«Porta-lápis» junta duas palavras: «porta» e «lápis». As outras são uma palavra só.' },
+    { tipo: 'escreve', n: 2, q: 'Observa. «A pessoa que faz o pão é quem?» Usa a família de «pão».', visual: { v: 'foto', id: 'cena-padaria', nomes: false }, certas: ['padeiro', 'padeira', 'o padeiro', 'a padeira'],
+      porque: 'Quem faz pão é o padeiro ou a padeira. São palavras da família de «pão».' },
+    { tipo: 'mc', n: 2, q: 'Os ramos têm «florista», «floreira» e «florido». Que palavra fica em «?»?', visual: { v: 'foto', id: 'familia-palavras', alvo: 'raiz' }, ops: ['flor', 'folha', 'flauta'], certa: 0,
+      porque: 'Na raiz fica a palavra que dá origem às outras: flor. Folha e flauta são de outras famílias.' },
   ],
   caderno: [
     { t: 'A família do livro', q: 'O desenho mostra uma família de palavras.', visual: { v: 'palavraFamilia', r: 'livr', suf: ['o', 'aria', 'inho'] }, itens: [
@@ -80,6 +84,9 @@ export default {
     { t: 'Juntar pedaços', q: 'Observa o quadro.', visual: { v: 'tabela', cab: ['Pedaço 1', 'Pedaço 2'], linhas: [['guarda', 'roupa'], ['porta', 'chaves'], ['in', 'feliz']] }, itens: [
       { p: 8, q: '**Escreve** as três palavras que se formam no quadro.', r: 'guarda-roupa, porta-chaves, infeliz', c: [[8, 'As três bem escritas, com os tracinhos.'], [5, 'Duas certas.'], [2, 'Uma certa.']], dica: 'Só as palavras compostas levam tracinho.', l: 3 },
       { p: 12, q: '**Escreve** duas frases: uma com «feliz» e outra com «infeliz».', r: 'A Inês está feliz.\nO menino perdeu o balão e ficou infeliz.', c: [[12, 'Duas frases com sentido, maiúscula e ponto final.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
+    ] },
+    { t: 'Os girassóis', q: 'Observa os girassóis.', visual: { v: 'foto', id: 'cena-girassois', nomes: false }, itens: [
+      { p: 8, q: '**Escreve** uma frase sobre um girassol. Usa um antónimo de «baixo».', r: 'O girassol é alto.', c: [[8, 'Usei «alto», com maiúscula e ponto final.'], [5, 'Usei «alto», mas faltou maiúscula ou ponto.']], l: 2 },
     ] },
   ],
 };

@@ -6,8 +6,8 @@ export default {
     'Consigo justificar que os ângulos internos de um triângulo somam 180°.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'Três relações para começar', visual: { v: 'vertices' }, cab: ['Ângulos', 'O que sabes'], linhas: [
-      ['Complementares', 'Somam 90°'], ['Suplementares', 'Somam 180° (ângulo raso)'],
+    { t: 'tabela', titulo: 'Três relações para começar', visual: { v: 'foto', id: 'angulos-objetos' }, cab: ['Ângulos', 'O que sabes'], linhas: [
+      ['Complementares', 'Somam 90° (um ângulo reto, como o do esquadro)'], ['Suplementares', 'Somam 180° (um ângulo raso, como a régua esticada)'],
       ['Verticalmente opostos', 'São iguais: nascem de duas retas que se cruzam']] },
     { t: 'exemplo', titulo: 'Porque é que os opostos são iguais', visual: { v: 'vertices' }, passos: [
       '∠a e ∠b formam um ângulo raso:\n> a + b = 180° | ângulos suplementares',
@@ -36,7 +36,7 @@ export default {
       'Primeiro escreve a igualdade e a razão:\n> 3x + 10 = 70 | alternos internos são iguais',
       'Depois resolve:\n> 3x = 60\n> x = 20',
       'Confirma: 3 × 20 + 10 = 70. Se os ângulos fossem suplementares, somavas e igualavas a 180.'] },
-    { t: 'erro', titulo: 'Iguais só com paralelas', corpo: 'Correspondentes e alternos **só são iguais se as retas forem paralelas**. Na justificação escreve as duas coisas: «são alternos internos **e r ∥ s**».\nJá os verticalmente opostos são sempre iguais.' },
+    { t: 'erro', titulo: 'Iguais só com paralelas', visual: { v: 'foto', id: 'estrada-paralelas' }, corpo: 'Correspondentes e alternos **só são iguais se as retas forem paralelas**. Na justificação escreve as duas coisas: «são alternos internos **e r ∥ s**».\nJá os verticalmente opostos são sempre iguais.' },
     { t: 'verifica', q: 'Duas retas cruzam-se e um dos ângulos mede 40°. Quanto mede o ângulo verticalmente oposto?', visual: { v: 'vertices' }, ops: ['40°', '50°', '140°'], certa: 0,
       porque: 'Ângulos verticalmente opostos são iguais. Os 140° são do ângulo que está ao lado e os 50° seriam o complementar, que aqui não entra.' },
   ],
@@ -45,8 +45,6 @@ export default {
       porque: 'Complementares somam 90°, por isso fazes 90 − 60 = 30. Se somassem 180°, seriam suplementares.' },
     { tipo: 'num', n: 1, q: 'Os dois ângulos são suplementares. Quanto mede o ângulo sem medida?', visual: { v: 'vertices', tipo: 'suplementares', graus: 125 }, certa: 55, unidade: '°',
       porque: 'Suplementares juntos fazem um ângulo raso: 180 − 125 = 55.' },
-    { tipo: 'vf', n: 1, q: 'Na figura, o ângulo verticalmente oposto ao de 70° também mede 70°.', visual: { v: 'vertices', graus: 70 }, certa: true,
-      porque: 'Cada um deles é suplementar do mesmo ângulo, o que está entre os dois. Por isso têm de ser iguais.' },
     { tipo: 'pares', n: 1, q: 'Liga cada nome à sua descrição.', pares: [['Correspondentes', 'Mesma posição em cada cruzamento'], ['Alternos internos', 'Entre as retas, lados opostos da secante'], ['Alternos externos', 'Fora das retas, lados opostos da secante'], ['Verticalmente opostos', 'Frente a frente no mesmo cruzamento']],
       porque: '«Alternos» indica lados opostos da secante. «Internos» ficam entre as duas retas e «externos» ficam de fora.' },
     { tipo: 'toca', n: 1, q: 'r e s são paralelas. Toca no ângulo correspondente ao de 115°.', visual: { v: 'secante', mostra: { 2: '115°' } }, certa: 'a6',
@@ -79,13 +77,21 @@ export default {
       porque: 'B e C somam 180 − 90 = 90°. São 3 partes iguais, com 2 para B e 1 para C. Os 60° são o ângulo B.' },
     { tipo: 'ordena', n: 3, q: 'r e s são paralelas. Ordena os passos para achar o ângulo adjacente ao correspondente do de 50°.', visual: { v: 'secante', graus: 50, mostra: { 1: '50°' } }, itens: ['Identificar o correspondente na reta s', 'Concluir que o correspondente mede 50°', 'Notar que o adjacente faz um ângulo raso com esses 50°', 'Calcular 180° − 50° = 130°'],
       porque: 'Primeiro passas de uma reta para a outra com os correspondentes. Só depois usas o ângulo raso no novo cruzamento.' },
+    { tipo: 'legenda', n: 1, q: 'Cada objeto mostra um ângulo. Leva cada nome para o seu lugar.', visual: { v: 'foto', id: 'angulos-objetos' }, partes: ['agudo', 'reto', 'obtuso', 'raso'],
+      porque: 'Compara com o canto do esquadro, que mede 90°: menos é agudo, mais é obtuso. A régua esticada faz um ângulo raso, de 180°.' },
+    { tipo: 'toca', n: 2, q: 'Toca no objeto cujo ângulo pode ser o suplementar de um ângulo de 60°.', visual: { v: 'foto', id: 'angulos-objetos' }, certa: 'obtuso',
+      porque: 'O suplementar de 60° mede 180° − 60° = 120°, um ângulo obtuso. Na figura, é o do leque.' },
+    { tipo: 'mc', n: 1, q: 'As duas ruas horizontais são paralelas. Que relação há entre os dois ângulos vermelhos?', visual: { v: 'foto', id: 'estrada-paralelas' }, ops: ['São correspondentes', 'São alternos internos', 'São verticalmente opostos'], certa: 1,
+      porque: 'Estão entre as duas ruas paralelas e em lados opostos da rua inclinada: são alternos internos. Os correspondentes ocupam a mesma posição.' },
+    { tipo: 'num', n: 3, q: 'O ângulo vermelho de cima mede 55°. Quanto mede o ângulo amarelo de baixo?', visual: { v: 'foto', id: 'estrada-paralelas' }, certa: 125, unidade: '°',
+      porque: 'Em cima, amarelo e vermelho formam um ângulo raso: 180° − 55° = 125°. Os amarelos são correspondentes, em ruas paralelas, por isso são iguais.' },
   ],
   caderno: [
-    { t: 'Paralelas cortadas por uma secante', q: 'As retas r e s são paralelas e t é uma secante. Três ângulos têm as letras a, b e c.', visual: { v: 'secante', graus: 58, mostra: { 1: '58°', 3: 'c', 5: 'a', 6: 'b' } }, itens: [
-      { p: 4, q: '**Identifica** o ângulo correspondente e o ângulo verticalmente oposto ao de 58°.', r: 'O correspondente é o ângulo **a**; o verticalmente oposto é o ângulo **c**.', c: [[4, 'Os dois certos.'], [2, 'Só um certo.']], l: 2 },
-      { p: 6, q: '**Calcula** a amplitude do ângulo a e indica a razão.', r: '> a = 58° | ângulos correspondentes em retas paralelas\n**R.:** O ângulo a mede 58°.', c: [[6, 'Escreve a = 58°, diz que são correspondentes e que r e s são paralelas.'], [4, 'Escreve 58° e uma só parte da razão.'], [2, 'Escreve só 58°.']], l: 2 },
-      { p: 6, q: '**Calcula** a amplitude do ângulo b e indica a razão.', r: '> a + b = 180° | ângulos suplementares\n> b = 180° − 58°\n> b = 122°\n**R.:** O ângulo b mede 122°.', c: [[6, 'Indica que a e b são suplementares, faz 180° − 58° e obtém 122°.'], [4, 'Faz 180° − 58° e obtém 122°, sem dizer porquê.'], [2, 'Indica que são suplementares, mas erra a conta.']], l: 3 },
-      { p: 8, q: '**Justifica**, sem usar o ângulo de 58°, que os ângulos a e c são iguais.', r: 'a e c estão entre as retas r e s, em lados opostos da secante: são **alternos internos**. Como r e s são paralelas, têm a mesma amplitude.', c: [[8, 'Diz que são alternos internos e que as retas são paralelas.'], [4, 'Diz só uma das duas coisas.']], dica: 'Onde estão: dentro ou fora das paralelas? Do mesmo lado de t?', l: 3 },
+    { t: 'O cruzamento das três ruas', q: 'Vistas de cima, duas ruas paralelas são cortadas por uma terceira. Há dois ângulos amarelos e dois vermelhos.', visual: { v: 'foto', id: 'estrada-paralelas' }, itens: [
+      { p: 4, q: '**Identifica** a relação entre os dois ângulos amarelos e entre os dois vermelhos.', r: 'Os amarelos são **correspondentes**; os vermelhos são **alternos internos**.', c: [[4, 'As duas relações certas.'], [2, 'Só uma certa.']], l: 2 },
+      { p: 6, q: 'O ângulo amarelo de cima mede 124°. **Calcula** o amarelo de baixo e indica a razão.', r: '> amarelo de baixo = 124° | ângulos correspondentes em retas paralelas\n**R.:** Mede 124°.', c: [[6, 'Escreve 124°, diz que são correspondentes e que as ruas são paralelas.'], [4, 'Escreve 124° e uma só parte da razão.'], [2, 'Escreve só 124°.']], l: 2 },
+      { p: 6, q: '**Calcula** a amplitude do ângulo vermelho de cima e indica a razão.', r: '> vermelho = 180° − 124° | ângulos suplementares\n> vermelho = 56°\n**R.:** Mede 56°.', c: [[6, 'Indica que são suplementares, faz 180° − 124° e obtém 56°.'], [4, 'Obtém 56° com o cálculo, sem dizer porquê.'], [2, 'Indica que são suplementares, mas erra a conta.']], l: 3 },
+      { p: 8, q: '**Justifica** que o ângulo vermelho de baixo mede o mesmo que o de cima.', r: 'Os dois ângulos vermelhos são **alternos internos** e as duas ruas são paralelas. Por isso têm a mesma amplitude: 56°.', c: [[8, 'Diz que são ângulos alternos internos e que as retas são paralelas.'], [4, 'Diz só uma das duas coisas.']], dica: 'Onde estão: dentro ou fora das paralelas? Do mesmo lado da rua inclinada?', l: 3 },
     ] },
     { t: 'Um triângulo com um ângulo escondido', q: 'No triângulo, conhecem-se dois ângulos internos.', visual: { v: 'triangulo', angulos: [52, 73, null] }, itens: [
       { p: 6, q: '**Calcula** a amplitude do ângulo assinalado com «?».', r: '> ? = 180° − (52° + 73°) | os ângulos internos somam 180°\n> ? = 180° − 125°\n> ? = 55°\n**R.:** O ângulo mede 55°.', c: [[6, 'Usa a soma de 180°, soma 52° e 73° e obtém 55°.'], [4, 'Faz a subtração certa, mas erra uma conta.'], [2, 'Refere só que a soma é 180°.']], l: 3 },

@@ -224,7 +224,7 @@ def _():
             cilindro(0, 0, -.06, .19, .13, c, bis=.025, n=20); toro(0, 0, .07, .11, .022, mistura(c, 'branco', .35))
     torno([(0, 0), (1.35, 0), (1.45, .12), (1.45, 2.3), (1.1, 2.7), (.5, 2.92), (.48, 3.15), (.55, 3.2), (.55, 3.28), (.45, 3.28)], cor='#BFE9FF', alfa=.1, rug=.04, coat=0, sss=0, suave=False)
     for z in (.7, 1.5, 2.3): toro(0, 0, z, 1.455, .025, 'gelo', alfa=.45)
-    toro(0, 0, 3.26, .5, .06, 'azul')
+    toro(0, 0, 3.26, .5, .06, 'azul'); torno([(1.1, 2.7), (.5, 2.92), (.49, 3.24)], cor='#4FB4E8', alfa=.55, rug=.05, coat=0, sss=0)
     for k in range(11):
         z = .12 + k * .19; R = 1.24 if k < 9 else 1.0
         for i in range(int(R * 17)):
@@ -421,7 +421,7 @@ def _():
     for i, (x, z) in enumerate(((3.55, 0), (3.55, .55), (3.5, 1.1))): caixa(x, -.2, z, .62, .62, .54, '#C99A62', r=.04, rot=(0, 0, (i - 1) * 7)); caixa(x, -.52, z + .2, .14, .03, .34, '#F1D9A8', r=.008)
     engrenagem(1.6, 1.3, 2.3, .62, 12, 'laranja'); engrenagem(2.55, 1.3, 1.75, .42, 9, 'turq', giro=.2)
     tubo([(-3.3, .6, 2.35), (-3.3, .9, 3.05), (.4, .9, 3.05), (.4, .9, 2.5)], .13, 'cinza', suave=False, metal=.6, rug=.35)
-    gente(-.9, .95, .5, 1.25, 2, 'riso_grande', (30, 100), cor='verde'); toro(-.9, .93, 2.0, .24, .1, 'amarelo'); esfera(-.9, .95, 2.02, .24, 'amarelo', esc=(1, 1, .75))
+    caixa(-.9, 1.05, 0, 1.1, .6, .95, 'cinzae'); gente(-.9, .95, .95, 1.4, 2, 'riso_grande', (30, 120), cor='verde', longo=False); torno([(.45, 0), (.43, .1), (.3, .28), (0, .36)], -.9, .95, 2.52, 'amarelo')
 
 
 @cena('cena-filme', 'Uma sala com televisão, um sofá e um relógio de parede.', '#FFD3C2', elev=16)
@@ -455,8 +455,8 @@ def _():
     for y in (-.5, .5):
         for i in range(30): cilindro(-3.1 + i * .214, y, .14, .085, .18, ('coral', 'branco')[(i // 3) % 2], rot=(0, 90, 0), n=20)
     for k in range(12): x, y = -2.8 + (k * 1.7) % 5.6, (-1.0, 0, 1.0)[k % 3]; tubo([(x, y + .28, .11), (x + .2, y + .33, .11), (x + .4, y + .28, .11)], .022, 'gelo')
-    with grupo(.35, -.05, .12, esc=1.45):
-        esfera(0, 0, .2, .28, 'pele2'); torno([(.29, -.02), (.3, .1), (.22, .25), (0, .31)], z=.22, cor='coral', rot=(-18, 0, 0))
+    with grupo(.35, -.05, .2, (-22, 0, 0), 1.55):
+        esfera(0, 0, .2, .28, 'pele2'); torno([(.275, -.02), (.29, .08), (.21, .2), (0, .25)], z=.28, cor='coral', rot=(-32, 0, 0))
         for d in (1, -1): toro(d * .1, -.265, .27, .065, .022, 'azule', rot=(90, 0, 0)); esfera(d * .1, -.262, .27, .03, 'preto'); esfera(d * .17, -.23, .14, .04, 'rosa', esc=(1, .4, .7))
         boca('riso_grande', -.28, .1, .08)
         tubo([(.25, 0, .02), (.6, -.05, .28), (.9, -.05, .02)], .08, 'pele2'); tubo([(-.25, 0, .02), (-.6, -.2, .02)], .08, 'pele2')

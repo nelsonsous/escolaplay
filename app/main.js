@@ -17,6 +17,7 @@ import { rotaAgenda } from './ecras/agenda.js';
 import { resumo } from './ecras/resumo.js';
 import { cartoes } from './ecras/cartoes.js';
 import { album } from './ecras/album.js';
+import { problemas } from './ecras/problemas.js';
 import { resolve, rever, modelo } from './ecras/resolve.js';
 import { ecraPremios, festaPremio } from './ecras/premios.js';
 import { entradaJogos, jogaJogo } from './ecras/jogos.js';
@@ -27,7 +28,7 @@ const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) =
 const ROTAS = {
   mapa: () => mapa(), d: d => disciplina(d), treino: () => treino(), explorar: () => explorar(), progresso: () => ecraProgresso(), pais: () => pais(), perfil: () => ecraPerfil(), novo: () => inicio(() => vai('mapa')),
   u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : k === 'resolve' ? resolve(d, u) : k === 'infinito' ? ES.fazInfinito(d, [`${d}/${u}`], `u/${d}/${u}/infinito`, `u/${d}/${u}`) : ecraUnidade(d, u),
-  jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(),
+  jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(), problemas: (t, k) => problemas(t, k),
   lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), infinito: (d, us) => us ? ES.fazInfinito(d, us.split('+').map(u => `${d}/${u}`), `infinito/${d}/${us}`, 'infinito/' + d) : infinitos(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b, c) => rotaAgenda(a, b, c), resumo: (d, u) => resumo(d, u), rever: () => rever(), cartoes: (d, u) => cartoes(d, u), album: d => album(d), modelo: (d, u, v) => modelo(d, u, v), premios: () => ecraPremios(),
   escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
@@ -45,7 +46,7 @@ app.addEventListener('troca', e => e.detail && monta(e.detail));
 async function rota() {
   const n = ++pedido, r = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('?')[0]), [a, ...b] = r.split('/'); document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (!perfil()) { ultima = 'inicio'; return monta(inicio(() => { aplica(perfil()); location.hash = '#/mapa'; rota(); })); }
-  const f = ROTAS[a] || ROTAS.mapa; try { const e = await f(...b); if (n !== pedido) return e?.destroi?.(); if (e) { ultima = r; monta(e, true); } else if (!['missao'].includes(a)) location.replace('#/' + (['erros', 'rever', 'modelo'].includes(a) ? 'treino' : 'mapa')); }
+  const f = ROTAS[a] || ROTAS.mapa; try { const e = await f(...b); if (n !== pedido) return e?.destroi?.(); if (e) { ultima = r; monta(e, true); } else if (!['missao'].includes(a)) location.replace('#/' + (['erros', 'rever', 'modelo', 'problemas'].includes(a) ? 'treino' : 'mapa')); }
   catch (x) { console.error(x); if (n === pedido) monta(h('section.tela', h('div.rola.centro', h('div.meio.pilha', { style: 'text-align:center' }, pip('triste', 'pip-g'), h('h1', 'Isto não abriu'), h('p.sec', navigator.onLine ? 'Algo correu mal. Tenta outra vez.' : 'Estás sem internet e isto ainda não estava guardado neste aparelho.'), btn('Voltar ao mapa', () => { location.hash = '#/mapa'; rota(); }))))); }
 }
 addEventListener('hashchange', rota);

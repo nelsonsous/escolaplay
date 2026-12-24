@@ -9,7 +9,7 @@ export default {
       corpo: 'Há 4 cestos. Cada cesto tem 3 maçãs.\nOs grupos são **iguais**. Podes somar: 3 + 3 + 3 + 3 = 12.\nOu podes multiplicar: **4 × 3 = 12**. Lê-se «quatro vezes três».' },
     { t: 'texto', titulo: 'Arrumar em filas', visual: { v: 'matriz', l: 3, c: 5 },
       corpo: 'Um tabuleiro tem 3 filas de bolachas. Cada fila tem 5.\nNão precisas de contar uma a uma: 3 filas de 5 são **3 × 5 = 15**.' },
-    { t: 'explora', titulo: 'Roda as filas', corpo: 'No laboratório, monta 3 filas de 5 cubos. Depois roda o tabuleiro e conta 5 filas de 3. O total mudou?' },
+    { t: 'explora', titulo: 'Roda as filas', visual: { v: 'foto', id: 'filas-colunas' }, corpo: 'No laboratório, monta 3 filas de 5 cubos. Depois roda o tabuleiro e conta 5 filas de 3. O total mudou?' },
     { t: 'truque', titulo: 'Trocar a ordem não muda o total', visual: { v: 'matriz', l: 5, c: 3 },
       corpo: '3 × 5 e 5 × 3 dão o mesmo: 15.\nEscolhe sempre a ordem que te parece **mais fácil**.' },
     { t: 'exemplo', titulo: 'Quanto é 4 × 23?', visual: { v: 'mab', n: 23 },
@@ -29,7 +29,7 @@ export default {
       porque: 'Pensa em grupos: 2 grupos de 5 são 10, 3 grupos de 4 são 12, 5 grupos de 5 são 25 e 4 grupos de 2 são 8.' },
     { tipo: 'lacunas', n: 1, q: 'Completa: quantas vezes aparece o 4 e quanto dá?', frase: '4 + 4 + 4 + 4 + 4 = ___ × 4 = ___', certas: ['5', '20'], banco: ['5', '20', '4', '16'],
       porque: 'O 4 aparece 5 vezes, por isso é 5 × 4. Contando de 4 em 4: 4, 8, 12, 16, 20.' },
-    { tipo: 'mc', n: 2, q: 'Qual destas situações se resolve com 3 × 6?', ops: ['3 sacos com 6 berlindes cada um', '3 berlindes e mais 6 berlindes', '6 berlindes menos 3 berlindes'], certa: 0,
+    { tipo: 'mc', n: 2, q: 'Qual destas situações se resolve com 3 × 6?', visual: { v: 'foto', id: 'cena-berlindes' }, ops: ['3 sacos com 6 berlindes cada um', '3 berlindes e mais 6 berlindes', '6 berlindes menos 3 berlindes'], certa: 0,
       porque: 'Só os sacos têm grupos iguais: 3 sacos, cada um com 6. As outras situações são de juntar e de tirar.' },
     { tipo: 'num', n: 2, q: 'Uma sala tem 6 filas com 5 cadeiras. Quantas cadeiras há?', certa: 30, unidade: 'cadeiras', dica: 'Conta de 5 em 5, uma vez por cada fila.',
       porque: 'São 6 filas de 5: 5, 10, 15, 20, 25, 30. Então 6 × 5 = 30.' },
@@ -63,8 +63,8 @@ export default {
       { p: 8, q: 'A Yara diz: «7 × 3 dá o mesmo.» Tem razão? **Explica** com um desenho ou por palavras.', r: 'Tem razão. Se rodares o jardim, ficam 7 filas de 3 tulipas. As tulipas são as mesmas: 21.', rv: { v: 'matriz', l: 7, c: 3 }, c: [[8, 'Disse que sim e expliquei ou desenhei.'], [4, 'Disse que sim, mas não expliquei.']], l: 4 },
       { p: 7, q: 'O Dinis quer o dobro das filas. Quantas tulipas vai ter?', r: 'O dobro de 3 filas são 6 filas.\n> 6 × 7 = 42 | ou 21 + 21\n**R.:** Vai ter 42 tulipas.', c: [[7, 'Cheguei ao 42 com uma conta.'], [3, 'Escrevi 6 filas, mas falhei o total.']], dica: 'Dobro quer dizer duas vezes.', l: 3 },
     ] },
-    { t: 'As viagens do autocarro', q: 'O autocarro faz 4 viagens por dia. Em cada viagem leva 23 alunos.', visual: { v: 'mab', n: 23 }, itens: [
-      { p: 6, q: 'Parte o 23 em 20 e 3. **Calcula** 4 × 20 e 4 × 3. Depois junta.', r: '> 4 × 20 = 80 | as dezenas\n> 4 × 3 = 12 | as unidades\n> 80 + 12 = 92 | tudo junto', c: [[6, 'As três contas estão certas.'], [4, 'Duas contas certas.'], [2, 'Uma conta certa.']], l: 3 },
+    { t: 'As viagens do autocarro', q: 'O autocarro faz 4 viagens por dia. Em cada viagem leva 23 alunos.', visual: { v: 'foto', id: 'cena-autocarro' }, itens: [
+      { p: 6, q: 'Parte o 23 em 20 e 3. **Calcula** 4 × 20 e 4 × 3. Depois junta.', visual: { v: 'mab', n: 23 }, r: '> 4 × 20 = 80 | as dezenas\n> 4 × 3 = 12 | as unidades\n> 80 + 12 = 92 | tudo junto', c: [[6, 'As três contas estão certas.'], [4, 'Duas contas certas.'], [2, 'Uma conta certa.']], l: 3 },
       { p: 4, q: 'Quantos alunos viajam num dia? Responde com uma frase completa.', r: '**R.:** Num dia viajam 92 alunos.', c: [[4, 'Frase completa, com o número e a palavra «alunos».'], [2, 'Escrevi só o número.']], l: 1 },
       { p: 8, q: 'O Tomás fez 80 + 3 = 83. Descobre o erro e corrige-o.', r: 'O Tomás não multiplicou as unidades. Em cada viagem vão 3, e são 4 viagens.\n> 4 × 3 = 12\n> 80 + 12 = 92', c: [[8, 'Disse qual é o erro e corrigi.'], [4, 'Corrigi, mas não disse qual é o erro.']], dica: 'De onde vem aquele 3?', l: 3 },
     ] },

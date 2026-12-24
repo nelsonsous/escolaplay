@@ -6,9 +6,9 @@ export default {
     'Sei distinguir a fala da personagem da voz do narrador.',
   ],
   licao: [
-    { t: 'tabela', titulo: 'Os sinais do fim', visual: { v: 'dialogo', falas: [['Rui', 'Chegou o carteiro?'], ['Yara', 'Chegou!']] }, cab: ['Sinal', 'Quando se usa', 'Exemplo'], linhas: [['.', 'contar ou informar', 'Chegou o carteiro.'], ['?', 'perguntar', 'Chegou o carteiro?'], ['!', 'mostrar espanto ou emoção', 'Chegou o carteiro!']] },
-    { t: 'texto', titulo: 'A vírgula nas listas', visual: { v: 'analise', mostra: true, partes: [['peras,', '1.ª coisa'], ['uvas,', '2.ª coisa'], ['figos', '3.ª coisa'], ['e kiwis.', 'a última']] },
-      corpo: 'Comprei peras**,** uvas**,** figos e kiwis.\nA vírgula separa as coisas da lista.\nAntes do **e** final não se põe vírgula.' },
+    { t: 'tabela', titulo: 'Os sinais do fim', visual: { v: 'foto', id: 'pip-dialogo', rot: { 'balao-pip': 'Chegou o carteiro?', 'balao-coelho': 'Chegou!' } }, cab: ['Sinal', 'Quando se usa', 'Exemplo'], linhas: [['.', 'contar ou informar', 'Chegou o carteiro.'], ['?', 'perguntar', 'Chegou o carteiro?'], ['!', 'mostrar espanto ou emoção', 'Chegou o carteiro!']] },
+    { t: 'texto', titulo: 'A vírgula nas listas', visual: { v: 'objetos', lista: [['pear', 1], ['banana', 1], ['apple', 1]] },
+      corpo: 'Comprei uma pera**,** uma banana e uma maçã.\nA vírgula separa as coisas da lista.\nAntes do **e** final não se põe vírgula.' },
     { t: 'exemplo', titulo: 'Escrever uma fala', visual: { v: 'bd', vinhetas: [{ cena: 'casa', fala: ['Já lavaste os dentes?'] }] },
       passos: ['O narrador apresenta e põe dois pontos: A mãe perguntou:', 'Muda de linha.', 'Põe o travessão: —', 'Escreve a fala: — Já lavaste os dentes?'] },
     { t: 'compara', titulo: 'Quem está a falar?', visual: { v: 'bd', vinhetas: [{ cena: 'casa', legenda: 'O Rui abriu a porta.', fala: ['Cheguei!'] }] },
@@ -25,7 +25,7 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 1, q: 'Que sinal falta na primeira fala?', visual: { v: 'dialogo', falas: [['Inês', 'Quantos anos tens__'], ['Tomás', 'Tenho oito.']] }, ops: ['.', ',', '?'], certa: 2,
       porque: 'É uma pergunta e espera resposta. «Quantos» é uma pista de que se quer saber alguma coisa.' },
-    { tipo: 'mc', n: 1, q: 'Que sinal mostra melhor a surpresa?', visual: { v: 'bd', vinhetas: [{ cena: 'casa', fala: ['Que bolo tão grande__'] }] }, ops: ['!', '?', ':'], certa: 0,
+    { tipo: 'mc', n: 1, q: 'Que sinal mostra melhor a surpresa?', visual: { v: 'foto', id: 'pip-dialogo', nomes: ['balao-pip'], rot: { 'balao-pip': 'Que bolo tão grande__' } }, ops: ['!', '?', ':'], certa: 0,
       porque: '«Que… tão grande» mostra espanto. O ponto de exclamação pede uma leitura com emoção.' },
     { tipo: 'pares', n: 1, q: 'Liga cada sinal ao seu nome.', pares: [['—', 'travessão'], [':', 'dois pontos'], ['« »', 'aspas'], ['!', 'ponto de exclamação']],
       porque: 'O travessão é o traço comprido das falas. As aspas andam sempre aos pares.' },
@@ -33,8 +33,8 @@ export default {
       porque: 'No diálogo, a fala começa com travessão, numa linha nova. Assim sabemos que já não é o narrador.' },
     { tipo: 'grupos', n: 1, q: 'É o narrador ou uma personagem a falar?', grupos: ['Narrador', 'Personagem'], itens: [['O sol já se tinha posto.', 0], ['— Tenho fome!', 1], ['A Inês sentou-se no banco.', 0], ['— Posso ir contigo?', 1]],
       porque: 'As falas começam com travessão. O narrador conta o que acontece, sem travessão no início.' },
-    { tipo: 'mc', n: 2, q: 'Qual frase tem as vírgulas certas?', ops: ['Levo lápis borracha, régua, e cola.', 'Levo lápis, borracha, régua e cola.', 'Levo, lápis borracha régua, e cola.'], certa: 1,
-      porque: 'Separa cada coisa da lista com vírgula. Entre as duas últimas basta o «e».' },
+    { tipo: 'mc', n: 2, q: 'Que frase diz o que vês, com as vírgulas certas?', visual: { v: 'objetos', lista: [['apple', 1], ['banana', 1], ['carrot', 1]] }, ops: ['Vejo uma maçã uma banana, e uma cenoura.', 'Vejo uma maçã, uma banana e uma cenoura.', 'Vejo, uma maçã uma banana e uma cenoura.'], certa: 1,
+      porque: 'Separa as coisas da lista com vírgula. Antes do «e» final não se põe.' },
     { tipo: 'num', n: 2, q: 'Quantas vírgulas faltam no recado?', visual: { v: 'mensagem', de: 'Gonçalo', para: 'avô', texto: 'No circo vi palhaços malabaristas trapezistas e um mágico.' }, certa: 2, unidade: 'vírgulas',
       porque: 'Falta depois de «palhaços» e de «malabaristas». Antes do «e» final não se põe vírgula.' },
     { tipo: 'ordena', n: 2, q: 'Monta o começo do diálogo.', itens: ['O pai abriu a janela e disse:', '— Vem ver a neve!', 'A filha respondeu:', '— Vou já calçar as botas.'],
@@ -59,6 +59,10 @@ export default {
       porque: 'A vírgula separa as coisas da lista: pão, queijo. Antes do «e» final não se põe.' },
     { tipo: 'legenda', n: 2, q: 'Leva cada nome à sua parte.', visual: { v: 'analise', partes: [['O pai chamou:', 'narrador apresenta'], ['— Rui!', 'fala'], ['— e abriu a porta.', 'narrador continua']] }, partes: ['p1', 'p2', 'p3'],
       porque: 'Os dois pontos apresentam a fala. A fala começa com travessão. O segundo travessão devolve a voz ao narrador.' },
+    { tipo: 'num', n: 2, q: 'Quantas vírgulas faltam? «Lavei a saia as calças o vestido e as meias.»', visual: { v: 'foto', id: 'estendal', nomes: false }, certa: 2, unidade: 'vírgulas',
+      porque: 'Falta uma depois de «saia» e outra depois de «calças». Antes do «e» não se põe.' },
+    { tipo: 'mc', n: 1, q: 'Que frase de espanto está de acordo com a imagem?', visual: { v: 'foto', id: 'quinta', nomes: false }, ops: ['Há animais na quinta?', 'Não há animais na quinta.', 'Tantos animais na quinta!'], certa: 2,
+      porque: 'O ponto de exclamação mostra espanto. Na imagem há muitos animais.' },
   ],
   caderno: [
     { t: 'No recreio', q: 'Lê a banda desenhada. Faltam dois sinais.', visual: { v: 'bd', vinhetas: [{ legenda: 'No recreio.', cena: 'parque', fala: ['Queres jogar à bola__'] }, { cena: 'parque', fala: ['', 'Que boa ideia__'] }] }, itens: [
@@ -74,6 +78,9 @@ export default {
       { p: 6, q: '**Escreve** quem fala em A e em B: narrador ou personagem.', r: 'A: **personagem**\nB: **narrador**', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
       { p: 8, q: '**Explica** como sabes qual é a fala.', r: 'A fala começa com um travessão.', c: [[8, 'Falei no travessão, numa frase completa.'], [4, 'Falei no travessão, sem frase completa.']], l: 2 },
       { p: 10, q: '**Escreve** uma pergunta do Dinis e a resposta da mãe. Usa travessões.', r: '— Há água fresca?\n— Há, está na mesa.', c: [[10, 'Dois travessões, um ponto de interrogação e um sinal no fim.'], [6, 'Faltou uma dessas coisas.'], [3, 'Só uma fala certa.']], l: 4 },
+    ] },
+    { t: 'O estendal', q: 'Observa o estendal.', visual: { v: 'foto', id: 'estendal', nomes: false }, itens: [
+      { p: 8, q: '**Escreve** uma frase com três peças de roupa do estendal.', r: 'No estendal há uma saia, um vestido e meias.', c: [[8, 'Três peças, vírgula, «e» no fim e ponto.'], [5, 'Faltou uma dessas coisas.']], l: 2 },
     ] },
   ],
 };

@@ -1,5 +1,5 @@
 // Geografia e Ciências: mapas, coordenadas, rumos, relevo, placas, interior da Terra, sismos, rochas, rios e climas.
-import { C, L, P, R, T, TT, f1, pol, seta, clara, K } from '../traco.js';
+import { C, L, P, R, T, TT, f1, pol, seta, clara, K, rotulada } from '../traco.js';
 import { MAPAS, CONTINENTE, projeta } from './mapas-dados.js';
 
 const MAR = '#CDEAF8', TERRA = '#EBDFB6', COSTA = '#7D8A5C', FRONT = '#B3A577';
@@ -154,11 +154,11 @@ export default {
     const lons = [], lats = []; for (let v = Math.ceil(a / p) * p; v <= b; v += p) lons.push(v); for (let v = Math.ceil(s / p) * p; v <= n; v += p) lats.push(v);
     // os rótulos alternam em duas linhas quando os meridianos estão juntos
     const gx = W * p / (b - a), gy = H * p / (n - s), cadaX = Math.max(1, Math.ceil(20 / gx)), filas = gx * cadaX < 40 ? 2 : 1, cadaY = Math.max(1, Math.ceil(16 / gy));
-    for (const v of lons) { const z = v === 0; c += L(X(v), y0, X(v), y0 + H, z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); const i = Math.round(v / p); if (i % cadaX) continue; const fila = filas > 1 && Math.abs(i / cadaX) % 2 ? 1 : 0; if (fila) c += L(X(v), y0 + H + 2, X(v), y0 + H + 18, '#3F6C8C', 1, 'opacity=".6"'); c += T(X(v), y0 + H + 15 + fila * 17, graus(v, 'E', 'W'), { s: 13 }); }
-    for (const v of lats) { const z = v === 0; c += L(x0, Y(v), x0 + W, Y(v), z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); if (Math.round(v / p) % cadaY === 0) c += T(x0 - 4, Y(v) + 4.5, graus(v, 'N', 'S'), { a: 'end', s: 13 }); }
+    for (const v of lons) { const z = v === 0; c += L(X(v), y0, X(v), y0 + H, z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); const i = Math.round(v / p); if (i % cadaX) continue; const fila = filas > 1 && Math.abs(i / cadaX) % 2 ? 1 : 0; if (fila) c += L(X(v), y0 + H + 2, X(v), y0 + H + 18, '#3F6C8C', 1, 'opacity=".6"'); c += T(X(v), y0 + H + 17 + fila * 17, graus(v, 'E', 'W'), { s: 13 }); }
+    for (const v of lats) { const z = v === 0; c += L(x0, Y(v), x0 + W, Y(v), z ? '#C0392B' : '#3F6C8C', z ? 2 : 1, z ? '' : 'opacity=".45"'); if (Math.round(v / p) % cadaY === 0) c += T(x0 - 4, Math.min(Y(v) + 4.5, y0 + H), graus(v, 'N', 'S'), { a: 'end', s: 13 }); }
     c += moldura(x0, y0, W, H); const partes = {};
     for (const [k, [lat, lon, rot, d]] of Object.entries(pontos)) { const x = X(lon), y = Y(lat), coord = `${graus(lat, 'N', 'S')}, ${graus(lon, 'E', 'W')}`; c += marca(x, y, 5.5); partes[k] = [x, y, rot || coord, d || '']; }
-    return { w: 360, h: y0 + H + 22 + (filas > 1 ? 17 : 0), max: 640, corpo: c, partes, alt: `Mapa com meridianos e paralelos de ${p} em ${p} graus e pontos marcados.` };
+    return { w: 360, h: y0 + H + 24 + (filas > 1 ? 17 : 0), max: 640, corpo: c, partes, alt: `Mapa com meridianos e paralelos de ${p} em ${p} graus e pontos marcados.` };
   },
   /** Rosa dos ventos com 4, 8 ou 16 rumos. */
   rosa({ n = 8 }) {
@@ -177,17 +177,19 @@ export default {
     return { w, h, max: 520, corpo: c, partes, alt: `Rosa dos ventos com ${n} rumos; o bico vermelho aponta para cima.` };
   },
   /** Planta de uma vila: ruas em quadrícula, sítios em [linha, coluna] a contar de cima e da esquerda (desde 0). ruas: {0: 'Green Street'} dá nome à rua por baixo da linha 0. */
-  vila({ l = 3, c = 3, sitios = {}, de, caminho, rosa, ruas = {}, lg }) {
-    const w = 360, t = Math.min(112, Math.floor(340 / c)), x0 = (w - c * t) / 2, y0 = rosa ? 62 : 10, at = t + 24, desce = i => Object.keys(ruas).filter(r => +r < i).length * 18, H = l * at + desce(l), h = y0 + H + 14, q = t - 14, k = Math.min(1.3, q / 58), partes = {}, nomes = lg === 'en' ? SITIO_EN : lg === 'fr' ? SITIO_FR : {};
+  vila(v, op) {
+    const { l = 3, c = 3, sitios = {}, de, caminho, rosa, ruas = {}, lg } = v, fila = l === 1 && c > 3;
+    // numa fila: com 2 sítios afastam-se mais; com 4 ou mais há espaço em cima para metade dos nomes
+    const w = 360, t = l === 1 && c === 2 ? 160 : Math.min(112, Math.floor(340 / c)), x0 = (w - c * t) / 2, y0 = (rosa ? 62 : 10) + (fila && rotulada(v, op) ? 36 : 0), at = t + 24, desce = i => Object.keys(ruas).filter(r => +r < i).length * 18, H = l * at + desce(l), h = y0 + H + 14, q = t - 14, k = Math.min(1.3, q / 58), partes = {}, nomes = lg === 'en' ? SITIO_EN : lg === 'fr' ? SITIO_FR : {};
     const em = ([i, j]) => [x0 + (j + .5) * t, y0 + i * at + desce(i) + t / 2];
     let s = R(x0, y0, c * t, H, 12, '#C9CED6');
     for (let i = 0; i < l; i++) for (let j = 0; j < c; j++) { const [x, y] = em([i, j]), cheio = Object.values(sitios).some(p => p[0] === i && p[1] === j); s += R(x - q / 2, y - q / 2, q, q + 24, 9, cheio ? '#F1F6E6' : '#DCEBC8'); if (!cheio) s += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${n2(k)})">${arv(-11, 0, 8)}${arv(10, -8, 6)}${arv(9, 11, 5)}</g>`; }
     for (let i = 1; i < l; i++) { const y = y0 + i * at + desce(i - 1) + (ruas[i - 1] ? 9 : 0); s += ruas[i - 1] ? T(w / 2, y + 5, ruas[i - 1], { s: 14, w: 700, c: '#33415C' }) + L(x0 + 8, y, w / 2 - ruas[i - 1].length * 4.4 - 10, y, '#fff', 2, 'stroke-dasharray="6 6"') + L(w / 2 + ruas[i - 1].length * 4.4 + 10, y, x0 + c * t - 8, y, '#fff', 2, 'stroke-dasharray="6 6"') : L(x0 + 8, y, x0 + c * t - 8, y, '#fff', 2, 'stroke-dasharray="6 6"'); }
     for (let j = 1; j < c; j++) for (let i = 0; i < l; i++) { const y = em([i, 0])[1] - t / 2; s += L(x0 + j * t, y + 8, x0 + j * t, y + at - 8, '#fff', 2, 'stroke-dasharray="6 6"'); }
     if (caminho?.length > 1) { const p = caminho.map(em), a = p.at(-2), b = p.at(-1), u = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(...u) || 1, fim = [b[0] - u[0] / d * q * .42, b[1] - u[1] / d * q * .42]; s += P('M' + p.slice(0, -1).map(x => x.map(f1).join(' ')).join('L'), 'none', '#E5383B', 4, 'stroke-dasharray="2 8"') + seta(a[0], a[1], fim[0], fim[1], '#E5383B', 4, 0, 'stroke-dasharray="2 8"'); }
-    for (const [n, p] of Object.entries(sitios)) { const [x, y] = em(p), e = SITIOS[n] || SITIOS.casa; if (n === de) s += R(x - q / 2, y - q / 2, q, q + 24, 9, 'none', 'stroke="#E5383B" stroke-width="3.5"'); s += `<g transform="translate(${f1(x)} ${f1(y + 3 * k)}) scale(${n2(k)})">${e[1]}</g>`; const alto = l === 1 && c > 3 && p[1] % 2; partes[n] = [x, y + (alto ? -q * .5 : q * .44), nomes[n] || SITIOS[n]?.[0] || n, '', alto ? 'c' : 'b']; }
+    for (const [n, p] of Object.entries(sitios)) { const [x, y] = em(p), e = SITIOS[n] || SITIOS.casa; if (n === de) s += R(x - q / 2, y - q / 2, q, q + 24, 9, 'none', 'stroke="#E5383B" stroke-width="3.5"'); s += `<g transform="translate(${f1(x)} ${f1(y + 3 * k)}) scale(${n2(k)})">${e[1]}</g>`; const alto = fila && p[1] % 2; partes[n] = [x, y + (alto ? -q * .5 : q * .44), nomes[n] || SITIOS[n]?.[0] || n, '', alto ? 'c' : 'b']; }
     if (rosa) s += C(w - 34, 32, 24, clara(0, 12)) + P(`M${w - 34} 22l7 22-7-5-7 5Z`, '#D63B3B') + T(w - 34, 20, 'N', { s: 14, w: 800 });
-    return { w, h, max: 520, corpo: s, partes, largo: l === 1 && c > 3 ? 40 : Math.floor(100 * t / w) - 1, alt: 'Planta de uma vila com ruas em quadrícula e vários edifícios.' };
+    return { w, h, max: 520, corpo: s, partes, largo: fila ? 45 : Math.floor(100 * t / w) - 1, alt: 'Planta de uma vila com ruas em quadrícula e vários edifícios.' };
   },
   /** Perfil topográfico: pontos [km, altitude em m]; marcas {chave: [km, nome, explicação]}. */
   perfil({ pontos, marcas = {}, u = 'km' }) {

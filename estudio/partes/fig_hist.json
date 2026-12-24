@@ -21,7 +21,8 @@
   "sociedade-romana": {"w": 1040, "h": 780, "alt": "A sociedade romana em pirâmide: imperador, senadores, cavaleiros, plebe, libertos e escravos.", "partes": [["escravos", "escravos", 0.7701, 0.903, "Sem liberdade, eram considerados propriedade."], ["libertos", "libertos", 0.7472, 0.7478, "Antigos escravos a quem foi dada a liberdade."], ["plebe", "plebe", 0.7012, 0.5996, "A maioria dos homens livres: artesãos e agricultores."], ["cavaleiros", "cavaleiros", 0.6384, 0.4552, "Ricos, ligados aos negócios e à administração."], ["senadores", "senadores", 0.5653, 0.3146, "Famílias mais ricas, com os altos cargos."], ["imperador", "imperador", 0.5, 0.1776, "Governava o império; estava no topo."]]},
   "teatro-grego": {"w": 1040, "h": 780, "alt": "Um teatro grego ao ar livre: bancadas em semicírculo, orquestra e cena.", "partes": [["bancadas", "bancadas", 0.2882, 0.2856, "Degraus em semicírculo onde se sentava o público."], ["orquestra", "orquestra", 0.4208, 0.5188, "Espaço circular onde o coro cantava e dançava."], ["atores", "atores", 0.5455, 0.4773, "Só homens representavam, usando máscaras."], ["cena", "cena", 0.6123, 0.6142, "Construção atrás dos atores, que servia de cenário."]]},
   "templo-grego": {"w": 1040, "h": 780, "alt": "A fachada de um templo grego: frontão, friso, arquitrave, colunas e degraus.", "partes": [["frontao", "frontão", 0.3301, 0.245, "Parte triangular no cimo da fachada, decorada com esculturas."], ["friso", "friso", 0.6655, 0.357, "Faixa decorada com relevos, por cima da arquitrave."], ["arquitrave", "arquitrave", 0.3923, 0.427, "Grande viga de pedra apoiada nas colunas."], ["capitel", "capitel", 0.7646, 0.4631, "Topo da coluna."], ["fuste", "fuste", 0.2397, 0.6374, "Corpo comprido da coluna."], ["degraus", "degraus", 0.6626, 0.8665, "Base em escada sobre a qual assenta o templo."]]},
-  "vasos-gregos": {"w": 1040, "h": 780, "alt": "Duas ânforas gregas pintadas: uma de figuras negras e outra de figuras vermelhas.", "partes": [["negras", "figuras negras", 0.2481, 0.504, "Figuras pintadas a preto sobre o barro alaranjado."], ["vermelhas", "figuras vermelhas", 0.7519, 0.504, "Fundo pintado a preto; as figuras ficam da cor do barro."], ["asa", "asa", 0.8913, 0.2686, "Pega da ânfora, para a transportar."]]}
+  "vasos-gregos": {"w": 1040, "h": 780, "alt": "Duas ânforas gregas pintadas: uma de figuras negras e outra de figuras vermelhas.", "partes": [["negras", "figuras negras", 0.2481, 0.504, "Figuras pintadas a preto sobre o barro alaranjado."], ["vermelhas", "figuras vermelhas", 0.7519, 0.504, "Fundo pintado a preto; as figuras ficam da cor do barro."], ["asa", "asa", 0.8913, 0.2686, "Pega da ânfora, para a transportar."]]},
+  "vestigios-romanos": {"w": 1040, "h": 780, "alt": "Vestígios romanos que se veem em Portugal: ponte, templo, mosaico, estrada, marco miliário e ânfora.", "partes": [["ponte", "ponte", 0.5386, 0.5098, "Permitia atravessar rios, como a ponte de Trajano em Chaves."], ["templo", "templo", 0.2167, 0.4686, "Edifício religioso, como o templo romano de Évora."], ["mosaico", "mosaico", 0.7239, 0.4686, "Desenho feito com pedrinhas, como em Conímbriga."], ["estrada", "estrada", 0.1806, 0.5599, "Via calcetada que ligava as cidades."], ["marco", "marco miliário", 0.3023, 0.5909, "Indicava as distâncias ao longo das estradas."], ["anfora", "ânfora", 0.7734, 0.5861, "Vaso de barro para transportar azeite, vinho ou molhos de peixe."]]}
 },
 "objetos": {
   "anfora": ["ânfora", "amphora", "une amphore"],
@@ -29,8 +30,15 @@
   "coluna-dorica": ["coluna dórica", "Doric column", "une colonne dorique"],
   "coluna-jonica": ["coluna jónica", "Ionic column", "une colonne ionique"],
   "coroa-louros": ["coroa de louros", "laurel wreath", "une couronne de laurier"],
+  "elmo-grego": ["elmo grego", "Greek helmet", "un casque grec"],
+  "escudo-romano": ["escudo romano", "Roman shield", "un bouclier romain"],
+  "gladio": ["gládio", "gladius", "un glaive"],
+  "lucerna": ["lucerna", "oil lamp", "une lampe à huile"],
+  "mascara-teatro": ["máscara de teatro", "theatre mask", "un masque de théâtre"],
   "mocho": ["mocho", "owl", "un hibou"],
   "moeda-atenas": ["moeda de Atenas", "Athenian coin", "une pièce athénienne"],
-  "papiro": ["papiro", "papyrus", "un papyrus"]
+  "mosaico": ["mosaico", "mosaic", "une mosaïque"],
+  "papiro": ["papiro", "papyrus", "un papyrus"],
+  "trirreme": ["trirreme", "trireme", "une trière"]
 }
 }

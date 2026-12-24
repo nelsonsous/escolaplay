@@ -6,13 +6,18 @@ export default {
     'Consigo usar a escala de um mapa para calcular distâncias reais.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Mesma forma, outro tamanho', visual: { v: 'semelhantes' },
+    { t: 'texto', titulo: 'Mesma forma, outro tamanho', visual: { v: 'foto', id: 'fotos-semelhantes' },
       corpo: 'São figuras **semelhantes**: a mesma forma, em tamanhos iguais ou diferentes.\nEm polígonos semelhantes:\n- os ângulos correspondentes são **iguais**\n- os lados correspondentes são **proporcionais**\nA **razão de semelhança** r é: medida na figura nova : medida correspondente na original.\nr > 1 é ampliação; r < 1 é redução.' },
     { t: 'exemplo', titulo: 'Descobrir um lado', visual: { v: 'semelhantes', a: [4, 6], k: 2.5, mostra: { AB: '4 cm', BC: '6 cm', EF: '10 cm', FG: '?' } }, passos: [
       'O retângulo de 4 cm por 6 cm é ampliado. O lado de 4 cm passa a 10 cm.',
       '> r = 10 : 4 | novo a dividir pelo original\n> r = 2,5',
       '> FG = 6 × 2,5 | todos os comprimentos × r\n> FG = 15',
       'O outro lado mede **15 cm**.'] },
+    { t: 'exemplo', titulo: 'Medir uma árvore pela sombra', visual: { v: 'foto', id: 'sombra-arvore' }, passos: [
+      'À mesma hora, os raios do Sol fazem o mesmo ângulo com o chão. A árvore e a estaca formam triângulos semelhantes (AA).',
+      'Uma estaca de 1,2 m faz uma sombra de 2 m. A sombra da árvore mede 6 m.',
+      '> r = 6 : 2 | sombras correspondentes\n> r = 3',
+      '> altura = 1,2 × 3\n> altura = 3,6\nA árvore mede **3,6 m**.'] },
     { t: 'erro', titulo: 'Somar não amplia', corpo: 'Passar um retângulo de 2 × 4 para 5 × 7, somando 3 a cada lado, **não** dá figuras semelhantes: 5 : 2 = 2,5 e 7 : 4 = 1,75.\nNa semelhança, os lados **multiplicam-se** todos pelo mesmo número.' },
     { t: 'tabela', titulo: 'Critérios para triângulos', visual: { v: 'semelhantes', mostra: { A: '53°', B: '90°', D: '53°', E: '90°' } }, cab: ['Critério', 'Basta verificar'], linhas: [
       ['AA', '2 ângulos iguais, cada um ao seu correspondente'], ['LLL', 'os 3 lados proporcionais'], ['LAL', '2 lados proporcionais e o ângulo entre eles igual']] },
@@ -66,6 +71,14 @@ export default {
       porque: 'Converte 2 km em 200 000 cm e divide pela escala: 200 000 : 25 000 = 8 cm.' },
     { tipo: 'ordena', n: 3, q: 'Sabes os perímetros de dois polígonos semelhantes e a área do menor. Ordena os passos para achar a área do maior.', itens: ['Dividir o perímetro maior pelo menor', 'Tomar esse quociente como razão r', 'Calcular r²', 'Multiplicar a área menor por r²'],
       porque: 'Os perímetros dão diretamente r, por serem comprimentos. Para passar a áreas é preciso elevar r ao quadrado.' },
+    { tipo: 'toca', n: 1, q: 'A moldura pequena é a original. Toca na que não é semelhante a ela.', visual: { v: 'foto', id: 'fotos-semelhantes' }, certa: 'deformada',
+      porque: 'Foi esticada só na largura: a casa e o sol mudaram de forma. Numa semelhança, todos os comprimentos se multiplicam pelo mesmo número.' },
+    { tipo: 'mc', n: 2, q: 'A moldura B mede 12 cm por 8 cm. Uma das outras é semelhante a B, com razão 2. Quais são as suas medidas?', visual: { v: 'foto', id: 'fotos-semelhantes', letras: ['deformada', 'original', 'ampliacao'] }, ops: ['A: 24 cm por 8 cm', 'C: 24 cm por 16 cm', 'A: 24 cm por 16 cm'], certa: 1,
+      porque: 'C mantém a forma de B, com o dobro da largura e da altura: 24 por 16. A só ficou mais larga, por isso não é semelhante.' },
+    { tipo: 'num', n: 2, q: 'A estaca mede 1,5 m e a sua sombra 2 m. A sombra da árvore mede 6 m. Qual é a altura da árvore?', visual: { v: 'foto', id: 'sombra-arvore' }, certa: 4.5, unidade: 'm',
+      porque: 'As sombras dão a razão: 6 : 2 = 3. A altura da árvore é 1,5 × 3 = 4,5 m.' },
+    { tipo: 'mc', n: 3, q: 'Porque é que os triângulos formados pela árvore e pela estaca, com as sombras, são semelhantes?', visual: { v: 'foto', id: 'sombra-arvore' }, ops: ['Porque têm o mesmo perímetro', 'Porque a árvore e a estaca têm a mesma altura', 'Porque têm dois pares de ângulos iguais'], certa: 2,
+      porque: 'Os dois têm um ângulo reto no chão e o mesmo ângulo dos raios do Sol. Pelo critério AA são semelhantes, apesar dos tamanhos diferentes.' },
   ],
   caderno: [
     { t: 'Ampliar um triângulo', q: 'O triângulo DEF é uma ampliação do triângulo ABC, que é retângulo em B.', visual: { v: 'semelhantes', k: 2, mostra: { AB: '6 cm', BC: '8 cm', CA: '10 cm', DE: '12 cm', EF: '?' } }, itens: [
@@ -74,10 +87,10 @@ export default {
       { p: 8, q: '**Calcula** os perímetros dos dois triângulos e **relaciona-os** com a razão.', r: '> P de ABC = 6 + 8 + 10\n> P de ABC = 24\n> P de DEF = 24 × 2 | os perímetros multiplicam-se por r\n> P de DEF = 48\n**R.:** Os perímetros são 24 cm e 48 cm: o segundo é o dobro, como a razão.', c: [[8, 'Obtém 24 cm e 48 cm e diz que o perímetro é multiplicado por r.'], [5, 'Os dois perímetros certos, sem relacionar.'], [2, 'Só um perímetro certo.']], l: 5 },
       { p: 8, q: '**Calcula** a área de ABC e, usando a razão, a área de DEF.', r: '> área de ABC = 6 × 8 : 2 | B é o ângulo reto\n> área de ABC = 24\n> área de DEF = 24 × 2² | as áreas multiplicam-se por r²\n> área de DEF = 96\n**R.:** As áreas são 24 cm² e 96 cm².', c: [[8, 'Obtém 24 cm² e usa r² para chegar a 96 cm².'], [5, 'Uma área certa e o uso de r².'], [2, 'Multiplica a área por 2 em vez de 4.']], dica: 'Para as áreas não basta multiplicar por r.', l: 5 },
     ] },
-    { t: 'Três fotografias', q: 'A tabela mostra as medidas de três fotografias retangulares.', visual: { v: 'tabela', cab: ['Foto', 'Largura', 'Altura'], linhas: [['A', '10 cm', '15 cm'], ['B', '20 cm', '30 cm'], ['C', '20 cm', '25 cm']] }, itens: [
-      { p: 8, q: '**Justifica** que a foto B é uma ampliação de A.', r: '> 20 : 10 = 2 | larguras\n> 30 : 15 = 2 | alturas\nOs ângulos são todos retos e os lados são proporcionais, com razão 2.', c: [[8, 'Calcula os dois quocientes, iguais a 2, e refere os ângulos retos.'], [6, 'Calcula os dois quocientes e conclui, sem referir os ângulos.'], [2, 'Só um quociente.']], l: 4 },
-      { p: 6, q: 'A foto C é semelhante à A? **Justifica**.', r: '> 20 : 10 = 2 | larguras\n> 25 : 15 ≈ 1,67 | alturas\nOs quocientes são diferentes: os lados não são proporcionais, por isso **não** são semelhantes.', c: [[6, 'Responde que não e compara os dois quocientes.'], [3, 'Responde que não, com um só quociente.'], [1, 'Responde só que não.']], l: 4 },
-      { p: 6, q: '**Calcula** quantas vezes a área de B é maior que a área de A.', r: '> razão das áreas = 2² | r = 2\n> razão das áreas = 4\n**R.:** A área de B é 4 vezes a de A.', c: [[6, 'Usa r² (ou calcula 600 : 150) e obtém 4.'], [2, 'Responde 2, usando r em vez de r².']], l: 3 },
+    { t: 'Três molduras', q: 'A moldura A mede 12 cm por 8 cm, a B mede 24 cm por 16 cm e a C mede 24 cm por 8 cm (largura por altura).', visual: { v: 'foto', id: 'fotos-semelhantes', letras: ['original', 'ampliacao', 'deformada'] }, itens: [
+      { p: 8, q: '**Justifica** que B é uma ampliação de A.', r: '> 24 : 12 = 2 | larguras\n> 16 : 8 = 2 | alturas\nOs ângulos são todos retos e os lados são proporcionais, com razão 2.', c: [[8, 'Calcula os dois quocientes, iguais a 2, e refere os ângulos retos.'], [6, 'Calcula os dois quocientes e conclui, sem referir os ângulos.'], [2, 'Só um quociente.']], l: 4 },
+      { p: 6, q: 'C é semelhante a A? **Justifica**.', r: '> 24 : 12 = 2 | larguras\n> 8 : 8 = 1 | alturas\nOs quocientes são diferentes: os lados não são proporcionais, por isso **não** são semelhantes.', c: [[6, 'Responde que não e compara os dois quocientes.'], [3, 'Responde que não, com um só quociente.'], [1, 'Responde só que não.']], l: 4 },
+      { p: 6, q: '**Calcula** quantas vezes a área de B é maior que a área de A.', r: '> razão das áreas = 2² | r = 2\n> razão das áreas = 4\n**R.:** A área de B é 4 vezes a de A.', c: [[6, 'Usa r² (ou calcula 384 : 96) e obtém 4.'], [2, 'Responde 2, usando r em vez de r².']], l: 3 },
     ] },
     { t: 'Passeio no mapa', q: 'No mapa, A é a escola e B é a biblioteca.', visual: { v: 'escalaMapa', escala: 20000, cm: 7 }, itens: [
       { p: 4, q: '**Explica** o que significa a escala 1 : 20 000.', r: '1 cm no mapa representa 20 000 cm na realidade, ou seja, 200 m.', c: [[4, 'Diz que 1 cm representa 20 000 cm ou 200 m.'], [2, 'Diz só que o mapa é uma redução.']], l: 2 },

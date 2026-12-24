@@ -6,6 +6,8 @@ export default {
     'Consigo calcular potências de base racional e distinguir (−2)² de −2².',
   ],
   licao: [
+    { t: 'texto', titulo: 'Abaixo de zero', visual: { v: 'foto', id: 'termometro-negativos' },
+      corpo: 'Este termómetro marca −4 °C: quatro graus abaixo de zero.\nOs números com sinal − são **negativos**; os maiores que zero são **positivos**. O zero separa os dois e não é positivo nem negativo.' },
     { t: 'texto', titulo: 'Os dois lados do zero', visual: { v: 'reta', min: -5, max: 5, passo: 1, marcas: [-3, 3] },
       corpo: 'Às 7 h estão −3 °C: três graus abaixo de zero. Na reta numérica, os negativos ficam à esquerda do 0.\n- **Valor absoluto**: a distância ao 0. |−3| = 3\n- **Simétrico**: está à mesma distância, do outro lado. O simétrico de −3 é 3.\n\nQuanto mais à direita, maior é o número. Por isso −5 < −3.' },
     { t: 'texto', titulo: 'Comparar com vírgulas e frações', visual: { v: 'reta7', min: -1, max: 0, passo: 0.05, pontos: { A: -0.8, B: -0.7 } },
@@ -38,8 +40,8 @@ export default {
       porque: 'P está em −7,5. O valor absoluto é a distância ao zero. Uma distância nunca é negativa, por isso fica 7,5.' },
     { tipo: 'vf', n: 1, q: 'A abcissa de A é maior do que a abcissa de B.', visual: { v: 'reta7', min: -9, max: 1, pontos: { A: -8, B: -2 } }, certa: false,
       porque: 'A é −8 e B é −2. A está à esquerda de B, por isso é menor. Pensa em temperaturas: −8 °C é mais frio.' },
-    { tipo: 'mc', n: 1, q: 'O termómetro marcava −3 °C e subiu 8 graus. Que temperatura marca agora?', visual: { v: 'temperatura', t: -3 }, ops: ['11 °C', '−11 °C', '5 °C'], certa: 2,
-      porque: 'Começa em −3 e anda 8 para cima: gastas 3 graus até ao zero e sobram 5 acima dele.' },
+    { tipo: 'mc', n: 1, q: 'Depois desta leitura, a temperatura subiu 8 graus. Que temperatura passou a marcar?', visual: { v: 'foto', id: 'termometro-negativos' }, ops: ['12 °C', '−12 °C', '4 °C'], certa: 2,
+      porque: 'O termómetro marca −4. Ao subir 8, gastas 4 graus até ao zero e sobram 4 acima dele.' },
     { tipo: 'pares', n: 1, q: 'Liga cada operação ao seu resultado.', pares: [['(−6) + (−2)', '−8'], ['(−6) − (−2)', '−4'], ['(−6) × (−2)', '12'], ['(−6) : (−2)', '3']],
       porque: 'A regra «sinais iguais dá positivo» só vale no produto e no quociente. Na soma juntas duas dívidas; na subtração somas o simétrico.' },
     { tipo: 'ordena', n: 1, q: 'Ordena as estações da mais fria para a mais quente.', visual: { v: 'tabela', cab: ['Estação', 'A', 'B', 'C', 'D', 'E'], linhas: [['°C', '0,5', '−5', '4', '−1,5', '0']] }, itens: ['Estação B', 'Estação D', 'Estação E', 'Estação A', 'Estação C'],
@@ -70,6 +72,12 @@ export default {
       porque: 'M está em −18. Subir soma e descer subtrai: −18 + 7,5 = −10,5 e depois −10,5 − 4 = −14,5.' },
     { tipo: 'multi', n: 3, q: 'Quais são as duas expressões que dão −12?', ops: ['(−24) : (−2)', '(−2)² × (−3)', '−2² × (−3)', '−2 × (1 + 5)'], certas: [1, 3],
       porque: '(−2)² vale 4 e 4 × (−3) = −12. Em −2 × (1 + 5) fica −2 × 6. Já −2² vale −4, e −4 × (−3) é positivo.' },
+    { tipo: 'num', n: 1, q: 'Que número decimal representa a parte do chocolate que ficou junta?', visual: { v: 'foto', id: 'chocolate-quartos' }, certa: 0.75,
+      porque: 'Há 4 filas iguais e ficaram juntas 3: são 3/4 do chocolate, ou seja, 3 : 4 = 0,75.' },
+    { tipo: 'mc', n: 2, q: 'As fatias puxadas para fora foram comidas. Que cálculo dá a parte da pizza que sobra?', visual: { v: 'foto', id: 'pizza-oitavos' }, ops: ['1 − 3/8 = 5/8', '1 − 5/8 = 3/8', '1 + 3/8 = 11/8'], certa: 0,
+      porque: 'A pizza tem 8 fatias iguais e saíram 3. Do todo, que é 1, tiras 3/8 e ficam 5/8.' },
+    { tipo: 'mc', n: 3, q: 'Calcula: parte do bolo que está fora do prato menos parte que está no prato. Quanto dá?', visual: { v: 'foto', id: 'bolo-sextos' }, ops: ['−1/3', '1/3', '−2/3'], certa: 0,
+      porque: 'Fora estão 2/6 e no prato 4/6. Então 2/6 − 4/6 = −2/6 = −1/3. O resultado é negativo porque tiras mais do que tens.' },
   ],
   caderno: [
     { t: 'Quatro pontos na reta', q: 'Na reta numérica estão assinalados os pontos A, B, C e D.', visual: { v: 'reta7', min: -3, max: 3, passo: 0.5, pontos: { A: -2.5, B: -0.5, C: 1.5, D: 2 } }, itens: [
@@ -78,8 +86,8 @@ export default {
       { p: 7, q: '**Compara** as abcissas de A e B com < ou > e **justifica**.', r: '> −2,5 < −0,5\nA está à esquerda de B na reta, por isso é menor. Entre dois negativos, o maior é o que está mais perto do zero.', c: [[7, 'Escreve a comparação certa e justifica com a posição na reta ou a distância ao zero.'], [4, 'Compara bem, mas não justifica.']], l: 3 },
       { p: 8, q: '**Calcula** a soma das abcissas de A e C.', r: '> −2,5 + 1,5 = −(2,5 − 1,5) | sinais diferentes: subtrai\n> = −1\nFica o sinal do −2,5, que tem maior valor absoluto. **R.:** A soma é −1.', c: [[8, 'Chega a −1 com o cálculo escrito.'], [5, 'Subtrai os valores absolutos, mas erra o sinal.'], [2, 'Escreve a soma certa, mas não a calcula.']], l: 3 },
     ] },
-    { t: 'Uma semana de frio', q: 'A tabela mostra a temperatura mínima em cinco dias.', visual: { v: 'tabela', cab: ['Dia', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex'], linhas: [['°C', '−4', '1', '−6', '−2', '3']] }, itens: [
-      { p: 4, q: '**Identifica** o dia mais frio e o dia mais quente.', r: 'O mais frio foi quarta (−6 °C) e o mais quente foi sexta (3 °C).', c: [[4, 'Os dois dias certos.'], [2, 'Só um certo.']], l: 2 },
+    { t: 'Uma semana de frio', q: 'O termómetro mostra a temperatura mínima de segunda. Nos dias seguintes foi: terça 1 °C, quarta −6 °C, quinta −2 °C e sexta 3 °C.', visual: { v: 'foto', id: 'termometro-negativos' }, itens: [
+      { p: 4, q: '**Identifica** a temperatura de segunda e o dia mais frio.', r: 'Na segunda estavam **−4 °C**. O dia mais frio foi **quarta** (−6 °C).', c: [[4, 'A temperatura e o dia certos.'], [2, 'Só um certo.']], l: 2 },
       { p: 8, q: '**Calcula** quantos graus separam sexta de quarta.', r: '> 3 − (−6) = 3 + 6 | subtrair é somar o simétrico\n> = 9\n**R.:** A temperatura de sexta foi 9 °C mais alta.', c: [[8, 'Escreve 3 − (−6), chega a 9 e responde com a unidade.'], [5, 'Chega a 9 sem mostrar o cálculo ou sem unidade.'], [2, 'Escreve a subtração certa, mas erra o resultado.']], l: 3 },
       { p: 10, q: '**Calcula** a média das temperaturas mínimas dos cinco dias.', r: '> −4 + 1 − 6 − 2 + 3 = −12 + 4 | junta negativos e positivos\n> = −8\n> −8 : 5 = −1,6 | divide pelo número de dias\n**R.:** A média foi −1,6 °C.', c: [[10, 'Soma certa, divisão por 5 e resposta −1,6 °C.'], [6, 'Soma certa, mas erra a divisão.'], [3, 'Divide por 5 uma soma errada.']], l: 4 },
     ] },

@@ -11,7 +11,7 @@ export default {
     { t: 'tabela', titulo: 'O vocabulário, com f: 1 → 3, 2 → 5, 3 → 7', visual: { v: 'correspondencia', de: [1, 2, 3], para: [3, 5, 7], liga: [[0, 0], [1, 1], [2, 2]], f: 'f' }, cab: ['Nome', 'O que é', 'Aqui'], linhas: [
       ['Objeto', 'o que entra', '1, 2 ou 3'], ['Imagem', 'o que sai', 'f(2) = 5'],
       ['Domínio', 'conjunto dos objetos', '{1, 2, 3}'], ['Contradomínio', 'conjunto das imagens', '{3, 5, 7}']] },
-    { t: 'exemplo', titulo: 'Da expressão à tabela', visual: { v: 'maquina', ent: 3, passos: ['× 2', '+ 1'], sai: 7 }, passos: [
+    { t: 'exemplo', titulo: 'Da expressão à tabela', visual: { v: 'foto', id: 'maquina-funcao' }, passos: [
       'A função é f(x) = 2x + 1. Lê-se «f de x».',
       'Para achar a imagem de 3, troca x por 3: f(3) = 2 × 3 + 1 = 7.',
       'Faz o mesmo com 0, 1 e 2: as imagens são 1, 3 e 5.',
@@ -67,6 +67,12 @@ export default {
       porque: 'A quantidade é q(t) = 50 − 4t. Resolve 50 − 4t = 14: 4t = 36, logo t = 9.' },
     { tipo: 'ordena', n: 3, q: 'Sendo f(x) = 10 − 2x, ordena da menor para a maior imagem.', itens: ['f(7)', 'f(5)', 'f(2)', 'f(0)', 'f(−1)'],
       porque: 'Calcula cada uma: −4, 0, 6, 10 e 12. Nesta função, quanto maior é o objeto, menor é a imagem.' },
+    { tipo: 'toca', n: 1, q: 'Toca na imagem do objeto 3.', visual: { v: 'foto', id: 'maquina-funcao' }, certa: 'imagem',
+      porque: 'O 3 entra na máquina: é o objeto. O número que sai, depois de aplicar a regra, é a sua imagem.' },
+    { tipo: 'num', n: 2, q: 'A função f associa a cada número de bicicletas o número de rodas. Qual é a imagem do número de bicicletas da figura?', visual: { v: 'objetos', lista: [['bicycle', 4]] }, certa: 8,
+      porque: 'Há 4 bicicletas e cada uma tem 2 rodas: f(n) = 2n, logo f(4) = 8.' },
+    { tipo: 'mc', n: 2, q: 'Na mesma máquina entra agora o objeto 5. Que número sai?', visual: { v: 'foto', id: 'maquina-funcao' }, ops: ['11', '8', '13'], certa: 0,
+      porque: 'A regra do visor é multiplicar por 2 e somar 1: 2 × 5 + 1 = 11.' },
   ],
   caderno: [
     { t: 'Duas caminhadas', q: 'As retas r e s mostram a distância ao ponto de partida de dois caminhantes, ao longo do tempo.', visual: { v: 'cartesiano', x: [0, 4], y: [0, 16], passo: [1, 2], eixos: ['t (h)', 'd (km)'], retas: [[4, 0], [2, 4]] }, itens: [
@@ -75,10 +81,10 @@ export default {
       { p: 8, q: '**Explica** o que acontece no ponto onde as retas se cruzam.', r: 'As retas cruzam-se em t = 2 h e d = 8 km. Ao fim de 2 horas os dois estão à mesma distância: o de r apanha o de s.', c: [[8, 'Indica t = 2 e d = 8 e explica que estão à mesma distância.'], [4, 'Indica só o ponto ou só a ideia.']], l: 3 },
       { p: 10, q: '**Escreve** a expressão que dá a distância d do caminhante s em função de t e **justifica**.', r: 'A reta s começa em 4 km e, por hora, sobe 2 km.\n> d = 2t + 4\nConfirmação: t = 2 dá 2 × 2 + 4 = 8.', c: [[10, 'Escreve d = 2t + 4 e justifica o 4 e o 2.'], [6, 'Escreve d = 2t + 4 sem justificar.'], [3, 'Só identifica o valor inicial ou o aumento por hora.']], dica: 'Onde começa a reta? Quanto sobe em cada hora?', l: 4 },
     ] },
-    { t: 'A máquina de funções', q: 'A máquina multiplica por 5 e depois subtrai 3.', visual: { v: 'maquina', passos: ['× 5', '− 3'] }, itens: [
-      { p: 4, q: '**Representa** a função da máquina por uma expressão algébrica.', r: 'f(x) = 5x − 3.', c: [[4, 'Escreve f(x) = 5x − 3.'], [2, 'Escreve 5x − 3 sem f(x).']], l: 1 },
-      { p: 6, q: '**Calcula** f(4).', r: '> f(4) = 5 × 4 − 3\n> = 17', c: [[6, 'Substitui e chega a 17.'], [3, 'Substitui bem, mas erra a conta.']], l: 2 },
-      { p: 8, q: '**Calcula** o objeto que tem imagem 27.', r: '> 5x − 3 = 27\n> 5x = 30 | soma 3 aos dois membros\n> x = 6 | divide por 5\n**R.:** O objeto é 6.', c: [[8, 'Escreve a equação e chega a 6.'], [4, 'Escreve a equação, mas erra a resolução.']], l: 4 },
+    { t: 'A máquina de funções', q: 'A máquina representa uma função f: entra um número, aplica a regra do visor e sai outro.', visual: { v: 'foto', id: 'maquina-funcao' }, itens: [
+      { p: 4, q: '**Representa** a função da máquina por uma expressão algébrica.', r: 'f(x) = 2x + 1.', c: [[4, 'Escreve f(x) = 2x + 1.'], [2, 'Escreve 2x + 1 sem f(x).']], l: 1 },
+      { p: 6, q: '**Calcula** f(8).', r: '> f(8) = 2 × 8 + 1\n> = 17', c: [[6, 'Substitui e chega a 17.'], [3, 'Substitui bem, mas erra a conta.']], l: 2 },
+      { p: 8, q: '**Calcula** o objeto que tem imagem 27.', r: '> 2x + 1 = 27\n> 2x = 26 | tira 1 aos dois membros\n> x = 13 | divide por 2\n**R.:** O objeto é 13.', c: [[8, 'Escreve a equação e chega a 13.'], [4, 'Escreve a equação, mas erra a resolução.']], l: 4 },
     ] },
     { t: 'É ou não função?', q: 'O diagrama mostra uma correspondência f entre dois conjuntos.', visual: { v: 'correspondencia', de: [1, 2, 3, 4], para: [3, 6, 9], liga: [[0, 0], [1, 0], [2, 1], [3, 2]], f: 'f' }, itens: [
       { p: 6, q: '**Identifica** o domínio e o contradomínio.', r: 'Domínio: {1, 2, 3, 4}. Contradomínio: {3, 6, 9}.', c: [[6, 'Os dois conjuntos certos.'], [3, 'Só um certo.']], l: 2 },

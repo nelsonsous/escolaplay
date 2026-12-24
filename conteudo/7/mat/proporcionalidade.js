@@ -6,6 +6,8 @@ export default {
     'Consigo resolver problemas de preços, escalas e percentagens.',
   ],
   licao: [
+    { t: 'texto', titulo: 'Uma receita que cresce', visual: { v: 'foto', id: 'receita-panquecas' },
+      corpo: 'Com 2 ovos, a farinha e o leite fazem-se 4 panquecas. Para o **dobro** das panquecas precisas do dobro de tudo: 4 ovos, 2 pacotes de farinha e 2 garrafas de leite.\n\nQuando as quantidades crescem assim, há **proporcionalidade direta**.' },
     { t: 'texto', titulo: 'O quociente que não muda', visual: { v: 'tabela', cab: ['kg de maçãs', '1', '2', '3', '5'], linhas: [['preço (€)', '1,5', '3', '4,5', '7,5']] },
       corpo: 'O dobro dos quilos custa o dobro; o triplo custa o triplo. Divide o preço pelos quilos em cada coluna: dá sempre 1,5.\n\nDuas grandezas são **diretamente proporcionais** quando o quociente *y* : *x* é constante. Essa **constante** *k* = 1,5 é o preço de 1 kg.' },
     { t: 'texto', titulo: 'y = kx e o seu gráfico', visual: { v: 'cartesiano', x: [0, 6], y: [0, 9], passo: [1, 1.5], eixos: ['massa (kg)', 'preço (€)'], retas: [[1.5, 0]] },
@@ -66,6 +68,12 @@ export default {
       porque: 'Se 20% são 14 €, 10% são 7 €. O total, que são 100%, é 10 × 7 = 70 €.' },
     { tipo: 'mc', n: 3, q: 'Um preço de 50 € sobe 20% e depois desce 20%. Qual é o preço final?', ops: ['50 €', '48 €', '60 €', '40 €'], certa: 1,
       porque: 'Sobe para 60 €. O desconto de 20% calcula-se sobre 60, são 12 €, e fica em 48 €.' },
+    { tipo: 'num', n: 2, q: 'Seguindo esta receita, quantos ovos são precisos para fazer 10 panquecas?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 5,
+      porque: 'São 2 ovos para 4 panquecas, ou seja, meio ovo por panqueca. Para 10 panquecas: 10 × 0,5 = 5 ovos.' },
+    { tipo: 'num', n: 2, q: 'As maçãs da imagem custam 2 € ao todo. Quanto custam 10 maçãs iguais, em euros?', visual: { v: 'objetos', lista: [['apple', 4]] }, certa: 5, unidade: '€',
+      porque: 'São 4 maçãs por 2 €, logo cada uma custa 0,50 €. Dez maçãs custam 10 × 0,5 = 5 €.' },
+    { tipo: 'num', n: 3, q: 'Tens 7 ovos e farinha e leite que chegam. Quantas panquecas desta receita consegues fazer?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 14,
+      porque: 'A receita mostra 2 ovos para 4 panquecas: 2 panquecas por ovo. Com 7 ovos fazem-se 7 × 2 = 14.' },
   ],
   caderno: [
     { t: 'A torneira', q: 'O gráfico mostra a água que sai de uma torneira ao longo do tempo.', visual: { v: 'cartesiano', x: [0, 5], y: [0, 30], passo: [1, 6], eixos: ['t (min)', 'água (L)'], retas: [[6, 0]] }, itens: [
@@ -78,8 +86,8 @@ export default {
       { p: 8, q: '**Calcula** a distância real entre a casa e a praia, em quilómetros.', r: '> 6 × 25 000 = 150 000 | cm\n> 150 000 : 100 000 = 1,5 | km\n**R.:** A distância real é 1,5 km.', c: [[8, 'Chega a 1,5 km com a conversão.'], [5, 'Chega a 150 000 cm, mas converte mal.'], [2, 'Só multiplica bem.']], l: 3 },
       { p: 8, q: 'Um parque fica a 2 km de casa. **Calcula** a distância no mapa.', r: '> 2 km = 200 000 cm\n> 200 000 : 25 000 = 8\n**R.:** No mapa são 8 cm.', c: [[8, 'Converte e chega a 8 cm.'], [4, 'Converte bem, mas erra a divisão.']], dica: 'Divide em vez de multiplicar.', l: 3 },
     ] },
-    { t: 'Saldos e preços', q: 'A tabela mostra preços de cadernos numa papelaria.', visual: { v: 'tabela', cab: ['cadernos', '2', '3', '5'], linhas: [['preço (€)', '5', '7,5', '12,5']] }, itens: [
-      { p: 6, q: '**Justifica** que o preço é diretamente proporcional ao número de cadernos.', r: '> 5 : 2 = 2,5\n> 7,5 : 3 = 2,5\n> 12,5 : 5 = 2,5\nO quociente é constante: k = 2,5 €.', c: [[6, 'Calcula os três quocientes e conclui que são iguais.'], [3, 'Calcula só um ou dois quocientes.']], l: 4 },
+    { t: 'Saldos e preços', q: 'Numa papelaria, os livros da imagem custam 5 € ao todo. Há packs de livros iguais: 3 por 7,50 € e 5 por 12,50 €.', visual: { v: 'objetos', lista: [['livro', 2]] }, itens: [
+      { p: 6, q: '**Justifica** que o preço é diretamente proporcional ao número de livros.', r: '> 5 : 2 = 2,5\n> 7,5 : 3 = 2,5\n> 12,5 : 5 = 2,5\nO quociente é constante: k = 2,5 €.', c: [[6, 'Calcula os três quocientes e conclui que são iguais.'], [3, 'Calcula só um ou dois quocientes.']], l: 4 },
       { p: 6, q: 'Uma mochila de 60 € tem 30% de desconto. **Calcula** o preço final.', r: '> 0,30 × 60 = 18 | desconto\n> 60 − 18 = 42\n**R.:** Paga-se 42 €.', c: [[6, 'Calcula o desconto e chega a 42 €.'], [3, 'Só calcula o desconto.']], l: 3 },
       { p: 10, q: 'Dois descontos seguidos de 20% e 10% são o mesmo que um de 30%? **Justifica** com a mochila de 60 €.', r: 'Não são.\n> 0,80 × 60 = 48 | depois do desconto de 20%\n> 0,90 × 48 = 43,2 | depois do de 10%\nCom 30% pagava-se 42 €; com os dois descontos paga-se 43,20 €, porque os 10% são sobre 48 e não sobre 60.', c: [[10, 'Calcula 43,20 €, compara com 42 € e explica a base do 2.º desconto.'], [7, 'Calcula 43,20 € e conclui que não, sem explicar a base.'], [3, 'Diz que não, mas erra as contas.']], l: 5 },
     ] },

@@ -10,14 +10,16 @@ export default {
     nina: { titulo: 'Une journée de Nina', corpo: 'Le matin, Nina se lève à sept heures moins le quart. D’abord, elle se lave. Ensuite, elle s’habille et elle mange une tartine avec sa mère. Elle quitte la maison à sept heures et demie. Les cours commencent à huit heures. L’après-midi, elle rentre à cinq heures. Elle goûte, puis elle travaille un peu. Le soir, elle dîne avec sa famille à huit heures. Enfin, elle se couche à neuf heures et demie.' },
   },
   licao: [
+    { t: 'tabela', titulo: 'O dia e a rotina', visual: { v: 'foto', id: 'rotina-dia', lg: 'fr', rot: { morning: 'le matin', noon: 'à midi', afternoon: 'l’après-midi', night: 'la nuit' } }, cab: ['Momento', 'O que se faz'], linhas: [
+      ['le matin (de manhã)', 'se lever, se laver, s’habiller, prendre le petit-déjeuner, quitter la maison'], ['à midi (ao meio-dia)', 'déjeuner'],
+      ['l’après-midi (à tarde)', 'rentrer, goûter, faire ses devoirs, jouer'], ['le soir (ao fim do dia)', 'dîner, regarder la télé'], ['la nuit (à noite)', 'se coucher, dormir']] },
     { t: 'tabela', titulo: 'As horas', visual: { v: 'relogio', h: 8, m: 15 }, cab: ['Relógio', 'Em francês'], linhas: [
       ['8:00', 'Il est huit heures.'], ['8:15', 'Il est huit heures et quart.'], ['8:30', 'Il est huit heures et demie.'],
       ['8:45', 'Il est neuf heures moins le quart.'], ['12:00', 'Il est midi.'], ['00:00', 'Il est minuit.']] },
     { t: 'truque', titulo: 'Moins le quart olha para a frente', visual: { v: 'relogio', h: 3, m: 45 },
       corpo: '**Quelle heure est-il ?** Que horas são?\nAté à meia hora, **somas**: *trois heures dix*, *trois heures et quart*.\nDepois da meia hora, **tiras** à hora seguinte: 3:45 são *quatre heures moins le quart*; 3:50 são *quatre heures moins dix*.\nUsa-se sempre **heure** ou **heures**: *il est une heure*.' },
-    { t: 'tabela', titulo: 'O dia e a rotina', visual: tom, cab: ['Momento', 'O que se faz'], linhas: [
-      ['le matin (de manhã)', 'se lever, se laver, s’habiller, prendre le petit-déjeuner, quitter la maison'], ['à midi (ao meio-dia)', 'déjeuner'],
-      ['l’après-midi (à tarde)', 'rentrer, goûter, faire ses devoirs, jouer'], ['le soir (ao fim do dia)', 'dîner, regarder la télé'], ['la nuit (à noite)', 'se coucher, dormir']] },
+    { t: 'texto', titulo: 'As ações do dia', visual: { v: 'vocab', lg: 'fr', pt: true, ids: ['wake-up', 'wash', 'get-dressed', 'brush-teeth', 'go-to-bed', 'go-to-school'] },
+      corpo: 'Toca em cada imagem e repete.\nVerbos com **se** ou **s’** são **pronominais**: o pronome muda com a pessoa.\n*Je me réveille. Je me brosse les dents.*' },
     { t: 'tabela', titulo: 'Verbos pronominais', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Je', 'quem'], ['me', 'pronome'], ['lève', 'verbo'], ['à 7 heures', 'a hora']] }, cab: ['se laver', 'se lever', 's’habiller'], linhas: [
       ['je me lave', 'je me lève', 'je m’habille'], ['tu te laves', 'tu te lèves', 'tu t’habilles'], ['il se lave', 'il se lève', 'il s’habille'],
       ['nous nous lavons', 'nous nous levons', 'nous nous habillons'], ['vous vous lavez', 'vous vous levez', 'vous vous habillez'], ['ils se lavent', 'ils se lèvent', 'ils s’habillent']] },
@@ -43,7 +45,7 @@ export default {
       porque: 'Procura «se coucher» no horário: 21 h 30, ou seja, nove e meia da noite.' },
     { tipo: 'vf', n: 1, voz: 'fr', q: 'Il est trois heures et quart.', visual: { v: 'relogio', h: 3, m: 45 }, certa: false,
       porque: 'O relógio marca 3:45. Falta um quarto para as quatro: «quatre heures moins le quart».' },
-    { tipo: 'mc', n: 2, voz: 'fr', texto: 'nina', q: 'À quelle heure commencent les cours de Nina ?', ops: ['À sept heures et demie', 'À huit heures', 'À huit heures et demie'], certa: 1,
+    { tipo: 'mc', n: 2, voz: 'fr', visual: { v: 'foto', id: 'texto-nina' }, texto: 'nina', q: 'À quelle heure commencent les cours de Nina ?', ops: ['À sept heures et demie', 'À huit heures', 'À huit heures et demie'], certa: 1,
       porque: 'O texto diz «Les cours commencent à huit heures». Às sete e meia é quando ela sai de casa.' },
     { tipo: 'vf', n: 2, voz: 'fr', texto: 'nina', q: 'O relógio mostra a hora a que a Nina se levanta.', visual: { v: 'relogio', h: 7, m: 15 }, certa: false,
       porque: 'O relógio marca 7:15, mas ela levanta-se «à sept heures moins le quart», ou seja, às 6:45.' },
@@ -51,8 +53,8 @@ export default {
       porque: 'Procura no texto as palavras de ordem e os momentos do dia: de manhã lava-se e veste-se, à tarde volta, à noite deita-se.' },
     { tipo: 'lacunas', n: 2, voz: 'fr', visual: { v: 'horario', lg: 'fr', titulo: 'Le matin', cab: ['Qui', 'Heure', 'Activité'], linhas: [['nous', '7 h', 'se lever'], ['vous', '8 h', 'manger']] }, q: 'Completa as formas verbais.', frase: 'Nous nous ___ à sept heures et vous ___ à huit heures.', certas: ['levons', 'mangez'], banco: ['levons', 'mangez', 'lèvent', 'mangent'],
       porque: 'Com «nous» o verbo acaba em -ons e com «vous» em -ez. As formas em -ent são só para «ils» ou «elles».' },
-    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Completa com o verbo «se lever»: «Tom … à sept heures.»', visual: tom, certas: ['se lève'],
-      porque: 'Com «il» o pronome é «se» e o verbo leva -e e acento grave: «il se lève».' },
+    { tipo: 'escreve', n: 2, voz: 'fr', q: 'Observa a imagem e completa com o verbo «se laver»: «Il …»', visual: { v: 'objeto', id: 'wash' }, certas: ['se lave', 'il se lave'],
+      porque: 'Com «il» o pronome é «se» e o verbo em -er acaba em -e: «il se lave».' },
     { tipo: 'multi', n: 2, voz: 'fr', q: 'Regarde. Quais são as duas frases certas sobre o Tom?', visual: tom, ops: ['Il se lève à sept heures.', 'Il goûte à cinq heures.', 'Il se couche à dix heures et demie.', 'Il se lève à huit heures.'], certas: [0, 1],
       porque: 'No horário, levanta-se às 7 h e lancha às 17 h, que são cinco da tarde. Deita-se às 21 h 30.' },
     { tipo: 'escreve', n: 3, voz: 'fr', visual: { v: 'relogio', h: 11, m: 30 }, q: 'Escreve por extenso a hora: 11:30. «Il est onze …»', certas: ['heures et demie', 'heures trente'],
@@ -71,6 +73,12 @@ export default {
       porque: '«Moins le quart» significa que falta um quarto de hora para as dez, por isso são nove e quarenta e cinco.' },
     { tipo: 'lacunas', n: 1, voz: 'fr', visual: { v: 'horario', lg: 'fr', titulo: 'Mon horaire', cab: ['Qui', 'Heure', 'Activité'], linhas: [['je', '7 h', 'se lever'], ['tu', '9 h', 'se coucher']] }, q: 'Completa com os pronomes.', frase: 'Je ___ lève et tu ___ couches.', certas: ['me', 'te'], banco: ['me', 'te', 'se', 'nous'],
       porque: 'O pronome concorda com o sujeito: com «je» é «me», com «tu» é «te».' },
+    { tipo: 'mc', n: 1, voz: 'fr', q: 'Observa a imagem. Que fait-il ?', visual: { v: 'objeto', id: 'get-dressed' }, ops: ['Il se lave.', 'Il s’habille.', 'Il se couche.'], certa: 1,
+      porque: 'O menino está a enfiar a camisola: veste-se, «il s’habille».' },
+    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada imagem à frase.', pares: [['img:brush-teeth', 'Il se brosse les dents.'], ['img:have-dinner', 'Il dîne.'], ['img:go-to-school', 'Il va à l’école.'], ['img:go-to-bed', 'Il se couche.']],
+      porque: '«Se brosser les dents» é lavar os dentes, «dîner» é jantar, «aller à l’école» é ir para a escola e «se coucher» é deitar-se.' },
+    { tipo: 'mc', n: 1, voz: 'fr', q: 'Observa. Que momento do dia tem o «?»?', visual: { v: 'foto', id: 'rotina-dia', alvo: 'afternoon' }, ops: ['le matin', 'la nuit', 'l’après-midi'], certa: 2,
+      porque: 'O menino joga à bola com o sol já baixo: é a tarde, «l’après-midi». De noite está a dormir.' },
   ],
   caderno: [
     { t: 'La journée de Noé', q: 'Lê o horário do Noé.', visual: { v: 'horario', lg: 'fr', titulo: 'La journée de Noé', cab: ['Heure', 'Activité'], linhas: [['6 h 45', 'se lever'], ['7 h 15', 'prendre le petit-déjeuner'], ['8 h 00', 'commencer les cours'], ['16 h 30', 'goûter'], ['21 h 15', 'se coucher']] }, itens: [
@@ -84,7 +92,7 @@ export default {
       { p: 6, q: '**Escreve** a hora em francês, numa frase completa.', r: '**Il est onze heures moins vingt.**\nPode também dizer-se: Il est dix heures quarante.', c: [[6, 'Frase completa e certa, com qualquer das duas formas.'], [3, 'Os números certos, com um erro.']], l: 2 },
       { p: 6, q: '**Explica** porque se usa «onze» na forma com «moins», se o relógio ainda não chegou às onze.', r: 'Depois da meia hora, conta-se o que falta para a hora seguinte: faltam vinte minutos para as onze.', c: [[6, 'Diz que faltam 20 minutos para a hora seguinte.'], [3, 'Refere só a hora seguinte.']], l: 3 },
     ] },
-    { t: 'Ma journée', q: 'Conta um dia da semana.', visual: { v: 'cadeia', elos: ['d’abord', 'ensuite', 'après', 'enfin'] }, itens: [
+    { t: 'Ma journée', q: 'Conta um dia da semana. Usa d’abord, ensuite, après e enfin.', visual: { v: 'foto', id: 'rotina-dia' }, itens: [
       { p: 8, q: '**Completa** com o pronome certo: «Je ___ lave, tu ___ laves et ils ___ lavent.»', r: 'Je **me** lave, tu **te** laves et ils **se** lavent.',
         c: [[8, 'Os três pronomes certos.'], [5, 'Dois pronomes certos.'], [2, 'Um pronome certo.']], l: 2 },
       { p: 12, q: '**Escreve** de 25 a 40 palavras sobre o teu dia: quatro ações por ordem e pelo menos uma hora.', r: 'Por exemplo: D’abord, je me lève à sept heures. Ensuite, je me lave et je m’habille. Après, je vais à l’école. Enfin, je dîne et je me couche à neuf heures et demie.',

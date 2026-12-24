@@ -13,17 +13,17 @@ export default {
     leo: { titulo: 'La famille de Léo', corpo: 'Salut ! Je m’appelle Léo et j’ai douze ans. Dans ma famille, nous sommes cinq. Mon père s’appelle Marc. Il est grand et très drôle. Ma mère, Julie, est petite et brune. Elle a les yeux verts. J’ai une sœur, Emma. Elle a quinze ans et elle est sportive. Mon frère Hugo a six ans. Il est blond et un peu timide. Nous avons aussi un chien. Son nom est Biscuit.' },
   },
   licao: [
-    { t: 'texto', titulo: 'La famille d’Emma', visual: emma,
-      corpo: 'Esta é a árvore da **Emma**. Toca nos nomes.\nEm francês, cada palavra leva artigo: **le** (masculino), **la** (feminino), **l’** (antes de vogal).\n*Louis est le grand-père. Lise est la mère.* (Louis é o avô. Lise é a mãe.)' },
     { t: 'tabela', titulo: 'A família', visual: { v: 'foto', id: 'familia', rot: { grandfather: 'le grand-père', grandmother: 'la grand-mère', father: 'le père', mother: 'la mère', brother: 'le frère', sister: 'la sœur', baby: 'le bébé' } }, cab: ['Homem', 'Mulher', 'Em português'], linhas: [
       ['le père', 'la mère', 'pai, mãe'], ['le frère', 'la sœur', 'irmão, irmã'], ['le grand-père', 'la grand-mère', 'avô, avó'],
       ['l’oncle', 'la tante', 'tio, tia'], ['le cousin', 'la cousine', 'primo, prima'], ['le fils', 'la fille', 'filho, filha']] },
+    { t: 'texto', titulo: 'La famille d’Emma', visual: emma,
+      corpo: 'Esta é a árvore da **Emma**. Toca nos nomes.\nEm francês, cada palavra leva artigo: **le** (masculino), **la** (feminino), **l’** (antes de vogal).\n*Louis est le grand-père. Lise est la mère.* (Louis é o avô. Lise é a mãe.)' },
     { t: 'tabela', titulo: 'Être e avoir no presente', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Emma', 'quem'], ['a', 'verbo avoir'], ['douze ans', 'a idade']] }, cab: ['Pessoa', 'être (ser, estar)', 'avoir (ter)'], linhas: [
       ['je / j’', 'suis', 'ai'], ['tu', 'es', 'as'], ['il, elle', 'est', 'a'], ['nous', 'sommes', 'avons'], ['vous', 'êtes', 'avez'], ['ils, elles', 'sont', 'ont']] },
     { t: 'tabela', titulo: 'Que idade tem?', visual: { v: 'cartao', lg: 'fr', titulo: 'Ma carte', campos: [['Prénom', 'Noé'], ['Âge', '12 ans']], avatar: 'coruja' }, cab: ['Número', 'Número', 'Número'], linhas: [
       ['3 trois', '6 six', '10 dix'], ['11 onze', '12 douze', '13 treize'], ['14 quatorze', '15 quinze', '16 seize'], ['20 vingt', '40 quarante', '70 soixante-dix']] },
     { t: 'erro', titulo: 'A idade diz-se com avoir', corpo: 'Em francês, como em português, a idade **tem-se**: *J’ai treize ans.* (Tenho treze anos.)\n- Nunca *Je suis treize ans*: é o erro de quem pensa em inglês.\n- A palavra **ans** não se pode omitir: *Elle a dix ans*, e não *Elle a dix*.' },
-    { t: 'tabela', titulo: 'Os possessivos', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Mon', 'possessivo'], ['frère', 'masculino'], ['et', 'e'], ['ma', 'possessivo'], ['sœur', 'feminino']] }, cab: ['De quem', 'masculino', 'feminino', 'plural'], linhas: [
+    { t: 'tabela', titulo: 'Os possessivos', visual: { v: 'vocab', lg: 'fr', ids: ['father', 'mother', 'brother', 'sister'], rot: { father: 'mon père', mother: 'ma mère', brother: 'mon frère', sister: 'ma sœur' } }, cab: ['De quem', 'masculino', 'feminino', 'plural'], linhas: [
       ['meu, minha', 'mon', 'ma', 'mes'], ['teu, tua', 'ton', 'ta', 'tes'], ['dele, dela', 'son', 'sa', 'ses']] },
     { t: 'truque', titulo: 'Olha para a coisa, não para o dono', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Léa', 'uma rapariga'], ['et', 'e'], ['son frère', 'o irmão dela']] },
       corpo: 'O possessivo concorda com a palavra que vem **a seguir**. *Son frère* pode ser o irmão dele ou dela.\nAntes de um feminino começado por vogal usa-se **mon, ton, son**, para as vogais não chocarem: *mon amie*, *ton école*, *son amie*.' },
@@ -74,6 +74,12 @@ export default {
       porque: 'Passam a plural o possessivo, o nome e o verbo. «Roux» já acaba em -x, por isso não leva -s.' },
     { tipo: 'ordena', n: 3, voz: 'fr', ouvir: 'Mon grand-père est grand. Ma grand-mère est petite. Ma tante est rousse. Mon oncle est timide.', q: 'Ouve e ordena as pessoas pela ordem em que são apresentadas.', itens: ['mon grand-père', 'ma grand-mère', 'ma tante', 'mon oncle'],
       porque: 'Concentra-te só nas palavras de família e deixa os adjetivos: grand-père, grand-mère, tante, oncle.' },
+    { tipo: 'mc', n: 1, voz: 'fr', q: 'Observa a imagem. Qui est-ce ?', visual: { v: 'objeto', id: 'grandmother' }, ops: ['C’est ma grand-mère.', 'C’est mon grand-père.', 'C’est mon grand-mère.'], certa: 0,
+      porque: 'A imagem mostra uma avó: «grand-mère», no feminino, pede «ma». O avô é «mon grand-père».' },
+    { tipo: 'pares', n: 1, voz: 'fr', q: 'Liga cada imagem ao nome em francês.', pares: [['img:grandfather', 'le grand-père'], ['img:grandmother', 'la grand-mère'], ['img:baby', 'le bébé']],
+      porque: '«Grand-père» é o avô, «grand-mère» a avó e «bébé» o bebé. Repara no artigo «le» ou «la».' },
+    { tipo: 'mc', n: 2, voz: 'fr', texto: 'leo', q: 'Quel âge a Léo ?', visual: { v: 'foto', id: 'texto-leo' }, ops: ['Six ans', 'Douze ans', 'Quinze ans'], certa: 1,
+      porque: 'O Léo diz «j’ai douze ans». Seis é a idade do Hugo e quinze é a idade da Emma.' },
   ],
   caderno: [
     { t: 'La famille de Lucas', q: 'Esta é a árvore do Lucas. As letras assinalam quatro pessoas.', visual: { v: 'arvoreFamilia', lg: 'fr', pessoas: { avo: ['Henri', 'm'], ava: ['Anne', 'f'], tia: ['Julie', 'f'], tio: ['Marc', 'm'], pai: ['Éric', 'm'], mae: ['Nadia', 'f'], prima: ['Chloé', 'f'], eu: ['Lucas', 'm'], irma: ['Manon', 'f'] }, letras: ['ava', 'tio', 'irma', 'prima'] }, itens: [
@@ -93,7 +99,7 @@ export default {
       { p: 8, q: '**Completa** a frase no feminino: «Max est petit et drôle. Sa cousine est ___ et ___.»', r: 'Sa cousine est **petite** et **drôle**.\n«Petit» junta -e; «drôle» já acaba em -e e não muda.',
         c: [[8, 'As duas palavras certas.'], [4, 'Uma palavra certa.']], l: 2 },
     ] },
-    { t: 'Ma famille', q: 'Apresenta a tua família ou uma família inventada.', visual: emma, itens: [
+    { t: 'Ma famille', q: 'Apresenta a tua família ou uma família inventada.', visual: { v: 'foto', id: 'familia' }, itens: [
       { p: 12, q: '**Escreve** de 25 a 40 palavras em francês: quantos são, duas pessoas (nome, idade) e como é uma delas.', r: 'Por exemplo: Dans ma famille, nous sommes quatre. Mon père s’appelle Paul et il a quarante ans. Ma sœur s’appelle Lina, elle a dix ans. Elle est petite et très drôle. Elle a les yeux marron.',
         c: [[12, 'Diz quantos são, apresenta duas pessoas com idade, descreve uma e usa bem os verbos e os possessivos.'], [9, 'Todo o conteúdo, com alguns erros que não impedem de perceber.'], [6, 'Falta uma das três partes.'], [3, 'Só frases soltas, com uma informação certa.']], dica: 'Começa por «Dans ma famille, nous sommes…».', l: 6 },
     ] },

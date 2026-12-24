@@ -3,6 +3,7 @@ import json
 from figuras import *
 from figuras import _obj_, _bm_, _pai
 from contextlib import contextmanager
+from mathutils import Vector
 
 LADO = lambda u, v, z: '#C79A6B' if z > -.12 else '#A5764C' if z > -.3 else '#86603F'
 FOSCO = dict(rug=.85, coat=0, sss=0)
@@ -318,11 +319,19 @@ def _():
 
 
 # ---------- globos ----------
-def mundo(R, cor):
+def mundo(R, cor, emis=0):
     """Globo com cor(lat, é_terra)."""
     from PIL import Image, ImageDraw
     im = Image.new('L', (1440, 720), 0); d = ImageDraw.Draw(im)
-    for p in json.load(open(os.environ['TERRA'])): d.polygon([((a + 180) * 4, (90 - b) * 4) for a, b in p[0]], fill=255)
+    for p in json.load(open(os.environ['TERRA'])):
+        # o que passa os 180° (Rússia, Fiji) desenha-se seguido, para não riscar o mapa todo; a Antártida fica como está
+        q = p[0]; u, v = [], 0
+        for k, (a, b) in enumerate(q):
+            if k: v += 360 if q[k - 1][0] - a > 180 else -360 if a - q[k - 1][0] > 180 else 0
+            u.append((a + v, b))
+        if abs(u[-1][0] - u[0][0]) > 180: u, voltas = q, (0,)
+        else: voltas = (-360, 0, 360)
+        for w in voltas: d.polygon([((a + w + 180) * 4, (90 - b) * 4) for a, b in u], fill=255)
     q = im.load()
     def f(bm):
         bmesh.ops.create_icosphere(bm, subdivisions=7, radius=R); lay = bm.loops.layers.color.new('Cor'); K = {}
@@ -331,7 +340,9 @@ def mundo(R, cor):
             v.co = c * R * (1.008 if t else 1); K[v] = (*rgb(cor(la, t)), 1)
         for fc in bm.faces:
             for lp in fc.loops: lp[lay] = K[lp.vert]
-    return _obj_(_bm_(f), mat('branco', vc=True, rug=.5, coat=.2, sss=0), (0, 0, 0))
+    m = mat('branco', vc=True, rug=.5, coat=.2, sss=0, emis=emis)
+    if emis: nt = m.node_tree; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Cor'; nt.links.new(a.outputs[0], nt.nodes['Principled BSDF'].inputs['Emission Color'])
+    return _obj_(_bm_(f), m, (0, 0, 0))
 
 
 def geo(la, lo, r): la, lo = math.radians(la), math.radians(lo); return (r * math.cos(la) * math.cos(lo), r * math.cos(la) * math.sin(lo), r * math.sin(la))
@@ -348,7 +359,7 @@ def azulterra(la, t): return ('#EAF4FF' if la < -62 else '#6FBF5A') if t else '#
 
 @figura('globo-linhas', 'O globo terrestre com o Equador, os trópicos, os círculos polares, Greenwich e os polos.', fundo='#1B2A56', elev=0, azim=0, margem=.08, tam=(900, 900), alvo=(0, 0, 2.3))
 def _():
-    R, LO = 2.0, 18
+    R, LO = 2.0, 10
     with grupo(0, 0, 2.3, (0, 0, -90 - LO)):
         mundo(R, azulterra)
         for la, cor in ((0, '#FF3B30'), (23.4, '#FF9F1C'), (-23.4, '#FFD60A'), (66.6, '#FFFFFF'), (-66.6, '#E25BD6')): paralelo(R, la, cor, .042 if la else .052)
@@ -395,15 +406,17 @@ def _():
         parte('greenwich', 'meridiano de Greenwich', geo(58, 0, R * 1.04), 'Linha de partida para medir a longitude.')
 
 
-@figura('zonas-climaticas', 'O globo dividido nas zonas quente, temperadas e frias.', fundo='#1B2A56', elev=0, azim=0, margem=.08, tam=(900, 900), alvo=(0, 0, 2.3))
+@figura('zonas-climaticas', 'O globo dividido nas zonas quente, temperadas e frias.', fundo='#1B2A56', elev=0, azim=0, margem=.08, tam=(900, 900), alvo=(0, 0, 2.3), luz=.6)
 def _():
     R = 2.0
     def cor(la, t):
-        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else (('#7ED957', '#4FAE3A') if la > 0 else ('#FFE66B', '#F0C430')) if a < 62 else ('#F4FBFF', '#B9DDF7'); return k[t]
+        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else ('#7ED957', '#4FAE3A') if a < 57 else ('#D8F7FF', '#A9E4FA'); return k[t]
     with grupo(0, 0, 2.3, (0, 0, -90 - 18)):
-        mundo(R, cor)
-        for la in (23.4, -23.4, 62, -62): paralelo(R, la, 'tinta', .022)
-    for ch, n, la, x, d in (('fria-norte', 'zona fria do norte', 76, 0, 'Para lá do círculo polar ártico: frio quase todo o ano.'), ('temperada-norte', 'zona temperada do norte', 45, -.5, 'Entre o Trópico de Câncer e o círculo polar ártico.'), ('quente', 'zona quente', 0, .4, 'Entre os dois trópicos: calor todo o ano.'), ('temperada-sul', 'zona temperada do sul', -45, -.5, 'Entre o Trópico de Capricórnio e o círculo polar antártico.'), ('fria-sul', 'zona fria do sul', -76, 0, 'Para lá do círculo polar antártico: frio quase todo o ano.')):
+        mundo(R, cor, emis=.45)
+    l = bpy.data.lights.new('baixo', 'AREA'); l.size, l.energy = 4, 220; o = bpy.data.objects.new('baixo', l); bpy.context.scene.collection.objects.link(o); o.location = (0, -5, -2); o.rotation_euler = Vector((0, 5, 3.5)).to_track_quat('-Z', 'Y').to_euler()  # luz de baixo: o sul fica igual ao norte
+    with grupo(0, 0, 2.3, (0, 0, -90 - 18)):
+        for la in (23.4, -23.4, 57, -57): paralelo(R, la, 'tinta', .016)
+    for ch, n, la, x, d in (('fria-norte', 'zona fria do norte', 68, 0, 'Para lá do círculo polar ártico: frio quase todo o ano.'), ('temperada-norte', 'zona temperada do norte', 45, -.5, 'Entre o Trópico de Câncer e o círculo polar ártico.'), ('quente', 'zona quente', 0, .4, 'Entre os dois trópicos: calor todo o ano.'), ('temperada-sul', 'zona temperada do sul', -45, -.5, 'Entre o Trópico de Capricórnio e o círculo polar antártico.'), ('fria-sul', 'zona fria do sul', -68, 0, 'Para lá do círculo polar antártico: frio quase todo o ano.')):
         z = R * math.sin(math.radians(la)); parte(ch, n, (x, -math.sqrt(max(0, R * R * 1.02 - x * x - z * z)), 2.3 + z), d)
 
 
