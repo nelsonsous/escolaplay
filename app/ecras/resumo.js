@@ -14,12 +14,12 @@ import { cuidadosDe } from './resolve.js';
 const ROT = { truque: ['dica', 'Truque'], erro: ['quase', 'Cuidado'], exemplo: ['lapis', 'Exemplo'], compara: ['c_balanca', 'Não confundas'] };
 
 /** Um cartão da lição, encolhido. Devolve nada para os que só fazem sentido na lição (verifica e explora). */
-function pedaco(c, disc) {
+export function pedaco(c, disc) {
   if (c.t === 'verifica' || c.t === 'explora') return null;
   const e = h('article.res.' + c.t, h('div.cab', h('h3', { html: md(c.titulo) }), ouve(() => [e])), ROT[c.t] ? h('span.rot', ic(ROT[c.t][0]), ROT[c.t][1]) : null);
   if (c.t === 'compara') e.append(h('div.duo', [c.a, c.b].map((x, k) => h('div', { style: { '--c': `var(--k${k + 1})` } }, h('h4', { html: md(x.titulo) }), h('div.corpo', { html: mdBlocos(x.corpo) }), x.visual ? visual(x.visual, { licao: true }) : null))));
   else if (c.t === 'tabela') e.append(...[c.visual ? visual(c.visual, { licao: true }) : null, h('div', visual({ v: 'tabela', cab: c.cab, linhas: c.linhas }))].filter(Boolean));
-  else if (c.t === 'exemplo') e.append(...[c.visual ? visual(c.visual, { licao: true }) : null, h('ol.passos-p', c.passos.map(x => h('li', { html: md(x) })))].filter(Boolean));
+  else if (c.t === 'exemplo') e.append(...[c.visual ? visual(c.visual, { licao: true }) : null, h('ol.passos-p', c.passos.map(x => h('li', { html: mdBlocos(x) })))].filter(Boolean));
   else e.append(...[h('div.corpo', { html: mdBlocos(c.corpo) }), c.visual ? visual(c.visual, { licao: true }) : null].filter(Boolean));
   marca(e, disc); return e;
 }
@@ -31,7 +31,7 @@ function palavras(p, chaves, d) {
   marca(e, d); return e;
 }
 /** Como se responde nesta disciplina: os cuidados que dão pontos no teste. */
-function comoSe(p, d) { const c = cuidadosDe(p.ano, d), e = c && h('article.res.truque', h('div.cab', h('h3', 'No teste'), ouve(() => [e.querySelector('ul')])), h('span.rot', ic('dica'), 'Como se responde'), c); return e || null; }
+export function comoSe(p, d) { const c = cuidadosDe(p.ano, d), e = c && h('article.res.truque', h('div.cab', h('h3', 'No teste'), ouve(() => [e.querySelector('ul')])), h('span.rot', ic('dica'), 'Como se responde'), c); return e || null; }
 
 export async function resumo(d, ids = '') {
   const p = perfil(), us = ids.split('+').map(id => unidade(p.ano, d, id)).filter(Boolean); if (!us.length) { vai('d/' + d); return null; }

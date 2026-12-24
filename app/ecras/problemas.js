@@ -4,7 +4,7 @@ import { perfil, ganha, dia } from '../nucleo/estado.js';
 import { dado } from '../nucleo/dado.js';
 import { ACOES, TEMAS, escreve } from '../../conteudo/problemas.js';
 import { problema, conta, desenho, opcoes, partes, forma, prova, nivelDe, apoioDe, podeDois, anota, escolhe, PISTAS, LER, PENSAR, CALCULAR, RESPONDER } from '../nucleo/problemas.js';
-import { btn, ic, img, vai, topo, pip, ouve, confirma, confetes } from '../ui/base.js';
+import { btn, redondo, ic, img, vai, topo, pip, ouve, confirma, confetes } from '../ui/base.js';
 import { visual } from '../ui/visuais.js';
 import { cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
@@ -21,13 +21,13 @@ export function problemas(a, b) {
 function entrada(p) {
   const feitos = p.prob?.n || 0, cartao = T => h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('problemas/' + T.id); } }, h('span.bola2', ic(T.ico)), h('span.cresce', h('b', T.nome), h('small.sec', T.diz), nivel(p.prob?.hist?.[T.id] ? nivelDe(p, T.id) : 0)), ic('dir'));
   const como = h('div.cart.prob-como', cena('cena-feira', { loading: 'eager' }), h('div', h('div.linha', h('h2.cresce', 'Os 4 passos'), ouve(() => [como.querySelector('ol')])), h('ol.prob-4', ETAPAS.map(([t, i, d], k) => h('li', h('span.bola2', ic(i)), h('span', h('b', `${k + 1}. ${t}`), h('span', d)))))));
-  return Object.assign(h('section.tela', { dados: { disc: 'mat' } }, topo({ voltar: 'treino', titulo: 'Problemas' }), h('div.rola', h('div.meio.largo.pilha', como, btn('Resolver 3 problemas', () => vai('problemas/treino'), { i: 'play', cls: 'toda' }), feitos ? h('p.sec', { style: 'text-align:center' }, `Já resolveste ${plural(feitos, 'problema', 'problemas')}.`) : null,
+  return Object.assign(h('section.tela', { dados: { disc: 'mat' } }, topo({ voltar: 'treino', titulo: 'Problemas' }), h('div.rola', h('div.meio.largo.pilha', como, btn('Resolver 3 problemas', () => vai('problemas/treino'), { i: 'play', cls: 'toda' }), btn('Folha para imprimir', () => vai('papel/problemas'), { i: 'impressora', cls: 'claro toda' }), feitos ? h('p.sec', { style: 'text-align:center' }, `Já resolveste ${plural(feitos, 'problema', 'problemas')}.`) : null,
     h('h2', 'Aprende e treina um tema'), h('div.grelha', { style: { '--min': '300px' } }, TEMAS.map(cartao))))), { aba: 'treino' });
 }
 
 function teoria(T) {
   const caso = c => { const e = h('article.cart.prob-caso', h('div', cena(c.cena, { loading: 'eager' }), h('div.linha', h('h3.cresce', c.t), ouve(() => [e.querySelector('.txt'), e.querySelector('.sec')])), h('p.txt', { html: md(c.h) })), h('div', visual({ ...c.d }), h('div.prob-ct.nao-ler', c.c.map(x => h('span', x))), h('p.sec', { html: md(c.n) }))); return e; };
-  return Object.assign(h('section.tela', { dados: { disc: 'mat' } }, topo({ voltar: 'problemas', titulo: T.nome }), h('div.rola', h('div.meio.largo.pilha', h('div.pergunta.fala.prob-diz', pip('aponta'), h('div.bal', ouve(() => [document.querySelector('.prob-diz .bal p')]), h('p', { html: md(T.ideia) }))), T.casos.map(caso))), h('footer.rodape', h('div.meio', btn('Treinar 3 problemas', () => vai(`problemas/${T.id}/treino`), { i: 'play', cls: 'toda' })))), { aba: null });
+  return Object.assign(h('section.tela', { dados: { disc: 'mat' } }, topo({ voltar: 'problemas', titulo: T.nome, direita: redondo('impressora', 'Folha para imprimir', () => vai('papel/problemas/' + T.id)) }), h('div.rola', h('div.meio.largo.pilha', h('div.pergunta.fala.prob-diz', pip('aponta'), h('div.bal', ouve(() => [document.querySelector('.prob-diz .bal p')]), h('p', { html: md(T.ideia) }))), T.casos.map(caso))), h('footer.rodape', h('div.meio', btn('Treinar 3 problemas', () => vai(`problemas/${T.id}/treino`), { i: 'play', cls: 'toda' })))), { aba: null });
 }
 
 // ——— onde se escreve um número, uma hora ou uma duração ———

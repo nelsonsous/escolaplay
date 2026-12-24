@@ -15,7 +15,7 @@ const DIZ = {
   7: { ok: ['Certo.', 'Exato.', 'Isso mesmo.', 'Bem visto.', 'Correto.'], outra: ['Ainda não. Revê o raciocínio.', 'Não é isso. Tenta outra vez.', 'Falta um passo. Pensa de novo.'], fim: ['Vê onde está o truque.', 'A explicação:', 'Não era esta.'], volta: 'Certo, à segunda.' },
 };
 /** Texto para ler: parágrafos separados por linha em branco. Num bloco com várias linhas, versos e fichas ficam juntos; prosa e falas dão um parágrafo cada. */
-const paragrafos = t => t.split(/\n\s*\n/).flatMap(b => { const l = b.split('\n'); return l.length > 1 && l.reduce((s, x) => s + x.length, 0) / l.length > 40 ? l : [b]; });
+export const paragrafos = t => t.split(/\n\s*\n/).flatMap(b => { const l = b.split('\n'); return l.length > 1 && l.reduce((s, x) => s + x.length, 0) / l.length > 40 ? l : [b]; });
 export function textoLongo(t, aberto = true) {
   const c = h('div.corpo', { html: paragrafos(t.corpo).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
   const e = h('div.textao' + (aberto ? '' : '.fechado'), h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;

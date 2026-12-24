@@ -18,11 +18,12 @@ import { nomeDisc, capaDe, PASSO } from './mapa.js';
 import { depoisDe, rotaDe } from './estudo.js';
 import { cromoGanho } from './album.js';
 
-const LETRA = 'ABCDEFGH', pt = n => `${num(n)} ${n === 1 ? 'ponto' : 'pontos'}`, QUADROS = ['mat', 'fq'];
+const LETRA = 'ABCDEFGH', pt = n => `${num(n)} ${n === 1 ? 'ponto' : 'pontos'}`;
+export const QUADROS = ['mat', 'fq'];
 const troca = (velho, novo) => velho.dispatchEvent(new CustomEvent('troca', { detail: novo, bubbles: true }));
 
 /** A resolução: o que se esperava ler. Nas de escolha e de V/F, a chave escreve-se sozinha. */
-function resolucao(x) {
+export function resolucao(x) {
   const e = h('div.corpo');
   if (x.vf) e.append(h('ul.cad-vf', x.vf.map(([, ok, cor], i) => h('li', h('b', LETRA[i] + '. ' + (ok ? 'V' : 'F')), cor ? h('span', { html: md(cor) }) : null))));
   if (x.ops) e.append(h('p', h('strong', LETRA[x.certa]), ' ', h('span', { html: '— ' + md(x.ops[x.certa]) })));
@@ -91,7 +92,7 @@ export async function rever() {
 }
 
 // ——— teste modelo ———
-const minutos = (p, d) => p.ano === 3 ? null : d === 'port' ? 90 : 50;
+export const minutos = (p, d) => p.ano === 3 ? null : d === 'port' ? 90 : 50;
 const GRAU = n => n >= 90 ? 'Muito Bom' : n >= 70 ? 'Bom' : n >= 50 ? 'Suficiente' : 'Ainda não chega';
 /** p.modelo = { k: chave do teste, f: fase, i: folha, ini: hora de início, n: {id: nota} }: dá para parar e voltar. */
 export async function modelo(d, ids, versao = 'A', volta = 'teste/' + d) {
@@ -113,6 +114,6 @@ export async function modelo(d, ids, versao = 'A', volta = 'teste/' + d) {
   if (E?.f === 'fazer' || E?.f === 'corrigir') { toast('Continuas onde ficaste.', 'repetir'); return E.f === 'fazer' ? fazer() : corrigir(); }
   // folha de rosto
   const mat = { mat: ['caneta', 'lápis e borracha', 'régua'], geo: ['caneta', 'régua'], fq: ['caneta', 'régua', 'calculadora'] }[d] || (p.ano === 3 ? ['lápis e borracha'] : ['caneta azul ou preta']), cota = h('div.cad-co', M.folhas.map(F => h('div', h('b', F.rom), F.itens.map(x => h('span', h('small', x.num), x.vale)), h('i', num(F.itens.reduce((s, x) => s + x.vale, 0)))))), cui = cuidadosDe(p.ano, d);
-  const tela = h('section.tela', { dados: { disc: d } }, topo({ voltar: volta, titulo: 'Teste modelo' }), h('div.rola', h('div.meio.largo.duas', h('div.pilha', h('div.cart.cad-ro', h('small', 'Teste modelo'), h('h1', nome), h('p.sec', us.map(u => unidade(p.ano, d, u).titulo).join(' · ')), h('div.linha', { style: 'margin-top:14px;flex-wrap:wrap' }, ['A', 'B'].map(v => chip('Versão ' + v, v === versao, () => v !== versao && vai(`modelo/${d}/${us.join('+')}/${v}`)))), h('ul.objs', h('li', ic('teste'), h('span', `${plural(M.folhas.length, 'grupo', 'grupos')}, ${plural(todos.length, 'pergunta', 'perguntas')}, ${num(T)} pontos`)), min ? h('li', ic('relogio'), h('span', `Tempo sugerido: ${num(min)} minutos`)) : null, h('li', ic('lapis'), h('span', `Precisas de: folha de papel, ${mat.join(', ')}`)))), btn('Começar o teste', () => { p.modelo = { k, f: 'fazer', i: 0, ini: Date.now(), n: {} }; guarda(); troca(tela, fazer()); }, { i: 'play', cls: 'toda' })),
+  const tela = h('section.tela', { dados: { disc: d } }, topo({ voltar: volta, titulo: 'Teste modelo' }), h('div.rola', h('div.meio.largo.duas', h('div.pilha', h('div.cart.cad-ro', h('small', 'Teste modelo'), h('h1', nome), h('p.sec', us.map(u => unidade(p.ano, d, u).titulo).join(' · ')), h('div.linha', { style: 'margin-top:14px;flex-wrap:wrap' }, ['A', 'B'].map(v => chip('Versão ' + v, v === versao, () => v !== versao && vai(`modelo/${d}/${us.join('+')}/${v}`)))), h('ul.objs', h('li', ic('teste'), h('span', `${plural(M.folhas.length, 'grupo', 'grupos')}, ${plural(todos.length, 'pergunta', 'perguntas')}, ${num(T)} pontos`)), min ? h('li', ic('relogio'), h('span', `Tempo sugerido: ${num(min)} minutos`)) : null, h('li', ic('lapis'), h('span', `Precisas de: folha de papel, ${mat.join(', ')}`)))), btn('Começar o teste', () => { p.modelo = { k, f: 'fazer', i: 0, ini: Date.now(), n: {} }; guarda(); troca(tela, fazer()); }, { i: 'play', cls: 'toda' }), btn('Fazer em papel', () => vai(`papel/${d}/${us.join('+')}/${versao}`), { i: 'impressora', cls: 'claro toda' })),
     h('div.pilha', h('div.cart', h('h3', 'Cotações'), cota), cui ? h('div.cart', h('h3', 'Antes de começares'), cui) : null)))); return Object.assign(tela, { aba: null });
 }
