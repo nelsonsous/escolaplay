@@ -140,7 +140,7 @@ export async function abreMundo() {
       solta(); motor(); if (ano !== p.ano) { const D = await carrega(p.ano); ano = p.ano; cena = new T.Scene(); cam = new T.PerspectiveCamera(26, 1, 1, 120); W = MUNDO[ano](D, cena); }
       el = onde; tap = onTap; foco.set(...W.foco); voo = null; canvas().style.background = ''; if (!el.isConnected) return; const ds = porDisciplina(p);
       for (const d of ds) { const s = W.sitios[d.id]; if (!s) continue; const e = h('button.sitio', { type: 'button', 'aria-label': d.nome, dados: { disc: d.id }, onclick: () => entra(d.id) }, h('span.bola', ic(d.id)), h('b', el.clientWidth < 600 && CURTO[d.id] || d.nome), d.estrelas ? h('small', ic('estrela'), d.estrelas) : null); el.append(e); const x = ets[d.id] = { e, p: s.p }; if (d.estrelas && s.anel) { x.anel = anelEstrelas(d.estrelas, s.anel, s.tamE || .07); s.poeAnel(x.anel); } }
-      dedos(); mede(); az = qaz = 0; if (!calmo() && !abreMundo._visto) { abreMundo._visto = true; voo = { k: 0, s: 1.5, p: foco.clone().add(new T.Vector3(0, 1.4, 0)), a: 14, sai: true }; } quadro(.05, t0 || 1); mexe = 2;
+      dedos(); mede(); az = qaz = 0; const chega = !calmo() && !abreMundo._visto; el.classList.toggle('chega', chega); if (chega) { abreMundo._visto = true; voo = { k: 0, s: 1.5, p: foco.clone().add(new T.Vector3(0, 1.4, 0)), a: 14, sai: true }; } quadro(.05, t0 || 1); mexe = 2;
       or = new ResizeObserver(() => { if (el?.isConnected) { mede(); mexe = 1; } }); or.observe(el); oi = new IntersectionObserver(l => { visto = l[0].isIntersecting; decide(); }); oi.observe(el); visto = true; decide();
     },
     para() { solta(); el = null; },

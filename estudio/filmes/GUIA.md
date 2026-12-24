@@ -41,8 +41,11 @@ Vê primeiro `multiplicar.js` (3.º ano, com o Pip) e `lua.js` (7.º ano): são 
 - `await V.pensa('Pergunta?', { cls: 'baixo', diz })`: pausa para pensar. `await V.resumo('Já sabes!', [3 linhas], { diz: [3 frases] })`.
 - `await V.corta(async () => { …novo cenário… })`: muda de cenário por trás de uma íris. Dentro, monta tudo e põe a câmara. `V.html(html, 'v v-cartao')`: qualquer HTML ou SVG por cima (anima com `V.entra`, `V.sai` e `P.anima`).
 
+- `V.estudio` aceita `perto` e `longe` (onde começa e acaba a névoa do fundo). Em `P.rotulo`, `dx` e `dy` são unidades da cena, não píxeis.
+- Ao filmar com `--fotos`, os segundos vão por ordem crescente.
+
 ## Regras de um bom filme
-1. **Uma ideia por plano, uma frase por plano.** 45 a 75 segundos no total, 6 a 9 planos. Frases até 14 palavras no 3.º ano e até 22 no 7.º. A imagem explica; a voz só diz o que se vê.
+1. **Uma ideia por plano, uma frase por plano.** 60 a 90 segundos no total, 6 a 9 planos. Frases até 14 palavras no 3.º ano e até 22 no 7.º. A imagem explica; a voz só diz o que se vê.
 2. **Estrutura:** título com a cena já viva (3 s) → a pergunta ou o problema → o que acontece, passo a passo, do concreto para o símbolo → pausa «Pensa tu» com resposta → resumo de 3 ideias.
 3. **A imagem nunca para:** câmara com movimento lento, objetos que chegam com `nasce`/`vai` e som. Mas só uma coisa importante a mexer de cada vez.
 4. **Letras grandes:** o filme vê-se num iPhone ao alto, com 390 pontos de largura. Nada abaixo de 34 px (28 px só em pormenores). Etiquetas de 1 a 3 palavras, longe das margens (60 px) e sem se taparem.

@@ -39,5 +39,8 @@ Só há lugar para duas fotografias ao mesmo tempo (o programa espera pela vez).
 8. Bonecos: `boneco(...)` com tons de pele e cabelos variados, rapazes e raparigas. Nada de sangue, armas a ferir, marcas ou pessoas reais.
 9. Leve: menos de 60 s por figura final. Não uses `sub`/`n` exagerados.
 
+## De que lado fica cada nome
+O motor escolhe o lado sozinho. Quando dois nomes se atropelam no iPhone, corrige em `estudio/lados.json`: `"<figura>": { "<parte>": "e" }` (`c` cima, `b` baixo, `e` esquerda, `d` direita) e `"largo": 30` para a largura máxima dos nomes, em % da figura. Não é preciso voltar a fotografar.
+
 ## Aprovação
 Aprova só a figura que porias num manual: reconhece-se logo, está bonita, os pontos caem onde devem. Se não estiver boa, refaz. No fim corre `node ferramentas/figuras.mjs` (junta e confere).

@@ -26,7 +26,7 @@ export const limita = (x, a, b) => Math.min(b, Math.max(a, x));
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
 export const md = t => esc(t)
-  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0') // «5 cm» também não
+  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0') // «5 cm» também não
   .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>') // «ajuda-te» não se parte no fim da linha
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');

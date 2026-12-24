@@ -39,7 +39,7 @@ export async function abrePalco(cont, sobre) {
     /** Corre em cada imagem: f(dt, t). Devolve a função que o desliga. */
     cada(f) { cada.add(f); return () => cada.delete(f); },
     /** Etiqueta em texto que segue um objeto ou um ponto. o: { cls, dy, dx, some } */
-    rotulo(t, onde, o = {}) { const e = h('div.rotulo' + (o.cls ? '.' + o.cls : ''), { html: md(String(t)), style: 'visibility:hidden' }), r = { el: e, onde, dy: 0, dx: 0, ...o, poe(x) { const n = md(String(x)); if (r._t !== n) { r._t = n; e.innerHTML = n; } return r; }, ve(v) { r.esconde = !v; return r; }, tira() { rot.delete(r); e.remove(); } }; sobre.append(e); rot.add(r); return r; },
+    rotulo(t, onde, o = {}) { const e = h('div.rotulo' + (o.cls ? '.' + o.cls : ''), { html: md(String(t)), style: 'visibility:hidden' }), r = { el: e, onde, dy: 0, dx: 0, ...o, poe(x) { const n = md(String(x)); if (r._t !== n) { r._t = n; e.innerHTML = n; } return r; }, ve(v) { r.esconde = !v; return r; }, tira() { rot.delete(r); e.remove(); } }; sobre.append(e); rot.add(r); mr.observe(e); return r; },
     /** Tocar: f(obj, ponto, acerto). */
     toca(o, f) { const x = { o: [].concat(o), f }; toques.push(x); return () => { const i = toques.indexOf(x); i >= 0 && toques.splice(i, 1); }; },
     /**
@@ -50,18 +50,21 @@ export async function abrePalco(cont, sobre) {
     /** Ponto do ecrã (em px, relativo ao palco) de um ponto 3D. */
     noEcra(p) { const v = (p.isObject3D ? p.getWorldPosition(new T.Vector3()) : p.clone()).project(cam); return { x: (v.x + 1) / 2 * tam.w, y: (1 - v.y) / 2 * tam.h, z: v.z }; },
     comeca() { mede(); corre(quadro); canvas().classList.add('on'); }, quadro,
-    fecha() { if (morto) return; morto = true; para(quadro); ro.disconnect(); ouv.forEach(f => f()); rot.forEach(r => r.el.remove()); tws.forEach(w => w.ok()); tws.clear(); limpa(cena); canvas().classList.remove('on'); canvas().style.background = ''; },
+    fecha() { if (morto) return; morto = true; para(quadro); ro.disconnect(); mr.disconnect(); ouv.forEach(f => f()); rot.forEach(r => r.el.remove()); tws.forEach(w => w.ok()); tws.clear(); limpa(cena); canvas().classList.remove('on'); canvas().style.background = ''; },
   };
 
   // ——— câmara ———
   function medida() { const hu = Math.max(80, tam.h - topo), a = tam.w / hu, tv = Math.tan(FOV * G / 2), [l, al] = V.cabe; dist = Math.max(al / 2 / tv, l / 2 / (tv * a)); }
   function mede() { tam = encosta(cont); const b = document.querySelector('.lab .topo'), r = cont.getBoundingClientRect(); topo = b ? limita(b.getBoundingClientRect().bottom - r.top, 0, tam.h * .4) : 0; cam.aspect = tam.w / tam.h; cam.fov = 2 * Math.atan(Math.tan(FOV * G / 2) * tam.h / Math.max(80, tam.h - topo)) / G; cam.setViewOffset(tam.w, tam.h, 0, -topo / 2, tam.w, tam.h); cam.updateProjectionMatrix(); medida(); }
-  const ro = new ResizeObserver(() => { if (!morto) { mede(); quadro(0, t0); } }); ro.observe(cont);
+  const ro = new ResizeObserver(() => { if (!morto) { mede(); quadro(0, t0); } }); ro.observe(cont); const mr = new ResizeObserver(() => { for (const r of rot) { r.w = r.el.offsetWidth; r.h = r.el.offsetHeight; } });
   function quadro(dt, t) {
     t0 = t; if (!mao) { if (Math.abs(va) > .01) { qAz += va * dt; va *= .02 ** dt; } if (Math.abs(ve) > .01) { qEl += ve * dt; ve *= .02 ** dt; } } qAz = limita(qAz, V.azMin, V.azMax); qEl = limita(qEl, V.elMin, V.elMax); const s = 1 - .0001 ** dt; V.az += (qAz - V.az) * s; V.el += (qEl - V.el) * s; k += (qk - k) * s;
     for (const w of [...tws]) { w.t += dt; w.f(Math.min(1, w.t / w.d)); if (w.t >= w.d) { tws.delete(w); w.ok(); } } for (const f of [...cada]) f(dt, t);
     const d = dist * k, e = V.el * G, a = V.az * G; cam.position.set(alvo.x + d * Math.cos(e) * Math.sin(a), alvo.y + d * Math.sin(e), alvo.z + d * Math.cos(e) * Math.cos(a)); cam.lookAt(alvo); if (P.mostra) R.render(cena, cam);
-    const v = new T.Vector3(); for (const r of rot) { r.onde.isObject3D ? r.onde.getWorldPosition(v) : v.copy(r.onde); v.y += r.dy; v.x += r.dx; const w = v.clone().project(cam), x = (w.x + 1) / 2 * tam.w, y = (1 - w.y) / 2 * tam.h, ok = !r.esconde && w.z < 1 && x > -40 && x < tam.w + 40 && !(r.onde.isObject3D && !visivel(r.onde)); r.el.style.visibility = ok ? '' : 'hidden'; if (ok) r.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
+    const v = new T.Vector3(), vs = []; for (const r of rot) { r.onde.isObject3D ? r.onde.getWorldPosition(v) : v.copy(r.onde); v.y += r.dy; v.x += r.dx; const w = v.clone().project(cam), x = (w.x + 1) / 2 * tam.w, y = (1 - w.y) / 2 * tam.h, ok = !r.esconde && w.z < 1 && x > -40 && x < tam.w + 40 && !(r.onde.isObject3D && !visivel(r.onde)); r.el.style.visibility = ok ? '' : 'hidden'; if (!ok) { r.ox = null; continue; } r.w ??= r.el.offsetWidth; r.h ??= r.el.offsetHeight; r.x0 = x; r.y0 = y; r.x = limita(x, r.w / 2 + 6, tam.w - r.w / 2 - 6); r.y = Math.max(y, Math.min(y + 40, topo + r.h / 2 + 4)); vs.push(r); }
+    // as etiquetas que se tapam afastam-se, e nenhuma sai do ecrã
+    for (let n = 0; n < 4; n++) for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) { const a = vs[i], b = vs[j], px = (a.w + b.w) / 2 + 3 - Math.abs(a.x - b.x), py = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y); if (px <= 0 || py <= 0) continue; if (px < py) { const s = (a.x <= b.x ? px : -px) / 2; a.x = limita(a.x - s, a.w / 2 + 6, tam.w - a.w / 2 - 6); b.x = limita(b.x + s, b.w / 2 + 6, tam.w - b.w / 2 - 6); } else { const s = (a.y <= b.y ? py : -py) / 2; a.y -= s; b.y += s; } }
+    const f = dt ? 1 - .00005 ** dt : 1; for (const r of vs) { const ax = r.x - r.x0, ay = r.y - r.y0; if (r.ox == null) { r.ox = ax; r.oy = ay; } r.ox += (ax - r.ox) * f; r.oy += (ay - r.oy) * f; r.el.style.transform = `translate(${(r.x0 + r.ox).toFixed(1)}px,${(r.y0 + r.oy).toFixed(1)}px) translate(-50%,-50%)`; }
   }
   const visivel = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 

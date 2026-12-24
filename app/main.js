@@ -54,8 +54,8 @@ addEventListener('hashchange', rota);
 // ——— mundo 3D atrás do mapa (se falhar, fica a imagem) ———
 let M = null, aAbrir = null;
 async function mundo(e) {
-  if (!e.mundo) { if (!e.palco) $('#palco').classList.remove('on'); M?.para(); return; }
-  try { aAbrir ||= import('./tres/mundo.js').then(m => m.abreMundo($('#palco'))); M = await aAbrir; if (atual !== e) return; await M.mostra(perfil(), e.mundo, d => { som('salto'); vai('d/' + d); }); if (atual === e) { $('#palco').classList.add('on'); e.classList.add('com-3d'); } } catch (x) { aAbrir = null; console.warn('mundo 3D:', x); }
+  const c = $('#palco'); if (!e.mundo) { c.style.transition = ''; if (!e.palco) c.classList.remove('on'); M?.para(); return; }
+  try { aAbrir ||= import('./tres/mundo.js').then(m => m.abreMundo($('#palco'))); M = await aAbrir; if (atual !== e) return; await M.mostra(perfil(), e.mundo, d => { som('salto'); vai('d/' + d); }); if (atual === e) { c.style.transition = 'none'; c.classList.add('on'); e.classList.add('com-3d'); } } catch (x) { aAbrir = null; console.warn('mundo 3D:', x); }
 }
 
 // ——— avisos ———

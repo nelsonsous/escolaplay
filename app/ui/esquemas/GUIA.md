@@ -55,4 +55,12 @@ Cada módulo tem `testes/exemplos/<modulo>.js` com `export default [ {v:'…', �
 
 Tem de dar **0 falhas** e, sobretudo, tem de ficar bonito: vê as folhas.
 
+Pormenores que não se adivinham:
+
+- `modelo` (barras dos problemas) também faz `tipo: 'tempo'` (começa, dura, acaba) e `tipo: 'agrupar'` (quantos grupos cabem). O que se procura escreve-se `'?'`.
+- `saltos`: `horas: true` lê os números como minutos do dia (590 → 9:50); `baixo: true` faz a reta mais baixa, para caber por cima do teclado.
+- `cem` desenha só as filas precisas (pelo menos 50); `ate` obriga a ir até um número.
+- `sequencia`: `ate` mostra as figuras que faltam com «?»; `pede: 8` salta com «…» para a figura que se pergunta.
+- No telemóvel a figura encolhe até a pergunta, a figura e o teclado caberem juntos (`encolhe` em `figura.js`). Quanto maior a letra do desenho, mais ele pode encolher.
+
 `mapa` tem duas regiões com partes prontas: `area: 'grecia'` e `area: 'atlantico-1755'`. Por omissão mostram 5 ou 6; `partes: [...]` escolhe outras (lista no catálogo `testes/exemplos/terra.js`).
