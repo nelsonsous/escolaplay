@@ -1,4 +1,4 @@
-// Os 12 tipos de exercício. monta(ex, {disc, mudou, pronto}) devolve
+// Os 14 tipos de exercício. monta(ex, {disc, mudou, pronto}) devolve
 // { el, completo(), resposta(), mostra(res, final), foco?() }
 // mostra() pinta o que está certo e errado; se não for final, deixa tentar outra vez sem apagar o que já está bem.
 import { h, md, num, baralha, $$ } from '../nucleo/util.js';
@@ -7,11 +7,15 @@ import { som } from '../nucleo/som.js';
 import { numero } from '../nucleo/corrigir.js';
 import { ic } from './base.js';
 import { visual, mostrador } from './visuais.js';
+import { imagem } from './figura.js';
+import { ehImagem, partesImagem, nomeParte } from './figura-base.js';
 
 const soNumeros = l => l.every(x => Number.isFinite(numero(String(x).replace(/[€%°]|[a-zç²³]+$/gi, '')))), LET = 'ABCDEF';
-/** Texto de uma opção: marca a língua certa para a voz. */
-const texto = (t, disc, cls = 'tx') => { const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
-const dizer = (t, disc) => { const l = lingua(t, disc); if (l !== 'pt') fala(String(t).replace(/\*/g, ''), l); };
+/** Texto (ou imagem, «img:id») de uma opção: marca a língua certa para a voz. */
+export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return h('span.' + cls + '.im', imagem(id), leg ? h('span', { html: md(leg) }) : null); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
+/** Opções que são letras de uma figura: ficam por ordem e sem outra letra ao lado. */
+export const soLetras = l => l.every(x => /^[A-L]$/.test(x));
+const dizer = (t, disc) => { if (ehImagem(t)) return; const l = lingua(t, disc); if (l !== 'pt') fala(String(t).replace(/\*/g, ''), l); };
 
 // ——— fichas que se tocam ou se arrastam ———
 function arrasta(raiz, { alvos, pousa, toca }) {
@@ -32,17 +36,17 @@ const ficha = (t, disc, k) => { const f = h('button.ficha', { type: 'button', da
 
 const T = {
   mc(ex, o) {
-    const idx = soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
+    const letras = soLetras(ex.ops), idx = letras || soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
     const curto = Math.max(...ex.ops.map(x => String(x).length)) <= 13 && ex.ops.length % 2 === 0;
-    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
-    return { el: h('div.ops' + (curto ? '.dois' : ''), { role: 'group' }, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
+    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', letras ? null : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
+    return { el: h('div.ops' + (ex.ops.every(ehImagem) ? '.quadros' : letras ? '.de-letras' : curto ? '.dois' : ''), { role: 'group' }, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
       for (const b of bs) { b.classList.remove('sel'); if (b.i === sel) { b.classList.add(r.ok ? 'ok' : 'mal'); b.disabled = true; if (!r.ok) b.querySelector('.let').replaceChildren(ic('fechar')); else b.querySelector('.let').replaceChildren(ic('visto')); } if (fim) { b.disabled = true; if (!r.ok && b.i === ex.certa) { b.classList.add('era'); b.querySelector('.let').replaceChildren(ic('visto')); } else if (b.i !== sel) b.classList.add('apagada'); } } sel = null;
     } };
   },
   multi(ex, o) {
-    const idx = soNumeros(ex.ops) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)), sel = new Set();
+    const idx = soNumeros(ex.ops) || soLetras(ex.ops) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)), sel = new Set();
     const bs = idx.map(i => { const b = h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel.has(i) ? sel.delete(i) : sel.add(i); const s = sel.has(i); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); b.querySelector('.let').replaceChildren(s ? ic('visto') : ''); som('escolhe'); if (s) dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler'), texto(ex.ops[i], o.disc)); b.i = i; return b; });
-    return { el: h('div', h('p.nota-ex', 'Escolhe todas as respostas certas.'), h('div.ops', { role: 'group' }, bs)), completo: () => sel.size > 0, resposta: () => [...sel], mostra(r, fim) {
+    return { el: h('div', h('p.nota-ex', 'Escolhe todas as respostas certas.'), h('div.ops' + (ex.ops.every(ehImagem) ? '.quadros' : ''), { role: 'group' }, bs)), completo: () => sel.size > 0, resposta: () => [...sel], mostra(r, fim) {
       if (!r.ok && !fim) return; for (const b of bs) { b.disabled = true; b.classList.remove('sel'); const c = ex.certas.includes(b.i), s = sel.has(b.i); b.classList.add(c ? (s ? 'ok' : 'era') : s ? 'mal' : 'apagada'); if (c || s) b.querySelector('.let').replaceChildren(ic(c ? 'visto' : 'fechar')); }
     } };
   },
@@ -80,7 +84,7 @@ const T = {
     return { el, completo: () => dentro.length === ex.itens.length, resposta: () => dentro.map(f => f.valor), mostra(r, fim) { dentro.forEach((f, i) => f.classList.add(r.partes[i] ? 'ok' : 'mal')); if (fim) { el.dataset.fim = 1; } else setTimeout(() => { [...dentro].forEach(f => f.classList.contains('mal') && tira(f)); dentro.forEach(f => f.classList.remove('ok')); }, 900); } };
   },
   pares(ex, o) {
-    const E = baralha(ex.pares.map(p => p[0])), D = baralha([...new Set(ex.pares.map(p => p[1]))]), lig = new Map(), feitos = new Set(); let a = null; const cores = i => `var(--k${(i % 6) + 1})`;
+    const E = soLetras(ex.pares.map(p => p[0])) ? ex.pares.map(p => p[0]).sort() : baralha(ex.pares.map(p => p[0])), D = baralha([...new Set(ex.pares.map(p => p[1]))]), lig = new Map(), feitos = new Set(); let a = null; const cores = i => `var(--k${(i % 6) + 1})`;
     const bt = (t, lado) => { const b = h('button.op.' + lado, { type: 'button', onclick: () => toca(b) }, texto(t, o.disc)); b.valor = t; b.lado = lado; return b; }, es = E.map(t => bt(t, 'esq')), ds = D.map(t => bt(t, 'drt')), todos = [...es, ...ds];
     const pinta = () => { todos.forEach(b => { b.classList.toggle('sel', b === a); if (!feitos.has(b)) { b.classList.remove('lig-ok'); b.querySelector('.n')?.remove(); } }); es.forEach((b, i) => { if (!lig.has(b) || feitos.has(b)) return; for (const x of [b, lig.get(b)]) { x.classList.add('lig-ok'); x.style.setProperty('--pc', cores(i)); x.querySelector('.n')?.remove(); x.append(h('span.n.nao-ler', i + 1)); } }); };
     const toca = b => { if (feitos.has(b)) return; som('escolhe'); dizer(b.valor, o.disc); if (!a || a.lado === b.lado) { a = a === b ? null : b; } else { const [e, d] = a.lado === 'esq' ? [a, b] : [b, a]; for (const [x, y] of lig) if (x === e || (y === d && D.length === E.length)) lig.delete(x); lig.set(e, d); a = null; som('solta'); } pinta(); o.mudou(); };
@@ -112,7 +116,26 @@ const T = {
     s.addEventListener('pointerdown', e => { if (fim) return; const [a, r] = pol(e), dm = dif(a, M * 6), dh = dif(a, (H % 12) * 30 + M / 2); qual = r > 54 ? 'm' : r < 46 && dh < dm + 12 ? 'h' : dm <= dh ? 'm' : 'h'; if (dm < 12 && dh > 25) qual = 'm'; if (dh < 12 && dm > 25) qual = 'h'; s.setPointerCapture(e.pointerId); if (Math.min(dm, dh) > 20) mexe(e); }); s.addEventListener('pointermove', e => qual && !fim && mexe(e)); s.addEventListener('pointerup', () => { qual = null; });
     return { el: h('div', h('p.nota-ex', 'Arrasta os ponteiros.'), d), completo: () => mexeu, resposta: () => `${H}:${String(M).padStart(2, '0')}`, mostra(r, f) { fim = f; if (f && !r.ok) { [H, M] = ex.certa.split(':').map(Number); roda(); gm.firstElementChild.setAttribute('stroke', 'var(--bom)'); } } };
   },
+  toca(ex, o) {
+    const v = visual(ex.visual, { toca: true }), f = v.fig; let sel = null, fim = false; f.aoTocar(k => { if (fim) return; sel = k; f.estado({ [k]: 'sel' }); som('escolhe'); o.mudou(); });
+    return { el: h('div.na-fig', h('p.nota-ex', 'Toca no ponto certo da figura.'), v), completo: () => sel !== null, resposta: () => sel, mostra(r, final) {
+      if (final) { fim = true; f.estado(r.ok ? { [sel]: 'ok' } : { [sel]: 'mal', [ex.certa]: 'era' }, true); } else { f.estado({ [sel]: 'mal' }); sel = null; }
+    } };
+  },
+  legenda(ex, o) {
+    const v = visual(ex.visual, { vagas: ex.partes }), vagas = v.fig.vagas, usa = new Map(), nome = k => nomeParte(ex.visual, k), pool = h('div.fichas'), el = h('div.na-fig', h('p.nota-ex', 'Leva cada nome para o seu lugar.'), v, pool); let ativa = null;
+    const marcaVaga = x => { ativa = x; vagas.forEach(y => y.classList.toggle('alvo', x === y)); }, livre = () => vagas.find(x => !usa.has(x)) || null, vazia = (x, i = vagas.indexOf(x)) => { x.textContent = i + 1; x.classList.remove('cheia', 'mal'); };
+    const tira = x => { const f = usa.get(x); if (!f) return; f.classList.remove('usada'); usa.delete(x); vazia(x); }, poe = (f, x) => { if (!x || x.classList.contains('ok') || f.classList.contains('usada')) return; tira(x); usa.set(x, f); f.classList.add('usada'); x.replaceChildren(...f.querySelector('.tx').cloneNode(true).childNodes); x.classList.add('cheia'); som('solta'); dizer(f.valor, o.disc); marcaVaga(livre()); v.fig.arruma(); o.mudou(); };
+    vagas.forEach((x, i) => { vazia(x, i); x.addEventListener('click', () => { if (el.dataset.fim || x.classList.contains('ok')) return; if (usa.has(x)) { tira(x); som('toque'); v.fig.arruma(); o.mudou(); } marcaVaga(x); }); });
+    pool.append(...baralha([...ex.partes.map(nome), ...(ex.banco || [])]).map((t, i) => ficha(t, o.disc, i))); arrasta(el, { alvos: () => vagas, pousa: poe, toca: f => poe(f, ativa && !ativa.classList.contains('ok') ? ativa : livre()) }); marcaVaga(vagas[0]);
+    return { el, completo: () => usa.size === vagas.length, resposta: () => vagas.map(x => usa.get(x)?.valor ?? ''), mostra(r, f) {
+      marcaVaga(null); vagas.forEach((x, i) => { x.classList.remove('cheia'); x.classList.add(r.partes[i] ? 'ok' : 'mal'); });
+      if (f) { el.dataset.fim = 1; pool.hidden = true; vagas.forEach((x, i) => { if (!r.partes[i]) { x.textContent = nome(ex.partes[i]); x.classList.replace('mal', 'era'); } }); v.fig.arruma(); } else setTimeout(() => { vagas.forEach((x, i) => r.partes[i] || tira(x)); marcaVaga(livre()); v.fig.arruma(); o.mudou(); }, 900);
+    } };
+  },
 };
+/** Tipos que desenham a própria figura: o leitor não a mostra outra vez. */
+export const COM_FIGURA = ['toca', 'legenda'];
 export const monta = (ex, o) => T[ex.tipo](ex, o);
 export const TIPOS = Object.keys(T);
 export { $$ };

@@ -7,6 +7,7 @@ import { btn, ic, img, pip, vai, topo, chip, barra, redondo, confirma, confetes,
 import { anel } from '../ui/jogador.js';
 import { som } from '../nucleo/som.js';
 import { fazTeste } from './estudo.js';
+import { modelo } from './resolve.js';
 import { nomeDisc, capaDe } from './mapa.js';
 
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -69,9 +70,9 @@ export function marcaTeste(id, dia0) {
   tela = h('section.tela', topo({ voltar: t ? 'agenda/' + t.id : 'agenda', titulo: t ? 'Mudar o teste' : 'Marcar um teste' }), h('div.rola', corpo), h('footer.rodape', h('div.meio', b))); desenha(); return Object.assign(tela, { aba: null });
 }
 
-const TAREFA = { licao: ['livro', 'Lição'], treino: ['treinoc', 'Treino'], prova: ['trofeu', 'Prova'] };
+const TAREFA = { licao: ['livro', 'Teoria'], treino: ['treinoc', 'Exercícios'], resolve: ['escrita', 'Caderno'], prova: ['trofeu', 'Prova'] };
 function linhaTarefa(p, t, x) {
-  if (x.t === 'teste') return h('button.tarefa', { type: 'button', onclick: () => { som('toque'); vai(`agenda/${t.id}/teste`); } }, ic('teste'), h('span.cresce', h('b', 'Teste de treino'), ' com tudo o que sai'), ic('dir'));
+  if (x.t === 'teste') return h('button.tarefa', { type: 'button', onclick: () => { som('toque'); vai(`agenda/${t.id}/modelo`); } }, ic('teste'), h('span.cresce', h('b', 'Teste modelo'), ' com tudo o que sai'), ic('dir'));
   if (x.t === 'resumo') return h('button.tarefa', { type: 'button', onclick: () => { som('toque'); vai(`resumo/${t.d}/${t.u.join('+')}`); } }, ic('resumo'), h('span.cresce', h('b', 'Resumo'), ' do que é importante'), ic('dir'));
   const [d, id] = x.c.split('/'); return h('button.tarefa', { type: 'button', onclick: () => { som('toque'); vai(`u/${x.c}/${x.t}`); } }, ic(TAREFA[x.t][0]), h('span.cresce', h('b', TAREFA[x.t][1] + ': '), unidade(p.ano, d, id).titulo), ic('dir'));
 }
@@ -93,7 +94,7 @@ export function verTeste(id) {
         return h('li' + (hojeE ? '.agora' : ''), h('b.dia', hojeE ? 'Hoje' : i === n - 1 ? 'Véspera' : i === 1 ? 'Amanhã' : diaPorExtenso(D.dia, true)), feito ? h('div.tarefa.feita', ic('certo'), h('span.cresce', 'O estudo de hoje para este teste está feito.')) : null, D.l.length ? D.l.map(x => linhaTarefa(p, t, x)) : feito ? null : h('div.tarefa.leve', ic('estrela'), h('span.cresce', 'Só a missão do dia')));
       }), h('li.fim', h('b.dia', diaPorExtenso(t.dia, true)), h('div.tarefa.leve', ic('bandeira'), h('span.cresce', 'Teste de ' + nome)))), P.apertado ? h('p.sec', { style: 'margin-top:12px' }, `É muita matéria para tão poucos dias. Começa pelo que sabes menos: ficam ${plural(P.apertado, 'tarefa', 'tarefas')} de fora.`) : null, !faltaPara(p, t).length && n > 1 ? h('p', { style: 'margin-top:12px;color:var(--bom);font-weight:700' }, 'Tens tudo sabido. Agora é só não esquecer.') : null));
   }
-  return Object.assign(h('section.tela', { dados: { disc: t.d } }, topo({ voltar: 'agenda', titulo: 'Teste de ' + nome }), h('div.rola', h('div.meio.largo.pilha', cab, h('div.duas', plano, h('div.pilha', materia, n > 0 ? btn('Teste de treino agora', () => vai(`agenda/${t.id}/teste`), { i: 'teste', cls: 'claro toda' }) : null, pe))))), { aba: null });
+  return Object.assign(h('section.tela', { dados: { disc: t.d } }, topo({ voltar: 'agenda', titulo: 'Teste de ' + nome }), h('div.rola', h('div.meio.largo.pilha', cab, h('div.duas', plano, h('div.pilha', materia, n > 0 ? [btn('Teste modelo', () => vai(`agenda/${t.id}/modelo`), { i: 'teste', cls: 'claro toda' }), btn('Teste rápido', () => vai(`agenda/${t.id}/teste`), { i: 'raio', cls: 'claro toda' })] : null, pe))))), { aba: null });
 }
 
 /** Depois do teste: escrever o resultado e perceber o que fazer a seguir. */
@@ -112,8 +113,9 @@ function resultadoDoTeste(p, t, us) {
   pinta(); return cx;
 }
 
-export async function rotaAgenda(a, b) {
+export async function rotaAgenda(a, b, v) {
   if (!a) return agenda(); if (a === 'novo') return marcaTeste(null, b); if (b === 'mudar') return marcaTeste(a);
   if (b === 'teste') { const t = acha(a); if (!t) return agenda(); toast('Sem ajudas, como no teste a sério.', 'teste'); return fazTeste(t.d, t.u.map(u => t.d + '/' + u), perfil().ano === 3 ? 10 : 15, 'agenda/' + t.id); }
+  if (b === 'modelo') { const t = acha(a); return t ? await modelo(t.d, t.u.join('+'), v || 'A', 'agenda/' + t.id) || verTeste(a) : agenda(); }
   return verTeste(a);
 }

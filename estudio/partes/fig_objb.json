@@ -1,0 +1,7 @@
+{
+"objetos": {
+  "bed": ["cama", "bed", "le lit"],
+  "chair": ["cadeira", "chair", "la chaise"],
+  "table": ["mesa", "table", "la table"]
+}
+}

@@ -66,13 +66,15 @@ export function contaTempo() {
   tique = setInterval(() => { const p = perfil(); if (p && !document.hidden && Date.now() - mexeu < 90e3) { const D = dia(p); D.min = Math.round((D.min + .25) * 100) / 100; guarda(); } }, 15e3);
 }
 
+// respostas do caderno: { id: [fase, dia, nota] }, fica a mais recente
+const recente = (a = {}, b = {}) => { const r = { ...a }; for (const [i, x] of Object.entries(b)) if (!r[i] || x[1] > r[i][1] || (x[1] === r[i][1] && x[0] > r[i][0])) r[i] = x; return r; };
 /** Junta o mesmo perfil vindo de dois aparelhos sem perder nada. */
 export function junta(a, b) {
   const r = structuredClone(a), max = (x, y) => Math.max(x || 0, y || 0);
   r.xp = max(a.xp, b.xp);
   r.seq = (b.seq?.ultimo || '') > (a.seq?.ultimo || '') ? { ...b.seq } : { ...a.seq }; r.seq.melhor = max(a.seq?.melhor, b.seq?.melhor);
   for (const [k, v] of Object.entries(b.unid || {})) {
-    const u = (r.unid[k] ||= {}); for (const [c, x] of Object.entries(v)) u[c] = Array.isArray(x) ? [...new Set([...(u[c] || []), ...x])] : typeof x === 'number' ? max(u[c], x) : u[c] || x;
+    const u = (r.unid[k] ||= {}); for (const [c, x] of Object.entries(v)) u[c] = Array.isArray(x) ? [...new Set([...(u[c] || []), ...x])] : typeof x === 'number' ? max(u[c], x) : c === 'cad' ? recente(u[c], x) : u[c] || x;
   }
   for (const [k, v] of Object.entries(b.ex || {})) { const o = (r.ex[k] ||= {}); for (const [i, x] of Object.entries(v)) if (!o[i] || x[1] > o[i][1] || (x[1] === o[i][1] && x[0] > o[i][0])) o[i] = x; }
   for (const [d, v] of Object.entries(b.dias || {})) { const o = (r.dias[d] ||= {}); for (const [c, x] of Object.entries(v)) if (c === 's') { const s = (o.s ||= {}); for (const [m, y] of Object.entries(x)) s[m] = [max(s[m]?.[0], y[0]), max(s[m]?.[1], y[1])]; } else o[c] = max(o[c], x); }

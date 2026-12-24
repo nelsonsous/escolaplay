@@ -51,7 +51,7 @@ export function cria({ ano, nivel, ganhou }) {
   }
   function revela() {
     const d = distancia(it, ...onde), e0 = estrelasDe(ano, d, it.z), e = comPista ? Math.min(2, e0) : e0, alvo = alvoDe(it, onde), nome = it.co ? it.n : it.n[0].toUpperCase() + it.n.slice(1); est.push(e); som(e > 1 ? 'certo' : e ? 'estrela' : 'quase'); pista.hidden = true;
-    enche(nota, h('div.linha', { style: 'justify-content:center' }, estrelas(e), h('b', ['Ficou longe', 'Bom caminho', 'Muito perto!', 'Que pontaria!'][e0]), ano === 3 ? ouve(() => [nota.querySelector('p')]) : null), h('p', { html: md(comenta(it, ...onde, d, ano, num)) })); b.querySelector('span').textContent = i < itens.length - 1 ? 'Seguinte' : 'Ver resultado'; pintaCimo();
+    enche(nota, h('div.linha', { style: 'justify-content:center' }, estrelas(e, 3), h('b', ['Ficou longe', 'Bom caminho', 'Muito perto!', 'Que pontaria!'][e0]), ano === 3 ? ouve(() => [nota.querySelector('p')]) : null), h('p', { html: md(comenta(it, ...onde, d, ano, num)) })); b.querySelector('span').textContent = i < itens.length - 1 ? 'Seguinte' : 'Ver resultado'; pintaCimo();
     if (it.z || it.r > 250 && it.p) { pinta(capa, it); tinta.map.needsUpdate = true; P.anima(500, k => { tinta.opacity = k * .92; }); }
     if (it.l) { linha = P.poe(tubo(caminho(it).map(([lo, la]) => noGlobo(lo, la, R * 1.006)), .026, 'amarelo', { emis: .35 })); }
     if (!it.z) { espeta(certo, alvo); P.nasce(certo, 420, 380); if (km(onde, alvo) > 260 && d > 60) { const v = P.poe(tubo(viagem(onde, alvo), .013, 'branco', { emis: .4 })), n = v.geometry.index.count; if (linha) linha.add(v); else linha = v; v.geometry.setDrawRange(0, 0); P.anima(800, k => v.geometry.setDrawRange(0, Math.floor(n * k / 6) * 6)); } }

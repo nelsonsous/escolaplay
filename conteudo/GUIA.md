@@ -8,10 +8,22 @@ Modelos a seguir: `conteudo/3/mat/multiplicar.js` (3.º ano) e `conteudo/7/cn/vu
 export default {
   objetivos: ['…', '…', '…'],          // 3 a 4, começam por verbo na 1.ª pessoa: «Sei…», «Consigo…»
   textos: { chave: { titulo, corpo } }, // só quando há textos para ler (originais!)
-  licao: [ …5 a 7 cartões… ],
-  exercicios: [ …15 a 18… ],
+  licao: [ …6 a 10 cartões: a teoria toda, cada ideia com a sua figura… ],
+  exercicios: [ …15 a 20, a maioria a partir de uma figura… ],
+  caderno: [ …2 ou 3 grupos, 7 a 12 perguntas de resposta escrita, como num teste… ],
 };
 ```
+
+## O caminho de cada unidade
+
+É sempre o mesmo e por esta ordem: **teoria → exercícios → caderno → teste modelo**.
+
+1. A **teoria** ensina tudo o que se vai perguntar. Um cartão, uma ideia, uma figura. Se um exercício ou o caderno pedem uma coisa que a teoria não disse, falta um cartão.
+2. Os **exercícios** partem do que se vê: a mesma figura que na teoria tinha os nomes aparece agora com letras, com «?» ou com lugares para preencher.
+3. O **caderno** tem a forma de um teste a sério: figura, documento ou situação, e perguntas em escada (dizer → explicar → relacionar), com resolução e critérios de cotação.
+4. O teste modelo é montado pela app com perguntas do caderno.
+
+**Metas por unidade:** figura em pelo menos 60 % dos exercícios e em 70 % dos cartões de teoria (o validador mostra as percentagens). Figura a sério: mostra o que se está a perguntar. Um enfeite não conta.
 
 ## Cartões da lição (`licao`)
 
@@ -19,14 +31,15 @@ export default {
 |---|---|---|
 | `texto` | `titulo, corpo, visual?` | uma ideia de cada vez |
 | `exemplo` | `titulo, passos:[…], visual?` | exemplo resolvido, revelado passo a passo (3 a 5 passos) |
-| `compara` | `titulo, a:{titulo,corpo}, b:{titulo,corpo}` | duas coisas que se confundem |
-| `tabela` | `titulo, cab:[…], linhas:[[…]]` | arrumar informação |
+| `compara` | `titulo, a:{titulo,corpo}, b:{titulo,corpo}, visual?` | duas coisas que se confundem |
+| `tabela` | `titulo, cab:[…], linhas:[[…]], visual?` | arrumar informação |
 | `truque` | `titulo, corpo, visual?` | mnemónica ou estratégia |
 | `erro` | `titulo, corpo` | o erro mais comum e como o evitar |
 | `verifica` | `q, ops:[…], certa:0, porque, visual?` | pergunta rápida a meio (pelo menos 1 por lição) |
 | `explora` | `titulo, corpo` | convite para o laboratório 3D da unidade, com uma pergunta concreta para investigar (só se a unidade tiver `lab`) |
 
-`corpo` aceita **negrito**, *itálico*, linhas `- ` para listas e `{3/4}` para uma fração em pé. No 3.º ano, no máximo
+`corpo` aceita **negrito**, *itálico*, linhas `- ` para listas e `{3/4}` para uma fração em pé. **Contas em linhas** começam por `> `, alinham-se
+sozinhas pelo sinal `=` (ou `<`, `>`) e podem ter uma nota à direita depois de `|`: `> 3x − 6 = x + 8 | propriedade distributiva`. No 3.º ano, no máximo
 **45 palavras** por cartão e frases até 14 palavras. No 7.º ano, no máximo **80 palavras** por cartão.
 
 ## Exercícios (`exercicios`)
@@ -48,11 +61,41 @@ Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (expli
 | `pinta` | `forma:'pizza'\|'barra'`, `partes:8`, `certa:3` (pintar 3 de 8 partes; só frações) |
 | `reta` | `min, max, passo, certa` (tocar na reta numérica) |
 | `relogio` | `certa:'16:45'` (rodar os ponteiros) |
+| `toca` | `visual` com partes, `certa:'chave'` (tocar no sítio certo da figura; 3 ou mais partes) |
+| `legenda` | `visual` com partes, `partes:['k1','k2',…]` (2 a 5), `banco?:['intruso']` (levar cada nome para o seu lugar) |
+
+Em `mc`, `multi`, `pares` e `grupos` uma opção pode ser um objeto 3D: `'img:apple'` ou `'img:apple|texto por baixo'`.
 
 Em cada unidade: pelo menos **5 tipos** diferentes, `mc` em menos de metade, e níveis equilibrados (cerca de 5 de cada).
 Os de nível 1 são porta de entrada (concretos, com `visual` se ajudar); os de nível 3 pedem raciocínio ou duas etapas.
 
-## Visuais (`visual`)
+## Figuras (`visual`)
+
+Vê o que existe antes de escrever. O comando mostra a descrição, as chaves das partes e exemplos prontos a copiar:
+
+    node ferramentas/figuras.mjs --ver cn                # imagens 3D de um grupo: cn, ceu, fq, geo, hist, em, textos, obja, objb (as duas últimas são objetos soltos)
+    node ferramentas/figuras.mjs --ver terra documentos  # esquemas exatos: numeros, algebra, terra, fisica, historia, linguas, ceu · e documentos
+    node ferramentas/figuras.mjs --ver vulcao            # procura pelo nome
+
+1. **Imagem 3D**: `{v:'foto', id:'vulcao-corte'}`. É a primeira escolha para tudo o que se vê no mundo.
+2. **Esquema exato**: `{v:'proveta', cap:100, nivel:45}`, `{v:'mapa', continentes:true}`… Para medir, ler valores, gráficos, mapas, contas e gramática.
+3. **Documento**: `{v:'doc', n:1, titulo, texto, fonte}`, `noticia`, `dialogo`, `ementa`, `horario`, `mensagem`, `bilhete`… Para interpretar. Texto escrito por ti, com `fonte:'Texto da EscolaPlay'`.
+4. **Objetos**: `{v:'objeto', id:'apple'}`, `{v:'objetos', lista:[['apple',3],['egg',2]]}`, `{v:'vocab', ids:['apple','bread'], lg:'en'}`.
+
+Nas figuras com partes, o que aparece escrito depende do sítio:
+
+| campo | faz |
+|---|---|
+| nada | na teoria mostra os **nomes** (tocar num nome explica-o); nos exercícios e no caderno a figura aparece sem nomes |
+| `letras:['camara','cratera']` | troca os nomes por **A, B…** pela ordem da lista: «Identifica a letra A.» |
+| `alvo:'cratera'` | põe um «?» nessa parte: «Que nome tem a parte assinalada com «?»» |
+| `nomes:['camara']` | mostra só esses nomes (também nos exercícios) · `nomes:false` esconde todos |
+| `rot:{camara:'depósito de magma'}` | muda um nome · `lg:'en'` põe os nomes em inglês (`'fr'` em francês) |
+
+Baralha a ordem das letras (não sigas a ordem da lista de partes) e usa no máximo 6 numa figura. Em `verso`, no máximo 4 lugares para preencher.
+A figura **mostra a situação, nunca a resposta**: confirma que a legenda, os nomes ou o título não a dizem.
+
+### Outros desenhos
 
 - Matemática: `{v:'matriz',l:4,c:6,corte:5}` · `{v:'mab',n:1234}` · `{v:'fracao',forma:'pizza',partes:8,pintadas:3}` ·
   `{v:'fracoes',forma:'barra',lista:[[3,8],[1,2]]}` ([pintadas, partes]) · `{v:'reta',min:0,max:100,passo:10,marcas:[35]}` ·
@@ -66,7 +109,30 @@ Os de nível 1 são porta de entrada (concretos, com `visual` se ajudar); os de 
 - Geral: `{v:'tabela',cab:[…],linhas:[[…]]}` · `{v:'tempo',marcos:[['508 a.C.','…'],…]}` · `{v:'frase',partes:[['O gato','sujeito'],['dorme','predicado']]}` ·
   `{v:'cadeia',elos:['erva','coelho','raposa']}` · `{v:'particulas',estado:'solido'}` (solido, liquido, gasoso) · `{v:'camadas',nomes:['…']}` · `{v:'temperatura',t:18}`
 
-O visual **mostra a situação, nunca a resposta**.
+
+## O caderno (`caderno`)
+
+```js
+caderno: [
+  { t: 'Por dentro de um vulcão',                       // título curto da situação
+    q: 'As letras assinalam cinco partes do vulcão.',   // enunciado: o que se vê ou se conta
+    visual: { v: 'foto', id: 'vulcao-corte', letras: ['cratera', 'camara'] },   // figura ou documento · ou texto:'chave' de textos
+    itens: [
+      { p: 6, q: '**Identifica** as partes A e B.',     // o verbo a negrito diz o que se pede
+        r: 'A — cratera; B — câmara magmática.',        // resolução como se escreve num teste
+        c: [[6, 'As duas certas.'], [3, 'Só uma certa.']],   // critérios, do mais para o menos; o primeiro vale todos os pontos
+        dica: '…', l: 2 },                              // dica opcional · l = linhas para escrever (1 a 14)
+    ] },
+],
+```
+
+- 2 ou 3 grupos, 7 a 12 perguntas (3.º ano: 7 a 9). Pelo menos dois grupos partem de figura, documento ou texto. Os pontos somam à volta de 60 a 80 por unidade; cada pergunta vale de 2 a 12.
+- **Em escada** dentro do grupo: primeiro ler ou identificar na figura, depois explicar ou calcular, no fim relacionar, comparar ou justificar.
+- **Verbos de teste** a negrito. 7.º ano: Identifica, Transcreve, Descreve, Explica, Justifica, Compara, Relaciona, Calcula, Classifica, Caracteriza, Completa, Representa. 3.º ano: Escreve, Completa, Calcula, Explica, Descreve, Compara, Ordena, Classifica, Copia, Desenha. A app mostra ao lado «como se responde» a esse verbo.
+- Também há `ops:[…], certa:0` (escolher e justificar em `r`) e `vf:[['afirmação', true], ['afirmação falsa', false, 'correção'], …]` (3 a 6; as falsas corrigem-se sempre).
+- `rv` é uma figura para a resolução (por exemplo, a mesma com os nomes ou o gráfico já traçado).
+- A resolução tem as contas em linhas (`> `), as unidades e a resposta completa (**R.:**). O critério diz o que se vê na resposta («Refere a conduta lateral»), não o que se pensa.
+- Problemas do 3.º ano: poucos dados, uma pergunta de cada vez, desenho ou barra, e resposta com frase completa.
 
 ## Como se escreve
 

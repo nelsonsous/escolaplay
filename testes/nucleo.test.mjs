@@ -7,15 +7,15 @@ globalThis.document = { hidden: false, addEventListener() {}, documentElement: {
 guardado.set('escolaplay_v2', JSON.stringify({ profiles: [{ name: 'Ana', year: 7, xp: 320, streak: { count: 4 } }, { name: 'Rui', year: '3', xp: 'x' }] }));
 
 const U = await import('../app/nucleo/util.js'), { corrige, numero, certaEmTexto } = await import('../app/nucleo/corrigir.js'), C = await import('../app/nucleo/contas.js'), ES = await import('../app/nucleo/estado.js'), A = await import('../app/nucleo/aprender.js'), V = await import('../app/nucleo/voz.js');
-const { todasUnidades } = await import('../conteudo/plano.js');
+const { todasUnidades } = await import('../conteudo/plano.js'), { nomeParte } = await import('../app/ui/figura-base.js');
 
 test('todas as respostas certas do conteúdo são aceites e as trocadas recusadas', async () => {
   let n = 0;
   for (const ano of [3, 7]) for (const u of todasUnidades(ano)) {
     const m = await A.abre(ano, u.disc + '/' + u.id), ids = new Set(m.exercicios.map(e => e.id)); assert.equal(ids.size, m.exercicios.length, 'ids repetidos em ' + m.chave);
     for (const e of m.exercicios) {
-      const certa = { mc: e.certa, multi: [...(e.certas || [])].reverse(), vf: e.certa, num: String(e.certa).replace('.', ','), reta: e.certa, pinta: e.certa, relogio: e.certa, escreve: String(e.certas?.[0]).toUpperCase(), lacunas: e.certas, ordena: e.itens, pares: [...(e.pares || [])].reverse(), grupos: e.itens?.map(x => x[1]) }[e.tipo];
-      const errada = { mc: (e.certa + 1) % (e.ops?.length || 1), multi: [], vf: !e.certa, num: String(e.certa + 1), reta: e.certa + e.passo, pinta: e.certa + 1, relogio: '0:07', escreve: 'zzz', lacunas: e.certas?.map(() => 'zzz'), ordena: [...(e.itens || [])].reverse(), pares: (e.pares || []).map(([a], i, l) => [a, l[(i + 1) % l.length][1]]), grupos: e.itens?.map(x => x[1] + 1) }[e.tipo];
+      const certa = { mc: e.certa, multi: [...(e.certas || [])].reverse(), vf: e.certa, num: String(e.certa).replace('.', ','), reta: e.certa, pinta: e.certa, relogio: e.certa, escreve: String(e.certas?.[0]).toUpperCase(), lacunas: e.certas, ordena: e.itens, pares: [...(e.pares || [])].reverse(), grupos: e.itens?.map(x => x[1]), toca: e.certa, legenda: e.tipo === 'legenda' ? e.partes.map(k => nomeParte(e.visual, k)) : 0 }[e.tipo];
+      const errada = { mc: (e.certa + 1) % (e.ops?.length || 1), multi: [], vf: !e.certa, num: String(e.certa + 1), reta: e.certa + e.passo, pinta: e.certa + 1, relogio: '0:07', escreve: 'zzz', lacunas: e.certas?.map(() => 'zzz'), ordena: [...(e.itens || [])].reverse(), pares: (e.pares || []).map(([a], i, l) => [a, l[(i + 1) % l.length][1]]), grupos: e.itens?.map(x => x[1] + 1), toca: 'nada', legenda: e.partes && e.tipo === 'legenda' ? e.partes.map(() => 'zzz') : 0 }[e.tipo];
       assert.equal(corrige(e, certa).ok, true, `${m.chave}: ${e.q}`); assert.equal(corrige(e, errada).ok, false, `${m.chave}: ${e.q}`); assert.ok(certaEmTexto(e).length, e.q); n++;
     }
   }
@@ -67,7 +67,7 @@ test('lacunas e escrita: os sinais de pontuação não se confundem uns com os o
 test('testes marcados: o plano reparte a matéria, acompanha o que se faz e guarda os dois últimos dias', () => {
   const p = ES.novoPerfil({ nome: 'T', ano: 3 }), us = ['fracoes', 'comparar-fracoes', 'dividir'], t = { id: 'a', d: 'mat', dia: U.maisDias('2027-01-05', 9), u: us }; p.agenda = [t];
   const P = A.planoTeste(p, t), T = P.dias.flatMap(d => d.l).filter(x => x.c); assert.equal(P.n, 9); assert.equal(P.dias.length, 9); assert.deepEqual(P.dias.at(-1).l, [{ t: 'resumo' }]); assert.deepEqual(P.dias.at(-2).l, [{ t: 'teste' }]);
-  assert.equal(T.length, 9); assert.equal(P.apertado, 0); assert.equal(P.dias[0].l.length, 2); for (const u of us) { const o = ['licao', 'treino', 'prova'].map(k => T.findIndex(x => x.t === k && x.c === 'mat/' + u)); assert.ok(o[0] < o[1] && o[1] < o[2], u); }
+  assert.equal(T.length, 12); assert.equal(P.apertado, 0); assert.equal(P.dias[0].l.length, 2); for (const u of us) { const o = ['licao', 'treino', 'resolve', 'prova'].map(k => T.findIndex(x => x.t === k && x.c === 'mat/' + u)); assert.ok(o[0] < o[1] && o[1] < o[2] && o[2] < o[3], u); }
   ES.unid(p, 'mat/fracoes').lic = 1; assert.equal(A.planoTeste(p, t).dias[0].l.length, 1); ES.unid(p, 'mat/dividir').lic = 1; const Q = A.planoTeste(p, t); assert.equal(Q.dias[0].l.length, 0, 'o dia de hoje tem fim'); assert.equal(Q.feitas, 2);
   assert.equal(A.planoTeste(p, t, '2027-01-06').feitas, 0, 'no dia seguinte recomeça a contar');
   for (let n = 0; n <= 4; n++) { const x = { d: 'mat', dia: U.maisDias('2027-01-05', n), u: us }, R = A.planoTeste(p, x); assert.equal(R.dias.length, Math.max(1, n)); assert.ok(R.dias.at(-1).l.some(y => y.t === 'resumo')); assert.equal(R.dias.flatMap(d => d.l).some(y => y.t === 'teste'), n >= 2); assert.ok(R.dias.every(d => d.l.filter(y => y.c).length <= 3)); }

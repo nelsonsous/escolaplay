@@ -28,15 +28,17 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 export const md = t => esc(t)
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
-/** Texto com parágrafos e listas («- »). */
+/** «2x + 3 = 11 | tira 3»: uma linha de cálculo, alinhada pelo sinal, com a nota ao lado. */
+const passoC = l => { const [c, n] = l.split(' | '), m = /^(.*?)(?:^|\s)([=≈⇔→<>≤≥])\s+(.*)$/.exec(c.trim()); return (m ? `<span class="e">${md(m[1])}</span><span class="i">${md(m[2])}</span><span class="d">${md(m[3])}</span>` : `<span class="t">${md(c.trim())}</span>`) + (n ? `<small>${md(n.trim())}</small>` : ''); };
+/** Texto com parágrafos, listas («- ») e cálculos («> »). */
 export function mdBlocos(t) {
-  let s = '', lista = false;
+  let s = '', em = ''; const abre = { '- ': '<ul>', '> ': '<div class="calc">' }, fecha = { '- ': '</ul>', '> ': '</div>' };
   for (const l of String(t).split('\n')) {
-    const li = l.startsWith('- ');
-    if (li !== lista) { s += li ? '<ul>' : '</ul>'; lista = li; }
-    if (l.trim()) s += li ? `<li>${md(l.slice(2))}</li>` : `<p>${md(l)}</p>`;
+    const k = abre[l.slice(0, 2)] ? l.slice(0, 2) : '';
+    if (k !== em) { s += (fecha[em] || '') + (abre[k] || ''); em = k; }
+    if (l.trim()) s += k === '- ' ? `<li>${md(l.slice(2))}</li>` : k ? passoC(l.slice(2)) : `<p>${md(l)}</p>`;
   }
-  return s + (lista ? '</ul>' : '');
+  return s + (fecha[em] || '');
 }
 /** Número à portuguesa: vírgula decimal e espaço nos milhares a partir de 10 000. */
 export function num(n) {

@@ -1,4 +1,5 @@
 // Dentro do navegador: responde ao exercício que está no ecrã, bem ou mal, como uma criança faria (tocar, arrastar, escrever).
+import { nomeParte } from '/app/ui/figura-base.js';
 SVGElement.prototype.setPointerCapture = () => {};
 let app = document;
 const todos = s => [...app.querySelectorAll(s)];
@@ -61,6 +62,11 @@ const RESP = {
     let [H, M] = ex.certa.split(':').map(Number); if (!ok) H = H % 12 + 1; H %= 12;
     const ang = g => +/rotate\(([\d.]+)/.exec(s.querySelector(g).getAttribute('transform'))[1], leva = (g, d, a) => { ponto(s, 'pointerdown', ...em(ang(g), d)); ponto(s, 'pointermove', ...em(a, d)); ponto(s, 'pointerup', ...em(a, d)); };
     leva('.gm', 74, M * 6); leva('.gh', 36, H * 30 + M / 2);
+  },
+  toca(ex, ok) { const f = app.querySelector('.v-fig').fig, r = f.rots.find(x => (x.chave === ex.certa) === ok); clica(r.el); },
+  legenda(ex, ok) {
+    const n = ex.partes.map(k => nomeParte(ex.visual, k)), c = ok ? n : [...n.slice(1), n[0]], v = todos('.fg-v');
+    c.forEach((t, i) => { if (v[i].classList.contains('ok')) return; const f = todos('.fichas .ficha').find(x => x.valor === t && !x.classList.contains('usada')); if (!f) throw new Error('falta a ficha ' + t); if (v[i].classList.contains('cheia')) clica(v[i]); clica(v[i]); clica(f); });
   },
 };
 /** Preenche a resposta (certa ou errada) sem carregar em «Verificar». */

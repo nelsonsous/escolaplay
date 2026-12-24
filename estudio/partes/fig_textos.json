@@ -1,0 +1,10 @@
+{
+"figuras": {
+  "texto-bolo-3": {"w": 1040, "h": 680, "alt": "Um menino olha espantado para um bolo de laranja a que falta uma fatia.", "partes": []},
+  "texto-carta": {"w": 1040, "h": 680, "alt": "Numa manhã de geada, uma menina escreve uma carta à mesa, junto à janela.", "partes": []},
+  "texto-chapeu": {"w": 1040, "h": 680, "alt": "Num dia de vento, uma menina corre atrás de um chapéu que foge pelo mercado.", "partes": []},
+  "texto-garrafa": {"w": 1040, "h": 680, "alt": "Uma menina segura uma garrafa com um papel enrolado, na praia ao pôr do sol.", "partes": []},
+  "texto-noticia": {"w": 1040, "h": 680, "alt": "Um parque junto a um ribeiro com árvores acabadas de plantar, uma pá e um regador.", "partes": []},
+  "texto-sotao": {"w": 1040, "h": 680, "alt": "Num sótão à noite, entre caixas, um balde mexe-se sozinho.", "partes": []}
+}
+}

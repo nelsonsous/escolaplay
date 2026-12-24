@@ -14,7 +14,7 @@ export const btn = (texto, clique, { i, cls = '', depois } = {}) => h('button.bt
 export const redondo = (i, rotulo, clique, cls = '') => h('button.ic' + (cls ? '.' + cls : ''), { type: 'button', 'aria-label': rotulo, onclick: e => { som('toque'); clique?.(e); } }, ic(i));
 export const chip = (texto, on, clique, i) => h('button.chip' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(!!on), onclick: e => { som('toque'); clique(e); } }, i ? ic(i) : null, texto);
 export const barra = f => h('div.bar', { role: 'progressbar', 'aria-valuenow': Math.round(f * 100), 'aria-valuemin': 0, 'aria-valuemax': 100, style: { '--f': Math.max(0, Math.min(1, f)) } }, h('i'));
-export const estrelas = (n, de = 3) => h('span.estr', { role: 'img', 'aria-label': `${n} de ${de} estrelas` }, Array.from({ length: de }, (_, i) => ic('estrela', i < n ? 'on' : '')));
+export const estrelas = (n, de = 4) => h('span.estr', { role: 'img', 'aria-label': `${n} de ${de} estrelas` }, Array.from({ length: de }, (_, i) => ic('estrela', i < n ? 'on' : '')));
 
 /** Barra de topo. voltar: função, rota ('mapa') ou nada. */
 export function topo({ voltar, titulo, i, direita } = {}) {

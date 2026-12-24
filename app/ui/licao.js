@@ -1,10 +1,12 @@
 // Leitor de lições: um cartão de cada vez, com voz que acende as palavras e exemplos passo a passo.
 import { h, md, mdBlocos, num, baralha } from '../nucleo/util.js';
-import { marca, cala, lingua } from '../nucleo/voz.js';
+import { marca, cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { guarda, unid } from '../nucleo/estado.js';
 import { btn, ic, pip, ouve, topo, barra, frase } from './base.js';
 import { visual } from './visuais.js';
+import { texto, soLetras } from './exercicio.js';
+import { ehImagem } from './figura-base.js';
 
 const ROT = { exemplo: ['lapis', 'Exemplo'], compara: ['c_balanca', 'Não confundas'], truque: ['dica', 'Truque'], erro: ['quase', 'Cuidado com este erro'], verifica: ['alvo', 'Verifica'], explora: ['cubo', 'Vai ver em 3D'], tabela: ['c_grelha', 'Bem arrumado'] };
 
@@ -16,18 +18,18 @@ export function licao({ p, U, sair, fim, lab }) {
 
   function mostra() {
     const c = L[i], el = h('article.cl.' + c.t), ler = () => [el]; bar.style.setProperty('--f', (i + 1) / L.length); cont.textContent = `${i + 1}/${L.length}`; seg = null; let pronto = true;
-    const cab = t => h('div', ROT[c.t] ? h('span.rot', ic(ROT[c.t][0]), ROT[c.t][1]) : null, h('div.cab', h('h2', { html: md(t) }), ouve(ler))), corpo = t => h('div.corpo', { html: mdBlocos(t) }), vis = () => c.visual ? visual(c.visual, { licao: true }) : null;
+    const cab = t => h('div', ROT[c.t] ? h('span.rot', ic(ROT[c.t][0]), ROT[c.t][1]) : null, h('div.cab', h('h2', { html: md(t) }), ouve(ler))), corpo = t => h('div.corpo', { html: mdBlocos(t) }), vis = () => c.visual ? visual(c.visual, { licao: c.t !== 'verifica' }) : null;
     if (c.t === 'texto' || c.t === 'truque' || c.t === 'erro') el.append(...[cab(c.titulo), corpo(c.corpo), vis()].filter(Boolean));
     else if (c.t === 'explora') { el.append(cab(c.titulo), corpo(c.corpo)); if (lab) el.append(h('div', { style: 'margin-top:16px' }, btn('Abrir o laboratório', () => { cala(); lab(); }, { i: 'cubo', cls: 'claro toda' }))); }
-    else if (c.t === 'compara') el.append(cab(c.titulo), h('div.duo', [c.a, c.b].map((x, k) => h('div', { style: { '--c': `var(--k${k + 1})` } }, h('h3', { html: md(x.titulo) }), h('div.corpo', { html: mdBlocos(x.corpo), style: 'margin-top:6px' })))));
-    else if (c.t === 'tabela') el.append(cab(c.titulo), h('div', { style: 'margin-top:14px' }, visual({ v: 'tabela', cab: c.cab, linhas: c.linhas })));
+    else if (c.t === 'compara') el.append(cab(c.titulo), vis() || '', h('div.duo', [c.a, c.b].map((x, k) => h('div', { style: { '--c': `var(--k${k + 1})` } }, h('h3', { html: md(x.titulo) }), h('div.corpo', { html: mdBlocos(x.corpo), style: 'margin-top:6px' })))));
+    else if (c.t === 'tabela') el.append(cab(c.titulo), vis() || '', h('div', { style: 'margin-top:14px' }, visual({ v: 'tabela', cab: c.cab, linhas: c.linhas })));
     else if (c.t === 'exemplo') {
       const ol = h('ol.passos'); let k = 0; pronto = false; el.append(...[cab(c.titulo), vis(), ol].filter(Boolean));
       const passo = () => { const li = h('li', h('span.n.nao-ler', ++k), h('div.tx', { html: md(c.passos[k - 1]) })); marca(li, U.disc); ol.append(li); if (k > 1) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (k >= c.passos.length) { seg = null; rodape(true); } }; passo(); seg = () => { som('solta'); passo(); }; if (k >= c.passos.length) seg = null; pronto = !seg;
     } else if (c.t === 'verifica') {
       pronto = false; const q = h('h2', { html: md(c.q) }), idx = c.ops.every(o => !/[a-zà-ú]{3}/i.test(o)) ? c.ops.map((_, k) => k) : baralha(c.ops.map((_, k) => k)), out = h('div', { 'aria-live': 'polite' });
-      const bs = idx.map((k, n) => { const s = h('span.tx', { html: md(c.ops[k]) }), l = lingua(c.ops[k], U.disc); if (l !== 'pt') s.lang = l; return h('button.op', { type: 'button', onclick: e => { const b = e.currentTarget, ok = k === c.certa; b.classList.add(ok ? 'ok' : 'mal'); b.disabled = true; som(ok ? 'certo' : 'quase'); if (!ok) { b.classList.add('treme'); return; } bs.forEach(x => { x.disabled = true; if (x !== b) x.classList.add('apagada'); }); const pq = h('div.corpo', { html: mdBlocos(c.porque) }); marca(pq, U.disc); out.append(h('div.linha', { style: 'margin-top:16px;align-items:flex-start' }, p.ano === 3 ? pip('feliz', 'pip-m') : ic('certo'), pq)); rodape(true); out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, h('span.let.nao-ler', 'ABCD'[n]), s); });
-      el.append(...[h('span.rot', ic('alvo'), 'Verifica'), h('div.cab', q, ouve(ler)), vis(), h('div.ops', { style: 'margin-top:16px' }, bs), out].filter(Boolean));
+      const bs = idx.map((k, n) => { return h('button.op', { type: 'button', onclick: e => { const b = e.currentTarget, ok = k === c.certa; b.classList.add(ok ? 'ok' : 'mal'); b.disabled = true; som(ok ? 'certo' : 'quase'); if (!ok) { b.classList.add('treme'); return; } bs.forEach(x => { x.disabled = true; if (x !== b) x.classList.add('apagada'); }); el.querySelector('.v-fig')?.fig?.revela(); const pq = h('div.corpo', { html: mdBlocos(c.porque) }); marca(pq, U.disc); out.append(h('div.linha', { style: 'margin-top:16px;align-items:flex-start' }, p.ano === 3 ? pip('feliz', 'pip-m') : ic('certo'), pq)); rodape(true); out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, h('span.let.nao-ler', soLetras(c.ops) ? null : 'ABCD'[n]), texto(c.ops[k], U.disc)); });
+      el.append(...[h('span.rot', ic('alvo'), 'Verifica'), h('div.cab', q, ouve(ler)), vis(), h('div.ops' + (c.ops.every(ehImagem) ? '.quadros' : soLetras(c.ops) ? '.de-letras' : ''), { style: 'margin-top:16px' }, bs), out].filter(Boolean));
     }
     marca(el, U.disc); rol.replaceChildren(h('div.meio', el)); rol.scrollTop = 0; rodape(pronto);
   }

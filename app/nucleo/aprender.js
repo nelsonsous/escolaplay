@@ -13,7 +13,7 @@ export function abre(ano, chave) {
   if (!abertas.has(k)) {
     const [disc, id] = chave.split('/'), p = import(`../../conteudo/${ano}/${disc}/${id}.js`).then(m => {
       const u = m.default, visto = {};
-      const exercicios = u.exercicios.map(e => { let h = hash36(e.tipo + '|' + e.q + '|' + (e.frase || e.ouvir || '')); if (visto[h]) h += visto[h]++; else visto[h] = 1; return { ...e, id: h, unid: chave, textoLer: e.texto ? u.textos?.[e.texto] : null }; });
+      const exercicios = u.exercicios.map(e => { let h = hash36(e.tipo + '|' + e.q + '|' + (e.frase || e.ouvir || e.visual?.alvo || '')); if (visto[h]) h += visto[h]++; else visto[h] = 1; return { ...e, id: h, unid: chave, textoLer: e.texto ? u.textos?.[e.texto] : null }; });
       return { ...unidade(ano, disc, id), ...u, chave, disc, ano, exercicios };
     });
     p.catch(() => abertas.delete(k)); abertas.set(k, p);
@@ -49,13 +49,14 @@ export async function busca(p, lista) {
 }
 
 // ——— progresso ———
-/** Três estrelas: lição lida, dez exercícios sabidos e prova com 80 % ou mais. */
+/** Quatro passos, quatro estrelas: teoria lida, dez exercícios sabidos, caderno todo resolvido e prova com 80 % ou mais. */
+export const MAXE = 4;
 export function progresso(p, chave) {
-  const u = p.unid[chave] || {}, sei = Object.values(p.ex[chave] || {}).filter(e => e[0] > 0).length, prova = u.prova || 0, lic = u.lic ? 1 : 0;
-  return { lic, sei, prova, estrelas: lic + (sei >= 10) + (prova >= 80), m: Math.round(25 * lic + 35 * Math.min(1, sei / 10) + .4 * prova), mexida: lic || sei > 0 || prova > 0 || !!u.vid || !!u.lab || u.pos > 0 };
+  const u = p.unid[chave] || {}, sei = Object.values(p.ex[chave] || {}).filter(e => e[0] > 0).length, prova = u.prova || 0, lic = u.lic ? 1 : 0, res = u.res || 0;
+  return { lic, sei, res, prova, estrelas: lic + (sei >= 10) + (res >= 1) + (prova >= 80), m: Math.round(20 * lic + 30 * Math.min(1, sei / 10) + 20 * res + .3 * prova), mexida: lic || sei > 0 || res > 0 || prova > 0 || !!u.vid || !!u.lab || u.pos > 0 };
 }
 export function porDisciplina(p) {
-  return DISCIPLINAS(p.ano).map(d => { const l = d.unidades.map(u => progresso(p, d.id + '/' + u.id)); return { ...d, m: Math.round(l.reduce((s, x) => s + x.m, 0) / l.length), estrelas: l.reduce((s, x) => s + x.estrelas, 0), max: l.length * 3 }; });
+  return DISCIPLINAS(p.ano).map(d => { const l = d.unidades.map(u => progresso(p, d.id + '/' + u.id)); return { ...d, m: Math.round(l.reduce((s, x) => s + x.m, 0) / l.length), estrelas: l.reduce((s, x) => s + x.estrelas, 0), max: l.length * MAXE }; });
 }
 export const totalEstrelas = p => todasUnidades(p.ano).reduce((s, u) => s + progresso(p, u.disc + '/' + u.id).estrelas, 0);
 
@@ -75,7 +76,7 @@ export const prontidao = (p, t) => t.u.length ? Math.round(t.u.reduce((s, u) => 
 /** O que falta estudar: primeiro aprender e treinar cada unidade, depois as provas de todas. */
 export function faltaPara(p, t) {
   const l = [], g = t.u.filter(u => unidade(p.ano, t.d, u)).map(u => [t.d + '/' + u, progresso(p, t.d + '/' + u)]);
-  for (const [c, x] of g) { if (!x.lic) l.push({ t: 'licao', c }); if (x.sei < 10) l.push({ t: 'treino', c }); }
+  for (const [c, x] of g) { if (!x.lic) l.push({ t: 'licao', c }); if (x.sei < 10) l.push({ t: 'treino', c }); if (x.res < 1) l.push({ t: 'resolve', c }); }
   for (const [c, x] of g) if (x.prova < 80) l.push({ t: 'prova', c }); return l;
 }
 /**
@@ -92,15 +93,15 @@ export function planoTeste(p, t, d = hoje()) {
 }
 
 const RODA = { 3: ['mat', 'port', 'em', 'mat', 'port', 'ing'], 7: ['mat', 'cn', 'port', 'fq', 'hist', 'mat', 'ing', 'geo', 'port', 'fr'] };
-/** Próximo passo de uma unidade: 'licao', 'video', 'lab', 'treino' ou 'prova'. */
+/** Próximo passo de uma unidade: teoria ('video', 'licao', 'lab'), exercícios ('treino'), caderno ('resolve') e 'prova'. */
 export function passo(p, u) {
   const c = u.disc + '/' + u.id, g = progresso(p, c), x = p.unid[c] || {};
   if (!g.lic) return u.video && !x.vid ? 'video' : 'licao';
-  if (u.lab && !x.lab?.length) return 'lab'; return g.sei < 10 ? 'treino' : g.prova < 80 ? 'prova' : null;
+  if (u.lab && !x.lab?.length) return 'lab'; return g.sei < 10 ? 'treino' : g.res < 1 ? 'resolve' : g.prova < 80 ? 'prova' : null;
 }
 /** A unidade em que vale a pena pegar hoje. Roda as disciplinas e respeita a semana do período. */
 export function foco(p, d = hoje(), saltar = []) {
-  const s = Math.max(1, semana(d)), us = todasUnidades(p.ano).filter(u => progresso(p, u.disc + '/' + u.id).estrelas < 3 && !saltar.includes(u.disc + '/' + u.id)), R = RODA[p.ano], n = Math.abs(dias(PERIODO.inicio, d));
+  const s = Math.max(1, semana(d)), us = todasUnidades(p.ano).filter(u => progresso(p, u.disc + '/' + u.id).estrelas < MAXE && !saltar.includes(u.disc + '/' + u.id)), R = RODA[p.ano], n = Math.abs(dias(PERIODO.inicio, d));
   for (const t of proximosTestes(p, d)) { const k = dias(d, t.dia); if (k < 1 || k > 10) continue; const x = faltaPara(p, t).find(y => us.some(u => u.disc + '/' + u.id === y.c)); if (x) return us.find(u => u.disc + '/' + u.id === x.c); } // há teste à porta: essa matéria primeiro
   const agora = us.filter(u => u.semana <= s), lista = agora.length ? agora : us;
   for (let i = 0; i < R.length; i++) {
@@ -141,7 +142,7 @@ export function missao(p) {
   for (const x of dev) { if ((vistos[x.unid] = (vistos[x.unid] || 0) + 1) <= 3) rev.push(x); if (rev.length === 5) break; }
   if (rev.length < 5) { const jaTem = new Set(rev.map(x => x.unid + x.id)); for (const x of baralha(Object.entries(p.ex).flatMap(([unid, o]) => Object.keys(o).map(id => ({ unid, id }))), sorte(d + p.id))) { if (rev.length >= 5) break; if (!jaTem.has(x.unid + x.id)) rev.push(x); } }
   if (rev.length >= 3) passos.push({ t: 'revisao', l: rev.map(({ unid, id }) => ({ unid, id })) });
-  if (f) { const c = f.disc + '/' + f.id, q = passo(p, f); if (['video', 'licao', 'lab'].includes(q)) passos.push({ t: q, u: c }); if (q === 'video') passos.push({ t: 'licao', u: c }); passos.push({ t: q === 'prova' ? 'prova' : 'treino', u: c }); }
+  if (f) { const c = f.disc + '/' + f.id, q = passo(p, f); if (['video', 'licao', 'lab'].includes(q)) passos.push({ t: q, u: c }); if (q === 'video') passos.push({ t: 'licao', u: c }); passos.push({ t: q === 'prova' || q === 'resolve' ? q : 'treino', u: c }); }
   passos.push({ t: 'contas' });
   p.missao = { dia: d, passos, feito: 0 }; guarda(); return p.missao;
 }

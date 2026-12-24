@@ -1,17 +1,10 @@
 // Desenhos didáticos em SVG (e alguns em HTML). visual({v:'matriz', l:3, c:4}) devolve um elemento.
 // Regra: mostram a situação, nunca a resposta. Só nas lições ({licao:true}) levam os valores escritos.
-import { esc, md, num, h } from '../nucleo/util.js';
+import { md, num, h } from '../nucleo/util.js';
+import { K, f1, T, R, L, P, C, svg, pol, arco, setor, quebra } from './traco.js';
+import { ehFigura, figura } from './figura.js';
+import { DOCS } from './documentos.js';
 
-const K = i => `var(--k${(i % 6) + 1})`, f1 = x => Math.round(x * 10) / 10;
-const T = (x, y, s, o = {}) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 14}" font-weight="${o.w || 600}" fill="${o.c || 'var(--vt)'}"${o.x || ''}>${esc(s)}</text>`;
-const R = (x, y, w, a, r, c, o = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(a)}" rx="${r}" fill="${c}" ${o}/>`;
-const L = (x1, y1, x2, y2, c = 'var(--vt)', w = 2, o = '') => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${o}/>`;
-const P = (d, fill = 'none', st = '', w = 2, o = '') => `<path d="${d}" fill="${fill}" ${st ? `stroke="${st}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${o}/>`;
-const C = (x, y, r, c, o = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}" ${o}/>`;
-const svg = (w, a, corpo, alt, max = w * 1.4) => `<svg class="vis" viewBox="0 0 ${f1(w)} ${f1(a)}" role="img" aria-label="${esc(alt)}" style="max-width:${Math.round(max)}px">${corpo}</svg>`;
-const pol = (cx, cy, r, g) => [cx + r * Math.cos(g * Math.PI / 180), cy - r * Math.sin(g * Math.PI / 180)];
-const arco = (cx, cy, r, a, b) => { const p = pol(cx, cy, r, a), q = pol(cx, cy, r, b); return `M${f1(p[0])} ${f1(p[1])}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 0 : 1} ${f1(q[0])} ${f1(q[1])}`; };
-const setor = (cx, cy, r, a, b) => { const p = pol(cx, cy, r, a), q = pol(cx, cy, r, b); return `M${cx} ${cy}L${f1(p[0])} ${f1(p[1])}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 0 : 1} ${f1(q[0])} ${f1(q[1])}Z`; };
 const LADO = '<defs><linearGradient id="lado"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B1A3A" stop-opacity=".42"/></linearGradient></defs>';
 const mdc = (a, b) => b ? mdc(b, a % b) : a;
 /** Marcas redondas para um eixo; se der, caem em cima dos dados para se poderem ler. */
@@ -130,7 +123,6 @@ const D = {
   },
 };
 function pizza(cx, cy, r, partes, pintadas, cor = K(1)) { if (partes === 1) return C(cx, cy, r, pintadas ? cor : 'var(--vf)'); let s = C(cx, cy, r + 4, 'var(--vs)', 'opacity=".25"'); for (let i = 0; i < partes; i++) s += P(setor(f1(cx), f1(cy), r, 90 - i * 360 / partes, 90 - (i + 1) * 360 / partes), i < pintadas ? cor : 'var(--vf)', 'var(--fundo-vis,#fff)', 3); return s; }
-function quebra(t, n) { const l = ['']; for (const p of String(t).split(' ')) { if ((l.at(-1) + ' ' + p).trim().length > n && l.at(-1)) l.push(p); else l[l.length - 1] = (l.at(-1) + ' ' + p).trim(); } return l; }
 export function mostrador() { let s = C(100, 100, 96, K(0)) + C(100, 100, 86, '#fff'); for (let i = 0; i < 60; i++) { const a = 90 - i * 6, p = pol(100, 100, 83, a), q = pol(100, 100, i % 5 ? 79 : 75, a); s += L(...p, ...q, '#17324D', i % 5 ? 1 : 2.4); } for (let i = 1; i <= 12; i++) { const p = pol(100, 100, 65, 90 - i * 30); s += T(p[0], p[1] + 6, i, { s: 17, w: 800, c: '#17324D' }); } return s; }
 export const ponteiros = (hh, m) => { const a = pol(100, 100, 33, 90 - (hh % 12) * 30 - m / 2), b = pol(100, 100, 51, 90 - m * 6); return L(100, 100, ...a, '#17324D', 8, 'class="ph"') + L(100, 100, ...b, 'var(--k2)', 5, 'class="pm"') + C(100, 100, 7, '#17324D'); };
 
@@ -145,6 +137,8 @@ const H = {
 };
 
 export function visual(v, op = {}) {
+  if (ehFigura(v)) return figura(v, op);
+  if (DOCS[v.v]) { const e = DOCS[v.v](v, op); e.classList.add('visual', 'v-' + v.v); return e; }
   const f = D[v.v] || H[v.v]; if (!f) return h('div'); const e = h('div.visual.v-' + v.v + (D[v.v] ? '.nao-ler' : '')); e.innerHTML = f(v, op); return e;
 }
 export const TIPOS_VISUAL = [...Object.keys(D), ...Object.keys(H)];

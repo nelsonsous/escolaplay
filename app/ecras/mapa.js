@@ -1,7 +1,7 @@
 // Mapa (ecrã inicial com o mundo 3D), disciplina e unidade.
 import { h, md, num, hoje, plural, dias, $$ } from '../nucleo/util.js';
 import { nivel, seqViva, perfil } from '../nucleo/estado.js';
-import { missao, foco, passo, progresso, porDisciplina, totalEstrelas, semana, devidos, abre, PERIODO } from '../nucleo/aprender.js';
+import { missao, foco, passo, progresso, MAXE, porDisciplina, totalEstrelas, semana, devidos, abre, PERIODO } from '../nucleo/aprender.js';
 import { DISCIPLINAS, todasUnidades, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, avatar, vai, topo, redondo, estrelas, barra, ouve, folha } from '../ui/base.js';
 import { som } from '../nucleo/som.js';
@@ -9,7 +9,7 @@ import { testesNoMapa } from './agenda.js';
 
 export const capaDe = (ano, chave) => `media/capas/${ano}-${chave.replace('/', '-')}.webp`;
 export const nomeDisc = (ano, d) => DISCIPLINAS(ano).find(x => x.id === d)?.nome || '';
-const PASSO = { video: ['play', 'Ver o vídeo', 'Vídeo'], licao: ['livro', 'Fazer a lição', 'Lição'], lab: ['cubo', 'Explorar em 3D', 'Laboratório'], treino: ['treinoc', 'Treinar', 'Treino'], prova: ['trofeu', 'Fazer a prova', 'Prova'], revisao: ['rever', 'Rever', 'Revisão'], contas: ['c_maismenos', 'Contas', 'Contas de cabeça'] };
+const PASSO = { video: ['play', 'Ver o vídeo', 'Vídeo'], licao: ['livro', 'Aprender a teoria', 'Teoria'], lab: ['cubo', 'Explorar em 3D', 'Laboratório'], treino: ['treinoc', 'Treinar', 'Exercícios'], resolve: ['escrita', 'Resolver no caderno', 'Caderno'], prova: ['trofeu', 'Fazer a prova', 'Prova'], revisao: ['rever', 'Rever', 'Revisão'], contas: ['c_maismenos', 'Contas', 'Contas de cabeça'] };
 export { PASSO };
 
 /** Cartão de unidade com capa, estrelas e o estado. */
@@ -33,7 +33,7 @@ function cartaoMissao(p) {
 
 export function mapa() {
   const p = perfil(), s = semana(), ds = porDisciplina(p), us = todasUnidades(p.ano), falta = dias(hoje(), PERIODO.inicio);
-  const agora = us.filter(u => s === 0 ? u.semana === 1 : s > 11 ? progresso(p, u.disc + '/' + u.id).estrelas < 3 : u.semana === s || (u.semana < s && u.semana > s - 2 && progresso(p, u.disc + '/' + u.id).estrelas < 2)).slice(0, 10), dev = devidos(p).length;
+  const agora = us.filter(u => s === 0 ? u.semana === 1 : s > 11 ? progresso(p, u.disc + '/' + u.id).estrelas < MAXE : u.semana === s || (u.semana < s && u.semana > s - 2 && progresso(p, u.disc + '/' + u.id).estrelas < 2)).slice(0, 10), dev = devidos(p).length;
   const mundo = h('div.mundo', { dados: { mundo: p.ano } }, h('img.fallback', { src: `media/mundos/${p.ano}.webp`, alt: '', draggable: 'false' }));
   const painel = h('div.painel', h('div.pux'), cartaoMissao(p), testesNoMapa(p),
     h('h2.sep', 'Disciplinas'), h('div.discs', ds.map(d => h('button.disc', { type: 'button', dados: { disc: d.id }, onclick: () => { som('toque'); vai('d/' + d.id); } }, h('span.bola', ic(d.id)), h('b', d.nome), h('span.linha', { style: 'gap:6px' }, barra(d.m / 100))))),
@@ -43,7 +43,7 @@ export function mapa() {
 }
 
 export function disciplina(d) {
-  const p = perfil(), D = DISCIPLINAS(p.ano).find(x => x.id === d); if (!D) return mapa(); const s = semana(), g = porDisciplina(p).find(x => x.id === d), f = D.unidades.find(u => u.semana <= Math.max(1, s) && progresso(p, d + '/' + u.id).estrelas < 3);
+  const p = perfil(), D = DISCIPLINAS(p.ano).find(x => x.id === d); if (!D) return mapa(); const s = semana(), g = porDisciplina(p).find(x => x.id === d), f = D.unidades.find(u => u.semana <= Math.max(1, s) && progresso(p, d + '/' + u.id).estrelas < MAXE);
   return Object.assign(h('section.tela.cor-topo', { dados: { disc: d } }, topo({ voltar: 'mapa', titulo: D.nome, direita: h('span.conta', ic('estrela'), `${g.estrelas}/${g.max}`) }), h('div.rola', h('div.meio.largo.pilha', h('div.faixa', h('div.cresce', h('h1', D.nome), h('p', D.unidades.length + ' unidades no 2.º período')), h('span.gr', ic(d))),
     h('div.grelha', D.unidades.map(u => cartaoUnidade(p, { ...u, disc: d }, { canto: u.semana === s ? 'Esta semana' : f && u.id === f.id ? 'A seguir' : 'Semana ' + u.semana }))), btn('Teste de treino a ' + D.nome, () => vai('teste/' + d), { i: 'teste', cls: 'claro toda' })))), { aba: 'mapa' });
 }
@@ -52,12 +52,13 @@ export async function ecraUnidade(d, id) {
   const p = perfil(), u = unidade(p.ano, d, id); if (!u) return mapa(); const c = d + '/' + id, U = await abre(p.ano, c), g = progresso(p, c), x = p.unid[c] || {}, prox = passo(p, { ...u, disc: d });
   const passos = [
     u.video && ['video', 'Vê', u.videoTitulo || 'Um vídeo curto', 'play', !!x.vid, 'video/' + c],
-    ['licao', 'Aprende', plural(U.licao.length, 'cartão', 'cartões') + ' com exemplos', 'livro', !!g.lic, 'u/' + c + '/licao', x.pos && !g.lic ? `Ficaste no cartão ${x.pos + 1}` : null],
+    ['licao', 'Aprende', `A teoria em ${plural(U.licao.length, 'cartão', 'cartões')}, com figuras`, 'livro', !!g.lic, 'u/' + c + '/licao', x.pos && !g.lic ? `Ficaste no cartão ${x.pos + 1}` : null],
     u.lab && ['lab', 'Explora', 'Mexe e descobre em 3D', 'cubo', !!x.lab?.length, 'lab/' + c],
-    ['treino', 'Treina', `Já sabes ${g.sei} de ${U.exercicios.length}`, 'treinoc', g.sei >= 10, 'u/' + c + '/treino', null, g.sei / U.exercicios.length],
+    ['treino', 'Treina', g.sei ? `Já sabes ${g.sei} de ${U.exercicios.length} exercícios` : `${U.exercicios.length} exercícios com explicação`, 'treinoc', g.sei >= 10, 'u/' + c + '/treino', null, g.sei / U.exercicios.length],
+    U.caderno && ['resolve', 'Resolve', x.res ? `${Math.round(g.res * 100)} % do caderno feito` : 'No caderno, com resolução e pontos', 'escrita', g.res >= 1, 'u/' + c + '/resolve', null, g.res],
     ['prova', 'Prova-te', g.prova ? `Melhor resultado: ${num(g.prova)} %` : '10 perguntas, sem ajudas', 'trofeu', g.prova >= 80, 'u/' + c + '/prova'],
   ].filter(Boolean);
-  const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === 3 ? 'certo' : 'alvo'), h('span', { html: md(o) })))));
+  const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === MAXE ? 'certo' : 'alvo'), h('span', { html: md(o) })))));
   const res = h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('resumo/' + c); } }, h('span.bola2', ic('resumo')), h('span.cresce', h('b', 'Resumo'), h('small.sec', 'O essencial numa página, com palavras para tapar')), ic('dir'));
   return Object.assign(h('section.tela.unidade', { dados: { disc: d } }, h('div.rola', h('div.heroi', img(capaDe(p.ano, c), '', { loading: 'eager', fetchpriority: 'high' }), redondo('voltar', 'Voltar', () => vai('d/' + d))),
     h('div.meio.largo.corpo-u', h('div', h('span.selo', ic(d), nomeDisc(p.ano, d) + ' · Semana ' + u.semana), h('div.linha', { style: 'margin-top:8px;align-items:flex-start' }, h('h1.cresce', u.titulo), h('span', { style: 'font-size:1.35rem;padding-top:3px' }, estrelas(g.estrelas))), h('p.sec', { html: md(u.resumo), style: 'margin-top:6px' })),

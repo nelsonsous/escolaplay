@@ -12,7 +12,7 @@ export const MEDALHAS = [
   { id: 'sequencia', nome: 'Cinco dias', como: 'Estuda 5 dias seguidos', de: 5, v: p => p.seq.melhor },
   { id: 'sequencia15', nome: 'Quinze dias', como: 'Estuda 15 dias seguidos', de: 15, v: p => p.seq.melhor },
   { id: 'estrelas', nome: 'Dez estrelas', como: 'Junta 10 estrelas', de: 10, v: totalEstrelas },
-  { id: 'constelacao', nome: 'Constelação', como: 'Junta 40 estrelas', de: 40, v: totalEstrelas },
+  { id: 'constelacao', nome: 'Constelação', como: 'Junta 50 estrelas', de: 50, v: totalEstrelas },
   { id: 'cem', nome: 'Cem certas', como: 'Acerta 100 perguntas à primeira', de: 100, v: certas },
   { id: 'quinhentas', nome: 'Quinhentas certas', como: 'Acerta 500 perguntas à primeira', de: 500, v: certas },
   { id: 'prova', nome: 'Prova perfeita', como: 'Acerta tudo numa prova', de: 1, v: p => contaU(p, u => u.prova === 100) },
@@ -20,6 +20,7 @@ export const MEDALHAS = [
   { id: 'cinema', nome: 'Sessão de cinema', como: 'Vê 5 vídeos até ao fim', de: 5, v: p => contaU(p, u => u.vid) },
   { id: 'contas', nome: 'Contas de cabeça', como: 'Acerta 100 contas', de: 100, v: p => Object.values(p.contas).reduce((s, c) => s + c[0], 0) },
   { id: 'teimosia', nome: 'Volta por cima', como: 'Resolve 20 perguntas que tinhas errado', de: 20, v: p => p.voltas || 0 },
+  { id: 'caderno', nome: 'Caderno cheio', como: 'Resolve 50 perguntas no caderno', de: 50, v: p => Object.values(p.unid).reduce((s, u) => s + Object.keys(u.cad || {}).length, 0) },
   { id: 'escrita', nome: 'Pena de ouro', como: 'Escreve 3 textos', de: 3, v: p => p.escrita.length },
   { id: 'arcoiris', nome: 'Arco-íris', como: 'Ganha uma estrela em cada disciplina', de: 0, v: p => porDisciplina(p).filter(d => d.estrelas).length },
 ];

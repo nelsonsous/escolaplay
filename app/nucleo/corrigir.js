@@ -1,6 +1,7 @@
 // Corrige respostas. Funções puras: recebem o exercício e a resposta, devolvem {ok, nota?}.
 // Respostas: mc índice · multi [índices] · vf booleano · num/escreve texto · lacunas [textos] · ordena [textos]
-//            pares [[a,b]…] · grupos [grupo de cada item] · pinta nº · reta nº · relogio 'h:mm'
+//            pares [[a,b]…] · grupos [grupo de cada item] · pinta nº · reta nº · relogio 'h:mm' · toca chave · legenda [nomes]
+import { nomeParte, semImagem } from '../ui/figura-base.js';
 
 export const limpa = s => { const t = String(s).replace(/[’‘´`]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); return t.replace(/\s*([?!.;:])$/g, '') || t; }; // um sinal sozinho não se apaga
 export const semAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -35,15 +36,18 @@ export function corrige(ex, r) {
     case 'ordena': return { ok: iguais(r, ex.itens), partes: ex.itens.map((c, i) => r[i] === c) };
     case 'pares': { const m = new Map(ex.pares); return { ok: r.length === ex.pares.length && r.every(([a, b]) => m.get(a) === b) }; }
     case 'grupos': return { ok: ex.itens.every(([, g], i) => r[i] === g), partes: ex.itens.map(([, g], i) => r[i] === g) };
+    case 'toca': return { ok: r === ex.certa };
+    case 'legenda': { const p = ex.partes.map((k, i) => r[i] === nomeParte(ex.visual, k)); return { ok: p.every(Boolean), partes: p }; }
   }
   throw new Error('tipo desconhecido: ' + ex.tipo);
 }
 
 /** A resposta certa em palavras, para mostrar e para ler em voz alta. */
-export function certaEmTexto(ex, num = String) {
+export function certaEmTexto(ex, num = String, lg = 'pt') {
+  const op = t => semImagem(t, lg);
   switch (ex.tipo) {
-    case 'mc': return ex.ops[ex.certa];
-    case 'multi': return ex.certas.map(i => ex.ops[i]).join(' · ');
+    case 'mc': return op(ex.ops[ex.certa]);
+    case 'multi': return ex.certas.map(i => op(ex.ops[i])).join(' · ');
     case 'vf': return ex.certa ? 'Verdadeiro' : 'Falso';
     case 'num': { const t = num(ex.certa); return (ex.unidade === '€' ? t.replace(/,(\d)$/, (m, d) => `,${d}0`) : t) + (ex.unidade ? ' ' + ex.unidade : ''); } // 4,5 € escreve-se 4,50 €
     case 'reta': return num(ex.certa);
@@ -51,9 +55,11 @@ export function certaEmTexto(ex, num = String) {
     case 'relogio': return ex.certa.replace(':', ' h ');
     case 'escreve': return ex.certas[0];
     case 'lacunas': { let i = 0; return ex.frase.replace(/___/g, () => `**${ex.certas[i++]}**`); }
-    case 'ordena': return ex.itens.join('  →  ');
-    case 'pares': return ex.pares.map(([a, b]) => `${a} – ${b}`).join(' · ');
-    case 'grupos': return ex.grupos.map((g, k) => `**${g}**: ${ex.itens.filter(x => x[1] === k).map(x => x[0]).join(', ')}`).join('\n');
+    case 'ordena': return ex.itens.map(op).join('  →  ');
+    case 'pares': return ex.pares.map(([a, b]) => `${op(a)} – ${op(b)}`).join(' · ');
+    case 'grupos': return ex.grupos.map((g, k) => `**${g}**: ${ex.itens.filter(x => x[1] === k).map(x => op(x[0])).join(', ')}`).join('\n');
+    case 'toca': return nomeParte(ex.visual, ex.certa);
+    case 'legenda': return ex.partes.map((k, i) => `**${i + 1}** ${nomeParte(ex.visual, k)}`).join(' · ');
   }
   return '';
 }

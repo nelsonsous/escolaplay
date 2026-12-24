@@ -6,7 +6,7 @@ import { regista } from '../nucleo/aprender.js';
 import { lingua, marca, fala, cala, temVoz, lgDe } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
-import { monta } from './exercicio.js';
+import { monta, COM_FIGURA } from './exercicio.js';
 import { visual } from './visuais.js';
 
 const DIZ = {
@@ -44,9 +44,9 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
 
   function mostra() {
     const { ex, volta } = fila[i], d = ex.unid ? ex.unid.split('/')[0] : disc; tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', i / fila.length); cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
-    ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
-    atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() });
-    const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, ex.visual ? visual(ex.visual) : null, atual.el));
+    const figura = ex.visual && !COM_FIGURA.includes(ex.tipo) ? visual(ex.visual) : null; ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
+    atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() }); atual.figura = figura;
+    const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
     meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; rodape(ex);
   }
   function rodape(ex) {
@@ -56,17 +56,17 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   function verifica() {
     if (preso || !atual.completo()) return; const { ex, volta } = fila[i], r = atual.resposta(), c = corrige(ex, r); cala(); tent++;
     if (prova) { itens.push({ ex, ok: c.ok, r }); xp += regista(p, ex, c.ok, 1); som('solta'); return seguinte(); }
-    const ultima = c.ok || atual.umaVez || tent >= (c.nota === 'acento' ? 3 : 2); preso = ultima; atual.mostra(c, ultima);
+    const ultima = c.ok || atual.umaVez || tent >= (c.nota === 'acento' ? 3 : 2); preso = ultima; atual.mostra(c, ultima); if (ultima) atual.figura?.fig?.revela();
     if (ultima) {
       const g = regista(p, ex, c.ok, volta ? 2 : tent); xp += g; if (!volta) itens.push({ ex, ok: c.ok && tent === 1, r }); if (!c.ok && volta < 1) fila.push({ ex, volta: volta + 1 });
       seguidas = c.ok && tent === 1 ? seguidas + 1 : 0; som(c.ok ? 'certo' : 'errado'); if (c.ok && seguidas && seguidas % 5 === 0) { confetes(50, .5); toast(`${seguidas} seguidas!`, 'chama'); }
       if (rapido && c.ok) { pe.replaceChildren(h('div.meio', h('div.btn.toda', { style: 'background:var(--bom);box-shadow:0 5px 0 #0A5A35' }, ic('certo'), `Certo! +${g}`))); return espera(750).then(() => vivo && seguinte()); }
-      return retorno(c.ok ? 'ok' : 'mal', c.ok ? (tent > 1 || volta ? D.volta : frase('ok', D.ok)) : frase('fim', D.fim), ex.porque, 'Continuar', seguinte, c.ok ? null : certaEmTexto(ex, num), c.ok ? `+${g}` : null);
+      return retorno(c.ok ? 'ok' : 'mal', c.ok ? (tent > 1 || volta ? D.volta : frase('ok', D.ok)) : frase('fim', D.fim), ex.porque, 'Continuar', seguinte, c.ok ? null : certaEmTexto(ex, num, lgDe(tela.dataset.disc)), c.ok ? `+${g}` : null);
     }
     som('quase'); seguidas = 0;
     retorno('quase', c.nota === 'acento' ? 'Quase! Vê os acentos.' : frase('outra', D.outra), c.nota === 'acento' ? 'As letras estão certas. Falta um acento ou a cedilha.' : ex.dica || ESTRATEGIA[ex.tipo], 'Tentar outra vez', () => { rodape(ex); pe.querySelector('.principal').disabled = !atual.completo(); });
   }
-  const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.' };
+  const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.', toca: 'Lê o nome outra vez e segue a figura com o dedo, parte a parte.', legenda: 'Os nomes certos já ficaram no lugar. Vê os que faltam.' };
   function retorno(tipo, tit, porque, bt, faz, certa, mais) {
     const pq = h('div.pq', { html: mdBlocos(porque || '') }), d = tela.dataset.disc; marca(pq, d); const ce = certa ? h('div.cert', { html: 'Resposta: ' + mdBlocos(certa).replace(/^<p>|<\/p>$/g, '') }) : null; if (ce) marca(ce, d); const t = h('div.tit', tit);
     const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null, porque ? ouve(() => [t, ce, pq]) : null), ce, pq, btn(bt, faz))); pe.hidden = true; tela.append(f);
@@ -79,7 +79,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
 /** Ecrã final. res vem de fim(); botoes: [[texto, função, opções]]. */
 export function resultado({ p, disc, titulo, sub, res, estrela, botoes, prova }) {
   const f = res.total ? res.certas / res.total : 0, pose = f >= .8 ? 'taca' : f >= .5 ? 'feliz' : 'le', min = Math.max(1, Math.round(res.tempo / 60000)); setTimeout(() => { som(f >= .5 ? 'fim' : 'solta'); if (f >= .6) confetes(f >= .9 ? 140 : 80); }, 350);
-  const falhas = res.itens.filter(x => !x.ok), rev = falhas.length ? h('div.pilha', h('h2', prova ? 'O que falta afinar' : 'Para rever'), falhas.map(({ ex }) => { const pq = h('div.sec', { html: mdBlocos(ex.porque), style: 'margin-top:6px' }), c = h('div.cart', h('b', { html: md(ex.q) }), h('div.linha', { style: 'margin-top:8px;color:var(--bom);font-weight:700;align-items:flex-start' }, ic('certo'), h('span.cresce', { html: md(certaEmTexto(ex, num)).replace(/\n/g, '<br>') })), pq); marca(c, disc); return c; })) : null;
+  const falhas = res.itens.filter(x => !x.ok), rev = falhas.length ? h('div.pilha', h('h2', prova ? 'O que falta afinar' : 'Para rever'), falhas.map(({ ex }) => { const pq = h('div.sec', { html: mdBlocos(ex.porque), style: 'margin-top:6px' }), c = h('div.cart', h('b', { html: md(ex.q) }), h('div.linha', { style: 'margin-top:8px;color:var(--bom);font-weight:700;align-items:flex-start' }, ic('certo'), h('span.cresce', { html: md(certaEmTexto(ex, num, lgDe(disc))).replace(/\n/g, '<br>') })), pq); marca(c, disc); return c; })) : null;
   return h('section.tela', { dados: { disc } }, h('div.rola', { style: 'padding-top:calc(26px + var(--ct))' }, h('div.meio.pilha2', h('div', { style: 'text-align:center' }, p.ano === 3 ? img(`media/personagens/pip-${pose}.webp`, '', { loading: 'eager', style: 'width:190px;margin:0 auto 4px', class: 'flutua' }) : anel(f), h('h1', titulo), sub ? h('p.sec', { html: md(sub), style: 'margin-top:6px' }) : null, estrela != null ? h('div', { style: 'font-size:2.1rem;margin-top:10px' }, estrelas(estrela)) : null), h('div.placar.tres', placa(`${res.certas}/${res.total}`, prova ? 'certas' : 'à primeira', 'certo'), placa('+' + res.xp, 'pontos', 'raio'), placa(min + ' min', 'de estudo', 'relogio')), h('div.pilha', botoes.map(([t, f, o]) => btn(t, f, { cls: 'toda', ...o, ...(o?.cls ? { cls: 'toda ' + o.cls } : {}) }))), rev)));
 }
 const placa = (n, t, i) => h('div.placa', ic(i), h('b', n), h('small', t));

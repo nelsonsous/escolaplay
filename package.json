@@ -11,7 +11,10 @@
     "teste:percurso": "node testes/percurso.mjs 3 && node testes/percurso.mjs 7",
     "valida": "node ferramentas/validar.mjs",
     "ficheiros": "node ferramentas/ficheiros.mjs",
-    "filma": "node ferramentas/filmar.mjs"
+    "filma": "node ferramentas/filmar.mjs",
+    "teste:figuras": "node testes/figuras.mjs && node testes/figuras.mjs --conteudo",
+    "teste:caderno": "node testes/caderno.mjs 3 && node testes/caderno.mjs 7",
+    "figuras": "node ferramentas/figuras.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.62.1"

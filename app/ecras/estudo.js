@@ -13,19 +13,21 @@ import { premeia } from '../nucleo/medalhas.js';
 let emMissao = false, monta = null;
 export const ligaMontagem = f => { monta = f; };
 const fora = r => () => location.replace('#/' + r);
+/** A rota de um passo da unidade. */
+export const rotaDe = (q, c) => q ? q === 'lab' || q === 'video' ? `${q}/${c}` : `u/${c}/${q}` : null;
 
 /** Botões do fim: se está em missão, o passo seguinte vem primeiro. */
-function depois(p, avancou, extra) {
+export function depoisDe(p, avancou, extra) {
   const m = p.missao; if (!emMissao || !m) return extra;
   if (m.feito >= m.passos.length) { emMissao = false; return [[avancou ? 'Missão cumprida!' : 'Voltar ao mapa', () => vai('mapa'), { i: 'trofeu' }], ...extra.slice(0, 1).map(([t, f]) => [t, f, { cls: 'claro' }])]; }
   return [['Passo seguinte: ' + PASSO[m.passos[m.feito].t][2].toLowerCase(), () => fazMissao(), { i: 'seguir', depois: true }], ['Parar por agora', () => { emMissao = false; vai('mapa'); }, { cls: 'claro' }]];
 }
-const fimMissao = p => p.missao?.feito === p.missao?.passos.length;
+const depois = depoisDe, fimMissao = p => p.missao?.feito === p.missao?.passos.length;
 
 export async function fazLicao(d, id) {
   const p = perfil(), c = d + '/' + id, U = await abre(p.ano, c), volta = fora('u/' + c);
   return licao({ p, U, sair: () => { emMissao = false; volta(); }, lab: () => vai('lab/' + c), fim: nova => {
-    const fez = missaoFez(p, 'licao', c); premeia(p); confetes(80); const q = passo(p, { ...unidade(p.ano, d, id), disc: d }), rota = { lab: 'lab/' + c, treino: `u/${c}/treino`, prova: `u/${c}/prova`, video: 'video/' + c }[q];
+    const fez = missaoFez(p, 'licao', c); premeia(p); confetes(80); const q = passo(p, { ...unidade(p.ano, d, id), disc: d }), rota = rotaDe(q, c);
     monta(h('section.tela', { dados: { disc: d } }, h('div.rola.centro', h('div.meio.pilha2', { style: 'text-align:center' }, p.ano === 3 ? pip('feliz', 'pip-g') : h('div.selo-g', ic('estrela')), h('div', h('h1', nova ? 'Lição concluída!' : 'Lição revista!'), h('p.sec', { style: 'margin-top:8px' }, nova ? 'Ganhaste a primeira estrela desta unidade. Agora falta usar o que aprendeste.' : 'Rever também é aprender.')), h('div.pilha', depois(p, fez, [[q ? PASSO[q][1] : 'Treinar', () => vai(rota || `u/${c}/treino`), { i: q ? PASSO[q][0] : 'treinoc' }], ['Voltar à unidade', () => vai('u/' + c), { cls: 'claro' }]]).map(([t, f, o]) => btn(t, f, { ...o, cls: ('toda ' + (o?.cls || '')).trim() })))))));
   } });
 }
@@ -35,7 +37,7 @@ export async function fazTreino(d, id) {
   return joga({ p, disc: d, lista: paraTreino(p, U, 8), sair: () => { emMissao = false; volta(); }, fim: res => {
     const fez = missaoFez(p, 'treino', c), g = progresso(p, c); premeia(p); const nova = g.estrelas > antes.estrelas;
     monta(resultado({ p, disc: d, res, estrela: g.estrelas, titulo: nova ? 'Nova estrela!' : res.certas / res.total >= .8 ? 'Muito bem!' : 'Bom treino!', sub: g.sei >= U.exercicios.length ? 'Já sabes todos os exercícios desta unidade.' : `Já sabes **${g.sei} de ${U.exercicios.length}** exercícios desta unidade.`,
-      botoes: depois(p, fez, g.sei >= 10 && g.prova < 80 ? [['Fazer a prova', () => vai(`u/${c}/prova`), { i: 'trofeu' }], ['Treinar mais', () => { vai(`u/${c}/treino/${Date.now() % 1e5}`); }, { cls: 'claro' }]] : [['Treinar mais', () => vai(`u/${c}/treino/${Date.now() % 1e5}`), { i: 'treinoc' }], ['Voltar à unidade', () => vai('u/' + c), { cls: 'claro' }]]) }));
+      botoes: depois(p, fez, g.sei >= 10 && g.res < 1 ? [['Resolver no caderno', () => vai(`u/${c}/resolve`), { i: 'escrita' }], ['Treinar mais', () => { vai(`u/${c}/treino/${Date.now() % 1e5}`); }, { cls: 'claro' }]] : g.sei >= 10 && g.prova < 80 ? [['Fazer a prova', () => vai(`u/${c}/prova`), { i: 'trofeu' }], ['Treinar mais', () => { vai(`u/${c}/treino/${Date.now() % 1e5}`); }, { cls: 'claro' }]] : [['Treinar mais', () => vai(`u/${c}/treino/${Date.now() % 1e5}`), { i: 'treinoc' }], ['Voltar à unidade', () => vai('u/' + c), { cls: 'claro' }]]) }));
   } });
 }
 
@@ -56,7 +58,7 @@ export function fazMissao() {
 export const naMissao = () => emMissao;
 /** Chamado pelo vídeo e pelo laboratório quando acabam. Devolve os botões a mostrar. */
 export function acabou(t, c) {
-  const p = perfil(), fez = missaoFez(p, t, c); premeia(p); const [d, id] = c.split('/'), q = passo(p, { ...unidade(p.ano, d, id), disc: d }), rota = { lab: 'lab/' + c, treino: `u/${c}/treino`, prova: `u/${c}/prova`, video: 'video/' + c, licao: `u/${c}/licao` }[q];
+  const p = perfil(), fez = missaoFez(p, t, c); premeia(p); const [d, id] = c.split('/'), q = passo(p, { ...unidade(p.ano, d, id), disc: d }), rota = rotaDe(q, c);
   return depois(p, fez, [[q ? PASSO[q][1] : 'Voltar à unidade', () => vai(rota || 'u/' + c), { i: q ? PASSO[q][0] : 'visto' }], ...(q ? [['Voltar à unidade', () => vai('u/' + c), { cls: 'claro' }]] : [])]);
 }
 
