@@ -1,0 +1,21 @@
+{
+ "mudancas-estado": {
+  "solido": "c",
+  "fusao": "c",
+  "vaporizacao": "c",
+  "liquido": "b",
+  "solidificacao": "b",
+  "condensacao": "b",
+  "gas": "c"
+ },
+ "maquina-funcao": {
+  "regra": "c",
+  "imagem": "c"
+ },
+ "termometro-negativos": {
+  "largo": 24,
+  "positivos": "d",
+  "negativos": "d",
+  "valor": "e"
+ }
+}

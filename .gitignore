@@ -10,3 +10,5 @@ package-lock.json
 
 # exportações do histórico (dados pessoais: ficam fora do repositório)
 historico/export/
+
+__pycache__/

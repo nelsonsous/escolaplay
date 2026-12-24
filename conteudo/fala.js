@@ -1,0 +1,288 @@
+// Fala: por unidade de Inglês e de Francês, oito frases para ouvir, dizer e comparar, e uma conversa curta.
+// f: [frase, tradução, dica de som, imagem]. A dica é «chave:palavra:letras:som» (ver SONS). A imagem é um objeto da biblioteca 3D: 'id', 'id*3' (três vezes), 'a+b' (lado a lado) ou '-id' (com um X, para as negativas).
+// c: título, personagem, nome e as falas por ordem. Texto solto é a personagem; uma lista são as respostas possíveis de quem estuda. Cada fala é «frase = tradução». As reticências são para completar.
+const conversa = (t, quem, nome, ...l) => ({ t, quem, nome, l: l.map(x => ({ eu: Array.isArray(x), o: [x].flat().map(y => y.split(' = ')) })) });
+
+/** O que dizer de cada som: w é a palavra da frase, l as letras e s como soam. */
+export const SONS = {
+  en: {
+    th: w => `Em *${w}*, põe a ponta da língua entre os dentes.`,
+    h: w => `O **h** de *${w}* ouve-se: deita o ar, como quem embacia um vidro.`,
+    ing: w => `O **g** de *${w}* quase não se ouve: o som acaba no nariz.`,
+    w: w => `O **w** de *${w}* faz-se com os lábios redondos.`,
+    sh: w => `O **sh** de *${w}* lê-se como o **ch** de chuva.`,
+    ch: w => `O **ch** de *${w}* lê-se «tch».`,
+    r: w => `O **r** de *${w}* não vibra: enrola a língua para trás, sem tocar em nada.`,
+    t: w => `Em *${w}*, o **-ed** lê-se só «t».`,
+    d: w => `Em *${w}*, o **-ed** lê-se só «d».`,
+    id: w => `Em *${w}*, o **-ed** lê-se «id».`,
+    longo: w => `Em *${w}*, estica o som «i».`,
+    mudo: (w, l) => `Em *${w}*, o **${l}** não se lê.`,
+    le: (w, l, s) => `Em *${w}*, **${l}** lê-se «${s}».`,
+    forte: w => `Diz com mais força a parte grande: *${w}*.`,
+    seguido: w => `Diz *${w}* de seguida, sem parar.`,
+    sobe: () => 'É uma pergunta de sim ou não: a voz sobe no fim.',
+    desce: w => `A pergunta começa por *${w}*: a voz desce no fim.`,
+  },
+  fr: {
+    nasal: w => `Em *${w}*, o ar sai também pelo nariz, e o **n** não se lê.`,
+    u: w => `O **u** de *${w}*: diz «i» com os lábios em bico.`,
+    eu: w => `O **eu** de *${w}*: diz «ê» com os lábios redondos.`,
+    oe: w => `Em *${w}*, diz «é» com os lábios redondos.`,
+    r: w => `O **r** de *${w}* faz-se na garganta, como em rato.`,
+    oi: w => `O **oi** de *${w}* lê-se «uá».`,
+    ou: w => `O **ou** de *${w}* lê-se «u».`,
+    ch: w => `O **ch** de *${w}* lê-se como em chuva.`,
+    qu: w => `O **qu** de *${w}* lê-se «k».`,
+    ill: w => `O **ill** de *${w}* soa como um «i» rápido.`,
+    mudo: (w, l) => `Em *${w}*, o **${l}** não se lê.`,
+    fim: (w, l) => `Em *${w}*, o **${l}** do fim não se lê.`,
+    le: (w, l, s) => `Em *${w}*, **${l}** lê-se «${s}».`,
+    liga: (w, l, s) => `Diz *${w}* de seguida: o **${l}** ${s === l ? 'junta-se à vogal' : `soa «${s}»`}.`,
+    sobe: () => 'É uma pergunta de sim ou não: a voz sobe no fim.',
+  },
+};
+
+const FALA = {
+  // ——— 3.º ano, Inglês ———
+  '3/ing/home': {
+    f: [
+      ['The kitchen is big.', 'A cozinha é grande.', 'ch:kitchen', 'kitchen'],
+      ['This is my bedroom.', 'Este é o meu quarto.', 'th:This', 'bedroom'],
+      ['The cat is under the table.', 'O gato está debaixo da mesa.', 'forte:TAble', 'cat+table'],
+      ['There is a lamp on the desk.', 'Há um candeeiro na secretária.', 'seguido:There is a', 'desk'],
+      ['There are two chairs.', 'Há duas cadeiras.', 'mudo:two:w', 'chair*2'],
+      ['Where is the sofa?', 'Onde está o sofá?', 'desce:Where', 'sofa'],
+      ['It is in the living room.', 'Está na sala.', 'ing:living', 'living-room'],
+      ['The car is in the garage.', 'O carro está na garagem.', 'forte:GArage', 'garage'],
+    ],
+    c: conversa('Onde está o gato?', 'urso', 'Teddy', 'Hello! Where is your cat? = Olá! Onde está o teu gato?', ['He is in the kitchen. = Está na cozinha.', 'He is in the bedroom. = Está no quarto.'], 'Is he on the chair? = Está em cima da cadeira?', ['Yes, he is on the chair. = Sim, está em cima da cadeira.', 'No, he is under the chair. = Não, está debaixo da cadeira.'], 'I can see him! What is next to the cat? = Já o vejo! O que está ao lado do gato?', ['There is a box. = Há uma caixa.', 'There is a lamp. = Há um candeeiro.']),
+  },
+  '3/ing/family': {
+    f: [
+      ['This is my family.', 'Esta é a minha família.', 'forte:FAmily', 'mother+father'],
+      ['My father is tall.', 'O meu pai é alto.', 'th:father', 'father'],
+      ['My mother has got long hair.', 'A minha mãe tem cabelo comprido.', 'h:hair', 'mother'],
+      ['He is my brother.', 'Ele é o meu irmão.', 'h:He', 'brother'],
+      ['She is my sister.', 'Ela é a minha irmã.', 'sh:She', 'sister'],
+      ['My grandfather is old.', 'O meu avô é idoso.', 'forte:GRANDfather', 'grandfather'],
+      ['Who is this?', 'Quem é esta pessoa?', 'mudo:Who:w', 'grandmother'],
+      ['This is my grandmother.', 'Esta é a minha avó.', 'th:This', 'grandmother'],
+    ],
+    c: conversa('A fotografia da família', 'coruja', 'Olive', 'Is this your family? = Esta é a tua família?', ['Yes, this is my family. = Sim, esta é a minha família.'], 'Who is this? = Quem é esta pessoa?', ['This is my brother. = Este é o meu irmão.', 'This is my sister. = Esta é a minha irmã.', 'This is my father. = Este é o meu pai.'], 'What a nice photo! And who is this? = Que fotografia bonita! E quem é esta pessoa?', ['This is my grandmother. She is old. = Esta é a minha avó. É idosa.', 'This is my grandfather. He is old. = Este é o meu avô. É idoso.'], 'I love your family! = Adoro a tua família!', ['Me too! = Eu também!']),
+  },
+  '3/ing/clothes': {
+    f: [
+      ['I’m wearing a red dress.', 'Tenho um vestido vermelho.', 'ing:wearing', 'dress'],
+      ['They are white socks.', 'São meias brancas.', 'w:white', 'socks'],
+      ['He’s got a green jacket.', 'Ele tem um casaco verde.', 'longo:green', 'jacket'],
+      ['Where are my shoes?', 'Onde estão os meus sapatos?', 'sh:shoes', 'shoes'],
+      ['I like your hat!', 'Gosto do teu chapéu!', 'h:hat', 'hat'],
+      ['What are you wearing?', 'O que tens vestido?', 'desce:What', 't-shirt+shorts'],
+      ['She’s got blue trousers.', 'Ela tem umas calças azuis.', 'forte:TROUsers', 'trousers'],
+      ['My T-shirt is green.', 'A minha T-shirt é verde.', 'forte:T-shirt', 't-shirt'],
+    ],
+    c: conversa('Vamos a uma festa', 'unicornio', 'Sparkle', 'It’s party time! What are you wearing? = É hora da festa! O que tens vestido?', ['I’m wearing a red dress. = Tenho um vestido vermelho.', 'I’m wearing blue trousers. = Tenho umas calças azuis.', 'I’m wearing a yellow T-shirt. = Tenho uma T-shirt amarela.'], 'Wow! What colour are your shoes? = Uau! De que cor são os teus sapatos?', ['They are black. = São pretos.', 'They are white. = São brancos.'], 'Look! I’ve got a purple hat. = Olha! Eu tenho um chapéu roxo.', ['I like your hat! = Gosto do teu chapéu!']),
+  },
+  '3/ing/food-farm': {
+    f: [
+      ['I like apples.', 'Gosto de maçãs.', 'forte:APples', 'apple'],
+      ['I don’t like soup.', 'Não gosto de sopa.', 'le:soup:ou:u', '-soup'],
+      ['Do you like milk?', 'Gostas de leite?', 'sobe', 'milk'],
+      ['Yes, I do.', 'Sim, gosto.', 'forte:DO', 'milk'],
+      ['The horse is big.', 'O cavalo é grande.', 'h:horse', 'horse'],
+      ['There are three ducks.', 'Há três patos.', 'th:three', 'duck*3'],
+      ['The sheep is white.', 'A ovelha é branca.', 'longo:sheep', 'sheep'],
+      ['Can I have some bread?', 'Dás-me pão?', 'seguido:Can I have', 'bread'],
+    ],
+    c: conversa('Um piquenique na quinta', 'coelho', 'Bella', 'This is our farm! Are you hungry? = Esta é a nossa quinta! Tens fome?', ['Yes, I am! = Sim, tenho!'], 'Do you like apples? = Gostas de maçãs?', ['Yes, I do. = Sim, gosto.', 'No, I don’t. I like bread. = Não, não gosto. Gosto de pão.'], 'Look over there! What can you see? = Olha para ali! O que vês?', ['I can see a horse. = Vejo um cavalo.', 'I can see two ducks. = Vejo dois patos.', 'I can see a pig. = Vejo um porco.']),
+  },
+  '3/ing/can-do': {
+    f: [
+      ['I can jump.', 'Sei saltar.', 'forte:JUMP', 'jump'],
+      ['I can’t swim.', 'Não sei nadar.', 'forte:CAN’T', '-swim'],
+      ['Can you ride a bike?', 'Sabes andar de bicicleta?', 'sobe', 'ride-a-bike'],
+      ['Yes, I can.', 'Sim, sei.', 'forte:CAN', 'ride-a-bike'],
+      ['She can sing.', 'Ela sabe cantar.', 'sh:She', 'sing'],
+      ['He can play football.', 'Ele sabe jogar futebol.', 'h:He', 'play-football'],
+      ['I can run fast.', 'Sei correr depressa.', 'r:run', 'run'],
+      ['I can draw, but I can’t dance.', 'Sei desenhar, mas não sei dançar.', 'mudo:draw:w', 'draw+-dance'],
+    ],
+    c: conversa('No recreio', 'raposa', 'Rory', 'Hi! Can you play football? = Olá! Sabes jogar futebol?', ['Yes, I can. = Sim, sei.', 'No, I can’t. = Não, não sei.'], 'And can you swim? = E sabes nadar?', ['Yes, I can swim. = Sim, sei nadar.', 'I can run, but I can’t swim. = Sei correr, mas não sei nadar.'], 'I can jump very high! What can you do? = Sei saltar muito alto! E tu, o que sabes fazer?', ['I can ride a bike. = Sei andar de bicicleta.', 'I can draw. = Sei desenhar.', 'I can sing. = Sei cantar.']),
+  },
+  // ——— 7.º ano, Inglês ———
+  '7/ing/rev-about-me': {
+    f: [
+      ['My birthday is in May.', 'Faço anos em maio.', 'th:birthday', 'cake'],
+      ['I’m from Portugal.', 'Sou de Portugal.', 'forte:PORtugal', 'passport'],
+      ['I’ve got brown eyes.', 'Tenho olhos castanhos.', 'r:brown', 'mirror'],
+      ['She has got curly hair.', 'Ela tem cabelo encaracolado.', 'h:hair', 'aunt'],
+      ['My best friend is really funny.', 'O meu melhor amigo tem muita graça.', 'mudo:friend:i', 'jump'],
+      ['What do you like doing?', 'O que gostas de fazer?', 'desce:What', 'skate'],
+      ['I love drawing and reading.', 'Adoro desenhar e ler.', 'ing:drawing', 'draw+read'],
+      ['Whose are these glasses?', 'De quem são estes óculos?', 'mudo:Whose:w', 'glasses'],
+    ],
+    c: conversa('Alguém novo na escola', 'pinguim', 'Tom', 'Hello! I’m Tom. What’s your name? = Olá! Sou o Tom. Como te chamas?', ['Hi, Tom! My name is … = Olá, Tom! Chamo-me …'], 'Nice to meet you! Where are you from? = Prazer em conhecer-te! De onde és?', ['I’m from Portugal. = Sou de Portugal.'], 'How old are you? = Que idade tens?', ['I’m twelve. = Tenho doze anos.', 'I’m thirteen. = Tenho treze anos.'], 'Have you got any hobbies? = Tens algum passatempo?', ['Yes, I love drawing. = Sim, adoro desenhar.', 'Yes, I like playing football. = Sim, gosto de jogar futebol.', 'Yes, I like listening to music. = Sim, gosto de ouvir música.']),
+  },
+  '7/ing/past-simple': {
+    f: [
+      ['I went to the beach yesterday.', 'Fui à praia ontem.', 'longo:beach', 'beach'],
+      ['We visited a museum last Saturday.', 'Visitámos um museu no sábado passado.', 'id:visited', 'museum'],
+      ['She bought a new book.', 'Ela comprou um livro novo.', 'mudo:bought:gh', 'bookshop'],
+      ['Did you see the film?', 'Viste o filme?', 'sobe', 'cinema'],
+      ['We watched it at home.', 'Vimo-lo em casa.', 't:watched', 'watch-tv'],
+      ['They played in the garden.', 'Brincaram no jardim.', 'd:played', 'garden'],
+      ['He was very tired.', 'Ele estava muito cansado.', 'w:was', 'go-to-bed'],
+      ['What did you eat for lunch?', 'O que comeste ao almoço?', 'desce:What', 'have-lunch'],
+    ],
+    c: conversa('O fim de semana', 'gato', 'Kit', 'Hi! How was your weekend? = Olá! Como foi o teu fim de semana?', ['It was great! I went to the beach. = Foi ótimo! Fui à praia.', 'It was quiet. I stayed at home. = Foi calmo. Fiquei em casa.'], 'Nice! What did you do there? = Que bom! O que fizeste lá?', ['I played with my cousins. = Brinquei com os meus primos.', 'I watched a film with my family. = Vi um filme com a minha família.'], 'And what did you do on Sunday? = E o que fizeste no domingo?', ['I visited my grandmother and we made a cake. = Visitei a minha avó e fizemos um bolo.', 'I finished my homework and read a book. = Acabei os trabalhos de casa e li um livro.'], 'It sounds like a good weekend! = Parece ter sido um bom fim de semana!', ['Yes, it was. And you? What did you do? = Sim, foi. E tu? O que fizeste?']),
+  },
+  '7/ing/comparatives': {
+    f: [
+      ['My brother is taller than me.', 'O meu irmão é mais alto do que eu.', 'th:than', 'brother'],
+      ['This bike is cheaper than that one.', 'Esta bicicleta é mais barata do que aquela.', 'ch:cheaper', 'bicycle'],
+      ['The city is bigger than the village.', 'A cidade é maior do que a aldeia.', 'forte:VILlage', 'city+village'],
+      ['This is the best film ever!', 'Este é o melhor filme de sempre!', 'seguido:film ever', 'cinema'],
+      ['A plane is faster than a train.', 'Um avião é mais rápido do que um comboio.', 'r:train', 'plane+train'],
+      ['It is the most expensive phone in the shop.', 'É o telemóvel mais caro da loja.', 'forte:exPENsive', 'telemovel'],
+      ['A bike is not as fast as a car.', 'Uma bicicleta não é tão rápida como um carro.', 'seguido:as fast as', 'bicycle+car'],
+      ['Which one is better?', 'Qual é melhor?', 'desce:Which', 'hat+cap'],
+    ],
+    c: conversa('Na loja de bicicletas', 'panda', 'Mr Chen', 'Good morning! Can I help you? = Bom dia! Posso ajudar?', ['Yes, please. I’m looking for a bike. = Sim, por favor. Procuro uma bicicleta.'], 'The red one is faster, but the blue one is cheaper. = A vermelha é mais rápida, mas a azul é mais barata.', ['Is the blue one as strong as the red one? = A azul é tão resistente como a vermelha?', 'Which one is lighter? = Qual é a mais leve?'], 'The blue one is light and very strong. It is our most popular bike. = A azul é leve e muito resistente. É a mais procurada.', ['Great! I’ll take the blue one. = Ótimo! Levo a azul.', 'I prefer the red one. It is better for me. = Prefiro a vermelha. É melhor para mim.']),
+  },
+  '7/ing/future-plans': {
+    f: [
+      ['I’m going to visit my cousins.', 'Vou visitar os meus primos.', 'ing:going', 'cousin'],
+      ['Look at those clouds! It’s going to rain.', 'Olha aquelas nuvens! Vai chover.', 'r:rain', 'umbrella'],
+      ['I think you will love Rome.', 'Acho que vais adorar Roma.', 'th:think', 'coluna-corintia'],
+      ['We’re meeting at the station.', 'Encontramo-nos na estação.', 'longo:meeting', 'station'],
+      ['Are you going to travel by plane?', 'Vais viajar de avião?', 'sobe', 'plane'],
+      ['I won’t forget my passport.', 'Não me vou esquecer do passaporte.', 'forte:PASSport', 'passport'],
+      ['The phone is ringing. I’ll answer it.', 'O telefone está a tocar. Eu atendo.', 'mudo:answer:w', 'telefone-disco'],
+      ['What are you going to do tomorrow?', 'O que vais fazer amanhã?', 'desce:What', 'tent'],
+    ],
+    c: conversa('Planos para as férias', 'coala', 'Matilda', 'What are you going to do in the holidays? = O que vais fazer nas férias?', ['I’m going to visit London. = Vou visitar Londres.', 'I’m going to stay with my grandparents. = Vou ficar em casa dos meus avós.'], 'Sounds good! How are you going to travel? = Boa ideia! Como vais viajar?', ['I’m going to travel by plane. = Vou de avião.', 'I’m going to travel by train. = Vou de comboio.'], 'Do you think it will be cold? = Achas que vai estar frio?', ['Yes, I think so. I’ll take a warm coat. = Acho que sim. Levo um casaco quente.', 'No, I don’t think so. It will be sunny. = Acho que não. Vai estar sol.'], 'Have a great time! = Diverte-te muito!', ['I will! And I’ll send you a photo. = Assim farei! E mando-te uma fotografia.']),
+  },
+  '7/ing/food-health': {
+    f: [
+      ['There is some bread on the table.', 'Há pão na mesa.', 'seguido:There is some', 'bread'],
+      ['There isn’t any milk.', 'Não há leite.', 'forte:ISn’t', '-milk'],
+      ['How much sugar do you need?', 'De quanto açúcar precisas?', 'le:sugar:s:ch', 'sugar'],
+      ['How many eggs are there?', 'Quantos ovos há?', 'h:How', 'egg*3'],
+      ['You should drink more water.', 'Devias beber mais água.', 'mudo:should:l', 'water'],
+      ['You shouldn’t eat too many sweets.', 'Não devias comer doces a mais.', 'longo:sweets', 'sweets'],
+      ['Would you like some juice?', 'Queres sumo?', 'mudo:Would:l', 'juice'],
+      ['I’ve got a headache.', 'Dói-me a cabeça.', 'le:headache:ch:k', 'pharmacy'],
+    ],
+    c: conversa('Na cozinha', 'tartaruga', 'Sheldon', 'Let’s make a salad! Are there any tomatoes? = Vamos fazer uma salada! Há tomates?', ['Yes, there are some in the fridge. = Sim, há alguns no frigorífico.', 'No, there aren’t any. = Não, não há nenhum.'], 'OK. And how much cheese have we got? = Está bem. E quanto queijo temos?', ['We have got a little cheese. = Temos um pouco de queijo.', 'We have got a lot of cheese. = Temos muito queijo.'], 'I’m thirsty. What should I drink? = Tenho sede. O que devo beber?', ['You should drink some water. = Devias beber água.', 'You shouldn’t drink cola. = Não devias beber cola.']),
+  },
+  '7/ing/places': {
+    f: [
+      ['Where is the library?', 'Onde fica a biblioteca?', 'desce:Where', 'library'],
+      ['Turn left at the traffic lights.', 'Vira à esquerda nos semáforos.', 'mudo:lights:gh', 'traffic-lights'],
+      ['Go straight on.', 'Segue em frente.', 'mudo:straight:gh', 'city'],
+      ['The bank is opposite the school.', 'O banco fica em frente da escola.', 'forte:OPposite', 'bank+school'],
+      ['It’s next to the post office.', 'Fica ao lado dos correios.', 'seguido:next to the', 'post-office'],
+      ['The town hall is on the right.', 'A câmara municipal fica à direita.', 'r:right', 'town-hall'],
+      ['Is there a bakery near here?', 'Há alguma padaria aqui perto?', 'sobe', 'bakery'],
+      ['Excuse me, how do I get to the station?', 'Desculpe, como vou para a estação?', 'forte:exCUSE', 'station'],
+    ],
+    c: conversa('Pedir indicações', 'robo', 'Robbie', 'Excuse me, is there a bakery near here? = Desculpa, há alguma padaria aqui perto?', ['Yes, there is. It’s next to the library. = Há, sim. Fica ao lado da biblioteca.', 'Yes, there is. It’s opposite the bank. = Há, sim. Fica em frente do banco.'], 'How do I get there? = Como vou até lá?', ['Go straight on and turn left. = Segue em frente e vira à esquerda.', 'Take the first street on the right. = Vai pela primeira rua à direita.'], 'Is it far? = É longe?', ['No, it isn’t. It’s five minutes on foot. = Não. São cinco minutos a pé.'], 'Thank you very much! = Muito obrigado!', ['You’re welcome! = De nada!']),
+  },
+  // ——— 7.º ano, Francês ———
+  '7/fr/rev-bonjour': {
+    f: [
+      ['Bonjour ! Ça va ?', 'Olá! Tudo bem?', 'nasal:Bonjour', 'school'],
+      ['Je m’appelle Nino.', 'Chamo-me Nino.', 'fim:appelle:e', 'brother'],
+      ['J’ai douze ans.', 'Tenho doze anos.', 'nasal:ans', 'cake'],
+      ['J’habite au Portugal.', 'Vivo em Portugal.', 'mudo:habite:h', 'castle'],
+      ['Mon anniversaire, c’est le dix mai.', 'Faço anos a dez de maio.', 'liga:Mon anniversaire:n:n', 'cake'],
+      ['Quel jour sommes-nous ?', 'Que dia é hoje?', 'qu:Quel', 'jornal'],
+      ['Aujourd’hui, c’est lundi.', 'Hoje é segunda-feira.', 'ou:Aujourd’hui', 'go-to-school'],
+      ['Au revoir ! À demain !', 'Adeus! Até amanhã!', 'oi:revoir', 'bus'],
+    ],
+    c: conversa('O primeiro dia', 'raposa', 'Léa', 'Salut ! Je m’appelle Léa. Et toi ? = Olá! Chamo-me Léa. E tu?', ['Bonjour, Léa ! Je m’appelle … = Olá, Léa! Chamo-me …'], 'Enchantée ! Tu as quel âge ? = Muito prazer! Que idade tens?', ['J’ai douze ans. = Tenho doze anos.', 'J’ai treize ans. = Tenho treze anos.'], 'Où habites-tu ? = Onde vives?', ['J’habite au Portugal. = Vivo em Portugal.'], 'C’est quand, ton anniversaire ? = Quando fazes anos?', ['C’est en mai. = É em maio.', 'C’est en octobre. = É em outubro.', 'C’est en janvier. = É em janeiro.'], 'Super ! À bientôt ! = Boa! Até breve!', ['Au revoir, Léa ! = Adeus, Léa!']),
+  },
+  '7/fr/rev-verbes': {
+    f: [
+      ['Je suis au collège.', 'Estou na escola.', 'le:au:au:ô', 'school'],
+      ['Tu as un chat ?', 'Tens um gato?', 'sobe', 'cat'],
+      ['Nous avons un chien.', 'Temos um cão.', 'liga:Nous avons:s:z', 'dog'],
+      ['Elle regarde la télé.', 'Ela vê televisão.', 'r:regarde', 'watch-tv'],
+      ['Ils habitent à Lyon.', 'Eles vivem em Lyon.', 'liga:Ils habitent:s:z', 'city'],
+      ['Vous parlez français ?', 'Fala francês?', 'le:parlez:ez:ê', 'croissant'],
+      ['Nous mangeons à midi.', 'Comemos ao meio-dia.', 'nasal:mangeons', 'have-lunch'],
+      ['Je ne chante pas très bien.', 'Não canto muito bem.', 'ch:chante', 'sing'],
+    ],
+    c: conversa('Depois das aulas', 'urso', 'Hugo', 'Salut ! Tu es au collège ? = Olá! Estás na escola?', ['Oui, je suis à la bibliothèque. = Sim, estou na biblioteca.', 'Non, je suis à la maison. = Não, estou em casa.'], 'Est-ce que tu travailles ? = Estás a trabalhar?', ['Oui, j’étudie les maths. = Sim, estou a estudar Matemática.', 'Non, j’écoute de la musique. = Não, estou a ouvir música.'], 'Tu regardes le match avec nous ce soir ? = Vês o jogo connosco logo à noite?', ['Oui, j’arrive à huit heures. = Sim, chego às oito horas.', 'Non, je mange chez ma tante. = Não, como em casa da minha tia.']),
+  },
+  '7/fr/famille': {
+    f: [
+      ['Voici ma famille.', 'Esta é a minha família.', 'ill:famille', 'mother+father'],
+      ['Mon père est grand.', 'O meu pai é alto.', 'fim:grand:d', 'father'],
+      ['Ma mère a les cheveux bruns.', 'A minha mãe tem cabelo castanho.', 'ch:cheveux', 'mother'],
+      ['J’ai une sœur et un frère.', 'Tenho uma irmã e um irmão.', 'oe:sœur', 'sister+brother'],
+      ['Mes grands-parents sont gentils.', 'Os meus avós são simpáticos.', 'nasal:grands-parents', 'grandfather+grandmother'],
+      ['Ma tante a les cheveux noirs.', 'A minha tia tem cabelo preto.', 'oi:noirs', 'aunt'],
+      ['Mon oncle est roux.', 'O meu tio é ruivo.', 'liga:Mon oncle:n:n', 'uncle'],
+      ['J’ai les yeux marron.', 'Tenho olhos castanhos.', 'eu:yeux', 'mirror'],
+    ],
+    c: conversa('Uma fotografia de família', 'coruja', 'Zoé', 'C’est qui, sur la photo ? = Quem é, na fotografia?', ['C’est ma sœur. = É a minha irmã.', 'C’est mon frère. = É o meu irmão.', 'C’est mon cousin. = É o meu primo.'], 'Et là, c’est ton père ? = E ali, é o teu pai?', ['Oui, il est grand et brun. = Sim, é alto e moreno.', 'Non, c’est mon oncle. Il est blond. = Não, é o meu tio. É louro.'], 'Ta mère a les yeux bleus ? = A tua mãe tem olhos azuis?', ['Oui, elle a les yeux bleus. = Sim, tem olhos azuis.', 'Non, elle a les yeux marron. = Não, tem olhos castanhos.'], 'Elle est belle, cette photo ! = É bonita, esta fotografia!', ['Oui ! J’adore ma famille. = Sim! Adoro a minha família.']),
+  },
+  '7/fr/quotidien': {
+    f: [
+      ['Je me lève à sept heures.', 'Levanto-me às sete horas.', 'liga:sept heures:t:t', 'wake-up'],
+      ['D’abord, je me lave.', 'Primeiro, lavo-me.', 'fim:D’abord:d', 'wash'],
+      ['Ensuite, je m’habille.', 'Depois, visto-me.', 'ill:habille', 'get-dressed'],
+      ['Je prends le petit déjeuner.', 'Tomo o pequeno-almoço.', 'fim:petit:t', 'have-breakfast'],
+      ['Il est dix heures dix.', 'São dez e dez.', 'liga:dix heures:x:z', 'clock'],
+      ['L’après-midi, je joue aux cartes.', 'À tarde, jogo às cartas.', 'ou:joue', 'play-cards'],
+      ['Je me couche à neuf heures.', 'Deito-me às nove horas.', 'liga:neuf heures:f:v', 'go-to-bed'],
+      ['À quelle heure tu te réveilles ?', 'A que horas acordas?', 'qu:quelle', 'wake-up'],
+    ],
+    c: conversa('O meu dia', 'panda', 'Léo', 'À quelle heure tu te lèves ? = A que horas te levantas?', ['Je me lève à sept heures. = Levanto-me às sete horas.', 'Je me lève à sept heures et demie. = Levanto-me às sete e meia.'], 'Et après, qu’est-ce que tu fais ? = E depois, o que fazes?', ['Je me lave et je m’habille. = Lavo-me e visto-me.', 'Je prends le petit déjeuner. = Tomo o pequeno-almoço.'], 'Tu rentres à quelle heure ? = A que horas voltas para casa?', ['Je rentre à cinq heures. = Volto às cinco horas.', 'Je rentre à six heures du soir. = Volto às seis da tarde.'], 'Et le soir ? = E à noite?', ['Je lis et je me couche à dix heures. = Leio e deito-me às dez horas.']),
+  },
+  '7/fr/loisirs': {
+    f: [
+      ['J’aime nager.', 'Gosto de nadar.', 'le:nager:er:ê', 'swim'],
+      ['Je joue au tennis le samedi.', 'Jogo ténis ao sábado.', 'ou:joue', 'play-tennis'],
+      ['Je fais du vélo avec mon père.', 'Ando de bicicleta com o meu pai.', 'u:du', 'ride-a-bike'],
+      ['Tu fais de la natation ?', 'Fazes natação?', 'sobe', 'swimming-pool'],
+      ['Je n’aime pas le football.', 'Não gosto de futebol.', 'fim:pas:s', '-play-football'],
+      ['Il joue de la guitare.', 'Ele toca guitarra.', 'r:guitare', 'play-the-guitar'],
+      ['Le mercredi, je vais au cinéma.', 'À quarta-feira, vou ao cinema.', 'le:vais:ais:é', 'cinema'],
+      ['Quel est ton sport préféré ?', 'Qual é o teu desporto preferido?', 'qu:Quel', 'ski'],
+    ],
+    c: conversa('O fim de semana', 'pinguim', 'Pico', 'Qu’est-ce que tu aimes faire ? = O que gostas de fazer?', ['J’aime danser et lire. = Gosto de dançar e de ler.', 'J’aime jouer au basket. = Gosto de jogar basquetebol.'], 'Tu fais du sport ? = Fazes desporto?', ['Oui, je fais de la natation. = Sim, faço natação.', 'Oui, je fais du vélo. = Sim, ando de bicicleta.', 'Non, je ne fais pas de sport. = Não, não faço desporto.'], 'On va au cinéma samedi ? = Vamos ao cinema no sábado?', ['Bonne idée ! À samedi ! = Boa ideia! Até sábado!', 'Samedi, je ne peux pas. Dimanche ? = No sábado não posso. No domingo?'], 'Parfait ! = Perfeito!', ['Génial ! À bientôt ! = Fixe! Até breve!']),
+  },
+  '7/fr/nourriture': {
+    f: [
+      ['Je voudrais du pain, s’il vous plaît.', 'Queria pão, por favor.', 'nasal:pain', 'bread'],
+      ['Je mange de la viande et du riz.', 'Como carne e arroz.', 'nasal:viande', 'meat+rice'],
+      ['Je ne bois pas de lait.', 'Não bebo leite.', 'oi:bois', '-milk'],
+      ['Il y a des pommes sur la table.', 'Há maçãs na mesa.', 'u:sur', 'apple*3'],
+      ['J’adore le fromage !', 'Adoro queijo!', 'r:fromage', 'cheese'],
+      ['Un jus d’orange, s’il vous plaît.', 'Um sumo de laranja, por favor.', 'u:jus', 'juice'],
+      ['Vous avez de l’eau ?', 'Tem água?', 'le:l’eau:eau:ô', 'water'],
+      ['L’addition, s’il vous plaît.', 'A conta, por favor.', 'nasal:addition', 'cafe'],
+    ],
+    c: conversa('No café', 'gato', 'Hugo', 'Bonjour ! Vous désirez ? = Bom dia! O que deseja?', ['Bonjour ! Je voudrais un croissant, s’il vous plaît. = Bom dia! Queria um croissant, por favor.', 'Bonjour ! Je voudrais une crêpe, s’il vous plaît. = Bom dia! Queria um crepe, por favor.'], 'Et comme boisson ? = E para beber?', ['Un jus d’orange, s’il vous plaît. = Um sumo de laranja, por favor.', 'De l’eau, s’il vous plaît. = Água, por favor.'], 'Voilà ! Bon appétit ! = Aqui está! Bom apetite!', ['Merci ! C’est très bon. = Obrigado/a! É muito bom.'], 'Vous voulez autre chose ? = Deseja mais alguma coisa?', ['Non, merci. L’addition, s’il vous plaît. = Não, obrigado/a. A conta, por favor.']),
+  },
+  '7/fr/maison-ville': {
+    f: [
+      ['Dans ma chambre, il y a un lit.', 'No meu quarto há uma cama.', 'ch:chambre', 'bedroom'],
+      ['Le chat est sous la table.', 'O gato está debaixo da mesa.', 'ou:sous', 'cat+table'],
+      ['La cuisine est à côté du salon.', 'A cozinha fica ao lado da sala.', 'u:du', 'kitchen+living-room'],
+      ['Devant la maison, il y a un jardin.', 'Em frente da casa há um jardim.', 'nasal:jardin', 'garden'],
+      ['Où est la boulangerie ?', 'Onde fica a padaria?', 'ou:boulangerie', 'bakery'],
+      ['La poste est en face de la gare.', 'Os correios ficam em frente da estação.', 'r:gare', 'post-office+station'],
+      ['Tournez à gauche, puis à droite.', 'Vire à esquerda, depois à direita.', 'oi:droite', 'traffic-lights'],
+      ['Le parc est derrière le musée.', 'O parque fica atrás do museu.', 'r:derrière', 'park+museum'],
+    ],
+    c: conversa('Onde fica a estação?', 'coelho', 'Coco', 'Pardon, où est la gare, s’il te plaît ? = Desculpa, onde fica a estação, por favor?', ['Elle est en face du parc. = Fica em frente do parque.', 'Elle est à côté de la poste. = Fica ao lado dos correios.'], 'C’est loin ? = É longe?', ['Non, c’est tout près. = Não, é muito perto.', 'Oui, prends le bus. = Sim, apanha o autocarro.'], 'Et pour aller au musée ? = E para ir ao museu?', ['Va tout droit et tourne à gauche. = Vai em frente e vira à esquerda.', 'Tourne à droite, après l’église. = Vira à direita, depois da igreja.'], 'Merci beaucoup ! = Muito obrigado!', ['De rien ! Au revoir ! = De nada! Adeus!']),
+  },
+};
+// em francês, o espaço antes de ? ! : ; não pode mudar de linha
+const cola = s => s.replace(/ ([?!:;])/g, '\u00a0$1');
+for (const [k, U] of Object.entries(FALA)) if (k.split('/')[1] === 'fr') { U.f.forEach(x => { x[0] = cola(x[0]); }); U.c.l.forEach(l => l.o.forEach(x => { x[0] = cola(x[0]); })); }
+export default FALA;

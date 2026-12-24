@@ -1,15 +1,18 @@
 {
+  "id": "/escolaplay/",
   "name": "EscolaPlay",
   "short_name": "EscolaPlay",
-  "description": "Treino diario do Ensino Basico: Portugues, Matematica, Ingles, Ciencias, Historia, Geografia",
+  "description": "Aprender a mexer, a ver e a experimentar: 3.º e 7.º ano",
+  "lang": "pt-PT",
   "start_url": "/escolaplay/",
   "scope": "/escolaplay/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#9d174d",
-  "theme_color": "#f472b6",
+  "background_color": "#1FB5C9",
+  "theme_color": "#1FB5C9",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

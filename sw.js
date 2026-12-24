@@ -1,107 +1,30 @@
-const CACHE_NAME = 'escolaplay-v636';
-// Núcleo: TEM de existir — se falhar, o SW não instala (evita servir uma
-// app incompleta). Bump do CACHE_NAME a cada release = novo cache limpo.
-const CORE = [
-    '/escolaplay/',
-    '/escolaplay/index.html',
-    '/escolaplay/styles.css',
-    '/escolaplay/app.js',
-    '/escolaplay/content.js',
-    '/escolaplay/mascot.js',
-    '/escolaplay/manifest.json',
-    // NOTA (v439): os ficheiros content_<ano>_*.js já não estão no precache.
-    // São lazy-loaded por _loadScript() quando o utilizador ativa um perfil
-    // desse ano; o fetch handler faz cache on-demand → ficam offline depois.
-    '/escolaplay/content_course_english.js',
-    '/escolaplay/content_course_ge.js'
-];
-// Opcionais: cacheados um a um; se algum faltar, a instalação NÃO falha.
-const OPTIONAL = [
-    // Fora do caminho crítico desde a v571 — não bloqueiam a instalação
-    '/escolaplay/escape.js', '/escolaplay/escape.css', '/escolaplay/gsap.min.js',
-    // Bancos base por ano (v571) + secret: em segundo plano, para offline
-    ...['y2','y3','y5','y6','y7'].map(n => `/escolaplay/content_${n}.js`),
-    '/escolaplay/content_secret.js',
-    // Avatares Disney (uso pessoal)
-    ...['alice','anna','ariel','aurora','aurora2','belle','cinderella','eilonwy','elsa','esmeralda','giselle','jasmine','jessica','kida','megara','merida','mirabel','moana','mulan','pocahontas','rapunzel','raya','snowwhite','stitch','tarzan','tiana','tinkerbell'].map(n => `/escolaplay/icons/disney/${n}.png`),
-    // Diário de um Vampiro
-    ...['anna','bonnie','caroline','damon','elena','elijah','jeremy','klaus','matt','rebekah','stefan','tyler'].map(n => `/escolaplay/icons/vampire/${n}.png`),
-    // Stranger Things
-    ...['billy','dustin','eleven','erica','hopper','jonathan','joyce','lucas','max','mayor','mike','murray','nancy','robin','steve','will'].map(n => `/escolaplay/icons/stranger/${n}.png`)
-];
+// Service worker do EscolaPlay: guarda a app no aparelho para funcionar sem internet.
+// Só trata dos ficheiros desta app; as outras apps do mesmo site (damas, compras, meteo…) passam ao lado.
+const V = '326546f0cf'; // versão: escrita por ferramentas/ficheiros.mjs
+const C = 'escolaplay-3', B = new URL('./', self.location).pathname, LISTA = B + 'ficheiros.json?v=' + V; let M = null, aLer = null;
+const chave = (f, h) => encodeURI(B + f) + '?h=' + h, dig = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
 
-self.addEventListener('install', (event) => {
-    event.waitUntil((async () => {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.addAll(CORE);
-        await Promise.all(OPTIONAL.map(u => cache.add(u).catch(() => {})));
-    })());
-    self.skipWaiting();
-});
+/** Lista dos ficheiros desta versão: { app: { caminho: [resumo, bytes] }, media: {…} }. */
+const lista = () => M ? Promise.resolve(M) : aLer ||= (async () => { const c = await caches.open(C); let r = await c.match(LISTA); if (!r) { r = await fetch(LISTA, { cache: 'no-store' }); if (!r.ok) throw new Error('sem lista'); const j = await r.clone().json(); if (j.v !== V) throw new Error('lista de outra versão'); await c.put(LISTA, r.clone()); } const j = await r.json(); j.todos = { ...j.app, ...j.media }; return M = j; })().finally(() => { aLer = null; });
 
-self.addEventListener('activate', (event) => {
-    event.waitUntil((async () => {
-        // Só as caches desta app: o domínio é partilhado com as Damas (/escolaplay/damas/),
-        // que têm a sua própria cache "damas-*" para jogar sem Internet.
-        const keys = await caches.keys();
-        await Promise.all(keys.filter(k => k.startsWith('escolaplay-') && k !== CACHE_NAME).map(k => caches.delete(k)));
-        await self.clients.claim(); // o controllerchange na página trata do reload (num deploy)
-    })());
-});
+/** Dá o ficheiro guardado; se faltar, vai buscá-lo, confirma que é o certo e guarda-o. null se não for da app. */
+async function busca(f) {
+  const x = (await lista()).todos[f]; if (!x) return null; const c = await caches.open(C), k = chave(f, x[0]), a = await c.match(k); if (a) return a;
+  const r = await fetch(k, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(); if (await dig(b) !== x[0]) throw new Error(f + ' é de outra versão');
+  const n = new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream', 'Content-Length': String(b.byteLength) } }); await c.put(k, n.clone()).catch(() => {}); return n;
+}
+/** O iPhone pede os vídeos aos bocados: responde só com o bocado pedido. */
+async function bocado(r, pede) { const b = await r.blob(), n = b.size, m = /bytes=(\d*)-(\d*)/.exec(pede) || [], a = m[1] ? +m[1] : m[2] ? Math.max(0, n - m[2]) : 0, z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1, t = r.headers.get('Content-Type'); return a > z ? new Response('', { status: 416, headers: { 'Content-Range': `bytes */${n}` } }) : new Response(b.slice(a, z + 1, t), { status: 206, headers: { 'Content-Type': t, 'Content-Range': `bytes ${a}-${z}/${n}`, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } }); }
 
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    event.waitUntil((async () => {
-        const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        const url = '/escolaplay/';
-        for (const c of all) {
-            if (c.url.includes('/escolaplay/')) { try { await c.focus(); return; } catch {} }
-        }
-        await self.clients.openWindow(url);
-    })());
+self.addEventListener('install', e => e.waitUntil((async () => { const fs = Object.keys((await lista()).app); let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < fs.length) await busca(fs[i++]); })); await self.skipWaiting(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (/^escolaplay-v\d+$/.test(k)) await caches.delete(k); // caches do EscolaPlay antigo
+  const c = await caches.open(C), bons = new Set([LISTA, ...Object.entries((await lista()).todos).map(([f, x]) => chave(f, x[0]))]); for (const r of await c.keys()) { const u = new URL(r.url); if (!bons.has(u.pathname + u.search)) await c.delete(r); } await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(B)) return;
+  const f = decodeURI(u.pathname.slice(B.length)) || 'index.html'; if (!/^(index\.html|manifest\.json|(app|conteudo|lib|media|icons)\/)/.test(f)) return;
+  e.respondWith((async () => { try { const r = await busca(f); if (r) return q.headers.has('range') ? bocado(r, q.headers.get('range')) : r; } catch { /* sem rede ou versão a mudar: tenta diretamente */ } return fetch(q).catch(() => new Response('', { status: 504, statusText: 'Sem internet' })); })());
 });
-
-// Estratégia (v570):
-//  - Pedidos a OUTROS domínios (Firebase, fontes, CDN): não intercetar — o
-//    browser usa o seu cache HTTP normal (antes forçávamos no-store em tudo).
-//  - Navegações / index.html: network-first (para apanhar versões novas),
-//    com fallback ao cache offline.
-//  - Assets estáticos do site (JS/CSS/imagens/JSON): CACHE-FIRST. O cache é
-//    versionado pelo CACHE_NAME, por isso uma release nova instala um cache
-//    novo e limpo — sem risco de misturar versões. Antes era network-first
-//    com no-store: cada arranque voltava a descarregar ~1 MB.
-self.addEventListener('fetch', (event) => {
-    const req = event.request;
-    if (req.method !== 'GET') return;
-    const url = new URL(req.url);
-    if (url.origin !== self.location.origin) return; // deixa o browser tratar
-    const isNav = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/escolaplay/';
-    if (isNav) {
-        event.respondWith((async () => {
-            try {
-                const fresh = await fetch(req, { cache: 'no-cache' });
-                if (!fresh || !fresh.ok) throw new Error('bad status ' + (fresh && fresh.status));
-                const cache = await caches.open(CACHE_NAME);
-                cache.put(req, fresh.clone()).catch(() => {});
-                return fresh;
-            } catch {
-                return (await caches.match(req)) || (await caches.match('/escolaplay/index.html')) || new Response('Offline', { status: 503 });
-            }
-        })());
-        return;
-    }
-    event.respondWith((async () => {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        try {
-            const fresh = await fetch(req);
-            if (fresh && fresh.ok) {
-                const cache = await caches.open(CACHE_NAME);
-                cache.put(req, fresh.clone()).catch(() => {});
-            }
-            return fresh;
-        } catch {
-            return new Response('Offline', { status: 503 });
-        }
-    })());
-});
+// A página pergunta o que já está guardado: { tem, total, falta } em bytes e a lista do que falta.
+self.addEventListener('message', e => { const p = e.ports[0]; if (!p || e.data?.t !== 'estado') return; e.waitUntil((async () => { const c = await caches.open(C), ha = new Set((await c.keys()).map(r => { const u = new URL(r.url); return u.pathname + u.search; })); let tem = 0, total = 0; const faltam = []; for (const [f, [h, n]] of Object.entries((await lista()).todos)) { total += n; if (ha.has(chave(f, h))) tem += n; else faltam.push([f, n]); } p.postMessage({ tem, total, falta: total - tem, faltam, v: V }); })().catch(() => p.postMessage(null))); });

@@ -1,0 +1,29 @@
+{
+"figuras": {
+  "cena-aniversario": {"w": 1040, "h": 560, "alt": "Uma festa de anos com um bolo com velas, balões e presentes.", "partes": []},
+  "cena-aquario": {"w": 1040, "h": 560, "alt": "Um aquário grande com muitos peixes coloridos.", "partes": []},
+  "cena-autocarro": {"w": 1040, "h": 560, "alt": "Um autocarro amarelo com crianças à janela.", "partes": []},
+  "cena-berlindes": {"w": 1040, "h": 560, "alt": "Berlindes coloridos a serem repartidos por saquinhos iguais.", "partes": []},
+  "cena-biblioteca": {"w": 1040, "h": 560, "alt": "Uma biblioteca com estantes cheias, uma pilha de livros e um leitor.", "partes": []},
+  "cena-bolachas": {"w": 1040, "h": 560, "alt": "Um tabuleiro de bolachas acabadas de fazer e pratos iguais.", "partes": []},
+  "cena-cadeiras": {"w": 1040, "h": 560, "alt": "Filas de cadeiras viradas para um palco com cortinas.", "partes": []},
+  "cena-cinema": {"w": 1040, "h": 560, "alt": "Uma sala de cinema com o ecrã, um balde de pipocas e bilhetes.", "partes": []},
+  "cena-comboio": {"w": 1040, "h": 560, "alt": "Um comboio colorido parado numa estação, com passageiros.", "partes": []},
+  "cena-cromos": {"w": 1040, "h": 560, "alt": "Uma caderneta de cromos aberta, com estrelas e bichos, ao lado de uma saqueta.", "partes": []},
+  "cena-estadio": {"w": 1040, "h": 560, "alt": "Um estádio com relvado, balizas, jogadores e bancadas cheias de gente.", "partes": []},
+  "cena-fabrica": {"w": 1040, "h": 560, "alt": "Uma fábrica com um tapete rolante cheio de pacotes.", "partes": []},
+  "cena-feira": {"w": 1040, "h": 560, "alt": "Uma banca de feira com cestos cheios de maçãs e laranjas.", "partes": []},
+  "cena-filme": {"w": 1040, "h": 560, "alt": "Uma sala com televisão, um sofá e um relógio de parede.", "partes": []},
+  "cena-girassois": {"w": 1040, "h": 560, "alt": "Dois girassóis de alturas diferentes num jardim.", "partes": []},
+  "cena-horta": {"w": 1040, "h": 560, "alt": "Uma horta com canteiros de cenouras e um cesto.", "partes": []},
+  "cena-jarras": {"w": 1040, "h": 560, "alt": "Jarras iguais com flores, em cima de uma mesa.", "partes": []},
+  "cena-leitura": {"w": 1040, "h": 560, "alt": "Duas crianças, cada uma ao lado da sua pilha de livros; uma pilha é mais alta.", "partes": []},
+  "cena-mealheiro": {"w": 1040, "h": 560, "alt": "Um porquinho mealheiro com moedas à volta.", "partes": []},
+  "cena-museu": {"w": 1040, "h": 560, "alt": "A entrada de um museu com colunas e visitantes a chegar.", "partes": []},
+  "cena-ovos": {"w": 1040, "h": 560, "alt": "Caixas de ovos abertas, todas iguais, numa mesa.", "partes": []},
+  "cena-padaria": {"w": 1040, "h": 560, "alt": "O balcão de uma padaria com pães e tabuleiros.", "partes": []},
+  "cena-piscina": {"w": 1040, "h": 560, "alt": "Uma piscina com pistas e uma criança a nadar.", "partes": []},
+  "cena-quinta-ovos": {"w": 1040, "h": 560, "alt": "Um galinheiro com galinhas e um cesto de ovos.", "partes": []},
+  "cena-tampinhas": {"w": 1040, "h": 560, "alt": "Um garrafão transparente cheio de tampinhas de várias cores.", "partes": []}
+}
+}

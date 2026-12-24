@@ -1,16 +1,24 @@
 {
   "name": "escolaplay",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "EscolaPlay — app educativa (build pipeline)",
+  "description": "EscolaPlay: app de estudo para o 3.º e o 7.º ano (sem compilação: abre-se diretamente)",
   "scripts": {
-    "build": "node build.mjs",
-    "build:report": "node build.mjs --report"
-  },
-  "devDependencies": {
-    "csso": "^5.0.5",
-    "html-minifier-terser": "^7.2.0",
-    "terser": "^5.51.2"
+    "start": "node ferramentas/servidor.mjs",
+    "teste": "node --test testes/*.test.mjs",
+    "teste:licoes": "node testes/licoes.mjs",
+    "teste:exercicios": "node testes/exercicios.mjs",
+    "teste:percurso": "node testes/percurso.mjs 3 && node testes/percurso.mjs 7",
+    "valida": "node ferramentas/validar.mjs",
+    "ficheiros": "node ferramentas/ficheiros.mjs",
+    "filma": "node ferramentas/filmar.mjs",
+    "teste:figuras": "node testes/figuras.mjs && node testes/figuras.mjs --conteudo",
+    "teste:caderno": "node testes/caderno.mjs 3 && node testes/caderno.mjs 7",
+    "teste:labs": "node testes/labs.mjs",
+    "teste:offline": "node testes/offline.mjs",
+    "teste:teclado": "node testes/teclado.mjs",
+    "teste:tudo": "node testes/tudo.mjs",
+    "figuras": "node ferramentas/figuras.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.62.1"
