@@ -1,0 +1,26 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { juizo, soltas } from '../app/nucleo/lingua.js'; import { lingua, partesCel } from '../app/nucleo/voz.js';
+
+test('uma frase é da língua da disciplina, do português ou não se sabe', () => {
+  for (const f of ['Qui est-ce ?', 'Quelle heure est-il ?', 'La boulangerie est entre la poste et l’école.', 'Regarde la semaine de Léa.', 'Où est le chat ?']) assert.equal(juizo(f, 'fr'), 1, f);
+  for (const f of ['How many chairs are there?', 'Inês can swim.', 'He went to Braga to visit his uncle.', 'Where is the cat?']) assert.equal(juizo(f, 'en'), 1, f);
+  for (const f of ['Escolhe a letra.', 'Ele não canta muito bem.', 'Observa a imagem.', 'à esquerda']) assert.equal(juizo(f, 'fr'), -1, f);
+  for (const f of ['Sapatos brancos e meias verdes', 'O nome ganha s.', 'Escreve', 'fala aqui do futuro, não do agora.', 'O verbo to be passa para a frente.']) assert.equal(juizo(f, 'en'), -1, f);
+  for (const f of ['Hugo', 'Emma, Hugo', 'boulangerie']) assert.equal(juizo(f, 'fr'), 0, f);
+});
+test('nas frases portuguesas marcam-se só as palavras estrangeiras', () => {
+  const m = (f, l) => { let k = 0, s = ''; for (const [a, z] of soltas(f, l)) { s += f.slice(k, a) + '[' + f.slice(a, z) + ']'; k = z; } return s + f.slice(k); };
+  assert.equal(m('Lit, canapé e armoire são móveis.', 'fr'), '[Lit], [canapé] e [armoire] são móveis.');
+  assert.equal(m('Em casa: la salle de bains, la chambre.', 'fr'), 'Em casa: [la salle de bains], [la chambre].');
+  assert.equal(m('Comment dit-on o irmão dela?', 'fr'), '[Comment dit-on] o irmão dela?');
+  assert.equal(m('terminação de il', 'fr'), 'terminação de [il]');
+  assert.equal(m('Kim: 15 years; Leo: 7 years.', 'en'), 'Kim: [15 years]; Leo: [7 years].');
+  assert.equal(m('the park e the café estão em Green Street.', 'en'), '[the park] e [the café] estão em [Green Street].');
+  assert.equal(m('O verbo to be passa para antes do sujeito.', 'en'), 'O verbo [to be] passa para antes do sujeito.');
+  assert.equal(m('Do mais baixo para o mais alto', 'en'), 'Do mais baixo para o mais alto');
+});
+test('textos curtos: opções, cabeçalhos e palavras em destaque', () => {
+  const pt = [['Responde', 'ing'], ['Transcreve', 'fr'], ['casaco', 'ing'], ['sujeito', 'fr'], ['Baixa, ruiva, olhos verdes', 'fr'], ['entre… e…', 'ing'], ['s', 'ing'], ['+ y', 'ing'], ['**15**', 'fr'], ['Rui', 'ing'], ['The cat', 'mat']], fora = [['cow', 'ing'], ['bed', 'ing'], ['table', 'ing'], ['black T-shirt', 'ing'], ['go straight on', 'ing'], ['Bike B', 'ing'], ['a', 'ing'], ['Tom se couche.', 'fr'], ['Tom joue ___.', 'fr'], ['la mère', 'fr'], ['j’', 'fr'], ['gentil', 'fr'], ['Ça va ?', 'fr'], ['y', 'fr'], ['de piano', 'fr']];
+  for (const [t, d] of pt) assert.equal(lingua(t, d), 'pt', t); for (const [t, d] of fora) assert.equal(lingua(t, d), d === 'ing' ? 'en' : 'fr', t);
+  assert.deepEqual(partesCel('la chambre (quarto)'), ['la chambre', 'quarto']);
+});

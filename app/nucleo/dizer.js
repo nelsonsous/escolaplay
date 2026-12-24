@@ -56,6 +56,7 @@ function palavra(t, a, d) {
 
 /** Um sinal que está sozinho entre espaços. n: quantas palavras tem o bloco. */
 function sinal(t, a, d, n, primeiro) {
+  if (/^[—–],$/.test(t)) return ','; // «— riu-se o avô —, o meu chapéu…»
   const f = /^([^.,;:!?…]+)([.,;:!?…]+)$/.exec(t); if (f) { const r = sinal(f[1], a, d, n, primeiro); return r && r + f[2].replace(/…/g, ''); }
   if (/^_{2,}$/.test(t)) return 'espaço'; if (/^[×÷−+=<>≤≥≠≈∥⇔]+$/.test(t)) return [...t].map(c => SINAL[c]).join(' ');
   if (/^\?/.test(t)) return (opera(a) || opera(d) ? 'quanto' : PONTO['?']) + t.slice(1); // «3 + ? = 5», mas «a letra com ?»
@@ -94,4 +95,4 @@ export const dito = (p, lg = 'pt') => ditos([{ t: p, lg }])[0];
 
 /** Das palavras encostadas, junta-se a pontuação (Nota + :), as partes da mesma palavra (re + ler), os números com o seu sinal (3 + .º) e as potências (x + ²). As contas ficam separadas. */
 export const soPonto = b => /^[.,;:!?…)»”"']+$/.test(b);
-export const cola = (a, b) => soPonto(b) ? /[\p{L}\p{N}%€°º²³»)”"’?]$/u.test(a) : b === '-' ? /\p{L}{2}$/u.test(a) : /^[⁰-⁹²³¹ⁿ⁻]/.test(b) ? /[\p{L}\p{N})]$/u.test(a) : /\p{L}-?$/u.test(a) && /^-?\p{L}/u.test(b) || /\d$/.test(a) && /^\.?[ºª%€°]/.test(b);
+export const cola = (a, b) => soPonto(b) ? /[\p{L}\p{N}%€°º²³»)”"’?]$|\p{L}-$/u.test(a) : b === '-' ? /\p{L}{2}$/u.test(a) : /^[⁰-⁹²³¹ⁿ⁻]/.test(b) ? /[\p{L}\p{N})]$/u.test(a) : /\p{L}-?$/u.test(a) && /^-?\p{L}/u.test(b) || /\d$/.test(a) && /^\.?[ºª%€°]/.test(b);

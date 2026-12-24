@@ -1,6 +1,6 @@
 // Como se diz em voz alta: sinais, contas, unidades, potências, horas, ordinais e números romanos.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { ditos, dito, fracDita, cola } from '../app/nucleo/dizer.js';
 
 const diz = (texto, lg = 'pt') => ditos((texto.match(/\d{1,3}(?:\u00a0\d{3})+\S*|\S+/g) || []).map(t => ({ t, lg }))).filter(Boolean).join(' ');
@@ -12,7 +12,7 @@ test('o ponto de interrogação é «quanto» só nas contas', () => casos([
 ]));
 test('os sinais de pontuação sozinhos têm nome', () => casos([
   [':', 'dois pontos'], ['!', 'ponto de exclamação'], ['.', 'ponto final'], [',', 'vírgula'], [';', 'ponto e vírgula'], ['—', 'travessão'], ['…', 'reticências'], ['«»', 'aspas'],
-  ['A é o ; B é um ; C é o .', 'A é o ponto e vírgula B é um ponto e vírgula C é o ponto final'], ['— Já lavaste os dentes?', 'Já lavaste os dentes?'], ['O gato — disse ele — fugiu.', 'O gato, disse ele, fugiu.'],
+  ['A é o ; B é um ; C é o .', 'A é o ponto e vírgula B é um ponto e vírgula C é o ponto final'], ['— Olha — riu-se o avô —, o meu chapéu!', 'Olha, riu-se o avô, o meu chapéu!'], ['— Já lavaste os dentes?', 'Já lavaste os dentes?'], ['O gato — disse ele — fugiu.', 'O gato, disse ele, fugiu.'],
 ]));
 test('contas: dois pontos, parênteses e sinais', () => casos([
   ['(−18) : 6 = −3', 'menos 18 a dividir por 6 igual a menos 3'], ['(5 + 7) : 2 = 6.', 'abre parênteses 5 mais 7 fecha parênteses a dividir por 2 igual a 6.'], ['10 − (4 − 9 + 2)', '10 menos abre parênteses 4 menos 9 mais 2 fecha parênteses'],
@@ -44,4 +44,13 @@ test('fracDita e dito', () => { assert.equal(fracDita('3', '4'), 'três quartos'
 test('cola: só junta a pontuação e as partes da mesma palavra', () => {
   for (const [a, b] of [['Nota', ':'], ['isto', '?'], ['re', 'ler.'], ['cant', 'ava'], ['disse', '-lhe'], ['guarda', '-'], ['guarda-', 'chuva'], ['3', '.º'], ['5', '%'], ['12', ';'], ['Pip', '),'], ['x', '²'], ['?', '?']]) assert.ok(cola(a, b), `${a}|${b}`);
   for (const [a, b] of [['3', '+'], ['=', '?'], ['(', 'Pip'], ['a', '-'], ['12', '-'], ['x', '='], ['+', '4'], ['÷', '3'], ['3', 'x']]) assert.ok(!cola(a, b), `${a}|${b}`);
+});
+test('laboratórios, jogos, figuras, problemas e cartões não deixam sinais por ler', () => {
+  const R = new URL('../', import.meta.url), L = d => fs.readdirSync(new URL(d, R)).filter(f => f.endsWith('.js') && !f.startsWith('pecas')).map(f => d + '/' + f), F = [...L('app/labs'), ...L('app/ui/esquemas'), ...L('app/jogos'), ...L('app/ui'), 'app/nucleo/problemas.js', ...['problemas', 'figuras', 'palavras', 'responder', 'fala'].map(x => `conteudo/${x}.js`), ...[3, 7].flatMap(a => fs.readdirSync(new URL(`conteudo/${a}`, R)).filter(d => !/ing|fr/.test(d)).flatMap(d => L(`conteudo/${a}/${d}`)))];
+  const SOBRA = /[×÷−=<>≤≥≠≈⇔∥²³¹⁰-⁹₀-₉|_→·‿∠{}[\]()«»“”•ρΔ]|,,|(^|\s)[/:+?!;.,…—–-]+(\s|$)/, maus = []; let n = 0;
+  for (const f of F) for (const m of fs.readFileSync(new URL(f, R), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
+    let t = m[1] ?? m[2]; if (!/\p{L}{2,} \S* ?\p{L}{2,}/u.test(t) || /<\/?[a-z]|function|=>|px|--|\bvar\(|rgba|^[.#]|url\(|\b(const|return)\b/.test(t)) continue; t = t.replace(/\$\{[^}]*\}/g, '5').replace(/\\n/g, '\n').replace(/\\u00a0/g, ' ').replace(/\\(.)/g, '$1');
+    for (const bl of t.split('\n')) { const T = bl.replace(/\*+/g, '').replace(/^(- |> )/, '').split(/[ \u00a0]+/).filter(Boolean).map(x => { const k = /^([(«]*)\{(\d+|\?)\/(\d+|\?)\}(.*)$/.exec(x); return { t: k ? k[4] : x, lg: 'pt', frac: k ? [k[2], k[3]] : null }; }), d = ditos(T).filter(Boolean).join(' '); n++; if (SOBRA.test(d)) maus.push(`${f}: ${bl.slice(0, 80)} → ${d.slice(0, 80)}`); }
+  }
+  assert.ok(n > 15000, String(n)); assert.deepEqual(maus, []);
 });

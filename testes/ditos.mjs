@@ -3,7 +3,7 @@
 import { abre } from './navegador.mjs'; import { writeFileSync, mkdirSync } from 'node:fs'; import { join } from 'node:path';
 const A = process.argv.slice(2), k = A.indexOf('--escreve'), pasta = k < 0 ? null : A.splice(k, 2)[1], anos = A.some(x => /^[37]$/.test(x)) ? A.filter(x => /^[37]$/.test(x)).map(Number) : [3, 7], so = A.filter(x => !/^\d/.test(x));
 // Palavras que denunciam uma frase inteira noutra língua
-const FR = /^(est|sont|qui|quel|quelle|quels|où|combien|comment|pourquoi|c’est|est-ce|qu’est-ce|fait|une|des|dans|avec|les|aux|elle|elles|nous|vous|il|ils|je|j’ai|sur|chez|ans)$/i, EN = /^(the|is|are|was|were|have|has|do|does|did|can’t|can't|don't|she|he|they|we|you|with|there|what|where|who|when|how|my|her|his|some|any|to)$/i;
+const FR = /^(est|sont|qui|quel|quelle|quels|où|combien|comment|pourquoi|c’est|est-ce|qu’est-ce|fait|une|des|dans|avec|les|aux|elle|elles|nous|vous|il|ils|je|j’ai|sur|chez|ans)$/i, EN = /^(the|is|are|was|were|have|has|does|did|can’t|can't|don't|she|he|they|we|you|with|there|what|where|who|when|how|my|her|his|some|any|to)$/i;
 const SOBRA = /[×÷−=<>≤≥≠≈⇔∥²³¹⁰-⁹₀-₉|_→·‿∠{}[\]()«»“”•ρΔ]|(^|\s)[/:+?!;.,…—–-]+(\s|$)/;
 let maus = 0; if (pasta) mkdirSync(pasta, { recursive: true });
 await Promise.all(anos.map(async ano => {

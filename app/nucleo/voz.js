@@ -3,8 +3,8 @@
 import { esc } from './util.js';
 import * as viva from './viva.js';
 import { ditos, dito, fracDita, cola, soPonto } from './dizer.js';
-import { juizo } from './lingua.js';
-import PT from '../../conteudo/pt-nas-linguas.js';
+import { juizo, soltas, palavras } from './lingua.js';
+import { TEXTOS, FORA, DUAS } from '../../conteudo/pt-nas-linguas.js';
 
 const S = globalThis.speechSynthesis;
 let vozes = [], turno = 0, ligada = true, ritmo = .95;
@@ -28,7 +28,7 @@ export const temVoz = lg => viva.pronta() || !!voz(lg), temFluente = viva.pronta
 
 // ——— que língua é? ———
 export const lgDe = disc => disc === 'ing' ? 'en' : disc === 'fr' ? 'fr' : 'pt';
-export const lingua = (t, disc) => { const l = lgDe(disc); return l === 'pt' || PT.has(String(t).replace(/\*/g, '').replace(/\u00a0/g, ' ')) || !/\p{L}/u.test(t) ? 'pt' : l; };
+export const lingua = (t, disc) => { const l = lgDe(disc), x = String(t).replace(/\*/g, '').replace(/\u00a0/g, ' ').trim(); return l === 'pt' || !/\p{L}/u.test(x) || (l === 'en' ? /^[^\p{L}’']*[b-hj-z][^\p{L}’']*$/iu : /^[^\p{L}’']*[b-hj-xz][^\p{L}’']*$/iu).test(x) || TEXTOS[l].has(x) || !FORA[l].has(x) && juizo(x, l) < 0 ? 'pt' : l; };
 /** As partes de uma célula ou de um título que podem estar em línguas diferentes: «être (ser)», «play → played». O que tem asteriscos trata-se à parte. */
 const SEP = /([()/→=:;·+,]| [–—-] )/, letras = x => /\p{L}/u.test(x);
 export const partesCel = t => t.replace(/\*+[^*]+\*+/g, '/').split(SEP).filter((x, i) => i % 2 === 0 && letras(x)).map(x => x.trim());
@@ -36,6 +36,7 @@ const semLg = n => !n.closest('.est, [lang]:not(html)');
 /** Nas unidades de línguas, marca o que é estrangeiro: fica tocável e é lido com a voz certa. */
 export function marca(el, disc) {
   const lg = lgDe(disc); if (lg === 'pt') return el;
+  if (lg === 'fr') { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, x = n.data.replace(/([\p{L}\d»]) ([?!:;»])(?!\s+\p{Ll}(?!\)))/gu, '$1\u00a0$2'); if (x !== n.data) n.data = x; } } // «Ça va ?» não se parte
   for (const e of el.querySelectorAll('em, strong')) if (!e.closest('.est') && lingua(e.textContent, disc) === lg && /\p{L}/u.test(e.textContent)) { e.classList.add('est'); e.lang = lg; }
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nos = []; while (w.nextNode()) if (w.currentNode.data.includes('«') && semLg(w.currentNode.parentElement)) nos.push(w.currentNode);
   for (const n of nos) { const t = document.createElement('template'); t.innerHTML = esc(n.data).replace(/«(.+?)»/g, (m, x) => lingua(x.replace(/&amp;/g, '&'), disc) === lg ? `«<span class="est" lang="${lg}">${x}</span>»` : m); n.replaceWith(t.content); }
@@ -43,13 +44,13 @@ export function marca(el, disc) {
   const est = x => { const s = document.createElement('span'); s.className = 'est'; s.lang = lg; s.textContent = x; return s; };
   for (const c of el.querySelectorAll('.tabela td, .tabela th, h2, h3, h4')) {
     if (!semLg(c)) continue; const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), nos = []; while (w.nextNode()) if (letras(w.currentNode.data) && semLg(w.currentNode.parentElement)) nos.push(w.currentNode);
-    for (const n of nos) { const P = n.data.split(SEP), fora = x => letras(x) && lingua(x.trim(), disc) === lg, L = P.filter((x, i) => i % 2 === 0 && letras(x)); if (!L.some(fora)) continue; const f = document.createDocumentFragment(); for (const x of L.every(fora) ? [n.data] : P) { if (!fora(x) && x !== n.data) { f.append(x); continue; } const [, a, m, b] = /^(\s*)(.*?)(\s*)$/s.exec(x); f.append(a, est(m), b); } n.replaceWith(f); }
+    for (const n of nos) { let misto = false; const P = n.data.split(SEP), fora = x => letras(x) && lingua(x.trim(), disc) === lg && !(misto && palavras(x).every(w => DUAS[lg].has(w))), L = P.filter((x, i) => i % 2 === 0 && letras(x)); misto = !L.every(fora); if (!L.some(fora)) continue; const f = document.createDocumentFragment(); for (const x of L.every(fora) ? [n.data] : P) { if (!fora(x) && x !== n.data) { f.append(x); continue; } const [, a, m, b] = /^(\s*)(.*?)(\s*)$/s.exec(x); f.append(a, est(m), b); } n.replaceWith(f); }
   }
   // Frases inteiras na língua da disciplina, sem marca: «Regarde. Qui est-ce ?». Uma frase só com nomes segue a vizinha.
   const v = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), F = []; while (v.nextNode()) if (/\p{L}{2}/u.test(v.currentNode.data) && semLg(v.currentNode.parentElement) && !v.currentNode.parentElement.closest('td, th, h3, h4, svg')) F.push(v.currentNode);
   for (const n of F) {
-    const P = n.data.match(/[^.!?:]+[.!?:]*\s*|[.!?:]+\s*/g), J = P.map(x => juizo(x, lg)); if (!J.includes(1)) continue; J.forEach((j, i) => { if (!j && (J[i - 1] === 1 || J[i + 1] === 1)) J[i] = 1; });
-    const f = document.createDocumentFragment(); for (let i = 0; i < P.length; i++) { let x = P[i]; if (J[i] !== 1) { f.append(x); continue; } while (J[i + 1] === 1) x += P[++i]; const [, a, m, b] = /^(\s*)([^]*?)(\s*)$/.exec(x); f.append(a, est(m), b); } n.replaceWith(f);
+    const P = n.data.match(/[^.!?:]+[.!?:]*\s*|[.!?:]+\s*/g), J = P.map(x => juizo(x, lg)); if (!J.includes(1) && !P.some(x => soltas(x, lg).length)) continue; J.forEach((j, i) => { if (!j && (J[i - 1] === 1 || J[i + 1] === 1)) J[i] = 1; });
+    const f = document.createDocumentFragment(); for (let i = 0; i < P.length; i++) { let x = P[i]; if (J[i] !== 1) { let k = 0; for (const [a, z] of soltas(x, lg)) { f.append(x.slice(k, a), est(x.slice(a, z))); k = z; } f.append(x.slice(k)); continue; } while (J[i + 1] === 1) x += P[++i]; const [, a, m, b] = /^(\s*)([^]*?)(\s*)$/.exec(x); f.append(a, est(m), b); } n.replaceWith(f);
   }
   return el;
 }
