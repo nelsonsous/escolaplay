@@ -1,6 +1,6 @@
 const fis = { v: 'estrutura', modelo: 'fisico' };
 const qui = { v: 'estrutura', modelo: 'quimico' };
-const mina = { v: 'linha', titulo: 'Temperatura numa mina', x: 'profundidade (m)', y: 'temperatura (ºC)', pontos: [[0, 15], [500, 30], [1000, 45]] };
+const mina = { v: 'linha', titulo: 'Temperatura numa mina', x: 'profundidade (m)', y: 'temperatura (°C)', pontos: [[0, 15], [500, 30], [1000, 45]] };
 
 export default {
   objetivos: [
@@ -30,8 +30,8 @@ export default {
     { t: 'texto', titulo: 'As duas fronteiras', visual: { v: 'estrutura', modelo: 'ambos' },
       corpo: 'A descontinuidade de **Mohorovičić** (Moho) separa a crosta do manto. A de **Gutenberg**, a cerca de 2900 km, separa o manto do núcleo.\nUma **descontinuidade** é uma fronteira onde as ondas sísmicas mudam bruscamente.' },
     { t: 'exemplo', titulo: 'Quanto mais fundo, mais quente', visual: mina, passos: [
-      'Em profundidade, a **temperatura** e a **pressão** aumentam.', 'Numa mina, a temperatura sobe 3 ºC por cada 100 m. À superfície estão 15 ºC.',
-      'A 500 m: são 5 vezes 100 m, logo sobe 5 × 3 = 15 ºC. Ficam 15 + 15 = **30 ºC**.', 'No centro, a pressão é tão grande que o ferro fica **sólido**, apesar da temperatura altíssima.'] },
+      'Em profundidade, a **temperatura** e a **pressão** aumentam.', 'Numa mina, a temperatura sobe 3 °C por cada 100 m. À superfície estão 15 °C.',
+      'A 500 m: são 5 vezes 100 m, logo sobe 5 × 3 = 15 °C. Ficam 15 + 15 = **30 °C**.', 'No centro, a pressão é tão grande que o ferro fica **sólido**, apesar da temperatura altíssima.'] },
     { t: 'explora', titulo: 'Corta a Terra ao meio', corpo: 'No laboratório, abre a Terra camada a camada. Qual é a camada mais fina? Qual é a única líquida? Compara as temperaturas da superfície e do centro.' },
     { t: 'verifica', q: 'Como se sabe que o núcleo externo é líquido?', visual: { v: 'foto', id: 'terra-corte' }, ops: ['As ondas S não o atravessam', 'Já se recolheram amostras dele', 'Os vulcões trazem lava de lá'], certa: 0,
       porque: 'As ondas S não se propagam em líquidos. Ninguém chegou ao núcleo, e o magma dos vulcões vem de muito menos fundo.' },
@@ -55,8 +55,8 @@ export default {
       porque: 'A continental, de rochas como o granito, é espessa e leve. A oceânica, basáltica, é fina e densa, por isso mergulha na subducção.' },
     { tipo: 'vf', n: 2, q: 'A camada «?» é totalmente líquida e as placas flutuam nela.', visual: { ...fis, alvo: 'astenosfera' }, certa: false,
       porque: 'É quase toda sólida, com uma pequena parte fundida. Deforma-se muito lentamente, o que permite o movimento das placas.' },
-    { tipo: 'num', n: 2, q: 'Numa mina, a temperatura sobe 3 ºC por cada 100 m. À superfície estão 15 ºC. Quantos graus há a 1000 m?', certa: 45, unidade: 'ºC',
-      porque: '1000 m são 10 vezes 100 m, logo a temperatura sobe 30 ºC. Não te esqueças de somar os 15 ºC da superfície.' },
+    { tipo: 'num', n: 2, q: 'Numa mina, a temperatura sobe 3 °C por cada 100 m. À superfície estão 15 °C. Quantos graus há a 1000 m?', certa: 45, unidade: '°C',
+      porque: '1000 m são 10 vezes 100 m, logo a temperatura sobe 30 °C. Não te esqueças de somar os 15 °C da superfície.' },
     { tipo: 'mc', n: 2, q: 'Que letra assinala a camada líquida?', visual: { ...fis, letras: ['mesosfera', 'nucleoInterno', 'nucleoExterno', 'astenosfera'] }, ops: ['Letra A', 'Letra B', 'Letra C', 'Letra D'], certa: 2,
       porque: 'C é o núcleo externo, dos 2900 aos 5150 km. A astenosfera deforma-se mas é quase toda sólida, e o núcleo interno é sólido devido à pressão.' },
     { tipo: 'mc', n: 3, q: 'Porque é que a camada «?» é sólida, se é a zona mais quente?', visual: { ...fis, alvo: 'nucleoInterno' }, ops: ['A pressão enorme impede o ferro de fundir', 'Lá dentro o calor já não consegue chegar', 'É feito de rochas iguais às da crosta'], certa: 0,

@@ -6,7 +6,7 @@ import servidor from '../tts-proxy/src/worker.js';
 const APP = 'https://nelsonsous.github.io', VOZ = 'https://voz.exemplo/', ctx = { waitUntil: p => p };
 const VARIAS = [['voice', 'pt-PT-RaquelNeural'], ['text', 'Em inglês,'], ['voice', 'en-GB-SoniaNeural'], ['text', 'bedroom'], ['voice', 'pt-PT-RaquelNeural'], ['text', 'quer dizer quarto.']];
 const pede = (q, env = { AZURE_KEY: 'k' }, cab = { Origin: APP }) => servidor.fetch(new Request(VOZ + (q ? '?' + new URLSearchParams(q) : ''), { headers: cab }), env, ctx);
-const kv = () => { const m = new Map(); return { m, get: async k => m.get(k)?.slice(0) ?? null, put: async (k, v) => { m.set(k, v.buffer ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v); } }; };
+const kv = () => { const m = new Map(), prazos = []; return { m, prazos, get: async k => m.get(k)?.slice(0) ?? null, put: async (k, v, o) => { prazos.push(o?.expirationTtl); m.set(k, v.buffer ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v); } }; };
 
 /** Imita o serviço: responde a uma frase com dois bocados de som e uma marca por palavra. */
 function azure({ estado = 101, rest = 200, palavras = null, semFim = false, tempo = i => 100 + i * 300 } = {}) {
@@ -63,7 +63,7 @@ test('«Devagar» pede uma leitura mais lenta, e só aceita ritmos simples', asy
 
 test('cada frase só se gera uma vez: a segunda vem do arquivo, com os mesmos tempos', async () => {
   const env = { AZURE_KEY: 'k', GUARDA: kv() }, v = azure(), q = { text: 'Bom dia', voice: 'pt-PT-RaquelNeural' }, a = await pede(q, env), ma = a.headers.get('X-Palavras'); await a.arrayBuffer(); await new Promise(f => setTimeout(f));
-  assert.equal(env.GUARDA.m.size, 1); const b = await pede(q, env); assert.equal(v.ligacoes.length, 1); assert.equal(b.headers.get('X-Palavras'), ma); assert.deepEqual([...new Uint8Array(await b.arrayBuffer())], [1, 2, 3, 4, 5]);
+  assert.equal(env.GUARDA.m.size, 1); assert.deepEqual(env.GUARDA.prazos, [60 * 86400]); const b = await pede(q, env); assert.equal(v.ligacoes.length, 1); assert.equal(b.headers.get('X-Palavras'), ma); assert.deepEqual([...new Uint8Array(await b.arrayBuffer())], [1, 2, 3, 4, 5]);
   const semChave = await pede(q, { GUARDA: env.GUARDA }); assert.equal(semChave.status, 200, 'o que já está guardado não precisa da chave');
   await pede({ ...q, voice: 'pt-PT-DuarteNeural' }, env); assert.equal(v.ligacoes.length, 2);
 });

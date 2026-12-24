@@ -66,7 +66,8 @@ function cola(L) { const b = new Uint8Array(L.reduce((n, x) => n + x.length, 0))
 // No arquivo, cada frase é uma linha com os tempos e, a seguir, o som.
 const resumo = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
 async function doArquivo(env, chave) { const b = await env.GUARDA?.get(chave, 'arrayBuffer').catch(() => null); if (!b) return null; const u = new Uint8Array(b), k = u.indexOf(10); return { marcas: JSON.parse(new TextDecoder().decode(u.subarray(0, k))), som: u.subarray(k + 1) }; }
-const guarda = (env, chave, { som, marcas }) => env.GUARDA?.put(chave, cola([new TextEncoder().encode(JSON.stringify(marcas) + '\n'), som])).catch(() => {});
+// 60 dias: o arquivo gratuito tem 1 GB para toda a conta, e as 500 000 letras de um mês ocupam cerca de 200 MB.
+const guarda = (env, chave, { som, marcas }) => env.GUARDA?.put(chave, cola([new TextEncoder().encode(JSON.stringify(marcas) + '\n'), som]), { expirationTtl: 60 * 86400 }).catch(() => {});
 
 const AMOSTRAS = [['pt-PT-RaquelNeural', 'Raquel', 'Olá! Eu sou a Raquel. Vamos descobrir coisas novas?'], ['pt-PT-DuarteNeural', 'Duarte', 'Olá! Eu sou o Duarte. Vamos descobrir coisas novas?'], ['en-GB-SoniaNeural', 'Inglês', 'Hello! Shall we practise some English today?'], ['fr-FR-DeniseNeural', 'Francês', 'Bonjour ! On parle un peu français aujourd’hui ?']];
 async function pagina(env) {

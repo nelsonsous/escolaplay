@@ -31,7 +31,7 @@ O wrangler cria o arquivo de frases (KV `GUARDA`) na primeira vez. O endereço q
 | Cloudflare Workers | 100 000 pedidos por dia | recusa até ao dia seguinte |
 | Cloudflare KV | 1000 gravações por dia e 1 GB | a frase é lida na mesma, só não fica guardada |
 
-Cada frase só vai ao Azure uma vez. Depois vem do arquivo do Worker e, a partir da segunda vez no mesmo aparelho, do próprio aparelho, mesmo sem internet. Todos os textos da app somam cerca de 900 000 letras.
+Cada frase vai ao Azure uma vez. Depois vem do arquivo do Worker, que a guarda 60 dias, e, a partir da segunda vez no mesmo aparelho, do próprio aparelho, mesmo sem internet. Todos os textos da app somam cerca de 900 000 letras.
 
 ## O que passa por aqui
 
