@@ -1,5 +1,6 @@
 // Língua: frases em caixas, tempos verbais, sílabas, famílias, narrativa, poema, comparativos, árvore de família, horário e banda desenhada.
 import { K, f1, T, R, L, P, C, seta, quebra, clara, rotulada, rotuladas } from '../traco.js';
+import { plural } from '../../nucleo/util.js';
 
 const larg = (t, s) => String(t).length * s * .56;
 const linhas = (x, y, l, o = {}) => l.map((t, i) => T(x, y + i * (o.s || 14) * 1.2, t, o)).join('');
@@ -106,7 +107,7 @@ export default {
       partes[(esq ? 'pref' : 'suf') + (i + 1)] = [esq ? x + 2 : x + q - 2, ym, esq ? 'prefixo' : 'sufixo', `«${t}» junta-se ${esq ? 'antes' : 'depois'} do radical.`, esq ? 'e' : 'd'];
     });
     pecas(pref, true); pecas(suf, false);
-    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${pref.length} prefixos e ${suf.length} sufixos.` };
+    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${plural(pref.length, 'prefixo', 'prefixos')} e ${plural(suf.length, 'sufixo', 'sufixos')}.` };
   },
   /** Momentos da ação: situação inicial, problema, peripécias e desenlace; simples: princípio, meio e fim. */
   narrativa({ simples }, op) {
@@ -234,6 +235,6 @@ export default {
       if (i % 2 || i === n - 1) y += H + 10;
     });
     v.nomes ??= Object.keys(partes).filter(k => ['vinheta', 'balao', 'legenda', 'onomatopeia'].includes(k));
-    return { w, h: y + 34, max: 620, corpo: lg ? `<g lang="${lg}">${c}</g>` : c, partes, alt: `Banda desenhada com ${n} vinhetas.` };
+    return { w, h: y + 34, max: 620, corpo: lg ? `<g lang="${lg}">${c}</g>` : c, partes, alt: `Banda desenhada com ${plural(n, 'vinheta', 'vinhetas')}.` };
   },
 };

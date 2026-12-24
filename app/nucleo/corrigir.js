@@ -16,6 +16,16 @@ export function numero(s) {
 const iguais = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 export const minutos = s => { const [a, b] = String(s).split(':').map(Number); return (a % 12) * 60 + b; };
 
+/** Numa frase com um espaço por preencher («Elle ___.»), também serve quem escreve a frase inteira. */
+function inteiras(ex) {
+  const f = [...String(ex.q || '').matchAll(/«([^«»]*)»/g)].map(m => m[1]); if (ex.frase) f.push(ex.frase);
+  if (ex.visual?.v === 'frase') f.push(ex.visual.partes.map(p => [].concat(p)[0]).join(' '));
+  return f.map(t => t.replace(/\*/g, '').replace(/\s*\([^)]*\)/g, '').split(/_{3,}|…/)).filter(p => p.length === 2 && p.join('').trim()).flatMap(([a, b]) => ex.certas.map(c => a + c + b));
+}
+
+/** Em português, o artigo a mais não estraga a resposta: «a cratera» vale por «cratera», se a pergunta não for sobre artigos, género ou número. */
+const ARTIGO = /^(?:os?|as?|uma?|uns|umas) (?=\S)/, semArtigo = (ex, d) => ex.voz || /feminin|masculin|plura|singular|determinant|artigo/.test(ex.q || '') || ex.certas.some(c => ARTIGO.test(limpa(c))) ? d : d.replace(ARTIGO, '');
+
 export function corrige(ex, r) {
   switch (ex.tipo) {
     case 'mc': return { ok: r === ex.certa };
@@ -26,10 +36,10 @@ export function corrige(ex, r) {
     case 'pinta': return { ok: +r === ex.certa };
     case 'relogio': return { ok: minutos(r) === minutos(ex.certa) };
     case 'escreve': {
-      const d = limpa(r); if (ex.certas.some(c => limpa(c) === d)) return { ok: true };
+      const d = semArtigo(ex, limpa(r)), certas = [...ex.certas, ...inteiras(ex)].map(c => semArtigo(ex, limpa(c))); if (certas.includes(d)) return { ok: true };
       if (!semPontuacao(d)) return { ok: false };
-      if (ex.certas.some(c => semPontuacao(limpa(c)) === semPontuacao(d))) return { ok: true };
-      if (ex.certas.some(c => semAcentos(semPontuacao(limpa(c))) === semAcentos(semPontuacao(d)))) return { ok: false, nota: 'acento' };
+      if (certas.some(c => semPontuacao(c) === semPontuacao(d))) return { ok: true };
+      if (certas.some(c => semAcentos(semPontuacao(c)) === semAcentos(semPontuacao(d)))) return { ok: false, nota: 'acento' };
       return { ok: false };
     }
     case 'lacunas': { const p = ex.certas.map((c, i) => ex.banco?.includes(c) ? r[i] === c : limpa(r[i] ?? '') === limpa(c)); return { ok: r.length === ex.certas.length && p.every(Boolean), partes: p }; }

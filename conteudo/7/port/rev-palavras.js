@@ -98,7 +98,7 @@ export default {
       { p: 5, q: '**Classifica** o grau em «O girassol B é muito alto» e **reescreve** a frase com o superlativo absoluto sintético.', r: 'Superlativo absoluto **analítico**. «O girassol B é **altíssimo**.»', c: [[5, 'Grau certo e frase certa.'], [3, 'Só a frase certa.'], [2, 'Só o grau certo.']], l: 3 },
     ] },
     { t: 'Uma viagem de autocarro', q: 'Observa a imagem.', visual: { v: 'foto', id: 'cena-autocarro', nomes: false }, itens: [
-      { p: 6, q: '**Escreve** uma frase com uma enumeração de três coisas que vês na imagem, bem pontuada.', r: 'Por exemplo: **Na imagem há um autocarro, duas árvores e uma nuvem.**', c: [[6, 'Três coisas que estão na imagem, com a vírgula certa e sem vírgula antes do «e».'], [3, 'Há um erro de vírgula, ou uma das coisas não está na imagem.']], l: 2 },
+      { p: 6, q: '**Escreve** uma frase com uma enumeração de três coisas que vês na imagem, bem pontuada.', r: 'Por exemplo: **Na imagem há um autocarro, uma nuvem e o Sol.**', c: [[6, 'Três coisas que estão na imagem, com a vírgula certa e sem vírgula antes do «e».'], [3, 'Há um erro de vírgula, ou uma das coisas não está na imagem.']], l: 2 },
       { p: 4, q: '**Escreve** uma frase dirigida a uma das crianças, com um vocativo.', r: 'Por exemplo: **Rui, senta-te, o autocarro vai partir.** ou **Ó Inês, olha para a nuvem!**', c: [[4, 'Tem vocativo, separado por vírgula, e faz sentido com a imagem.'], [2, 'Tem vocativo, mas falta a vírgula.']], l: 2 },
     ] },
   ],

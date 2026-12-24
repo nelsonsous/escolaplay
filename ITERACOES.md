@@ -140,3 +140,12 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 110. Zonas climáticas com os círculos polares na latitude certa.
 111. Frisos com nomes por completar: há espaço para eles sem tapar as datas.
 112. Nos problemas, um aviso junto à imagem: os números que contam são os do texto.
+113. Página dos pais: o nível em cada tema dos problemas e o passo que mais pede ajuda.
+114. Prova cega dos 1635 exercícios que ainda não tinham passado por ela, da teoria e do caderno das 108 unidades: resolvidos sem ver a chave. Nenhuma chave errada; uma dúzia de textos mais claros.
+115. Prova cega do treino infinito: uma pergunta de cada um dos 949 geradores. Duas chaves erradas e perto de 60 frases ou casos raros corrigidos.
+116. Respostas escritas: vale a frase inteira e, em português, o artigo antes da palavra.
+117. A folha de resposta cabe sempre no iPhone. O robô confirma-o com todas as frases de incentivo.
+118. Figura e números dizem o mesmo: triângulos com medidas verdadeiras e gráficos de fusão que distinguem bem a substância da mistura.
+119. Causas e consequências: duas opções que serviam ambas já não aparecem juntas.
+120. As contas curtas («7 × 5») não se partem no fim da linha, em nenhum texto.
+121. «Porém» e «portanto»: a teoria dá as duas designações que os manuais usam, e só se classificam «mas» e «logo».

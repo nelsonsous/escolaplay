@@ -54,7 +54,7 @@ export default {
       porque: 'Os gases estão todos no estado da solução. Desempata a quantidade: o azoto existe em muito maior percentagem.' },
     { tipo: 'mc', n: 2, q: 'Os três copos têm o mesmo volume. Em qual há menos soluto?', visual: { v: 'foto', id: 'concentracoes', letras: ['intermedia', 'concentrada', 'diluida'] }, ops: ['Copo A', 'Copo B', 'Copo C'], certa: 2,
       porque: 'O copo C tem a cor mais clara: é a solução mais diluída. Com volumes iguais, isso quer dizer menos corante dissolvido.' },
-    { tipo: 'grupos', n: 2, q: 'Juntas água a um copo de água com corante. O que muda e o que não muda?', grupos: ['Muda', 'Não muda'], itens: [['volume da solução', 0], ['concentração', 0], ['intensidade da cor', 0], ['massa de soluto', 1], ['solvente usado', 1], ['corante dissolvido', 1]],
+    { tipo: 'grupos', n: 2, q: 'Juntas água a um copo de água com corante. O que muda e o que não muda?', grupos: ['Muda', 'Não muda'], itens: [['volume da solução', 0], ['concentração', 0], ['intensidade da cor', 0], ['massa de soluto', 1], ['qual é o solvente', 1], ['corante dissolvido', 1]],
       porque: 'Entra mais água: o volume sobe, a concentração desce e a cor fica mais clara. O corante e a sua massa continuam os mesmos.' },
     { tipo: 'mc', n: 3, q: 'Qual das soluções é a mais concentrada?', visual: { v: 'tabela', cab: ['Solução', 'Massa de soluto', 'Volume de solução'], linhas: [['A', '10 g', '500 mL'], ['B', '8 g', '200 mL'], ['C', '30 g', '1,5 L']] }, ops: ['Solução A', 'Solução B', 'Solução C'], certa: 1,
       porque: 'Calcula todas: A dá 10 / 0,5 = 20, B dá 8 / 0,2 = 40 e C dá 30 / 1,5 = 20 g/dm³. Mais massa não chega.' },

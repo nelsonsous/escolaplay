@@ -49,7 +49,7 @@ export default {
       porque: 'O balão de pensamento tem bolinhas em vez de bico.' },
     { tipo: 'toca', n: 1, q: 'Toca na palavra que imita um som.', visual: PAPAGAIO, certa: 'onomatopeia',
       porque: '«CRAC!» imita uma coisa a partir-se. Chama-se onomatopeia.' },
-    { tipo: 'escreve', n: 1, q: 'Como se chama cada um dos quadros numerados desta história?', visual: { v: 'foto', id: 'historia-barco' }, certas: ['vinheta', 'a vinheta'],
+    { tipo: 'escreve', n: 1, q: 'Como se chama cada um dos quadros numerados desta história?', visual: { v: 'foto', id: 'historia-barco' }, certas: ['vinheta', 'a vinheta', 'vinhetas', 'as vinhetas'],
       porque: 'Cada quadradinho é uma vinheta e mostra um momento da história.' },
     { tipo: 'pares', n: 1, q: 'Liga cada estrofe ao número de versos.', pares: [['dístico', '2'], ['terceto', '3'], ['quadra', '4'], ['quintilha', '5']],
       porque: 'O nome ajuda: ter de três, quadra de quatro, quin de cinco.' },

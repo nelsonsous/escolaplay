@@ -105,7 +105,7 @@ export default {
     { t: 'Le calendrier', q: 'No calendário há três dias assinalados.', visual: cal('décembre', 1, 31, [1, 17, 25]), itens: [
       { p: 6, q: '**Completa** em francês as três datas assinaladas, por extenso.', r: 'le premier décembre; le dix-sept décembre; le vingt-cinq décembre.', c: [[6, 'Três datas certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 3 },
       { p: 6, q: '**Identifica** em francês o dia da semana de cada uma dessas datas.', r: '1: lundi. 17: mercredi. 25: jeudi.', c: [[6, 'Três dias certos.'], [4, 'Dois certos.'], [2, 'Um certo.']], l: 3 },
-      { p: 6, q: '**Indica** em francês a mês que vem a seguir a este e a sua estação.', r: 'O mês seguinte é **janvier**, que fica no inverno: **l’hiver**.', c: [[6, 'Mês e estação certos, com o artigo.'], [3, 'Só um certo.']], l: 2 },
+      { p: 6, q: '**Indica** em francês o mês que vem a seguir a este e a sua estação.', r: 'O mês seguinte é **janvier**, que fica no inverno: **l’hiver**.', c: [[6, 'Mês e estação certos, com o artigo.'], [3, 'Só um certo.']], l: 2 },
       { p: 4, q: '**Explica** porque se diz «le premier décembre», mas «le dix-sept décembre».', r: 'Só o dia 1 usa o ordinal **premier**; os outros dias usam o número normal.', c: [[4, 'Diz que só o primeiro dia do mês usa «premier».'], [2, 'Diz só que «premier» quer dizer primeiro.']], l: 3 },
     ] },
     { t: 'La fiche de Lina', q: 'Esta é a ficha de Lina.', visual: { v: 'cartao', lg: 'fr', titulo: 'Fiche', avatar: 'raposa', campos: [['Prénom', 'Lina'], ['Âge', '14'], ['Ville', 'Toulouse'], ['Anniversaire', '30/06'], ['Couleurs', 'preto e branco']] }, itens: [

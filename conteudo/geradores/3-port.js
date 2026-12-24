@@ -252,7 +252,7 @@ const adjetivos = [
     const [n1, g1] = s.um([['barco', 'm'], ['cão', 'm'], ['castelo', 'm'], ['cavalo', 'm'], ['quarto', 'm'], ['gato', 'm'], ['casa', 'f'], ['mochila', 'f'], ['bicicleta', 'f'], ['tartaruga', 'f']]);
     const [n2, g2, lst] = s.um([['fita', 'f', ['vermelha', 'azul', 'branca', 'verde', 'amarela']], ['laço', 'm', ['vermelho', 'azul', 'branco', 'verde', 'amarelo']], ['sino', 'm', ['pequeno', 'novo', 'velho']]]);
     const pre = s.um(['velho', 'pequeno', 'grande', 'bonito']), p = g1 === 'f' ? forma(pre)[1] : pre, pos = s.um(g1 === 'f' ? ['castanha', 'branca', 'preta', 'amarela'] : ['castanho', 'branco', 'preto', 'amarelo']);
-    const usa = [s.sim(.6), s.sim(.6), s.sim(.6)]; if (!usa.some(Boolean)) usa[0] = true; const cor = s.um(lst), l = [usa[0] && p, usa[1] && pos, usa[2] && cor].filter(Boolean);
+    const usa = [s.sim(.6), s.sim(.6), s.sim(.6)]; if (!usa.some(Boolean)) usa[0] = true; const cor = s.um(lst.filter(x => x !== pre && x.slice(0, 4) !== pos.slice(0, 4))), l = [usa[0] && p, usa[1] && pos, usa[2] && cor].filter(Boolean); // o mesmo adjetivo nunca aparece duas vezes
     const q = `${g1 === 'f' ? 'A' : 'O'} ${usa[0] ? p + ' ' : ''}${n1}${usa[1] ? ' ' + pos : ''}`, o = `${g2 === 'f' ? 'uma' : 'um'} ${n2}${usa[2] ? ' ' + cor : ''}.`;
     return { tipo: 'num', q: 'Quantos adjetivos há nesta frase?', visual: frase([[q, 'quem'], ['tem', 'verbo'], [o, 'o que tem']]), certa: l.length, porque: `Pergunta «como é?» a cada nome. ${l.length > 1 ? 'Os adjetivos são' : 'O adjetivo é'}: ${l.map(x => `«${x}»`).join(', ')}.` };
   } },
@@ -755,7 +755,7 @@ const pontuacao = [
     return { tipo: 'grupos', q: 'É o narrador ou uma personagem a falar?', grupos: ['Narrador', 'Personagem'], itens: s.baralha([...n.map(x => [x, 0]), ...f.map(x => [x, 1])]), porque: 'Procura o travessão no início: a fala de uma personagem começa com travessão. O narrador conta, sem travessão.' };
   } },
   { n: 2, g(s) {
-    const L = s.um(LISTAS), k = s.int(3, 5), l = s.varios(L, k), c = crianca(s), ini = s.um(L.ini);
+    const L = s.um(LISTAS), k = s.int(3, 5), l = s.varios(L, k), c = crianca(s), ini = s.um(L.verbos); // sem começo do género «Na loja…», que admite outra vírgula
     return { tipo: 'num', q: 'Quantas vírgulas faltam no recado?', visual: recado(c.n, 'avó', `${ini} ${l.slice(0, -1).join(' ')} e ${l.at(-1)}.`), certa: k - 2, unidade: k > 3 ? 'vírgulas' : 'vírgula', porque: `A lista tem ${k} nomes. Fica: ${l.slice(0, -1).join(', ')} e ${l.at(-1)}. Antes do «e» não há vírgula.` };
   } },
   { n: 2, g(s) {
@@ -878,7 +878,7 @@ ao parque|no parque|o cão fugiu com a bola {co}|chamou o cão com um assobio|o 
 à quinta|na quinta|uma cabra comeu o lenço {co}|ofereceu uma cenoura à cabra|a cabra devolveu o lenço|lenço|A cabra gulosa
 ao jardim|no jardim|um passarinho caiu do ninho|fez uma caminha com folhas secas|a mãe pássaro veio buscá-lo|ninho|O passarinho caído
 à feira|na feira|um balão {co} subiu até um ramo|pediu uma vara a um vendedor|o balão desceu sem rebentar|balão|O balão no ramo
-à serra|na serra|começou a nevar muito|calçou as luvas e juntou neve|os dois fizeram um boneco de neve|luvas|O boneco da serra
+à serra|na serra|começou a nevar muito|calçou as luvas e juntou neve|ficou pronto um grande boneco de neve|luvas|O boneco da serra
 ao museu|no museu|perdeu-se o bilhete {co}|procurou em todos os bolsos|o bilhete estava dentro do sapato|bilhete|O bilhete perdido
 à horta|na horta|um caracol subiu pela bota {co}|pousou o caracol numa couve|o caracol fez um rasto prateado|bota|O caracol viajante
 à piscina|na piscina|a touca {co} desapareceu|perguntou ao nadador-salvador|a touca estava no banco do balneário|touca|A touca desaparecida
@@ -1245,7 +1245,14 @@ Chove muito no quintal,|molha a roupa no estendal.`);
 const poema = (s, pares = 2, junto = false) => { const l = s.varios(PARES_V, pares); return { l, versos: junto ? l.flat() : l.flatMap((p, i) => i ? ['', ...p] : p) }; };
 const verso = versos => ({ v: 'verso', versos });
 const NOMEEST = ['dístico', 'terceto', 'quadra', 'quintilha', 'sextilha'];
-const PROSA = ['A nuvem veio devagar', 'e pousou sobre o moinho.', 'Trazia água para dar', 'e regou todo o caminho.', 'Depois o sol quis brilhar', 'e secou o passarinho.'];
+// estrofes inteiras de 3 a 6 versos (as de 2 estão em PARES_V)
+const ESTROFES = {
+  3: [['A nuvem veio devagar,', 'pousou sobre o moinho', 'e deu água ao caminho.'], ['Era uma vez um gato', 'que dormia num sapato', 'e sonhava com um rato.'], ['O vento bateu à porta,', 'entrou sem pedir licença', 'e foi dormir para a horta.']],
+  4: [['A nuvem veio devagar', 'e pousou sobre o moinho.', 'Trazia água para dar', 'e regou todo o caminho.'], ['A lua subiu ao monte', 'com um vestido de prata', 'e deixou cair na fonte', 'uma estrela de lata.']],
+  5: [['O meu barco de papel', 'foi à água no ribeiro.', 'Levava um grão de mel', 'e um sapo marinheiro', 'que cantava o dia inteiro.'], ['A nuvem veio devagar', 'e pousou sobre o moinho.', 'Trazia água para dar,', 'regou todo o caminho', 'e molhou o passarinho.']],
+  6: [['A nuvem veio devagar', 'e pousou sobre o moinho.', 'Trazia água para dar', 'e regou todo o caminho.', 'Depois o sol quis brilhar', 'e secou o passarinho.'], ['Na janela do padeiro', 'mora um pardal cantador.', 'Acorda o bairro inteiro', 'com cantigas de amor', 'e à noite, bem ligeiro,', 'dorme dentro de uma flor.']],
+};
+const FECHOS = ['E assim acaba a cantiga.', 'Quem quiser que conte outra.', 'Foi assim que aconteceu.'];
 // palavra final|rima|não rima|não rima
 const RIMAS = linhas(`panela|janela|limoeiro|pão
 chão|pão|panela|sol
@@ -1286,11 +1293,11 @@ const PARTE = { balao: ['balão de fala', 'Tem um bico que aponta para quem fala
 const revPoema = [
   { n: 1, g(s) {
     const p = poema(s, s.int(1, 3)), n = p.l.length * 2;
-    const versos = s.sim(.3) ? p.versos.slice(0, -1) : p.versos, v = versos.filter(Boolean).length;
+    const versos = s.sim(.3) ? [...p.versos, '', s.um(FECHOS)] : p.versos, v = versos.filter(Boolean).length;
     return { tipo: 'num', q: s.um(['Quantos versos tem este poema?', 'Conta os versos. Quantos são?']), visual: verso(versos), certa: v, unidade: 'versos', porque: `Cada linha escrita é um verso e o espaço em branco não conta. São ${v}.` };
   } },
   { n: 1, g(s) {
-    const n = s.int(2, 6), ini = s.int(0, PROSA.length - n), v = n === 2 ? s.um(PARES_V) : PROSA.slice(ini, ini + n);
+    const n = s.int(2, 6), v = s.um(n === 2 ? PARES_V : ESTROFES[n]);
     return { ...s.mc(NOMEEST[n - 2], NOMEEST), q: s.um(['Que nome tem esta estrofe?', 'Como se chama uma estrofe assim?']), visual: verso(v), porque: `Conta os versos: são ${n}. A estrofe de ${n} versos chama-se ${NOMEEST[n - 2]}.` };
   } },
   { n: 1, g(s) {

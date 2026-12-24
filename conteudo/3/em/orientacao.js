@@ -34,7 +34,7 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 2, q: 'Que letra mostra a sombra do meio-dia?', visual: { v: 'foto', id: 'sombras-dia', letras: ['manha', 'meio-dia', 'tarde'] }, ops: ['A letra A', 'A letra B', 'A letra C'], certa: 1,
       porque: 'Ao meio-dia o Sol está alto, por isso a sombra é a mais curta: é a letra B.' },
-    { tipo: 'escreve', n: 2, q: 'Num relógio de sol, o que mostra as horas e tem o «?»', visual: { v: 'foto', id: 'relogio-sol', alvo: 'sombra' }, certas: ['sombra', 'a sombra'],
+    { tipo: 'escreve', n: 2, q: 'Um relógio de sol não tem ponteiros. O que mostra as horas e tem o «?»?', visual: { v: 'foto', id: 'relogio-sol', alvo: 'sombra' }, certas: ['sombra', 'a sombra'],
       porque: 'É a sombra. Como o Sol muda de lugar durante o dia, a sombra também roda.' },
     { tipo: 'mc', n: 1, q: 'Para onde aponta a agulha da bússola?', ops: ['Para o norte', 'Para o sul', 'Para o Sol'], certa: 0,
       porque: 'A agulha aponta sempre para o norte, faça sol ou chuva. A partir dele encontras os outros pontos.' },

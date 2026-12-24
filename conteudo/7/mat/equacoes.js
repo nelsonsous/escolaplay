@@ -22,7 +22,7 @@ export default {
     { t: 'erro', titulo: 'Os sinais ao mudar de membro', visual: { v: 'balanca', esq: '5x', dir: '20' },
       corpo: 'Em 5*x* = 20 não fica *x* = 20 − 5. O 5 está a **multiplicar**, por isso desfaz-se a dividir: *x* = 4.\n\nEm −2*x* = 10, divide-se por −2, com o sinal: *x* = −5.\n\nConfirma sempre: substitui o valor na equação inicial.' },
     { t: 'texto', titulo: 'Nem todas têm solução', visual: { v: 'tabela', cab: ['x', '0', '1', '2'], linhas: [['x + 2', '2', '3', '4'], ['x + 5', '5', '6', '7']] },
-      corpo: 'Uma equação é **possível** se tem solução e **impossível** se não tem.\n\n*x* + 2 = *x* + 5 é impossível: nenhum número fica igual depois de lhe somares 2 ou 5. Ao subtrair *x* aos dois membros, sobra 2 = 5, que é falso.' },
+      corpo: 'Uma equação é **possível** se tem solução e **impossível** se não tem.\n\n*x* + 2 = *x* + 5 é impossível: nenhum número dá o mesmo resultado quando lhe somas 2 e quando lhe somas 5. Ao subtrair *x* aos dois membros, sobra 2 = 5, que é falso.' },
     { t: 'texto', titulo: 'Do problema à equação', visual: { v: 'barra', total: 31, partes: [['x', null], ['x', null], ['5', 5]] },
       corpo: 'Dois cadernos iguais e uma caneta de 5 € custam 31 €.\n1. Escolhe a incógnita: *x* é o preço de um caderno.\n2. Escreve a equação.\n> 2x + 5 = 31\n> 2x = 26 | tira 5 aos dois membros\n> x = 13\n3. Responde: cada caderno custa 13 €.' },
     { t: 'explora', titulo: 'Tira dos dois pratos', corpo: 'No laboratório, resolve 3*x* + 2 = *x* + 8. O que podes tirar dos dois pratos sem perder o equilíbrio? E o que acontece se tirares só de um? No fim, quanto pesa cada caixa *x*?' },

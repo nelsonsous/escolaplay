@@ -7,7 +7,7 @@ export default {
   ],
   licao: [
     { t: 'truque', titulo: 'Quatro passos', visual: { v: 'foto', id: 'cena-padaria' },
-      corpo: '**Ler** duas vezes.\n**Pensar**: o que sei? O que quero saber? Desenha.\n**Calcular**.\n**Responder** com uma frase.\nA padaria fez 23 pães e depois 15.' },
+      corpo: '**Ler** duas vezes.\n**Pensar**: o que sei? O que quero saber? Desenha.\n**Calcular**.\n**Responder** com uma frase.\nExperimenta: a padaria fez 23 pães e depois mais 15. Quantos fez ao todo?' },
     { t: 'compara', titulo: 'Juntar ou tirar?', visual: { v: 'modelo', tipo: 'tirar', total: 38, tirou: 15, resta: '?' }, a: { titulo: 'Juntar', corpo: 'Conheces as partes e queres saber o todo. Somas.' },
       b: { titulo: 'Tirar', corpo: 'Conheces o todo e uma parte. Queres a outra parte. Subtrais.' } },
     { t: 'texto', titulo: 'Partes iguais', visual: { v: 'foto', id: 'cena-ovos' },

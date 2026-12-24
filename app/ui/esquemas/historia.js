@@ -1,5 +1,6 @@
 // Tempo e sociedade: frisos, séculos, organogramas, pirâmide, causas e consequências. Texto escrito no desenho não se repete nas partes.
 import { K, f1, T, R, L, P, C, seta, quebra, clara } from '../traco.js';
+import { plural } from '../../nucleo/util.js';
 
 const larg = (l, s) => Math.max(...l.map(t => t.length)) * s * .56;
 const linhas = (x, y, l, o = {}) => l.map((t, i) => T(x, y + i * (o.s || 14) * 1.2, t, o)).join('');
@@ -58,7 +59,7 @@ export default {
       const tapa = o.lado > 0 && numeros.some(([x, n]) => Math.abs(o.x - x) < String(n).length * 3.7 + 3);
       s += (o.lado < 0 ? L(o.x, by + o.h, o.x, y, cor, 2) : tapa ? L(o.x, y, o.x, y + 9, cor, 2) + L(o.x, y + 28, o.x, by, cor, 2) : L(o.x, y, o.x, by, cor, 2)) + caixa(o.bx, by, o.w, o.h, o.lado < 0 ? 0 : 1) + T(o.bx + o.w / 2, by + 17, anoLongo(o.a), { s: 14.5, w: 800 }) + linhas(o.bx + o.w / 2, by + 34, o.l, { s: 14, w: 600 }) + C(o.x, y, 5.5, cor, 'stroke="#fff" stroke-width="2"');
       partes['m' + (o.i + 1)] = [o.x, y, o.t, anoLongo(o.a) + '.', o.lado < 0 ? 'c' : 'b']; }
-    return { w, h, max: 560, corpo: s, partes, alt: `Friso cronológico de ${anoLongo(de)} a ${anoLongo(ate)}, com ${marcos.length} acontecimentos marcados.` };
+    return { w, h, max: 560, corpo: s, partes, alt: `Friso cronológico de ${anoLongo(de)} a ${anoLongo(ate)}, com ${plural(marcos.length, 'acontecimento marcado', 'acontecimentos marcados')}.` };
   },
   /** Régua de séculos, um por linha; anos [753, -27] são marcados no seu século. esconde: true tira os números dos séculos. */
   seculos(v) {

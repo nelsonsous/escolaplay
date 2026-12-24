@@ -10,7 +10,7 @@ import { monta, COM_FIGURA } from './exercicio.js';
 import { visual } from './visuais.js';
 import { encolhe } from './figura.js';
 
-const DIZ = {
+export const DIZ = {
   3: { ok: ['Boa!', 'Isso mesmo!', 'Conseguiste!', 'Muito bem!', 'Certíssimo!'], outra: ['Ainda não. Tenta outra vez!', 'Quase! Vê com calma.', 'Não faz mal. Pensa mais um bocadinho.'], fim: ['Vamos ver como se faz.', 'Vê a explicação.', 'Esta era difícil. Olha:'], volta: 'Boa! Desta vez conseguiste.' },
   7: { ok: ['Certo.', 'Exato.', 'Isso mesmo.', 'Bem visto.', 'Correto.'], outra: ['Ainda não. Revê o raciocínio.', 'Não é isso. Tenta outra vez.', 'Falta um passo. Pensa de novo.'], fim: ['Vê onde está o truque.', 'A explicação:', 'Não era esta.'], volta: 'Certo, à segunda.' },
 };
@@ -71,7 +71,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.', toca: 'Lê o nome outra vez e segue a figura com o dedo, parte a parte.', legenda: 'Os nomes certos já ficaram no lugar. Vê os que faltam.' };
   function retorno(tipo, tit, porque, bt, faz, certa, mais) {
     const pq = h('div.pq', { html: mdBlocos(porque || '') }), d = tela.dataset.disc; marca(pq, d); const ce = certa ? h('div.cert', { html: 'Resposta: ' + mdBlocos(certa).replace(/^<p>|<\/p>$/g, '') }) : null; if (ce) marca(ce, d); const t = h('div.tit', tit);
-    const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null, porque ? ouve(() => [t, ce, pq]) : null), ce, pq, btn(bt, faz))); pe.hidden = true; tela.append(f);
+    const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), h('div.tt', t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null), porque ? ouve(() => [t, ce, pq]) : null), ce, pq, btn(bt, faz))); pe.hidden = true; tela.append(f);
     requestAnimationFrame(() => { const alvo = atual.el.querySelector('.mal, .era, .ok') || atual.el; alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
   /** De dez em dez perguntas, o treino infinito pergunta se chega. */

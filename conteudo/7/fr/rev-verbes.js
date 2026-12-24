@@ -32,7 +32,7 @@ export default {
     { t: 'exemplo', titulo: 'Dizer que não: ne… pas', visual: fr([['Je', 'sujeito'], ['ne', 'antes'], ['danse', 'verbo'], ['pas.', 'depois']], true), passos: [
       'Frase: *Je danse.*', 'Põe **ne** antes do verbo e **pas** depois: *Je **ne** danse **pas**.*',
       'Antes de vogal ou h, **ne** passa a **n’**: *Il **n’**est pas là.*',
-      'Com *un, une, des*, depois de *pas* fica **de**: *J’ai un chien. → Je n’ai pas **de** chien.*'] },
+      'Com *un, une, des*, depois de *pas* fica **de**: *J’ai un chien. → Je n’ai pas **de** chien.* Com *être* não muda: *Ce n’est pas un chien.*'] },
     { t: 'texto', titulo: 'Perguntar: est-ce que', visual: fr([['Est-ce que', 'marca a pergunta'], ['tu', 'sujeito'], ['chantes ?', 'verbo']], true),
       corpo: 'Põe **Est-ce que** antes da frase. A ordem não muda:\n- *Tu chantes. → Est-ce que tu chantes ?*\nAntes de vogal: **Est-ce qu’**il est là ?\nResponde-se *Oui, je chante.* ou *Non, je ne chante pas.*' },
     { t: 'erro', titulo: 'Erros que tiram pontos', corpo: '- «Je ai» → **J’ai**\n- «vous avé» → **vous avez**\n- «ils sont douze ans» → **ils ont** douze ans\n- «il es» → **il est**\n- «nous mangons» → **nous mangeons**\n- «Je danse pas» → **Je ne danse pas**' },

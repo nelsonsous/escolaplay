@@ -7,7 +7,7 @@ const U = ano === 3 ? { d: 'mat', u: 'multiplicar', video: 'mat/multiplicar', te
 const falhas = []; let S, n = 0;
 const p = () => S.p, foto = async nome => {
   n++; if (pasta) await p().screenshot({ path: join(pasta, `${ano}-${tam[0]}-${String(n).padStart(2, '0')}-${nome}.jpg`), type: 'jpeg', quality: 80 });
-  const largo = await p().evaluate(() => { const w = innerWidth; if (document.documentElement.scrollWidth > w + 1) return 'página'; for (const e of document.querySelectorAll('#app .rola, #app .palco-ex')) if (e.scrollWidth > e.clientWidth + 1) return e.className; return null; }); if (largo) falhas.push(`${nome}: anda para o lado (${largo})`);
+  const largo = await p().evaluate(() => { const w = innerWidth; if (document.documentElement.scrollWidth > w + 1) return 'página'; for (const e of document.querySelectorAll('#app .rola, #app .palco-ex, #app .fb, dialog[open]')) if (e.scrollWidth > e.clientWidth + 1) return e.className; return null; }); if (largo) falhas.push(`${nome}: anda para o lado (${largo})`);
 };
 const diz = (ok, t) => { if (!ok) falhas.push(t); }, pausa = ms => p().waitForTimeout(ms), ha = s => p().locator(s).first().isVisible().catch(() => false), toca = t => p().getByRole('button', { name: t }).first().click({ timeout: 5000 }), rota = async (r, ms = 450) => { await p().evaluate(x => { location.hash = '#/' + x; }, r); await pausa(ms); }, txt = () => p().evaluate(() => document.getElementById('app').innerText);
 const passo = async (nome, f) => { if (so && !nome.includes(so)) return; try { await f(); } catch (e) { falhas.push(nome + ': ' + e.message.split('\n')[0]); if (pasta) await p().screenshot({ path: join(pasta, `falha-${ano}-${tam[0]}-${nome.replace(/\W+/g, '_')}.jpg`), type: 'jpeg' }).catch(() => {}); } };

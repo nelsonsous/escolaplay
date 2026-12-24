@@ -224,8 +224,8 @@ def _():
     liso(-3.15, 3.15, lambda x: z(0)(x) - .17, z(1), '#C99563', P, n=110)
     liso(-3.15, 3.15, z(5), -3.0, '#70503F', P, n=110)
     larga(-4.6, -.9, 1.25, ang=0); larga(4.6, -.9, 1.25, ang=180)
-    parte('anticlinal', 'anticlinal', (1.05, -.08, z(2)(1.05) - .2), 'Dobra curvada para cima.')
-    parte('sinclinal', 'sinclinal', (-1.05, -.08, z(2)(-1.05) - .2), 'Dobra curvada para baixo.')
+    parte('anticlinal', 'anticlinal', (1.05, -.08, z(2)(1.05) - .2), 'Dobra em forma de arco (∩).')
+    parte('sinclinal', 'sinclinal', (-1.05, -.08, z(2)(-1.05) - .2), 'Dobra em forma de vale (U).')
     parte('compressao', 'compressão', (-4.0, -.12, -.9), 'Forças que apertam as rochas dos dois lados.')
 
 

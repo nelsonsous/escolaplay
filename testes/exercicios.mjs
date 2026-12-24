@@ -6,7 +6,7 @@ const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha, teclado } = await abre({ ano, tam: [larg, alt], depressa: true, teclado: true }), T0 = Date.now();
   const R = await p.evaluate(async ({ ano, so, inf, teclado }) => {
-    const { joga } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
+    const { joga, DIZ } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
     const app = document.getElementById('app'), pausa = ms => new Promise(r => setTimeout(r, ms * 40)), todos = s => [...app.querySelectorAll(s)], falhas = [], conta = {}, desliza = [], tapa = []; let n = 0;
     const cabe = (id, onde) => {
       const w = innerWidth, sai = todos('.palco-ex *').find(e => { if (e.closest('.tab-rola, svg') && !e.matches('svg')) return false; const r = e.getBoundingClientRect(); return r.width && (r.right > w + 1 || r.left < -1); });
@@ -14,6 +14,11 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
       for (const b of todos('.op, .ficha')) { const t = b.querySelector('.tx')?.getBoundingClientRect(), r = b.getBoundingClientRect(); if (t && (t.right > r.right + 1 || t.left < r.left - 1 || t.bottom > r.bottom + 2)) falhas.push([id, onde + ': texto cortado em ' + b.className + ' «' + b.textContent.slice(0, 40) + '»']); }
       if (onde === 'pergunta') for (const b of todos('.op, .ficha:not(.voa), .tecla')) { const r = b.getBoundingClientRect(); if (r.height && r.height < 43) { falhas.push([id, onde + ': alvo pequeno (' + Math.round(r.height) + ') ' + b.className]); break; } }
     };
+    const folhaCabe = (id, onde) => { // a folha com a resposta: título, pontos, altifalante, explicação e botão
+      const f = app.querySelector('.fb'), sai = f.scrollWidth > f.clientWidth + 1 || [...f.querySelectorAll('*')].some(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tab-rola'); }); if (sai) falhas.push([id, onde + ': a folha da resposta sai do ecrã']);
+      for (const e of f.querySelectorAll('.calc')) if (e.scrollWidth > e.clientWidth + 2) falhas.push([id, onde + ': cálculo da explicação cortado «' + e.textContent.slice(0, 40) + '»']);
+    };
+    const frases = (id, onde) => { const t = app.querySelector('.fb .tit'), a = t.textContent; for (const x of Object.values(DIZ[ano]).flat()) { t.textContent = x; folhaCabe(id, onde + ' «' + x + '»'); } t.textContent = a; };
     for (const u of todasUnidades(ano, true)) {
       const c = u.disc + '/' + u.id; if (so.length && !so.some(s => s === c || s === u.disc + '/')) continue; const U = await carrega(ano, c), lista = inf ? tiposDe(U, c, ano, await proprios(ano, c)).flatMap(t => Array.from({ length: inf }, (_, k) => ({ ...t.faz(dado(k * 101 + 7)), n: t.n, id: `${c}:${t.id}#${k}`, disc: u.disc }))) : U.exercicios;
       for (const ex of lista) {
@@ -28,9 +33,9 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
             const lim = innerHeight - teclado, ri = i.getBoundingClientRect(), rr = rol.getBoundingClientRect(), rb = tela.querySelector('.rodape .principal').getBoundingClientRect(); if (rb.bottom > lim + 1) F('botão atrás do teclado do aparelho (' + Math.round(rb.bottom - lim) + ')'); if (ri.bottom > rr.bottom + 1 || ri.top < rr.top - 1) F('campo escondido com o teclado do aparelho aberto'); if (be && be.getBoundingClientRect().bottom > rr.bottom + 1) F('acentos escondidos com o teclado do aparelho aberto'); i.blur(); await pausa(170);
             if (document.documentElement.classList.contains('teclado')) F('não voltou ao tamanho inteiro');
           }
-          const a = responde(tela, false), uma = ex.tipo === 'vf'; if (a === 'ok') { F('aceitou uma resposta errada'); continue; } if (a !== (uma ? 'mal' : 'quase')) F('retorno errado na 1.ª tentativa: ' + a);
+          const a = responde(tela, false), uma = ex.tipo === 'vf'; if (a === 'ok') { F('aceitou uma resposta errada'); continue; } if (a !== (uma ? 'mal' : 'quase')) F('retorno errado na 1.ª tentativa: ' + a); folhaCabe(ex.id, 'tentativa'); if (n === 1) frases(ex.id, 'tentativa');
           await pausa(24); await segue(1); if (uma && !tela.querySelector('.selo')) F('não voltou a perguntar');
-          const b = responde(tela, true); if (b !== 'ok') { F('não aceitou a certa: ' + b); continue; } if (!tela.querySelector('.fb .pq').textContent.trim()) F('sem explicação'); cabe(ex.id, 'certo'); await segue(1);
+          const b = responde(tela, true); if (b !== 'ok') { F('não aceitou a certa: ' + b); continue; } if (!tela.querySelector('.fb .pq').textContent.trim()) F('sem explicação'); cabe(ex.id, 'certo'); folhaCabe(ex.id, 'certo'); if (n === 1) frases(ex.id, 'certo'); await segue(1);
           if (!acabou) F('não acabou'); else if (acabou.certas !== 0) F('contou como certa à primeira'); if (ex.tipo === 'escreve') for (const s of ex.certas) if (!corrige(ex, s).ok) F('não aceita «' + s + '»');
         } catch (e) { F('rebentou: ' + e.message); }
       }

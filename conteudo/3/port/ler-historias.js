@@ -87,7 +87,7 @@ export default {
     { t: 'O chapéu do avô', q: 'Lê outra vez «O chapéu fugitivo». Olha a imagem.', texto: 'chapeu', visual: { v: 'foto', id: 'texto-chapeu' }, itens: [
       { p: 6, q: '**Escreve** de quem era o chapéu e de que cor era.', r: 'O chapéu era do avô Joaquim e era castanho.', c: [[6, 'Disse de quem era e a cor.'], [3, 'Disse só uma das coisas.']], dica: 'Procura no primeiro parágrafo a palavra «chapéu».', l: 2 },
       { p: 8, q: '**Explica** porque é que o avô ficou para trás.', r: 'O avô ficou para trás porque estava ofegante: cansava-se a correr.', c: [[8, 'Falei no cansaço e usei «porque».'], [4, 'Disse só que não correu tanto.']], dica: 'Procura a palavra «ofegante».', l: 3 },
-      { p: 10, q: 'Achas que o avô ficou zangado no fim? **Explica** com uma pista do texto.', r: 'Acho que o avô não ficou zangado, porque ele riu-se e brincou com o patinho inquilino.', c: [[10, 'Escrevi a minha opinião e um motivo do texto.'], [5, 'Escrevi a opinião sem motivo do texto.']], dica: 'Lê a última fala.', l: 3 },
+      { p: 10, q: 'Achas que o avô ficou zangado no fim? **Explica** com uma pista do texto.', r: 'Acho que o avô não ficou zangado, porque ele riu-se e brincou, dizendo que o chapéu tinha um inquilino.', c: [[10, 'Escrevi a minha opinião e um motivo do texto.'], [5, 'Escrevi a opinião sem motivo do texto.']], dica: 'Lê a última fala.', l: 3 },
     ] },
     { t: 'A fatia que faltava', q: 'Lê outra vez «O mistério do bolo».', texto: 'bolo', visual: { v: 'foto', id: 'texto-bolo-3' }, itens: [
       { p: 6, q: '**Escreve** para quem era o bolo.', r: 'O bolo era para o aniversário da mãe.', c: [[6, 'Frase completa, com a palavra «mãe».'], [3, 'Escrevi só «mãe».']], l: 2 },

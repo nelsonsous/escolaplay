@@ -12,6 +12,13 @@ import { som } from '../nucleo/som.js';
 const ETAPAS = [['Ler', 'ler', 'O que sei e o que quero saber.'], ['Pensar', 'cerebro', 'Desenho a história em barras.'], ['Calcular', 'c_maismenos', 'Faço a conta, por partes.'], ['Responder', 'escrita', 'Escrevo a frase e confirmo.']];
 const TOTAL = 3, XP = 15, cena = (c, op) => img(`media/figuras/${c}.webp`, '', op), nivel = n => h('span.prob-nv', { 'aria-label': n ? `Nível ${n} de 4` : 'Por começar' }, [1, 2, 3, 4].map(i => h(i <= n ? 'i.on' : 'i')));
 
+/** Página dos pais: quantos problemas, o nível de cada tema e o passo que mais pede ajuda. */
+export function problemasPais(p) {
+  if (p.ano !== 3 || !p.prob?.n) return null; const H = p.prob.hist || {}, T = TEMAS.filter(t => H[t.id]?.length), l = T.flatMap(t => H[t.id]);
+  const [m] = [[LER, 'Ler', 'Peça-lhe para contar a história por palavras suas, sem falar logo da conta.'], [PENSAR, 'Pensar', 'Peça-lhe para desenhar a história em barras antes de escolher a conta.'], [CALCULAR, 'Calcular', 'Façam a conta por partes, em voz alta.'], [RESPONDER, 'Responder', 'Peça-lhe para dizer a frase inteira da resposta.']].map(([b, n, d]) => ({ n, d, k: l.filter(e => e[1] & b).length })).sort((a, b) => b.k - a.k);
+  return h('div.cart', h('h3', 'Problemas passo a passo'), h('p.sec.peq', `${plural(p.prob.n, 'problema resolvido', 'problemas resolvidos')}. O nível vai de 1 a 4 e sobe quando a ajuda já não faz falta.`), h('table.tabela.fina', h('thead', h('tr', h('th', 'Tema'), h('th', 'Nível'))), h('tbody', T.map(t => h('tr', h('td', t.nome), h('td', nivel(nivelDe(p, t.id))))))), m.k > 1 ? h('p', { style: 'margin-top:14px' }, `O passo que mais pede ajuda é «${m.n}». ${m.d}`) : null);
+}
+
 /** Rotas: problemas · problemas/treino · problemas/<tema> · problemas/<tema>/treino */
 export function problemas(a, b) {
   const p = perfil(), T = TEMAS.find(t => t.id === a); if (p.ano !== 3) return null;

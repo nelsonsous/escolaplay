@@ -35,7 +35,7 @@ test('juntar dois aparelhos: no caderno fica a resposta mais recente', () => {
   assert.deepEqual(j.unid.a, { cad: { x: [0, '2027-01-06', .5], y: [0, '2027-01-07', 0], z: [1, '2027-01-02', 1] }, res: .6 });
 });
 test('cálculos em linhas, alinhados pelo sinal, com nota', () => {
-  const t = U.mdBlocos('Assim:\n> 3x − 6 = x + 8 | junta os x\n> x = 7\n> resposta\nFim'); assert.match(t, /^<p>Assim:<\/p><div class="calc">/); assert.match(t, /<span class="e">3x − 6<\/span><span class="i">=<\/span><span class="d">x \+ 8<\/span><small>junta os x<\/small>/); assert.match(t, /<span class="t">resposta<\/span><\/div><p>Fim<\/p>$/);
+  const t = U.mdBlocos('Assim:\n> 3x − 6 = x + 8 | junta os x\n> x = 7\n> resposta\nFim'); assert.match(t, /^<p>Assim:<\/p><div class="calc">/); assert.match(t, /<span class="e">3x\u00a0−\u00a06<\/span><span class="i">=<\/span><span class="d">x\u00a0\+\u00a08<\/span><small>junta os x<\/small>/); assert.match(t, /<span class="t">resposta<\/span><\/div><p>Fim<\/p>$/);
   assert.match(U.mdBlocos('> = 4'), /<span class="e"><\/span><span class="i">=<\/span><span class="d">4<\/span>/);
 });
 test('como responder: reconhece a ordem da pergunta e há cuidados para todas as disciplinas', () => {

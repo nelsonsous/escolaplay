@@ -35,7 +35,7 @@ export default {
       porque: 'As falas começam com travessão. O narrador conta o que acontece, sem travessão no início.' },
     { tipo: 'mc', n: 2, q: 'Que frase diz o que vês, com as vírgulas certas?', visual: { v: 'objetos', lista: [['apple', 1], ['banana', 1], ['carrot', 1]] }, ops: ['Vejo uma maçã uma banana, e uma cenoura.', 'Vejo uma maçã, uma banana e uma cenoura.', 'Vejo, uma maçã uma banana e uma cenoura.'], certa: 1,
       porque: 'Separa as coisas da lista com vírgula. Antes do «e» final não se põe.' },
-    { tipo: 'num', n: 2, q: 'Quantas vírgulas faltam no recado?', visual: { v: 'mensagem', de: 'Gonçalo', para: 'avô', texto: 'No circo vi palhaços malabaristas trapezistas e um mágico.' }, certa: 2, unidade: 'vírgulas',
+    { tipo: 'num', n: 2, q: 'Quantas vírgulas faltam no recado?', visual: { v: 'mensagem', de: 'Gonçalo', para: 'avô', texto: 'Vi palhaços malabaristas trapezistas e um mágico.' }, certa: 2, unidade: 'vírgulas',
       porque: 'Falta depois de «palhaços» e de «malabaristas». Antes do «e» final não se põe vírgula.' },
     { tipo: 'ordena', n: 2, q: 'Monta o começo do diálogo.', itens: ['O pai abriu a janela e disse:', '— Vem ver a neve!', 'A filha respondeu:', '— Vou já calçar as botas.'],
       porque: 'O narrador apresenta com dois pontos e depois vem a fala. A resposta só pode vir depois do convite.' },

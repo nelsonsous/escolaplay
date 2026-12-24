@@ -22,7 +22,7 @@ export default {
       'Está à esquerda de Greenwich: a longitude é **Oeste**. Desce pelo meridiano: **60° W**.',
       'Primeiro a latitude: **30° S, 60° W**. Na linha do equador escreve-se só 0°.'] },
     { t: 'texto', titulo: 'A rosa dos ventos', visual: { v: 'foto', id: 'rosa-ventos' },
-      corpo: '**Cardeais**: Norte (N), Sul (S), Este (E), Oeste (W, do inglês *west*; em alguns mapas vês O).\n**Colaterais**, a meio de dois cardeais: Nordeste (NE), Sudeste (SE), Sudoeste (SW), Noroeste (NW).\nNuma viagem, o **rumo** é a direção que se segue: latitude a descer vai para Sul, longitude Oeste a crescer vai para Oeste.' },
+      corpo: '**Cardeais**: Norte (N), Sul (S), Este (E), Oeste (W, do inglês *west*; em alguns mapas vês O).\n**Colaterais**, a meio de dois cardeais: Nordeste (NE), Sudeste (SE), Sudoeste (SW), Noroeste (NW).\nNuma viagem, o **rumo** é a direção que se segue: latitude Sul a crescer vai para Sul, longitude Oeste a crescer vai para Oeste.' },
     { t: 'exemplo', titulo: 'Em que direção fica?', visual: { v: 'foto', id: 'bairro', so: ['escola', 'piscina'] }, passos: [
       'Pergunta: a partir da escola, em que direção fica a piscina?',
       'Põe-te na **escola**, o ponto de partida, com o Norte para cima.',

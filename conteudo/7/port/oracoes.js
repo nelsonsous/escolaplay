@@ -11,8 +11,8 @@ export default {
     { t: 'texto', titulo: 'Conta os verbos', visual: { v: 'foto', id: 'cena-piscina' },
       corpo: 'Uma **frase simples** tem um só verbo principal (ou um só grupo verbal, como «vai sair»).\nUma **frase complexa** tem duas ou mais orações. Cada verbo principal é o centro de uma oração.\nNa imagem: «Alguém **nada** e alguém **acena**.» São duas orações.' },
     { t: 'tabela', titulo: 'Orações coordenadas', visual: ensina([['Choveu,', 'oração coordenada'], ['mas saímos.', 'coordenada adversativa']]), cab: ['Tipo', 'Ideia', 'Conjunções'], linhas: [
-      ['Copulativa', 'soma', 'e, nem, não só… mas também'], ['Adversativa', 'contraste', 'mas, porém, contudo'], ['Disjuntiva', 'alternativa', 'ou, ou… ou, quer… quer'],
-      ['Conclusiva', 'conclusão', 'logo, portanto'], ['Explicativa', 'justifica o que se disse', 'pois, que']] },
+      ['Copulativa', 'soma', 'e, nem, não só… mas também'], ['Adversativa', 'contraste', 'mas (a mesma ideia: porém, contudo)'], ['Disjuntiva', 'alternativa', 'ou, ou… ou, quer… quer'],
+      ['Conclusiva', 'conclusão', 'logo (a mesma ideia: portanto)'], ['Explicativa', 'justifica o que se disse', 'pois, que']] },
     { t: 'texto', titulo: 'Subordinante e subordinada', visual: ensina([['Saímos', 'subordinante'], ['quando tocou.', 'subordinada temporal']]),
       corpo: 'A oração **subordinada** depende de outra, a **subordinante**. Normalmente começa numa palavra de ligação: *porque*, *quando*, *se*, *que*…\nSozinha, fica à espera: «quando tocou…» (o que aconteceu?).' },
     { t: 'tabela', titulo: 'Subordinadas adverbiais', visual: ensina([['Fico em casa', 'subordinante'], ['se chover.', 'subordinada condicional']]), cab: ['Tipo', 'Responde a', 'Exemplos'], linhas: [
@@ -37,8 +37,8 @@ export default {
       porque: 'Há três verbos principais, «cheguei», «lanchei» e «abri», por isso três orações coordenadas.' },
     { tipo: 'mc', n: 1, q: 'Na fala da Matilde, a oração «ou jogas primeiro» é coordenada…', visual: { v: 'dialogo', falas: [['Matilde', 'Estudas agora ou jogas primeiro?'], ['Tomás', 'Estudo agora.']] }, ops: ['copulativa', 'disjuntiva', 'conclusiva'], certa: 1,
       porque: '«Ou» apresenta uma alternativa: fazer uma coisa ou outra. Essa é a marca das disjuntivas.' },
-    { tipo: 'pares', n: 1, q: 'Liga cada conjunção ao tipo de oração coordenada que introduz.', pares: [['e', 'copulativa'], ['porém', 'adversativa'], ['ou', 'disjuntiva'], ['portanto', 'conclusiva']],
-      porque: 'Pensa na ideia: «e» soma, «porém» contrasta, «ou» dá a escolher e «portanto» tira uma conclusão.' },
+    { tipo: 'pares', n: 1, q: 'Liga cada conjunção ao tipo de oração coordenada que introduz.', pares: [['e', 'copulativa'], ['mas', 'adversativa'], ['ou', 'disjuntiva'], ['logo', 'conclusiva']],
+      porque: 'Pensa na ideia: «e» soma, «mas» contrasta, «ou» dá a escolher e «logo» tira uma conclusão. «Porém» e «portanto» dão as mesmas ideias; alguns manuais chamam-lhes advérbios conectivos.' },
     { tipo: 'mc', n: 1, q: 'Que tipo de oração é a parte B?', visual: an(['Quando tocou,', 'saímos todos.'], { letras: ['p2', 'p1'] }), ops: ['Subordinada final', 'Subordinada condicional', 'Subordinada temporal'], certa: 2,
       porque: '«Quando tocou» responde à pergunta «quando saímos?». Situa a ação no tempo.' },
     { tipo: 'grupos', n: 2, q: 'Classifica a oração subordinada de cada frase.', grupos: ['Causal', 'Final', 'Condicional'], itens: [['Como estava doente, faltou.', 0], ['Falei alto para que me ouvissem.', 1], ['Se nevar, ficamos em casa.', 2], ['Saiu cedo, visto que tinha treino.', 0], ['Caso precises, telefona.', 2], ['Abri a janela a fim de que entrasse ar.', 1]],
@@ -88,7 +88,7 @@ export default {
     { t: 'Vírgulas e conectores', q: 'Lê as duas frases.', visual: { v: 'doc', n: 1, titulo: 'Duas notícias parecidas', texto: 'Frase 1: Os atletas que treinaram muito receberam uma medalha.\nFrase 2: Os atletas, que treinaram muito, receberam uma medalha.', fonte: 'Texto da EscolaPlay' }, itens: [
       { p: 8, q: '**Explica** quem recebeu a medalha em cada frase.', r: 'Na frase 1, só os atletas que treinaram muito (relativa **restritiva**). Na frase 2, todos os atletas, que aliás treinaram muito (relativa **explicativa**).', c: [[8, 'Os dois sentidos certos.'], [4, 'Só um sentido certo ou só os nomes das orações.']], l: 4 },
       { p: 6, q: '**Completa** a união de «Estava a chover.» e «Levei o guarda-chuva.» numa frase com uma oração subordinada causal.', r: '«Levei o guarda-chuva **porque** estava a chover.» (ou «**Como** estava a chover, levei o guarda-chuva.»)', c: [[6, 'Frase correta com uma conjunção causal.'], [3, 'A ideia está certa, mas a frase tem erros.']], l: 2 },
-      { p: 6, q: '**Completa** agora a união das mesmas duas frases com uma coordenada conclusiva.', r: '«Estava a chover, **portanto** levei o guarda-chuva.» (ou «logo»)', c: [[6, 'Usa «portanto» ou «logo», pela ordem certa: causa e depois conclusão.'], [3, 'Conjunção conclusiva, mas a ordem das ideias está trocada.']], l: 2 },
+      { p: 6, q: '**Completa** agora a união das mesmas duas frases com uma coordenada conclusiva.', r: '«Estava a chover, **logo** levei o guarda-chuva.» (ou «portanto»)', c: [[6, 'Usa «logo» ou «portanto», pela ordem certa: causa e depois conclusão.'], [3, 'Conjunção conclusiva, mas a ordem das ideias está trocada.']], l: 2 },
     ] },
     { t: 'Na horta', q: 'Observa a imagem.', visual: { v: 'foto', id: 'cena-horta' }, itens: [
       { p: 6, q: '**Completa** a união de «A pessoa está contente.» e «As cenouras cresceram.» com uma oração causal.', r: '«A pessoa está contente **porque** as cenouras cresceram.»', c: [[6, 'Frase correta, com a causa na oração subordinada.'], [3, 'Usa uma conjunção causal, mas troca a causa com a consequência.']], l: 2 },

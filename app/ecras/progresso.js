@@ -8,6 +8,7 @@ import { btn, ic, img, vai, topo, barra, folha, avatar, redondo, estrelas, pct }
 import { anel } from '../ui/jogador.js';
 import { cartaoPremio, premiosPais } from './premios.js';
 import { agendaPais } from './agenda.js';
+import { problemasPais } from './problemas.js';
 import { cartaoAlbum } from './album.js';
 
 const DIA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -47,7 +48,7 @@ export function pais() {
     h('div.cart', h('h3', '2.º período: 4 de janeiro a 19 de março'), h('p.sec.peq', S === 0 ? 'Ainda não começou. O que se fizer agora já conta.' : S > 11 ? 'O período acabou. Tudo continua disponível.' : `Estamos na semana ${S}. Cada coluna mostra as unidades dessa semana já feitas.`), linhaT),
     h('div.cart', h('h3', 'Por disciplina'), h('div.tab-rola', h('table.tabela.fina', h('thead', h('tr', ['Disciplina', 'Certas à primeira', 'Unidades'].map(t => h('th', t)))), h('tbody', porD.map(d => h('tr', { dados: { disc: d.id } }, h('td', d.nome), h('td', d.a + d.b ? `${pct(d.a / (d.a + d.b) * 100)} de ${num(d.a + d.b)}` : '–'), h('td', `${d.feitas} de ${d.n}`))))))),
     dificeis.length ? h('div.cart', h('h3', 'Onde vale a pena ajudar'), h('ul.objs', dificeis.map(({ u, n }) => h('li', ic('info'), h('span', h('b', u.titulo), ` (${u.discNome}): ${plural(n, 'pergunta', 'perguntas')} no caderno de erros.`))))) : null,
-    agendaPais(p), premiosPais(p),
+    problemasPais(p), agendaPais(p), premiosPais(p),
     h('div.cart', h('h3', 'Como funciona'), h('ul.objs', ['A missão do dia junta revisão, matéria nova e contas. Demora 10 a 12 minutos.', 'O que se acerta volta passado 1, 3, 7, 16 e 35 dias, para ficar na memória. O que se erra volta no dia seguinte.', 'Não há relógios a contar nem castigos: quem erra recebe uma pista, tenta outra vez e vê a explicação.', 'O conteúdo segue as Aprendizagens Essenciais do ' + p.ano + '.º ano. A ordem das semanas é uma proposta: a escola pode dar a matéria por outra ordem.'].map(t => h('li', ic('certo'), h('span', t)))), h('p.nota', { style: 'margin-top:14px' }, 'Feito com Three.js, ícones Phosphor e as letras Grandstander, Bricolage Grotesque e Atkinson Hyperlegible Next. Contornos dos países: Natural Earth.')),
     btn('Cópia de segurança e definições', () => vai('perfil'), { i: 'definicoes', cls: 'claro toda' })))), { aba: null });
 }

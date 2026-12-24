@@ -671,7 +671,7 @@ def _():
         caixa(x, -1.45, -.62, .62, .14, .65, '#7A1F3A', r=.07); torno([(.3, 0), (.29, .14), (.17, .3), (0, .33)], x, -1.62, -.42, ('azul', 'verde', 'laranja', 'turq')[i % 4]); esfera(x, -1.62, .12, .2, 'pele1'); esfera(x, -1.66, .14, .215, ('#3A2A22', '#A5552A', '#2A1B14', 'ocre')[i % 4])
     parte('cortina', 'cortina', (-2.5, -.45, 1.8), 'Pano que abre no início e fecha no fim.'); parte('cenario', 'cenário', (.55, .9, 2.1), 'Tudo o que mostra onde a cena se passa.')
     parte('personagem', 'personagem', (-.35, -.6, .75), 'Quem age e fala na peça, representado por um ator.'); parte('adereco', 'adereço', (1.0, -.66, .5), 'Objeto que os atores usam em cena.')
-    parte('plateia', 'plateia', (1.6, -1.83, .14), 'Lugar onde o público se senta a ver.')
+    parte('plateia', 'plateia', (1.6, -1.83, .14), 'Quem assiste ao espetáculo, sentado em frente do palco.')
 
 
 @figura('familia-palavras', 'Uma árvore com a raiz à vista e cinco ramos com tabuletas vazias.', fundo='#CFEFFF', elev=8, tam=(1040, 680), margem=.04, chao=-1.4)

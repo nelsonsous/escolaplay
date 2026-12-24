@@ -87,7 +87,7 @@ export default {
     { t: 'As coleções', q: 'O Vasco e a Iris colecionam selos. As barras mostram quantos têm.', visual: { v: 'modelo', tipo: 'comparar', a: 215, b: 168, dif: '?', quem: ['Vasco', 'Iris'] }, itens: [
       { p: 4, q: '**Escreve** quem tem mais selos e quantos tem.', r: '**R.:** O Vasco tem mais selos: 215.', c: [[4, 'Nome e número certos.'], [2, 'Só um dos dois.']], l: 1 },
       { p: 6, q: '**Calcula** quantos selos faltam à Iris para igualar o Vasco.', r: '> 215 − 168 = 47\n**R.:** Faltam 47 selos à Iris.', c: [[6, 'Conta certa e frase completa.'], [3, 'Só a conta certa.']], dica: 'Podes completar aos saltos.', l: 3 },
-      { p: 8, q: 'A Iris diz que juntos têm 373. Tem razão? **Explica**.', r: '> 215 + 168 = 383\n**R.:** Não tem razão. Juntos têm 383. Esqueceu o transporte nas dezenas.', c: [[8, 'Diz que não, mostra 383 e a conta.'], [4, 'Diz que não, sem mostrar a conta.']], l: 3 },
+      { p: 8, q: 'A Iris diz que juntos têm 373. Tem razão? **Explica**.', r: '> 215 + 168 = 383\n**R.:** Não tem razão. Juntos têm 383. Esqueceu a dezena que veio de 5 + 8 = 13.', c: [[8, 'Diz que não, mostra 383 e a conta.'], [4, 'Diz que não, sem mostrar a conta.']], l: 3 },
     ] },
   ],
 };
