@@ -1,0 +1,97 @@
+// Como se diz em voz alta o que está escrito: sinais, unidades, potências, horas, ordinais… (sem DOM, para se poder testar)
+const U = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'], D = { 2: 'meio', 3: 'terço', 4: 'quarto', 5: 'quinto', 6: 'sexto', 7: 'sétimo', 8: 'oitavo', 9: 'nono', 10: 'décimo', 100: 'centésimo', 1000: 'milésimo' };
+export const fracDita = (a, b) => D[b] ? `${U[a] || a} ${D[b]}${+a === 1 ? '' : 's'}` : `${U[a] || a} ${b} avos`;
+
+const SINAL = { '×': 'vezes', '÷': 'a dividir por', '−': 'menos', '+': 'mais', '=': 'igual a', '<': 'menor que', '>': 'maior que', '≤': 'menor ou igual a', '≥': 'maior ou igual a', '≠': 'diferente de', '≈': 'mais ou menos', '∥': 'paralela a', '⇔': 'o mesmo que' };
+const PONTO = { '.': 'ponto final', ',': 'vírgula', ';': 'ponto e vírgula', ':': 'dois pontos', '?': 'ponto de interrogação', '!': 'ponto de exclamação', '…': 'reticências', '—': 'travessão', '–': 'travessão', '-': 'hífen', '«»': 'aspas', '“”': 'aspas', '"': 'aspas', '()': 'parênteses' };
+const EXP = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9, '⁻': 'menos ', 'ⁿ': 'n' }, potencia = e => e === '²' ? 'ao quadrado' : e === '³' ? 'ao cubo' : 'elevado a ' + [...e].map(c => EXP[c]).join('');
+// Unidades: [singular, plural]. As de uma só letra só contam depois de um número ou de «em».
+const metro = p => [p + 'metro', p + 'metros'], UNI = {
+  mm: metro('milí'), cm: metro('centí'), dm: metro('decí'), m: metro(''), dam: metro('decâ'), hm: metro('hectó'), km: metro('quiló'), mg: ['miligrama', 'miligramas'], cg: ['centigrama', 'centigramas'], dg: ['decigrama', 'decigramas'], g: ['grama', 'gramas'], kg: ['quilograma', 'quilogramas'],
+  mL: ['mililitro', 'mililitros'], ml: ['mililitro', 'mililitros'], cL: ['centilitro', 'centilitros'], cl: ['centilitro', 'centilitros'], dL: ['decilitro', 'decilitros'], dl: ['decilitro', 'decilitros'], L: ['litro', 'litros'], l: ['litro', 'litros'], s: ['segundo', 'segundos'], min: ['minuto', 'minutos'], h: ['hora', 'horas'], N: ['newton', 'newtons'],
+  UA: ['unidade astronómica', 'unidades astronómicas'], 'a.l.': ['ano-luz', 'anos-luz'], 'M.a.': ['milhão de anos', 'milhões de anos'], '°C': ['grau Celsius', 'graus Celsius'], '°': ['grau', 'graus'], '%': ['por cento', 'por cento'], '€': ['euro', 'euros'],
+};
+const QUAD = { '²': ['quadrado', 'quadrados'], '³': ['cúbico', 'cúbicos'] }, RU = /^(mm|cm|dm|dam|hm|km|m|mg|cg|dg|kg|g|mL|ml|cL|cl|dL|dl|L|l|s|min|h|N|UA|a\.l\.|M\.a\.|°C|°|%|€)([²³])?$/, RUU = /^([^/]+)\/([^/]+)$/;
+/** n: 0 singular, 1 plural. null se não for uma unidade. */
+function unidade(t, n) {
+  const r = RU.exec(t); if (r) return UNI[r[1]][n] + (r[2] ? ' ' + QUAD[r[2]][n] : '');
+  const q = RUU.exec(t); if (!q || !RU.test(q[2]) || !RU.test(q[1])) return null; return unidade(q[1], n) + ' por ' + unidade(q[2], 0);
+}
+const ORD = ['', 'primeir', 'segund', 'terceir', 'quart', 'quint', 'sext', 'sétim', 'oitav', 'non'], DEZ = ['', 'décim', 'vigésim', 'trigésim', 'quadragésim', 'quinquagésim', 'sexagésim', 'septuagésim', 'octogésim', 'nonagésim'];
+const ordinal = (n, v) => n < 1 || n > 100 ? null : n === 100 ? 'centésim' + v : [DEZ[Math.floor(n / 10)], ORD[n % 10]].filter(Boolean).map(x => x + v).join(' ');
+const ROM = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }, romano = t => [...t].reduce((n, c, i, l) => n + (ROM[c] < (ROM[l[i + 1]] || 0) ? -ROM[c] : ROM[c]), 0);
+const HORA = { 1: 'uma', 2: 'duas', 21: 'vinte e uma', 22: 'vinte e duas' };
+// «2 caixas» diz-se «duas caixas», mas «2 dias» e «2 mapas» são masculinos.
+const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flores?|cores?|mulheres|luzes|raízes|vozes|classes|frases|bases|faces|estantes)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos)$/i;
+
+const NU = /^[«“"([{]+|[»”")\]}]+(?=[.,;:!?…]*$)/g, FIM = /[.,;:!?…]+$/, conta = t => !!t && /^[−+(]*(\d[\d\s.,]*|\p{L}|\d+\p{L})[²³⁴-⁹]*[)]*[.,;]?$/u.test(t), opera = t => /^[×÷−+=<>≤≥≠≈:]$/.test(t || ''), numero = t => /\d[)]?$/.test(t || '') && !/[/]/.test(t);
+const VIVAS = /^[aeoéàáêó]$/i;
+
+/** Uma palavra portuguesa, já sem aspas nem parênteses e sem a pontuação do fim. a e d são os textos vizinhos. */
+function palavra(t, a, d) {
+  let r;
+  if (/^(a\.\s?C\.?)$/.test(t)) return 'antes de Cristo'; if (/^(d\.\s?C\.?)$/.test(t)) return 'depois de Cristo'; if (/^n\.º$/i.test(t)) return 'número';
+  if ((r = { 'sing.': 'singular', 'pl.': 'plural', 'masc.': 'masculino', 'fem.': 'feminino' }[t])) return r;
+  t = t.replace(/º(?=C?$)/, m => /\d\.º$/.test(t) ? m : '°'); // «15 ºC» escrito com o sinal dos ordinais
+  if ((r = /^(\d+)\.([ºª])$/.exec(t)) && ordinal(+r[1], r[2] === 'º' ? 'o' : 'a')) return ordinal(+r[1], r[2] === 'º' ? 'o' : 'a');
+  if ((r = /^(\d{1,2}):(\d\d)$/.exec(t))) { const h = +r[1], n = HORA[h] || h; return +r[2] ? `${n} e ${+r[2]}` : `${n} hora${h === 1 ? '' : 's'}`; }
+  // unidades
+  const um = /^[−+]?1$|^uma?$|^(por|cada|o|do|no|ao|este|meio)$/i.test((a || '').replace(NU, '')), solta = !/^[a-zA-Z]$/.test(t[0] + (t[1] || '').replace(/[²³]/, '')) || numero(a) || /^em$/i.test(a || '') || /[²³/]/.test(t);
+  if (/^[NSEWO]$/.test(t) && /[°º′]$/.test(a || '')) return { N: 'norte', S: 'sul', E: 'este', W: 'oeste', O: 'oeste' }[t];
+  if (t !== '€' && solta && (r = unidade(t, um ? 0 : 1))) return r;
+  if ((r = /^([−+]?)([\d,]+)(°C|°|′)$/.exec(t))) return (r[1] ? SINAL[r[1]] + ' ' : '') + r[2] + ' ' + (r[3] === '′' ? (r[2] === '1' ? 'minuto' : 'minutos') : unidade(r[3], r[2] === '1' ? 0 : 1));
+  if ((r = /^([−+]?)(\d+)\/(\d+)$/.exec(t))) return (r[1] ? SINAL[r[1]] + ' ' : '') + (+r[2] >= 100 && +r[3] > 100 && +r[3] !== 1000 ? `${r[2]} ou ${r[3]}` : fracDita(r[2], r[3]));
+  // letras e números
+  if (/^[IVXLCDM]{2,}$/.test(t)) { if (!/^s[ée]culos?$|^e$/i.test(a || '')) return [...t].join(' '); } if (/^[IVX]+$/.test(t) && /^s[ée]culos?$/i.test(a || '')) { const n = romano(t); return n <= 10 ? ordinal(n, 'o') : String(n); }
+  if ((r = /^([a-zA-Z])\(([−+]?)([\w,]+)\)$/.exec(t))) return `${r[1]} de ${r[2] ? SINAL[r[2]] + ' ' : ''}${r[3]}`;
+  if ((r = /^\|([^|]+)\|$/.exec(t))) return 'módulo de ' + palavra(r[1]);
+  if ((r = /^(−*)\(([^()]+)\)([⁰-⁹²³¹ⁿ⁻]+)$/.exec(t))) return `${'menos, '.repeat(r[1].length)}${palavra(r[2])} entre parênteses, ${potencia(r[3])}`;
+  if ((r = /^([−+(]*[−+])(.+)$/.exec(t))) return [...r[1]].filter(c => SINAL[c]).map(c => SINAL[c]).join(', ') + ' ' + palavra(r[2].replace(/[()]/g, ''));
+  if ((r = /^([\d,\p{L}ρ]+)([⁰-⁹²³¹ⁿ⁻]+)$/u.exec(t))) return palavra(r[1]) + ' ' + potencia(r[2]); if (/^[⁰-⁹²³¹ⁿ⁻]+$/.test(t)) return potencia(t);
+  if ((r = /^∠(.+)$/.exec(t))) return 'ângulo ' + r[1]; if ((r = /^(\d+)([a-z])$/.exec(t))) return `${r[1]} ${r[2]}`; if (/[₀-₉]/.test(t)) return [...t].map(c => c >= '₀' && c <= '₉' ? c.charCodeAt(0) - 8320 : c).join(' ');
+  if (/^[12]$/.test(t) && d && FEM.test(d = d.replace(FIM, '')) && !MASC.test(d) && /^\p{Ll}{3}/u.test(d)) return t === '1' ? 'uma' : 'duas';
+  if ((r = /^([^/]+)\/([^/]+)$/.exec(t))) return conta(r[1]) && conta(r[2]) && !(VIVAS.test(r[1]) && VIVAS.test(r[2])) ? `${palavra(r[1])} a dividir por ${palavra(r[2])}` : `${r[1]}, ${r[2]}`;
+  return t.replace(/(\d)[\u00a0\u202f ](?=\d{3})/g, '$1').replace(/_{2,}/g, 'espaço').replace(/_/g, ' ').replace(/-?\|-?/g, ', ').replace(/‿/g, ' ').replace(/(\d)–(\d)/g, '$1 a $2').replace(/(\p{L})–(\p{L})/gu, '$1-$2').replace(/ρ/g, 'ró').replace(/Δ/g, 'delta ').replace(/ℕ/g, 'N').replace(/ℤ/g, 'Z').replace(/π/g, 'pi').replace(/∩/g, '').replace(/[«»“”"()[\]{}]/g, '').trim();
+}
+
+/** Um sinal que está sozinho entre espaços. n: quantas palavras tem o bloco. */
+function sinal(t, a, d, n, primeiro) {
+  const f = /^([^.,;:!?…]+)([.,;:!?…]+)$/.exec(t); if (f) { const r = sinal(f[1], a, d, n, primeiro); return r && r + f[2].replace(/…/g, ''); }
+  if (/^_{2,}$/.test(t)) return 'espaço'; if (/^[×÷−+=<>≤≥≠≈∥⇔]+$/.test(t)) return [...t].map(c => SINAL[c]).join(' ');
+  if (/^\?/.test(t)) return (opera(a) || opera(d) ? 'quanto' : PONTO['?']) + t.slice(1); // «3 + ? = 5», mas «a letra com ?»
+  if (t === ':') return conta(a) && (conta(d) || /^\(/.test(d || '')) || /\)$/.test(a || '') && d ? 'a dividir por' : PONTO[':']; if (t === '/') return a && d && !VIVAS.test(a) && conta(a) && (conta(d) || /^\(/.test(d)) ? 'a dividir por' : ',';
+  if (t === '…' || t === '...') return n === 1 ? PONTO['…'] : /\d,?$/.test(a || '') ? 'e assim por diante' : primeiro || !a || /[,:]$/.test(a) ? '' : 'espaço'; if (/^…[,.]/.test(t)) return '';
+  if (/^[—–-]$/.test(t)) return n === 1 ? PONTO[t] : t === '-' && conta(a) && conta(d) ? 'menos' : primeiro || !a || /[.,;:!?…]$/.test(a) ? '' : ',';
+  if (/^[→·•]$/.test(t)) return n === 1 ? '' : ','; if (t === '%') return 'por cento'; if (t === '€') return n === 1 ? 'euros' : '€'; if (t === '°C') return 'graus Celsius';
+  if (/^[«»“”"()]+$/.test(t)) return n === 1 ? PONTO[t] || '' : ''; return n === 1 || /^[.,;!]$/.test(t) ? PONTO[t] ?? '' : '';
+}
+
+/** Como se diz cada palavra de um bloco. T: [{ t: como está escrito, lg, frac: [a, b] }]. Devolve os textos ('' não se diz). */
+export function ditos(T) {
+  const n = T.length, R = T.map((w, i) => {
+    const t = w.t, a = T[i - 1]?.t, d = T[i + 1]?.t; if (w.frac) return fracDita(...w.frac) + t.replace(/^[⁰-⁹²³¹ⁿ⁻]+/, e => ' ' + potencia(e)).replace(/[»”")\]}]/g, '');
+    if (w.lg !== 'pt') { if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|]$/.test(t)) return ','; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
+    if (!/[\p{L}\p{N}ρℕℤ∠⁰-⁹]/u.test(t)) return sinal(t, a, d, n, !i);
+    let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)
+    let p = cauda.replace(/[»”"\])}]/g, ''); if (p.length > 1 && !/^…/.test(p)) p = /[?!]/.exec(p)?.[0] || p[0]; nu = nu.replace(/[«»“”"{}[\]]/g, '');
+    if (cauda[0] === '.' && /^(a\.\s?C|d\.\s?C|M\.a|a\.l|sing|pl|masc|fem)$/.test(nu)) { nu += '.'; p = cauda.slice(1).replace(/[»”"\])}]/g, '')[0] || (n > 1 && (!d || /^[«“"(]*\p{Lu}/u.test(d)) ? '.' : ''); }
+    if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return (palavra(nu, a, d) + p).trim();
+  });
+  parenteses(T, R); // uma pausa sozinha junta-se à palavra de trás
+  for (let i = 0; i < n; i++) if (R[i] === ',') { R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += ','; }
+  return R;
+}
+/** Nas contas, os parênteses dizem-se: 2 × (3 + 4). No texto corrido são só uma pausa. */
+function parenteses(T, R) {
+  for (let i = 0; i < T.length; i++) {
+    const t = T[i].t, k = t.indexOf('('); if (k < 0 || /^\p{L}\([^()]+\)/u.test(t)) continue; let j = i, f = 0; for (; j < T.length; j++) { f += (T[j].t.match(/\(/g) || []).length - (T[j].t.match(/\)/g) || []).length; if (f <= 0) break; } if (j >= T.length) continue;
+    const dentro = T.slice(i, j + 1), antes = t.slice(0, k), depois = T[j].t.slice(T[j].t.lastIndexOf(')') + 1), eConta = j > i && dentro.some(x => opera(x.t)) && dentro.every(x => x.frac || opera(x.t) || conta(x.t.replace(/[()]/g, '')) || /^[()]+[²³]?$/.test(x.t)) && (/[\d\p{L}−]$/u.test(antes) || opera(T[i - 1]?.t) || opera(T[j + 1]?.t) || /^[²³⁴-⁹]/.test(depois) || i === 0 && T[j + 1] && /^[=:×÷+−]/.test(T[j + 1].t));
+    if (eConta) { const m = /^([−+]?)([\d\p{L}]*)$/u.exec(antes); R[i] = [m?.[1] && SINAL[m[1]], m?.[2], 'abre parênteses', t.length > k + 1 ? palavra(t.slice(k + 1).replace(/[()]/g, '')) : ''].filter(Boolean).join(' '); const e = /^[⁰-⁹²³¹ⁿ⁻]+/.exec(depois)?.[0]; R[j] = [T[j].frac ? fracDita(...T[j].frac) : palavra(T[j].t.slice(0, T[j].t.lastIndexOf(')')).replace(/[()]/g, '')), 'fecha parênteses', e && potencia(e)].filter(Boolean).join(' ') + (depois.slice(e?.length || 0)); i = j; continue; }
+    if (k === 0 && i && !/^\([−+]?[\d,]+\)/.test(t)) { let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b]) && T[b].lg) R[b] += ','; } if (j < T.length - 1 && /[\p{L}\p{N}]$/u.test(R[j]) && !depois && !opera(T[j + 1].t) && !(i === j && /^\([−+]?[\d,]+\)$/.test(t))) R[j] += ',';
+  }
+}
+export const dito = (p, lg = 'pt') => ditos([{ t: p, lg }])[0];
+
+/** Das palavras encostadas, junta-se a pontuação (Nota + :), as partes da mesma palavra (re + ler), os números com o seu sinal (3 + .º) e as potências (x + ²). As contas ficam separadas. */
+export const soPonto = b => /^[.,;:!?…)»”"']+$/.test(b);
+export const cola = (a, b) => soPonto(b) ? /[\p{L}\p{N}%€°º²³»)”"’?]$/u.test(a) : b === '-' ? /\p{L}{2}$/u.test(a) : /^[⁰-⁹²³¹ⁿ⁻]/.test(b) ? /[\p{L}\p{N})]$/u.test(a) : /\p{L}-?$/u.test(a) && /^-?\p{L}/u.test(b) || /\d$/.test(a) && /^\.?[ºª%€°]/.test(b);

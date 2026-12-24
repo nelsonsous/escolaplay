@@ -24,7 +24,7 @@ export default {
       b: { titulo: 'Quantidade', corpo: 'Depois de uma quantidade, também:\n*un kilo **de** pommes*\n*une bouteille **d’**eau*\n*un verre **de** lait*\n*beaucoup **de** fruits*' } },
     { t: 'tabela', titulo: 'Boire e manger', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [["Nous", "pessoa"], ["buvons", "boire"], ["de l’eau", "partitivo"]] }, cab: ['Pessoa', 'boire (beber)', 'manger (comer)'], linhas: [
       ['je', 'bois', 'mange'], ['tu', 'bois', 'manges'], ['il, elle', 'boit', 'mange'], ['nous', 'buvons', 'mangeons'], ['vous', 'buvez', 'mangez'], ['ils, elles', 'boivent', 'mangent']] },
-    { t: 'truque', titulo: 'O e de nous mangeons', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [["nous", "pessoa"], ["mange", "radical + e"], ["ons", "terminação"]] },
+    { t: 'truque', titulo: 'O **e** de *nous mangeons*', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [["nous", "pessoa"], ["mange", "radical + e"], ["ons", "terminação"]] },
       corpo: 'Antes de **o**, a letra **g** lê-se como em «gato». O **e** em *mang**e**ons* serve para manter o som de «j» do infinitivo *manger*.\nAcontece o mesmo em *nous nageons*.' },
     { t: 'exemplo', titulo: 'Pedir num café', visual: { v: 'dialogo', lg: 'fr', falas: [['Serveur', 'Bonjour ! Vous désirez ?'], ['Léa', 'Je voudrais un jus d’orange, s’il vous plaît.'], ['Serveur', 'Voilà !']] }, passos: [
       'Cumprimenta: **Bonjour !**', 'Pede com delicadeza: **Je voudrais** un jus d’orange, **s’il vous plaît**.',

@@ -27,7 +27,7 @@ export default {
       'Começa pelo plano: *This summer I\'m **going to** visit my cousins.*', 'Junta o que já está marcado: *We\'re **flying** on 2 August.*', 'Acaba com uma opinião: *I think it **will** be great!*', 'Liga as ideias com **and**, **but**, **because**, **then**.'] },
     { t: 'verifica', q: 'Que forma completa a segunda fala?', visual: { v: 'dialogo', lg: 'en', falas: [['Gil', 'This bag is very heavy.'], ['Yara', "Don't worry, I ___ you."]] }, ops: ['am helping', 'will help', 'helps'], certa: 1,
       porque: 'Yara decide ajudar **naquele momento**: é uma oferta, por isso usa **will**.' },
-    { t: 'erro', titulo: 'Esquecer o verbo to be', corpo: '*I going to travel* está errado.\nFalta o **am**: *I **am** going to travel.*\nE depois de **will** não há *to*: *I will travel*.' },
+    { t: 'erro', titulo: 'Esquecer o verbo *to be*', corpo: '*I going to travel* está errado.\nFalta o **am**: *I **am** going to travel.*\nE depois de **will** não há *to*: *I will travel*.' },
   ],
   exercicios: [
     { tipo: 'mc', n: 1, voz: 'en', q: 'Que palavra falta na frase?', visual: { v: 'frase', partes: [['She', 'sujeito'], ['___', 'verbo to be'], ['going to visit', 'plano'], ['her uncle.', 'quem']] }, ops: ['are', 'am', 'is'], certa: 2,

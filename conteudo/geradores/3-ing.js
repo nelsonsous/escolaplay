@@ -38,7 +38,7 @@ const home = [
   G(2, s => { const [a, b, c] = s.varios(['bed', 'chair', 'lamp', 'table', 'sofa', 'window', 'door', 'desk'], 3), n = [s.int(1, 5), s.int(1, 5), s.int(1, 4)];
     return EN({ tipo: 'num', q: `How many ${PT[a][2]} are there?`, visual: objs(s.baralha([[a, n[0]], [b, n[1]], [c, n[2]]])), certa: n[0], porque: `A pergunta é «quantos objetos destes há?». Conta só os **${PT[a][2]}** (${PT[a][1]}): são ${n[0]}, **${NUM[n[0]]}**.` }); }),
   G(2, s => { const [a, b] = s.varios(['bed', 'chair', 'lamp', 'table', 'sofa', 'window', 'door', 'desk', 'mirror', 'wardrobe'], 2), n = s.int(2, 4), um = s.sim(), l = um ? [[a, 1], [b, n]] : [[a, n], [b, 1]];
-    return EN({ tipo: 'lacunas', q: 'Completa com There is ou There are.', visual: objs(l), frase: `___ ${quantos(l[0][1], a)}. ___ ${quantos(l[1][1], b)}.`, certas: [hak(l[0][1]), hak(l[1][1])], banco: ['There is', 'There are', 'This are', 'They is'], porque: 'Uma coisa pede **There is**. Duas ou mais pedem **There are**, e o nome ganha **s**.' }); }),
+    return EN({ tipo: 'lacunas', q: 'Completa com *There is* ou *There are*.', visual: objs(l), frase: `___ ${quantos(l[0][1], a)}. ___ ${quantos(l[1][1], b)}.`, certas: [hak(l[0][1]), hak(l[1][1])], banco: ['There is', 'There are', 'This are', 'They is'], porque: 'Uma coisa pede **There is**. Duas ou mais pedem **There are**, e o nome ganha **s**.' }); }),
   G(2, s => { const p = s.um(Object.keys(POS)), g = s.um(GATOS), frase = x => `${g} is ${POS[x][0]}.`;
     return EN({ ...s.mc(frase(p), Object.keys(POS).filter(x => x !== p).map(frase)), q: `This is ${g}, the cat. Where is ${g}?`, visual: { v: 'preposicoes', pos: p }, porque: `O gato está ${POS[p][1]}: **${p === 'nextto' ? 'next to' : p}**. ${p === 'under' ? '**On** seria em cima.' : '**Under** é debaixo.'}` }); }),
   G(3, s => { const k = s.um(Object.keys(NA_DIV)), o = s.um(NA_DIV[k].filter(x => !['cooker', 'fridge', 'bath', 'toilet', 'shower'].includes(x))), n = s.int(1, 3);
@@ -75,7 +75,7 @@ const EM_PT = { grandfather: 'o avô', grandmother: 'a avó', father: 'o pai', m
 
 const family = [
   G(1, s => { const [k, l] = s.um(QUEM); return EN({ tipo: 'toca', q: `${Oa(s.um([...RAPAZ, ...RAPARIGA]))} fala de alguém da família. Ouve e toca nessa pessoa.`, ouvir: s.um(l), visual: fam(), certa: k, porque: `**${maius(k)}** é ${EM_PT[k]}. Procura essa pessoa na árvore.` }); }),
-  G(1, s => grupos(s, s.um(['Falas com He ou com She?', 'He ou She? Arruma as pessoas.']), ['He', 'She'], [...Object.entries(SEXO).map(([k, v]) => [k, v === 'He' ? 0 : 1])], 5, '**He** é para homens e rapazes. **She** é para mulheres e raparigas.', fam({ nomes: false }))),
+  G(1, s => grupos(s, s.um(['Falas com *He* ou com *She*?', '*He* ou *She*? Arruma as pessoas.']), ['He', 'She'], [...Object.entries(SEXO).map(([k, v]) => [k, v === 'He' ? 0 : 1])], 5, '**He** é para homens e rapazes. **She** é para mulheres e raparigas.', fam({ nomes: false }))),
   G(1, s => { const a = arvore(s), [, nome, en, , porque] = s.um(a.rel);
     return EN({ ...s.mc(en, s.baralha(a.rel.map(x => x[2]))), q: `O ${a.eu} é o «eu» da árvore. Para ele, quem é ${oa(nome)}?`, visual: a.v, porque: `Segue as linhas da árvore: ${oa(nome)} é ${porque}. Em inglês diz-se **${en}**.` }); }),
   G(2, s => { const a = arvore(s), [k, nome, en, he] = s.um(a.rel);

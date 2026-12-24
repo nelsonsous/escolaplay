@@ -3,7 +3,7 @@ import { ligaTeclado } from './nucleo/aparelho.js';
 import { h, $, espera, quando, calmo } from './nucleo/util.js';
 import { E, perfil, contaTempo, arruma, guarda } from './nucleo/estado.js';
 import { acorda, som } from './nucleo/som.js';
-import { cala, fala } from './nucleo/voz.js';
+import { cala, fala, reserva } from './nucleo/voz.js';
 import { vigia } from './nucleo/nuvem.js';
 import { ic, vai, toast, confetes, folha, btn, pip } from './ui/base.js';
 import { aplica } from './tema.js';
@@ -36,6 +36,7 @@ const ROTAS = {
   lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), infinito: (d, us) => us ? ES.fazInfinito(d, us.split('+').map(u => `${d}/${u}`), `infinito/${d}/${us}`, 'infinito/' + d) : infinitos(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b, c) => rotaAgenda(a, b, c), resumo: (d, u) => resumo(d, u), papel: (d, u, v) => d === 'problemas' ? problemasEmPapel(u) : papel(d, u, v), rever: () => rever(), cartoes: (d, u) => cartoes(d, u), album: d => album(d), modelo: (d, u, v) => modelo(d, u, v), premios: () => ecraPremios(),
   escritas: () => escritas(), escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
+reserva(() => E.perfis.map(x => x.nome));
 let atual = null, pedido = 0, ultima = ''; const onde = new Map();
 
 /** Põe um ecrã novo no lugar do antigo. Só volta à altura onde se estava quando se chega por uma rota (um resultado abre sempre no cimo). */

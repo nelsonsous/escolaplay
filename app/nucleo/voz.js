@@ -1,5 +1,9 @@
-// Voz do aparelho: lê em português europeu, inglês e francês e acende cada palavra enquanto lê.
+// Leitura em voz alta: lê em português europeu, inglês e francês e acende cada palavra enquanto lê.
+// Usa a voz fluente (viva.js) e, se ela faltar ou o texto for pessoal, a voz do aparelho.
 import { esc } from './util.js';
+import * as viva from './viva.js';
+import { ditos, dito, fracDita, cola, soPonto } from './dizer.js';
+import { juizo } from './lingua.js';
 import PT from '../../conteudo/pt-nas-linguas.js';
 
 const S = globalThis.speechSynthesis;
@@ -9,7 +13,9 @@ if (S) { carrega(); S.addEventListener?.('voiceschanged', carrega); }
 // O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz um texto vazio.
 const solta = () => { if (!ligada) return; removeEventListener('click', solta, true); if (S.speaking || S.pending) return; S.speak(new SpeechSynthesisUtterance('')); };
 if (S) globalThis.addEventListener?.('click', solta, true);
-export const ligaVoz = (v, r = .95) => { ligada = v; ritmo = r; if (!v) cala(); };
+const destranca = () => { if (!ligada || !viva.escolhida()) return; removeEventListener('click', destranca, true); viva.solta(); };
+globalThis.addEventListener?.('click', destranca, true);
+export const ligaVoz = (v, r = .95, quem) => { ligada = v; ritmo = r; if (quem) viva.escolhe(quem); if (!v) cala(); };
 
 const COD = { pt: ['pt-PT'], en: ['en-GB', 'en-IE', 'en-US'], fr: ['fr-FR', 'fr-CA'] };
 const BOAS = /premium|enhanced|melhorada|aprimorada|siri|catarina|joana|serena|kate|daniel|audrey|aur[ée]lie|thomas/i, MAS = /eloquence|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox/i;
@@ -17,32 +23,39 @@ function voz(lg) {
   for (const c of COD[lg]) { const l = vozes.filter(v => v.lang.replace('_', '-') === c && !MAS.test(v.name)); if (l.length) return l.sort((a, b) => nota(b) - nota(a))[0]; } return null;
 }
 const nota = v => (/premium/i.test(v.name + v.voiceURI) ? 4 : 0) + (/enhanced|melhorada/i.test(v.name + v.voiceURI) ? 2 : 0) + (BOAS.test(v.name) ? 1 : 0);
-export const temVoz = lg => !!voz(lg);
+export { dito, fracDita, cola };
+export const temVoz = lg => viva.pronta() || !!voz(lg), temFluente = viva.pronta;
 
 // ——— que língua é? ———
 export const lgDe = disc => disc === 'ing' ? 'en' : disc === 'fr' ? 'fr' : 'pt';
-export const lingua = (t, disc) => { const l = lgDe(disc); return l === 'pt' || PT.has(String(t).replace(/\*/g, '')) || !/\p{L}/u.test(t) ? 'pt' : l; };
+export const lingua = (t, disc) => { const l = lgDe(disc); return l === 'pt' || PT.has(String(t).replace(/\*/g, '').replace(/\u00a0/g, ' ')) || !/\p{L}/u.test(t) ? 'pt' : l; };
+/** As partes de uma célula ou de um título que podem estar em línguas diferentes: «être (ser)», «play → played». O que tem asteriscos trata-se à parte. */
+const SEP = /([()/→=:;·+,]| [–—-] )/, letras = x => /\p{L}/u.test(x);
+export const partesCel = t => t.replace(/\*+[^*]+\*+/g, '/').split(SEP).filter((x, i) => i % 2 === 0 && letras(x)).map(x => x.trim());
+const semLg = n => !n.closest('.est, [lang]:not(html)');
 /** Nas unidades de línguas, marca o que é estrangeiro: fica tocável e é lido com a voz certa. */
 export function marca(el, disc) {
   const lg = lgDe(disc); if (lg === 'pt') return el;
   for (const e of el.querySelectorAll('em, strong')) if (!e.closest('.est') && lingua(e.textContent, disc) === lg && /\p{L}/u.test(e.textContent)) { e.classList.add('est'); e.lang = lg; }
-  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nos = []; while (w.nextNode()) if (w.currentNode.data.includes('«') && !w.currentNode.parentElement.closest('.est, [lang]')) nos.push(w.currentNode);
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nos = []; while (w.nextNode()) if (w.currentNode.data.includes('«') && semLg(w.currentNode.parentElement)) nos.push(w.currentNode);
   for (const n of nos) { const t = document.createElement('template'); t.innerHTML = esc(n.data).replace(/«(.+?)»/g, (m, x) => lingua(x.replace(/&amp;/g, '&'), disc) === lg ? `«<span class="est" lang="${lg}">${x}</span>»` : m); n.replaceWith(t.content); }
+  // Nas tabelas e nos títulos não há marcas: cada célula, ou parte dela, que não esteja na lista do português é estrangeira.
+  const est = x => { const s = document.createElement('span'); s.className = 'est'; s.lang = lg; s.textContent = x; return s; };
+  for (const c of el.querySelectorAll('.tabela td, .tabela th, h2, h3, h4')) {
+    if (!semLg(c)) continue; const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), nos = []; while (w.nextNode()) if (letras(w.currentNode.data) && semLg(w.currentNode.parentElement)) nos.push(w.currentNode);
+    for (const n of nos) { const P = n.data.split(SEP), fora = x => letras(x) && lingua(x.trim(), disc) === lg, L = P.filter((x, i) => i % 2 === 0 && letras(x)); if (!L.some(fora)) continue; const f = document.createDocumentFragment(); for (const x of L.every(fora) ? [n.data] : P) { if (!fora(x) && x !== n.data) { f.append(x); continue; } const [, a, m, b] = /^(\s*)(.*?)(\s*)$/s.exec(x); f.append(a, est(m), b); } n.replaceWith(f); }
+  }
+  // Frases inteiras na língua da disciplina, sem marca: «Regarde. Qui est-ce ?». Uma frase só com nomes segue a vizinha.
+  const v = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), F = []; while (v.nextNode()) if (/\p{L}{2}/u.test(v.currentNode.data) && semLg(v.currentNode.parentElement) && !v.currentNode.parentElement.closest('td, th, h3, h4, svg')) F.push(v.currentNode);
+  for (const n of F) {
+    const P = n.data.match(/[^.!?:]+[.!?:]*\s*|[.!?:]+\s*/g), J = P.map(x => juizo(x, lg)); if (!J.includes(1)) continue; J.forEach((j, i) => { if (!j && (J[i - 1] === 1 || J[i + 1] === 1)) J[i] = 1; });
+    const f = document.createDocumentFragment(); for (let i = 0; i < P.length; i++) { let x = P[i]; if (J[i] !== 1) { f.append(x); continue; } while (J[i + 1] === 1) x += P[++i]; const [, a, m, b] = /^(\s*)([^]*?)(\s*)$/.exec(x); f.append(a, est(m), b); } n.replaceWith(f);
+  }
   return el;
 }
 
-// ——— como se diz ———
-const U = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'], D = { 2: 'meio', 3: 'terço', 4: 'quarto', 5: 'quinto', 6: 'sexto', 7: 'sétimo', 8: 'oitavo', 9: 'nono', 10: 'décimo', 100: 'centésimo', 1000: 'milésimo' };
-export const fracDita = (a, b) => D[b] ? `${U[a] || a} ${D[b]}${+a === 1 ? '' : 's'}` : `${U[a] || a} ${b} avos`;
-const SOLTAS = { '×': 'vezes', '÷': 'a dividir por', '−': 'menos', '–': 'menos', '-': 'menos', '+': 'mais', '=': 'igual a', '<': 'menor que', '>': 'maior que', '≤': 'menor ou igual a', '≥': 'maior ou igual a', '≠': 'diferente de', '≈': 'mais ou menos', '→': ',', '·': ',', '___': 'espaço', '…': 'espaço', '?': 'quanto', ':': 'a dividir por', '∥': 'paralela a' };
-export function dito(p, lg = 'pt') {
-  if (lg !== 'pt') return p.replace(/[→·]/g, ',').replace(/_{2,}|…/g, lg === 'en' ? ' blank ' : ' trou ');
-  if (SOLTAS[p]) return SOLTAS[p];
-  return p.replace(/(\d)[\u00a0\u202f ](?=\d{3})/g, '$1').replace(/a\.\s?C\./, 'antes de Cristo').replace(/d\.\s?C\./, 'depois de Cristo').replace(/_{2,}/g, 'espaço').replace(/^\(?[−–](?=\d|[a-z]$)/, 'menos ').replace(/(\d+)\/(\d+)/, (m, a, b) => fracDita(a, b)).replace(/°C/, ' graus Celsius').replace(/°/, ' graus').replace(/km\/h/, 'quilómetros por hora').replace(/g\/cm³/, 'gramas por centímetro cúbico').replace(/m²/, 'metros quadrados').replace(/cm³/, 'centímetros cúbicos').replace(/m³/, 'metros cúbicos').replace(/([a-z])²/, '$1 ao quadrado').replace(/([a-z])³/, '$1 ao cubo').replace(/[«»"()]/g, '');
-}
-
 // ——— falar ———
-export function cala() { turno++; S?.cancel(); document.querySelectorAll('.pal.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
+export function cala() { turno++; S?.cancel(); viva.para(); document.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 /** Diz uma lista de palavras; aoPalavra(i) corre quando a i-ésima começa. Sem voz, segue o mesmo compasso em silêncio. */
 function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
@@ -57,33 +70,102 @@ function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
     tm.push(setTimeout(acaba, total * 2.5 + 4000)); S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
   });
 }
-const parte = t => t.match(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?\S*|\S+/g) || [];
-export async function fala(texto, lg = 'pt', fator = 1) {
-  if (!ligada) return false; cala(); const meu = turno; await pausa(60);
-  const m = lg !== 'pt' && /^(.+?)\s*\((.+)\)$/.exec(texto), partes = m ? [[m[1], lg], [m[2], 'pt']] : [[texto, lg]];
-  for (const [t, l] of partes) { if (meu !== turno) return false; await diz(parte(t).map(p => dito(p, l)).filter(p => p.trim()), l, meu, null, fator); } return meu === turno;
+/** Instante (ms) em que começa cada palavra: os que o servidor mediu e, para as que faltarem, à proporção das letras. */
+export function compassos(palavras, P) {
+  const ini = [], T = palavras.map(() => null), n = palavras.length; let c = 0, j = 0; for (const p of palavras) { ini.push(c); c += p.length + 1; }
+  for (const [k, ms] of P) { if (k < 0) break; while (j + 1 < n && ini[j + 1] <= k) j++; T[j] ??= ms; }
+  for (let i = 0; i < n; i++) { if (T[i] != null) continue; let b = i; while (b < n && T[b] == null) b++; const [ca, ta] = i ? [ini[i - 1], T[i - 1]] : [0, 0], [cb, tb] = b < n ? [ini[b], T[b]] : [c, P[P.length - 1][1]]; for (; i < b; i++) T[i] = ta + (tb - ta) * (ini[i] - ca) / Math.max(1, cb - ca); }
+  return T;
 }
+
+// Uma palavra a ler é { d: o que se diz, lg, meu: é texto pessoal?, novo: começa um bloco?, e: os elementos que acendem }.
+const reparte = (W, corta) => W.reduce((R, w, i) => { i && !corta(W[i - 1], w) ? R[R.length - 1].push(w) : R.push([w]); return R; }, []), junta = W => W.map(w => w.d).join(' ');
+/** Um pedido em bocados [língua, texto], para cada língua ter a sua voz. */
+export const bocados = W => reparte(W, (a, b) => a.lg !== b.lg).map(x => [x[0].lg, junta(x)]);
+/** Reparte as palavras em pedidos: junta os blocos curtos (menos esperas e leitura mais ligada) e corta os compridos no fim de uma frase. O primeiro é mais curto, para começar depressa. */
+export function pedacos(W) {
+  const R = [], fim = w => /[.!?:;…]["»)]?$/.test(w.d); let a = null, n = 0, vozes = 0;
+  for (const w of W) {
+    let u = a?.[a.length - 1]; if (u && w.novo && !fim(u) && !u.d.endsWith(',')) u.d += '.';
+    if (u && (u.meu !== w.meu || n + w.d.length > 600 || vozes >= 40 && u.lg !== w.lg || n > (R.length > 1 ? 260 : 130) && (w.novo || fim(u)))) a = u = null;
+    if (!a) { R.push(a = []); n = vozes = 0; } if (u?.lg !== w.lg) vozes++; a.push({ ...w }); n += w.d.length + 1;
+  }
+  return R;
+}
+const pede = (g, fator, tom) => viva.traz(bocados(g), tom !== 1, fator < .9);
+/** Lê um pedido com a voz fluente. false: não chegou a tempo, e quem chamou usa a do aparelho. */
+async function fluente(g, meu, acende, fator, tom) {
+  const c = await Promise.race([pede(g, fator, tom), pausa(3500)]); if (meu !== turno) return true; if (!c) return false;
+  const T = acende && compassos(g.map(w => w.d), c.P); let i = -1;
+  return await viva.toca(c, ritmo / .95, T && (t => { let k = i; while (k + 1 < T.length && T[k + 1] <= t + 40) k++; if (k !== i && meu === turno) acende(g[i = k].e); })) || meu !== turno;
+}
+/** Lê as palavras com a melhor voz que houver. Se a fluente falhar, a do aparelho leva o resto até ao fim, para não andar a trocar. */
+async function le(W, meu, acende, fator, tom) {
+  let boa = viva.escolhida(); const P = boa ? pedacos(W) : [W];
+  for (let k = 0; k < P.length; k++) {
+    if (meu !== turno) return false; const g = P[k], seg = P[k + 1], usa = boa && !g[0]?.meu; if (usa) pede(g, fator, tom).then(c => c && meu === turno && seg && !seg[0].meu && pede(seg, fator, tom));
+    if (usa && (boa = await fluente(g, meu, acende, fator, tom))) { if (meu === turno && acende && seg) await pausa(240); continue; }
+    for (const b of reparte(g, (x, y) => y.novo || x.lg !== y.lg)) { if (meu !== turno) return false; await diz(b.map(w => w.d), b[0].lg, meu, acende && (i => acende(b[i].e)), fator, tom); if (meu === turno && acende) await pausa(120); }
+  }
+  return meu === turno;
+}
+
+// ——— o que fica no aparelho ———
+let nomes = () => []; /** Quem dá os nomes dos perfis: um bloco que tenha um deles nunca sai do aparelho. O que se escreve na app leva data-meu. */
+export const reserva = f => { nomes = f; };
+function resguarda(W) {
+  const N = nomes().map(n => n?.trim()).filter(Boolean).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')); if (!N.length) return W;
+  const r = new RegExp(`(^|[^\\p{L}])(${N.join('|')})($|[^\\p{L}])`, 'iu'); for (const b of reparte(W, (x, y) => y.novo)) if (r.test(junta(b))) for (const w of b) w.meu = true; return W;
+}
+
+// ——— do texto às palavras ———
+const parte = t => t.match(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?\S*|\S+/g) || [];
+/** As palavras de um texto simples. Num estrangeirismo com explicação, «cat (gato)», o que está entre parênteses é português. */
+function simples(texto, lg) {
+  const t = String(texto), m = lg !== 'pt' && /^(.+?)\s*(\(.+\))$/.exec(t), T = (m ? [[m[1], lg], [m[2], 'pt']] : [[t, lg]]).flatMap(([x, l]) => parte(x).map(t => ({ t, lg: l })));
+  return resguarda(ditos(T).map((d, i) => ({ d, lg: T[i].lg, meu: false, novo: !i, e: [] })).filter(w => w.d));
+}
+export async function fala(texto, lg = 'pt', fator = 1) { if (!ligada) return false; cala(); const meu = turno; await pausa(60); return le(simples(texto, lg), meu, null, fator, 1); }
+/** Pede já o que se vai ler a seguir (um texto simples da app), para não haver espera. */
+export function aquece(t, lg = 'pt', tom = 1) { if (!ligada || !t || !viva.escolhida()) return; const g = pedacos(simples(t, lg))[0]; if (g && !g[0].meu) pede(g, 1, tom); }
 /** Parte o texto de um elemento em palavras <span class="pal"> (só uma vez). */
 function prepara(el) {
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() && !n.parentElement.closest('.pal, .frac, svg, [aria-hidden="true"], .nao-ler') ? 1 : 2 }), nos = []; while (w.nextNode()) nos.push(w.currentNode);
   for (const n of nos) { const f = document.createDocumentFragment(); let k = 0; for (const m of n.data.matchAll(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?[^\s]*|\S+/g)) { f.append(n.data.slice(k, m.index)); const s = document.createElement('span'); s.className = 'pal'; s.textContent = m[0]; f.append(s); k = m.index + m[0].length; } f.append(n.data.slice(k)); n.replaceWith(f); }
 }
-/** Lê um ou vários elementos por ordem, acendendo as palavras. fator: velocidade; tom: altura da voz (as personagens falam mais fino). */
-export async function leElementos(els, botao, fator = 1, tom = 1) {
-  if (!ligada) return false; cala(); const meu = turno; botao?.classList.add('a-falar'); await pausa(60);
-  for (const el of [els].flat().filter(Boolean)) {
-    prepara(el); const grupos = [];
-    for (const p of el.querySelectorAll('.pal, .frac')) {
-      if (p.closest('.nao-ler, [hidden]')) continue; const lg = p.closest('[lang]')?.lang.slice(0, 2) || 'pt', bloco = p.closest('p, li, h1, h2, h3, button, td, th, .bloco') || el; let g = grupos.at(-1);
-      const d = p.classList.contains('frac') ? fracDita(p.firstChild.textContent, p.lastChild.textContent) : dito(p.textContent, COD[lg] ? lg : 'pt');
-      if (!g || g.lg !== lg || g.bloco !== bloco) grupos.push(g = { lg: COD[lg] ? lg : 'pt', bloco, els: [], ditos: [] }); if (d.trim()) { g.els.push(p); g.ditos.push(d); }
-    }
-    for (const g of grupos) {
-      if (meu !== turno) return false; if (!g.els.length) continue;
-      await diz(g.ditos, g.lg, meu, i => { el.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); g.els[i]?.classList.add('on'); }, fator, tom); if (meu === turno) await pausa(120);
-    }
-    if (meu !== turno) return false; el.querySelectorAll('.on').forEach(e => e.classList.contains('pal') || e.classList.contains('frac') ? e.classList.remove('on') : 0);
+const corrido = e => /^inline/.test(getComputedStyle(e).display);
+/** O carácter que está mesmo antes desta palavra; '' no início de um bloco. Sem espaço, como em **Nota**: ou **re**ler, é tudo a mesma palavra. */
+function antesDe(p) {
+  for (let a = p; ;) {
+    while (!a.previousSibling) { a = a.parentElement; if (!a || getComputedStyle(a).display !== 'inline') return ''; }
+    a = a.previousSibling; if (a.nodeType === 1 && (a.matches('br, img, svg, button, input') || getComputedStyle(a).display !== 'inline')) return ''; if (a.textContent) return a.textContent.slice(-1);
   }
-  botao?.classList.remove('a-falar'); return true;
+}
+/** Esta palavra continua a anterior? A pontuação junta-se sempre; o resto, só na mesma língua. Em francês há um espaço (inseparável) antes de ? ! : ; */
+function continua(u, t, lg, p) {
+  if ((lg === u.lg || soPonto(t)) && cola(u.frac ? '0' : u.t, t)) { const c = antesDe(p); if (/\S/.test(c)) return true; }
+  return /^[?!:;»]+$/.test(t) && /\p{L}[\p{L}\d.»”’)]$/u.test(u.t) && /[\u00a0\u202f]/.test(antesDe(p));
+}
+/** As palavras a ler de um ou vários elementos, por ordem. */
+export function palavrasDe(els) {
+  const W = [];
+  for (const el of [els].flat().filter(Boolean)) {
+    prepara(el); const casas = new Map(); let bloco = null, T = [];
+    const fecha = () => { let novo = true; ditos(T).forEach((d, i) => { if (d) { const { lg, meu, e } = T[i]; W.push({ d, lg, meu, novo, e }); novo = false; } }); T = []; };
+    for (const p of el.matches('.pal, .frac') ? [el] : el.querySelectorAll('.pal, .frac')) {
+      if (p.closest('.nao-ler, [hidden]')) continue; const l = p.closest('[lang]')?.lang.slice(0, 2), lg = COD[l] ? l : 'pt', frac = p.classList.contains('frac') && [p.firstChild.textContent, p.lastChild.textContent], t = frac ? '' : p.textContent, pai = p.parentElement;
+      if (!casas.has(pai)) { let b = pai; while (b && b !== el && corrido(b)) b = b.parentElement; casas.set(pai, b); } const b = casas.get(pai), u = T[T.length - 1];
+      if (b !== bloco) { fecha(); bloco = b; } else if (u && !frac && continua(u, t, lg, p)) { u.t += t; u.e.push(p); continue; }
+      T.push({ t, lg, frac, meu: !!p.closest('[data-meu]'), e: [p] });
+    }
+    fecha();
+  }
+  return resguarda(W);
+}
+/** Lê um ou vários elementos por ordem, acendendo as palavras. fator: velocidade; tom: diferente de 1, fala a segunda voz (as personagens das conversas). */
+export async function leElementos(els, botao, fator = 1, tom = 1) {
+  if (!ligada) return false; cala(); const meu = turno; botao?.classList.add('a-falar'); await pausa(60); if (meu !== turno) return false; let acesas = [];
+  const acende = E => { acesas.forEach(e => e.classList.remove('on')); (acesas = E).forEach(e => e.classList.add('on')); };
+  if (!await le(palavrasDe(els), meu, acende, fator, tom)) return false; acende([]); botao?.classList.remove('a-falar'); return true;
 }
 export const aFalar = () => !!document.querySelector('.a-falar');

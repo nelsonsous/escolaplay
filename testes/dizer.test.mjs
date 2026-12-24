@@ -1,0 +1,47 @@
+// Como se diz em voz alta: sinais, contas, unidades, potências, horas, ordinais e números romanos.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ditos, dito, fracDita, cola } from '../app/nucleo/dizer.js';
+
+const diz = (texto, lg = 'pt') => ditos((texto.match(/\d{1,3}(?:\u00a0\d{3})+\S*|\S+/g) || []).map(t => ({ t, lg }))).filter(Boolean).join(' ');
+const casos = (L, lg) => { for (const [t, r] of L) assert.equal(diz(t, lg), r, t); };
+
+test('o ponto de interrogação é «quanto» só nas contas', () => casos([
+  ['3 × ? = 12', '3 vezes quanto igual a 12'], ['24 = 4 × ?', '24 igual a 4 vezes quanto'], ['O ? marca o 2846.', 'O ponto de interrogação marca o 2846.'], ['No sítio com ?, o terreno é baixo.', 'No sítio com ponto de interrogação, o terreno é baixo.'],
+  ['A palavra com ??', 'A palavra com ponto de interrogação?'], ['?', 'ponto de interrogação'], ['Ponto, ? ou ! no fim?', 'Ponto, ponto de interrogação ou ponto de exclamação no fim?'],
+]));
+test('os sinais de pontuação sozinhos têm nome', () => casos([
+  [':', 'dois pontos'], ['!', 'ponto de exclamação'], ['.', 'ponto final'], [',', 'vírgula'], [';', 'ponto e vírgula'], ['—', 'travessão'], ['…', 'reticências'], ['«»', 'aspas'],
+  ['A é o ; B é um ; C é o .', 'A é o ponto e vírgula B é um ponto e vírgula C é o ponto final'], ['— Já lavaste os dentes?', 'Já lavaste os dentes?'], ['O gato — disse ele — fugiu.', 'O gato, disse ele, fugiu.'],
+]));
+test('contas: dois pontos, parênteses e sinais', () => casos([
+  ['(−18) : 6 = −3', 'menos 18 a dividir por 6 igual a menos 3'], ['(5 + 7) : 2 = 6.', 'abre parênteses 5 mais 7 fecha parênteses a dividir por 2 igual a 6.'], ['10 − (4 − 9 + 2)', '10 menos abre parênteses 4 menos 9 mais 2 fecha parênteses'],
+  ['3(x + 2) = 18', '3 abre parênteses x mais 2 fecha parênteses igual a 18'], ['A = (10 + 6) : 2 × 5', 'A igual a abre parênteses 10 mais 6 fecha parênteses a dividir por 2 vezes 5'], ['3 + (−7) = −4.', '3 mais menos 7 igual a menos 4.'], ['−(−5)', 'menos, menos 5'], ['+8', 'mais 8'],
+  ['++ e −− dão +. Já +− dá −.', 'mais mais e menos menos dão mais. Já mais menos dá menos.'], ['12 ÷ 3 = 4', '12 a dividir por 3 igual a 4'], ['x/3', 'x a dividir por 3'], ['ρ = m / V', 'ró igual a m a dividir por V'], ['10 / 0,5', '10 a dividir por 0,5'], ['o qual / a qual', 'o qual, a qual'], ['contador/cor', 'contador, cor'],
+]));
+test('potências, módulos, funções e frações', () => casos([
+  ['2³', '2 ao cubo'], ['10⁵', '10 elevado a 5'], ['10²⁶ vezes', '10 elevado a 26 vezes'], ['x² + 1', 'x ao quadrado mais 1'], ['−2²', 'menos 2 ao quadrado'], ['(−2)² × 4', 'menos 2 entre parênteses, ao quadrado vezes 4'], ['−(−2)²', 'menos, menos 2 entre parênteses, ao quadrado'],
+  ['|−5| = 5', 'módulo de menos 5 igual a 5'], ['f(x) = 2x + 1', 'f de x igual a 2 x mais 1'], ['f(−1),', 'f de menos 1,'], ['P(A)', 'P de A'], ['1/2', 'um meio'], ['3/4.', 'três quartos.'], ['−1/3', 'menos um terço'], ['508/507 a.C.', '508 ou 507 antes de Cristo.'],
+]));
+test('unidades: por extenso e no singular quando é uma só', () => casos([
+  ['3 cm', '3 centímetros'], ['1 km', '1 quilómetro'], ['7,9 g/cm³.', '7,9 gramas por centímetro cúbico.'], ['0,2 dm³', '0,2 decímetros cúbicos'], ['g/dm³', 'gramas por decímetro cúbico'], ['9,8 N/kg', '9,8 newtons por quilograma'], ['8 m³/s:', '8 metros cúbicos por segundo:'], ['90 km/h', '90 quilómetros por hora'],
+  ['em cm² ou m²', 'em centímetros quadrados ou metros quadrados'], ['V em L', 'V em litros'], ['15 ºC.', '15 graus Celsius.'], ['100 °C', '100 graus Celsius'], ['1 h 30 min', '1 hora 30 minutos'], ['66° 33′ N,', '66 graus 33 minutos norte,'], ['250 M.a.', '250 milhões de anos.'], ['1 a.l. = 9,46', '1 ano-luz igual a 9,46'], ['4 a.l. De anos-luz', '4 anos-luz. De anos-luz'],
+  ['preço por kg', 'preço por quilograma'], ['3,50 €', '3,50 €'], ['25%', '25%'], ['m = 5 g', 'm igual a 5 gramas'], ['a massa m e o volume V', 'a massa m e o volume V'], ['1 UA = 150', '1 unidade astronómica igual a 150'],
+]));
+test('horas, ordinais, séculos, números romanos e género', () => casos([
+  ['às 17:30.', 'às 17 e 30.'], ['às 15:00', 'às 15 horas'], ['2:15', 'duas e 15'], ['8:05', '8 e 5'], ['no 7.º ano', 'no sétimo ano'], ['a 1.ª vez', 'a primeira vez'], ['12.º', 'décimo segundo'], ['40.º,', 'quadragésimo,'],
+  ['século V a.C.', 'século quinto antes de Cristo.'], ['século XXI.', 'século 21.'], ['XXI', 'X X I'], ['em 500 a.C. quando', 'em 500 antes de Cristo quando'], ['nasceu em 63 a.C. A cidade', 'nasceu em 63 antes de Cristo. A cidade'],
+  ['2 caixas', 'duas caixas'], ['1 maçã.', 'uma maçã.'], ['2 dias', '2 dias'], ['2 mapas', '2 mapas'], ['2 vezes.', 'duas vezes.'], ['2 gramas', '2 gramas'], ['2 corações', '2 corações'], ['2 para cada', '2 para cada'], ['2 × 3', '2 vezes 3'], ['5\u00a0000\u00a0000', '5000000'],
+]));
+test('texto corrido: parênteses são pausas e as marcas de sílabas não se leem', () => casos([
+  ['O gato (cat) dorme.', 'O gato, cat, dorme.'], ['três (dezasseis), que', 'três, dezasseis, que'], ['sapa-|to.', 'sapa, to.'], ['sa‿es', 'sa es'], ['_irafa', 'irafa'], ['ho_e', 'ho e'], ['∠a e ∠1', 'ângulo a e ângulo 1'], ['distância Terra–Sol.', 'distância Terra-Sol.'], ['CO₂', 'C O 2'], ['«Olá», disse.', 'Olá, disse.'],
+  ['4, 7, 10, … soma-se', '4, 7, 10, e assim por diante soma-se'], ['O João é … alto', 'O João é espaço alto'], ['___ leão', 'espaço leão'], ['a → b · c', 'a, b, c'], ['O 6.º A', 'O sexto A'],
+]));
+test('nas outras línguas', () => {
+  casos([['am / is / are', 'am, is, are'], ["She didn't (did not) play.", "She didn't, did not, play."], ['I ___ happy.', 'I blank happy.'], ['less… than', 'less… than'], ['«shy»', 'shy']], 'en'); casos([['il/elle', 'il, elle'], ['Nous … de l’eau.', 'Nous trou de l’eau.']], 'fr');
+});
+test('fracDita e dito', () => { assert.equal(fracDita('3', '4'), 'três quartos'); assert.equal(fracDita('7', '12'), 'sete 12 avos'); assert.equal(ditos([{ t: '.', frac: ['3', '4'], lg: 'pt' }])[0], 'três quartos.'); assert.equal(dito('×'), 'vezes'); });
+test('cola: só junta a pontuação e as partes da mesma palavra', () => {
+  for (const [a, b] of [['Nota', ':'], ['isto', '?'], ['re', 'ler.'], ['cant', 'ava'], ['disse', '-lhe'], ['guarda', '-'], ['guarda-', 'chuva'], ['3', '.º'], ['5', '%'], ['12', ';'], ['Pip', '),'], ['x', '²'], ['?', '?']]) assert.ok(cola(a, b), `${a}|${b}`);
+  for (const [a, b] of [['3', '+'], ['=', '?'], ['(', 'Pip'], ['a', '-'], ['12', '-'], ['x', '='], ['+', '4'], ['÷', '3'], ['3', 'x']]) assert.ok(!cola(a, b), `${a}|${b}`);
+});

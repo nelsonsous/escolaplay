@@ -3,7 +3,7 @@
 import { h, md, mdBlocos, num, espera } from '../nucleo/util.js';
 import { corrige, certaEmTexto } from '../nucleo/corrigir.js';
 import { regista } from '../nucleo/aprender.js';
-import { lingua, marca, fala, cala, temVoz, lgDe } from '../nucleo/voz.js';
+import { lingua, marca, fala, aquece, cala, temVoz, lgDe } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
 import { monta, COM_FIGURA } from './exercicio.js';
@@ -27,7 +27,7 @@ let vez = 0;
 const balao = (ex, q, b) => ex._pip ? h('div.pergunta.fala', pip(POSES[vez++ % POSES.length]), h('div.bal', b, q)) : h('div.pergunta', q, b);
 /** Botão grande para os exercícios de ouvir. */
 function audicao(ex, disc) {
-  const l = ex.voz || lingua(ex.ouvir, disc), t = h('p.nota-ex', { hidden: true }), diz = r => { if (!temVoz(l)) { t.hidden = false; t.textContent = ex.ouvir; } fala(ex.ouvir, l, r); };
+  const l = ex.voz || lingua(ex.ouvir, disc), t = h('p.nota-ex', { hidden: true }), diz = r => { if (!temVoz(l)) { t.hidden = false; t.textContent = ex.ouvir; } fala(ex.ouvir, l, r); }; aquece(ex.ouvir, l);
   return h('div.visual', { style: 'text-align:center' }, h('div.linha', { style: 'justify-content:center' }, btn('Ouvir', () => diz(1), { i: 'ouvir' }), btn('Devagar', () => diz(.6), { cls: 'claro peq' })), t);
 }
 

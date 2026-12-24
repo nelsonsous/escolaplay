@@ -19,10 +19,10 @@ export default {
       ['j’adore', 'adoro'], ['j’aime beaucoup', 'gosto muito'], ['j’aime', 'gosto'], ['je n’aime pas', 'não gosto'], ['je déteste', 'detesto'], ['je préfère', 'prefiro']] },
     { t: 'texto', titulo: 'Gostar leva artigo', visual: { v: 'vocab', lg: 'fr', ids: ['listen-to-music', 'draw', 'read'], rot: { 'listen-to-music': 'J’aime la musique.', draw: 'J’aime dessiner.', read: 'J’aime lire.' } },
       corpo: 'Depois de *aimer, adorer, détester* e *préférer* vem **le, la, l’, les**: *J’aime **le** sport. Je préfère **la** danse.*\nEm português dizemos «gosto **de** dança», mas em francês não se usa *de*.\nCom um verbo, este fica no infinitivo: *J’aime nager.*' },
-    { t: 'compara', titulo: 'Faire ou jouer?', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Je fais', 'faire'], ['du judo', 'de + le'], ['et', 'e'], ['je joue', 'jouer'], ['au foot', 'à + le']] },
+    { t: 'compara', titulo: '*Faire* ou *jouer*?', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Je fais', 'faire'], ['du judo', 'de + le'], ['et', 'e'], ['je joue', 'jouer'], ['au foot', 'à + le']] },
       a: { titulo: 'faire + de', corpo: 'Para praticar uma atividade:\n- **du** vélo (masculino)\n- **de la** natation (feminino)\n- **de l’**athlétisme (vogal)\n\n*Je fais du judo.*' },
       b: { titulo: 'jouer + à', corpo: 'Para desportos de equipa e jogos:\n- **au** foot (à + le)\n- **à la** pétanque\n- **aux** échecs (à + les)\n\nCom instrumentos é **de**: *je joue du piano, de la guitare*.' } },
-    { t: 'tabela', titulo: 'Os verbos faire e jouer', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Nous', 'pessoa'], ['faisons', 'faire'], ['du vélo', 'a atividade']] }, cab: ['Pessoa', 'faire', 'jouer'], linhas: [
+    { t: 'tabela', titulo: 'Os verbos *faire* e *jouer*', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Nous', 'pessoa'], ['faisons', 'faire'], ['du vélo', 'a atividade']] }, cab: ['Pessoa', 'faire', 'jouer'], linhas: [
       ['je', 'fais', 'joue'], ['tu', 'fais', 'joues'], ['il, elle', 'fait', 'joue'], ['nous', 'faisons', 'jouons'], ['vous', 'faites', 'jouez'], ['ils, elles', 'font', 'jouent']] },
     { t: 'exemplo', titulo: 'Pôr na negativa', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Je', 'quem'], ['ne joue pas', 'negação'], ['au tennis', 'jogo']] }, passos: [
       'Frase: *Je joue au tennis.*', 'Põe **ne** antes do verbo e **pas** depois: *Je ne joue pas au tennis.*',

@@ -39,7 +39,7 @@ function baralho(p, L, { disc, volta }) {
     const a = h('div.fc-l.fc-a', cena(inv), h('div.fc-c', h('small.fc-q', inv ? 'O que quer dizer?' : campo && x.lg === 'pt' ? 'Escreve a palavra' : PERG[x.lg]), inv ? palavra() : pista('fc-t'), campo), inv || p.ano === 3 ? voz(() => inv ? diz() : fala(x.c, 'pt'), 'Ouvir') : null);
     const b = h('div.fc-l.fc-b', cena(), h('div.fc-c', h('div.fc-res'), inv ? pista('fc-t') : palavra(), inv ? h('div.fc-d', { lang: x.lg }, x.w) : pista('fc-d')), voz(diz, 'Ouvir a palavra'));
     const f = h('div.fc', a, b); cx = h('div.fc-x', h('span.fc-sim', 'Já sei'), h('span.fc-nao', 'Ainda não'), f); arrasta(cx); f.addEventListener('click', e => { if (moveu || e.target.closest('button,input') || (campo && !virada)) return; virada ? f.classList.toggle('fc-v') : vira(); }); enche(pilha, cx); if (!calmo()) cx.animate([{ transform: 'scale(.95) translateY(11px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
-    if (inv && x.lg !== 'pt') diz();
+    if (inv && x.lg !== 'pt') { const esta = x; setTimeout(() => esta === x && tela.isConnected && diz()); }
     enche(pe, h('div.meio', campo ? [h('button.btn.claro.so-i', { type: 'button', 'aria-label': 'Ouvir a palavra e escrever', onclick: () => { ajuda = true; diz(); campo.focus(); } }, ic('ouvir')), Object.assign(btn('Confirmar', () => corrige(campo), { i: 'visto', cls: 'cresce principal' }), { disabled: true })] : btn(inv ? 'Ver o que quer dizer' : 'Ver a palavra', () => vira(), { i: 'rodar', cls: 'toda' })));
   }
   function vira(res) {
