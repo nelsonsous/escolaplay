@@ -26,6 +26,7 @@ export default {
     { t: 'exemplo', titulo: 'Vinagre e bicarbonato', visual: { v: 'foto', id: 'vinagre-bicarbonato' }, passos: [
       'Juntas vinagre a bicarbonato de sódio: aparecem muitas bolhas e o balão enche.', 'Há libertação de um gás: é um indício de reação.',
       'Fazes passar o gás por água de cal: ela fica turva.', 'O gás é dióxido de carbono, uma substância que não estava lá: a transformação é **química**.'] },
+    { t: 'explora', titulo: 'Cinco experiências e uma lupa', visual: { v: 'foto', id: 'sinais-reacao' }, corpo: 'No laboratório, derrete gelo, dissolve açúcar, enche um balão, queima carvão e passa corrente elétrica pela água. Espreita as peças com a lupa: quando é que nasce uma substância nova?' },
     { t: 'verifica', q: 'Nesta destilação de água salgada, que transformações sofre a água?', visual: { v: 'foto', id: 'destilacao' }, ops: ['Químicas', 'Físicas', 'Nenhuma'], certa: 1,
       porque: 'A água evapora e depois condensa. São mudanças de estado: a substância é sempre água, por isso são transformações físicas.' },
   ],

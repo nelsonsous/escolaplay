@@ -93,9 +93,9 @@ export const PLANO = {
       u('vulcanismo', 'Vulcanismo', 'Magma, tipos de erupção e formas de vulcão.', 5, { lab: 'vulcao', video: 'vulcoes' }),
       u('sismos', 'Sismos', 'Hipocentro, epicentro, magnitude e intensidade.', 7, { lab: 'sismo', video: 'sismos' }),
       u('interior-terra', 'O interior da Terra', 'Camadas, pistas e temperaturas até ao núcleo.', 8, { lab: 'interior' }),
-      u('rochas', 'Rochas magmáticas e metamórficas', 'Granito, basalto, xisto, mármore e o ciclo das rochas.', 9),
+      u('rochas', 'Rochas magmáticas e metamórficas', 'Granito, basalto, xisto, mármore e o ciclo das rochas.', 9, { lab: 'rochas' }),
     ], revisoes: [
-      r('rev-sedimentares', 'Rochas sedimentares', 'Da rocha partida ao arenito: a história de um grão de areia.'),
+      r('rev-sedimentares', 'Rochas sedimentares', 'Da rocha partida ao arenito: a história de um grão de areia.', { lab: 'rochas' }),
     ] },
     { id: 'fq', nome: 'Físico-Química', unidades: [
       u('terra-lua', 'Terra e Lua', 'Dia e noite, estações do ano, fases da Lua e eclipses.', 1, { lab: 'lua', video: 'lua' }),
@@ -105,9 +105,9 @@ export const PLANO = {
       u('estados', 'Estados físicos da matéria', 'Partículas, fusão, ebulição e gráficos de aquecimento.', 6, { lab: 'particulas', video: 'particulas' }),
       u('massa-volumica', 'Massa volúmica', 'Porque é que uns corpos flutuam e outros vão ao fundo.', 7, { lab: 'densidade' }),
       u('separacao', 'Separar misturas', 'Escolher a técnica certa para cada mistura.', 8, { lab: 'separacao' }),
-      u('transformacoes', 'Transformações físicas e químicas', 'Quando nasce uma substância nova.', 9),
+      u('transformacoes', 'Transformações físicas e químicas', 'Quando nasce uma substância nova.', 9, { lab: 'quimica' }),
     ], revisoes: [
-      r('rev-universo', 'O Universo e as distâncias', 'Estrelas, galáxias, unidades astronómicas e anos-luz.'),
+      r('rev-universo', 'O Universo e as distâncias', 'Estrelas, galáxias, unidades astronómicas e anos-luz.', { lab: 'universo' }),
       r('rev-sistema-solar', 'O Sistema Solar', 'Planetas rochosos e gasosos, e como se movem.', { lab: 'sistema' }),
     ] },
     { id: 'geo', nome: 'Geografia', unidades: [
