@@ -26,7 +26,7 @@ function valida(fich, u, meta) {
   (u.objetivos || []).forEach(x => pt('objetivos', x));
   for (const [k, t] of Object.entries(u.textos || {})) { if (!t.titulo || !t.corpo) E('textos.' + k, 'sem título ou corpo'); pt('textos.' + k, t.corpo); }
 
-  const L = u.licao || []; if (L.length < 5 || L.length > 10) E('licao', `tem ${L.length} cartões (6 a 10)`);
+  const L = u.licao || [], nL = L.filter(c => c.t !== 'explora').length; if (L.length < 5 || nL > 10) E('licao', `tem ${nL} cartões (6 a 10, sem contar o convite para o laboratório)`);
   if (!L.some(c => c.t === 'verifica')) E('licao', 'falta um cartão «verifica»');
   if (meta.lab && !L.some(c => c.t === 'explora')) E('licao', 'a unidade tem laboratório: falta o cartão «explora»');
   if (!meta.lab && L.some(c => c.t === 'explora')) E('licao', 'cartão «explora» numa unidade sem laboratório');

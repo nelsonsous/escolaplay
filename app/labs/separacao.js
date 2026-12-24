@@ -10,7 +10,7 @@ const FR = [['ferro', 'ferro'], ['areia', 'areia'], ['sal', 'sal'], ['agua', 'á
 export default {
   async criar(P, ui) {
     P.fundo('#BBA6FF', '#EFE9FF'); P.chao('#D5C8FF', 3).position.y -= .01;
-    const perto = { para: [0, .9, .5], cabe: [3.9, 3.6] }, longe = { para: [0, 1.9, .3], cabe: [3.9, 5.4] };
+    const perto = { para: [0, .74, .5], cabe: [4, 4.05] }, longe = { para: [0, 1.9, .3], cabe: [3.9, 5.4] };
     P.olha({ ...perto, az: 0, el: 30, elMin: 12, elMax: 50, azMin: -30, azMax: 30 });
     await document.fonts?.load?.('800 40px Grand').catch(() => {});
     const metal = mat('#AEB8C9', { metal: .8, rug: .3 });

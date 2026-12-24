@@ -108,7 +108,7 @@ export const PLANO = {
       u('transformacoes', 'Transformações físicas e químicas', 'Quando nasce uma substância nova.', 9),
     ], revisoes: [
       r('rev-universo', 'O Universo e as distâncias', 'Estrelas, galáxias, unidades astronómicas e anos-luz.'),
-      r('rev-sistema-solar', 'O Sistema Solar', 'Planetas rochosos e gasosos, e como se movem.'),
+      r('rev-sistema-solar', 'O Sistema Solar', 'Planetas rochosos e gasosos, e como se movem.', { lab: 'sistema' }),
     ] },
     { id: 'geo', nome: 'Geografia', unidades: [
       u('coordenadas', 'Localizar na Terra', 'Latitude, longitude e mapas.', 1, { lab: 'globo' }),
