@@ -163,3 +163,18 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 133. «Fala» no iPhone mais pequeno: a dica ocupa menos uma linha e a imagem nunca fica do tamanho de um selo.
 134. Problemas de tempo sem dúvidas: com horas certas a reta salta de hora em hora (17:00 → 18:00 → 19:00), em vez de parar à meia hora.
 135. Problemas por partes: só há um sítio para escrever de cada vez. Em cima fica «= ?», o balão diz que parte se pede e o salto pedido fica a amarelo na reta.
+
+## 10. Uma voz mais fluente
+
+136. Voz neuronal em português de Portugal (Raquel ou Duarte), a correr num servidor. O iPhone só toca o som.
+137. Um servidor próprio (`tts-proxy`) que guarda cada frase: a segunda vez não gasta nada, e no mesmo aparelho ouve-se sem internet.
+138. A palavra que se ouve acende na altura certa, com os tempos medidos pelo servidor.
+139. Se o servidor faltar, demorar ou chegar ao limite, a voz do aparelho continua a leitura no sítio certo.
+140. O nome e os textos escritos nunca saem do aparelho: são lidos sempre pela voz de lá. Um robô confirma-o em cada pedido.
+141. Inglês e Francês com a voz de cada língua, também a meio de uma frase portuguesa e num pedido só.
+142. Perguntas, tabelas e títulos de Inglês e Francês deixaram de ser lidos com sotaque português, e as palavras portuguesas dessas unidades com sotaque estrangeiro.
+143. Contas, unidades, potências, frações, horas e pontuação ditas por extenso: «Nota:» já não é «Nota a dividir por».
+144. Robô «leitura por escrito»: escreve o que a voz diria em mais de 11 000 textos e recusa sinais por ler e línguas trocadas.
+145. «Fala» e os cartões de palavras já leem a primeira palavra ao abrir, e a palavra tocada ouve-se.
+146. «Fazer crescer»: a frase-modelo «Outra maneira» aparecia vazia. Já aparece.
+147. No perfil escolhe-se quem lê, com uma amostra de cada voz.

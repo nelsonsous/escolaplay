@@ -14,6 +14,7 @@ const T = [
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '844x390'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`jogos ${a}.º ${t}`, 'testes/jogos.mjs', `${a} ${t}`]),
   ...['390x844', '320x568', '1180x820'].map(t => [`problemas ${t}`, 'testes/problemas.mjs', t]),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`fala ${a}.º ${t}`, 'testes/fala.mjs', `${a} ${t}`]),
+  ...['390x844', '320x568', '1180x820'].map(t => [`voz fluente ${t}`, 'testes/voz.mjs', t]),
   ...[['3', 1], ['7', 1], ['7', 2]].map(([a, i]) => [`papel ${a}.º ${i}`, 'testes/papel.mjs', a === '3' ? '3' : `7 --parte ${i}/2`]), ['papel testes modelo', 'testes/papel.mjs', '--modelo'], ['papel problemas', 'testes/papel.mjs', '3 --problemas'],
   ['figuras nas unidades 3', 'testes/figuras.mjs', '--conteudo 3/'], ['figuras nas unidades 7', 'testes/figuras.mjs', '--conteudo 7/'], ['figuras catálogo', 'testes/figuras.mjs', ''],
   ['teclado do aparelho 3.º', 'testes/teclado.mjs', '3'], ['teclado do aparelho 7.º', 'testes/teclado.mjs', '7'], ['sem internet', 'testes/offline.mjs', ''], ['leitura por escrito 3.º', 'testes/ditos.mjs', '3'], ['leitura por escrito 7.º', 'testes/ditos.mjs', '7'], ['testes de unidade', '--test', testes.join(' ')], ['validador', 'ferramentas/validar.mjs', ''], ['português', 'ferramentas/linguas.mjs', ''],

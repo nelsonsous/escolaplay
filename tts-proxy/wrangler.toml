@@ -1,3 +1,9 @@
 name = "escolaplay-tts"
 main = "src/worker.js"
 compatibility_date = "2026-06-01"
+
+# O arquivo das frases já lidas. Sem id: o wrangler cria-o na primeira publicação e volta a usar o mesmo nas seguintes.
+[[kv_namespaces]]
+binding = "GUARDA"
+
+# Segredo (não se escreve aqui): AZURE_KEY. Opcional: a variável AZURE_REGION, se o recurso não for de «westeurope».

@@ -190,7 +190,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:36px
 .capa,.cart.toque{align-content:start}.capa{display:flex;flex-direction:column;justify-content:flex-start}.missao .cresce{flex:1 1 150px}
 .placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}.placar.tres{grid-template-columns:repeat(3,1fr)}.placar.tres .placa{min-width:0}
 .pilha>*,.pilha2>*,.opcoes>*,.grelha>*,.duas>*,.trilho>*{min-width:0}
-.opcao{flex-wrap:wrap;padding:4px 0}.opcao .cresce{min-width:120px}.opcao .seg button{padding:6px 12px}
+.opcao{flex-wrap:wrap;padding:4px 0}.opcao .cresce{min-width:120px}.opcao .seg button{padding:6px 12px}@media(max-width:350px){.opcao .seg button{padding:6px 9px}}
 .disc{grid-template-columns:auto minmax(0,1fr)}.disc b{overflow-wrap:break-word;hyphens:manual}.disc .bar{min-width:0;width:100%}@media(max-width:430px){.disc{padding:11px 10px;column-gap:8px}.disc .bola{width:38px;height:38px;border-radius:13px}.disc .bola .ico{width:24px;height:24px}.disc b{font-size:.86rem}}
 .com-aba .topo .tit:first-child{font-size:1.75rem;padding-left:4px}
 .pergunta.fala{align-items:flex-end;gap:16px}.bal .ouve{float:right;margin:-5px -5px 0 6px}.pergunta.fala .pip{width:92px;height:auto;flex:none;margin:0 0 -4px -6px}.bal{flex:1;min-width:0;display:flow-root;background:var(--papel);border-radius:24px;padding:15px 14px 15px 17px;position:relative;box-shadow:var(--sombra)}.bal::before{content:'';position:absolute;left:-9px;bottom:26px;width:22px;height:22px;background:var(--papel);transform:rotate(45deg);border-radius:0 0 0 6px}.bal .q{position:relative}@media(min-width:700px){.pergunta.fala .pip{width:130px}}

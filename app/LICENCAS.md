@@ -9,6 +9,10 @@
 
 As imagens 3D, os vídeos, os sons, os esquemas e os textos foram feitos para esta app. O zero da Atkinson foi redesenhado sem o traço (`estudio/zero_simples.py`), e na app essa letra chama-se `Atk`.
 
+## Vozes
+
+A Raquel, o Duarte e as vozes de inglês e francês são do serviço Azure AI Speech, da Microsoft. A app não as traz consigo: pede cada frase ao servidor da pasta `tts-proxy`. A voz do aparelho é a do iOS.
+
 ## Tipos de letra
 
 ```

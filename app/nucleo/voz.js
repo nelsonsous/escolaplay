@@ -94,9 +94,10 @@ export function pedacos(W) {
   return R;
 }
 const pede = (g, fator, tom) => viva.traz(bocados(g), tom !== 1, fator < .9);
+let pressa = 0; // com a rede lenta, espera-se uma vez; no minuto seguinte, a voz do aparelho entra logo
 /** Lê um pedido com a voz fluente. false: não chegou a tempo, e quem chamou usa a do aparelho. */
 async function fluente(g, meu, acende, fator, tom) {
-  const c = await Promise.race([pede(g, fator, tom), pausa(3500)]); if (meu !== turno) return true; if (!c) return false;
+  const c = await Promise.race([pede(g, fator, tom), pausa(Date.now() < pressa ? 700 : 3500).then(() => 0)]); if (c === 0) pressa = Date.now() + 6e4; if (meu !== turno) return true; if (!c) return false;
   const T = acende && compassos(g.map(w => w.d), c.P); let i = -1;
   return await viva.toca(c, ritmo / .95, T && (t => { let k = i; while (k + 1 < T.length && T[k + 1] <= t + 40) k++; if (k !== i && meu === turno) acende(g[i = k].e); })) || meu !== turno;
 }
