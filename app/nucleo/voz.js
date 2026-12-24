@@ -6,8 +6,8 @@ const S = globalThis.speechSynthesis;
 let vozes = [], turno = 0, ligada = true, ritmo = .95;
 const carrega = () => { vozes = S?.getVoices() || []; };
 if (S) { carrega(); S.addEventListener?.('voiceschanged', carrega); }
-// O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz uma sílaba sem som.
-const solta = () => { if (!ligada) return; removeEventListener('click', solta, true); if (S.speaking || S.pending) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; S.speak(u); };
+// O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz um texto vazio.
+const solta = () => { if (!ligada) return; removeEventListener('click', solta, true); if (S.speaking || S.pending) return; S.speak(new SpeechSynthesisUtterance('')); };
 if (S) globalThis.addEventListener?.('click', solta, true);
 export const ligaVoz = (v, r = .95) => { ligada = v; ritmo = r; if (!v) cala(); };
 

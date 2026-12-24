@@ -159,5 +159,7 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 129. Laboratórios no iPhone deitado: o painel ganha largura e o texto deixa de se ler palavra a palavra. Os 53 foram jogados até ao fim deitados e no iPhone mais pequeno.
 130. O «=» fica sempre junto do resultado, também quando o resultado está a negrito.
 131. Com o teclado aberto, o campo e os acentos voltam a ficar à vista sempre que a figura acaba de carregar ou o cartão acaba de entrar.
-132. A app volta a poder ler em voz alta sozinha no iPhone: o primeiro toque diz uma sílaba sem som, como o iOS exige. O robô passou a imitar essa regra.
+132. A app volta a poder ler em voz alta sozinha no iPhone: o primeiro toque liberta a fala, como o iOS exige. O robô passou a imitar essa regra.
 133. «Fala» no iPhone mais pequeno: a dica ocupa menos uma linha e a imagem nunca fica do tamanho de um selo.
+134. Problemas de tempo sem dúvidas: com horas certas a reta salta de hora em hora (17:00 → 18:00 → 19:00), em vez de parar à meia hora.
+135. Problemas por partes: só há um sítio para escrever de cada vez. Em cima fica «= ?», o balão diz que parte se pede e o salto pedido fica a amarelo na reta.

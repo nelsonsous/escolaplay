@@ -33,9 +33,9 @@ const OBJ = {
 };
 
 export default {
-  /** Reta vazia com saltos. ini: onde se começa; saltos: [[quanto, texto]]; esconde: índices das paragens (0 = início) ou 's1'… para o valor de um salto; baixo: arcos baixos, para caber por cima de um teclado. */
+  /** Reta vazia com saltos. ini: onde se começa; saltos: [[quanto, texto]]; esconde: índices das paragens (0 = início) ou 's1'… para o valor de um salto; agora: o salto que se está a fazer, a amarelo e com «?»; baixo: arcos baixos, para caber por cima de um teclado. */
   saltos(v, op) {
-    v.nomes ??= false; const { ini, saltos, esconde = [], horas, baixo } = v, rot = rotulada(v, op), diz = horas ? hhmm : num;
+    v.nomes ??= false; const { ini, saltos, esconde = [], horas, baixo, agora } = v, rot = rotulada(v, op), diz = horas ? hhmm : num;
     const vals = [ini]; for (const [d] of saltos) vals.push(vals.at(-1) + d);
     const ord = [...new Set(vals)].sort((a, b) => a - b), n = ord.length - 1 || 1, W = 360, av = 292, tot = ord.at(-1) - ord[0] || 1, X = new Map([[ord[0], 34]]);
     // Cada intervalo tem, pelo menos, a largura do número que fica por baixo e do texto do seu salto; o resto reparte-se à escala.
@@ -51,15 +51,15 @@ export default {
     const alto = i => arcos[i].h, mais = Math.max(...arcos.map(c => c.h)), y = rot ? Math.max(148, mais + 74) : mais + 40; let s = L(10, y, W - 10, y, 'var(--vt)', 2.5) + P(`M${W - 17} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 2.5); const p = {};
     saltos.forEach(([d, t], i) => {
       const a = X.get(vals[i]), b = X.get(vals[i + 1]), m = (a + b) / 2, h = alto(i), cor = K(d < 0 ? 1 : 0), dir = b > a ? 1 : -1;
-      s += P(`M${f1(a)} ${y - 5}Q${f1(m)} ${f1(y - 5 - 2 * h)} ${f1(b)} ${y - 8}`, 'none', cor, 3.5) + P(`M${f1(b - dir * 11)} ${f1(y - 16)}L${f1(b)} ${y - 7}L${f1(b + dir * 1)} ${f1(y - 20)}`, 'none', cor, 3.5);
-      const ty = y - 5 - h - 13; s += esconde.includes('s' + (i + 1)) ? vazio(m, ty) : T(m, ty + 6, t, { s: 17, w: 800 });
+      const arco = `M${f1(a)} ${y - 5}Q${f1(m)} ${f1(y - 5 - 2 * h)} ${f1(b)} ${y - 8}`, vivo = agora === i + 1; s += (vivo ? P(arco, 'none', '#FFD94D', 12) : '') + P(arco, 'none', cor, 3.5) + P(`M${f1(b - dir * 11)} ${f1(y - 16)}L${f1(b)} ${y - 7}L${f1(b + dir * 1)} ${f1(y - 20)}`, 'none', cor, 3.5);
+      const ty = y - 5 - h - 13; s += esconde.includes('s' + (i + 1)) ? vazio(m, ty) + (vivo ? T(m, ty + 6, '?', { s: 17, w: 800 }) : '') : T(m, ty + 6, t, { s: 17, w: 800 });
       p['s' + (i + 1)] = [m, ty - 11, `${ORD[i]} salto`, d < 0 ? 'Salto para trás: subtrai.' : 'Salto para a frente: soma.', 'c'];
     });
     const feito = new Set();
     vals.forEach((v, i) => {
       const x = X.get(v); if (i) p['c' + i] = [x, y + 40, i === saltos.length ? 'chegada' : `${ORD[i - 1].replace('º', 'ª')} paragem`, '', 'b'];
       if (feito.has(v)) return; feito.add(v); const esc = vals.every((u, j) => u !== v || esconde.includes(j));
-      s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24, horas ? 46 : 38) : T(x, y + 29, diz(v), { s: 16, w: i ? 700 : 800 }));
+      s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24, horas ? 46 : 38) + (agora && agora === i ? T(x, y + 30, '?', { s: 16, w: 800 }) : '') : T(x, y + 29, diz(v), { s: 16, w: i ? 700 : 800 }));
     });
     return { w: W, h: rot ? y + 116 : y + 44, max: 540, corpo: s, partes: p, alt: `${horas ? 'Linha do tempo' : 'Reta numérica'} que começa em ${esconde.includes(0) ? 'um número escondido' : diz(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
   },

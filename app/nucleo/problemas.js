@@ -48,7 +48,8 @@ export function opcoes({ acao }, nivel) {
 }
 
 // ——— a conta «por partes» ———
-// Cada linha: a (texto antes do espaço), b (depois), r (o que se escreve), k (n número, h hora, m minutos, H horas, d duração), rev (o que aparece na reta)
+// Cada linha: a (texto antes do espaço), b (depois), r (o que se escreve), k (n número, h hora, m minutos, H horas, d duração), rev (o que aparece na reta), d (o que se pede, no balão)
+const vez = (i, n) => i ? i === n - 1 ? 'Por fim, ' : 'Agora, ' : 'Vamos por partes. Primeiro, ', SETA = 'O desenho ajuda. Onde vai parar a seta?';
 const casas = n => String(n).split('').map((d, i, l) => d * 10 ** (l.length - 1 - i)).filter(Boolean);
 function parcelas(x, y, mais) {
   const c = casas(y); if (c.length > 1) return c; const u = 10 ** (String(y).length - 1), k = y / u, f = mais ? 10 - x % 10 : x % 10;
@@ -56,30 +57,33 @@ function parcelas(x, y, mais) {
 }
 function porCasas(x, y, s) {
   const d = s === '+' ? 1 : -1, c = parcelas(x, y, d > 0); let a = x;
-  return { linhas: c.map((k, i) => { const r = a + d * k, l = { a: `${num(a)} ${s} ${num(k)} =`, r, rev: [i + 1] }; a = r; return l; }), reta: { ini: x, saltos: c.map(k => [d * k, s + num(k)]), esconde: c.map((_, i) => i + 1) } };
+  return { linhas: c.map((k, i) => { const r = a + d * k, l = { a: `${num(a)} ${s} ${num(k)} =`, r, rev: [i + 1], d: c.length > 1 ? `${vez(i, c.length)}${d > 0 ? 'junta' : 'tira'} ${num(k)}.` : SETA }; a = r; return l; }), reta: { ini: x, saltos: c.map(k => [d * k, s + num(k)]), esconde: c.map((_, i) => i + 1) } };
 }
 function ate(x, y) {
   const p = [y]; for (const u of [10, 100, 1000]) { const a = p.at(-1), b = Math.ceil(a / u) * u; if (b > a && b < x) p.push(b); } if (p.at(-1) < x) p.push(x);
-  const g = p.slice(1).map((b, i) => b - p[i]), linhas = g.map((r, i) => ({ a: `${num(p[i])} +`, b: `= ${num(p[i + 1])}`, r, rev: ['s' + (i + 1)] })); if (g.length > 1) linhas.push({ a: `${g.map(num).join(' + ')} =`, r: x - y, rev: [] });
+  const g = p.slice(1).map((b, i) => b - p[i]), linhas = g.map((r, i) => ({ a: `${num(p[i])} +`, b: `= ${num(p[i + 1])}`, r, rev: ['s' + (i + 1)], d: i ? `E de ${num(p[i])} até ${num(p[i + 1])}?` : `Quanto falta de ${num(p[0])} até ${num(p[1])}?` })); if (g.length > 1) linhas.push({ a: `${g.map(num).join(' + ')} =`, r: x - y, rev: [], d: 'Agora junta os saltos.' });
   return { linhas, reta: { ini: y, saltos: g.map(r => [r, '+' + num(r)]), esconde: g.map((_, i) => 's' + (i + 1)) } };
 }
 function vezes(g, k) {
-  if (g < 6) return { linhas: Array.from({ length: g - 1 }, (_, i) => ({ a: `${i + 2} × ${k} =`, r: (i + 2) * k, rev: [i + 2] })), reta: { ini: 0, saltos: Array(g).fill([k, '+' + k]), esconde: Array.from({ length: g - 1 }, (_, i) => i + 2) } };
-  const a = 5 * k, b = (g - 5) * k; return { linhas: [{ a: `5 × ${k} =`, r: a, rev: [1] }, { a: `${g - 5} × ${k} =`, r: b, rev: [] }, { a: `${a} + ${b} =`, r: a + b, rev: [2] }], reta: { ini: 0, saltos: [[a, `5 × ${k}`], [b, `${g - 5} × ${k}`]], esconde: [1, 2] } };
+  if (g < 6) return { linhas: Array.from({ length: g - 1 }, (_, i) => ({ a: `${i + 2} × ${k} =`, r: (i + 2) * k, rev: [i + 2], d: `${i ? '' : 'Um grupo já está. '}E\u00a0${i + 2} grupos?` })), reta: { ini: 0, saltos: Array(g).fill([k, '+' + k]), esconde: Array.from({ length: g - 1 }, (_, i) => i + 2) } };
+  const a = 5 * k, b = (g - 5) * k; return { linhas: [{ a: `5 × ${k} =`, r: a, rev: [1], d: 'Vamos por partes. Primeiro, 5 grupos.' }, { a: `${g - 5} × ${k} =`, r: b, rev: [], d: g > 6 ? `Agora, os outros ${g - 5} grupos.` : 'Agora, o grupo que falta.' }, { a: `${a} + ${b} =`, r: a + b, rev: [2], d: 'Junta as duas partes.' }], reta: { ini: 0, saltos: [[a, `5 × ${k}`], [b, `${g - 5} × ${k}`]], esconde: [1, 2] } };
 }
 function divide(D, d, grupos) {
   const q = D / d, um = i => `${grupos ? `${i} grupos` : `${i} para cada um`}: ${(i - 1) * d} + ${d} =`;
-  if (q < 6) return { linhas: [...Array.from({ length: q - 1 }, (_, i) => ({ a: um(i + 2), r: (i + 2) * d, rev: [i + 2] })), { a: `Chegaste a ${D}. ${D} ÷ ${d} =`, r: q, rev: [] }], reta: { ini: 0, saltos: Array(q).fill([d, '+' + d]), esconde: Array.from({ length: q - 1 }, (_, i) => i + 2) } };
-  const a = 5 * d, b = D - a; return { linhas: [{ a: `5 × ${d} =`, r: a, rev: [1] }, { a: `${D} − ${a} =`, r: b, rev: [] }, { a: `${b} ÷ ${d} =`, r: q - 5, rev: [] }, { a: `5 + ${q - 5} =`, r: q, rev: [] }], reta: { ini: 0, saltos: [[a, `5 × ${d}`], [b, `? × ${d}`]], esconde: [1] } };
+  if (q < 6) return { linhas: [...Array.from({ length: q - 1 }, (_, i) => ({ a: um(i + 2), r: (i + 2) * d, rev: [i + 2], d: grupos ? 'Faz mais um grupo.' : 'Dá mais um a cada um.' })), { a: `Chegaste a ${D}. ${D} ÷ ${d} =`, r: q, rev: [], d: 'Conta os saltos. Quantos foram?', ja: 'Conta os saltos. Quantos foram?' }], reta: { ini: 0, saltos: Array(q).fill([d, '+' + d]), esconde: Array.from({ length: q - 1 }, (_, i) => i + 2) } };
+  const a = 5 * d, b = D - a; return { linhas: [{ a: `5 × ${d} =`, r: a, rev: [1], d: `Vamos por partes. Primeiro, 5 vezes ${d}.` }, { a: `${D} − ${a} =`, r: b, rev: [], d: 'Quanto falta dividir?' }, { a: `${b} ÷ ${d} =`, r: q - 5, rev: [], d: 'Divide o que falta.' }, { a: `5 + ${q - 5} =`, r: q, rev: [], d: 'Junta as duas partes.' }], reta: { ini: 0, saltos: [[a, `5 × ${d}`], [b, `? × ${d}`]], esconde: [1] } };
 }
 function relogio(t, d, s) {
   const mais = s === '+' ? 1 : -1, H = d - d % 60, M = d % 60, passos = []; let a = t; if (H) { passos.push(H); a += mais * H; }
   const f = mais > 0 ? (60 - a % 60) % 60 : a % 60; if (M) f && M > f ? passos.push(f, M - f) : passos.push(M); a = t;
-  return { linhas: passos.map((k, i) => { const r = a + mais * k, l = { a: `${hora(a)} ${s} ${dura(k)} =`, r, k: 'h', rev: [i + 1] }; a = r; return l; }), reta: { ini: t, horas: true, saltos: passos.map(k => [mais * k, s + dura(k)]), esconde: passos.map((_, i) => i + 1) } };
+  return { linhas: passos.map((k, i) => { const r = a + mais * k, l = { a: `${hora(a)} ${s} ${dura(k)} =`, r, k: 'h', rev: [i + 1], d: passos.length > 1 ? `${vez(i, passos.length)}${mais > 0 ? 'junta' : 'tira'} ${dura(k)}.` : SETA }; a = r; return l; }), reta: { ini: t, horas: true, saltos: passos.map(k => [mais * k, s + dura(k)]), esconde: passos.map((_, i) => i + 1) } };
 }
 function entre(a, b) {
-  const p = [a], c = Math.ceil(a / 60) * 60, f = Math.floor(b / 60) * 60; if (c > a && c < b) p.push(c); if (f > p.at(-1) && f < b) p.push(f); const meia = Math.floor(a / 60) * 60 + 30; if (p.length === 1 && a < meia && meia < b) p.push(meia); p.push(b);
-  const g = p.slice(1).map((x, i) => x - p[i]), linhas = g.map((r, i) => ({ a: `Das ${hora(p[i])} às ${hora(p[i + 1])}:`, r: r % 60 ? r : r / 60, k: r % 60 ? r > 60 ? 'd' : 'm' : 'H', rev: ['s' + (i + 1)] })); if (g.length > 1) linhas.push({ a: `${g.map(dura).join(' + ')} =`, r: b - a, k: b - a > 59 ? 'd' : 'm', rev: [] });
+  const p = [a], c = Math.ceil(a / 60) * 60, f = Math.floor(b / 60) * 60, meia = Math.floor(a / 60) * 60 + 30;
+  if ((b - a) % 60 === 0) for (let x = a + 60; x < b; x += 60) p.push(x); // horas inteiras: de hora em hora, sem parar na meia hora
+  else { if (c > a && c < b) p.push(c); if (f > p.at(-1) && f < b) p.push(f); if (p.length === 1 && a < meia && meia < b) p.push(meia); }
+  p.push(b);
+  const g = p.slice(1).map((x, i) => x - p[i]), linhas = g.map((r, i) => ({ a: `Das ${hora(p[i])} às ${hora(p[i + 1])}:`, r: r % 60 ? r : r / 60, k: r % 60 ? r > 60 ? 'd' : 'm' : 'H', rev: ['s' + (i + 1)], d: g.length < 2 ? 'Quanto tempo dura este salto?' : i ? `E das ${hora(p[i])} às ${hora(p[i + 1])}?` : `Vamos por partes. Primeiro, até às ${hora(p[1])}.`, ja: `Até às ${hora(p[i])} já está. E daí às ${hora(p[i + 1])}?` })); if (g.length > 1) linhas.push({ a: `${g.map(dura).join(' + ')} =`, r: (b - a) % 60 ? b - a : (b - a) / 60, k: (b - a) % 60 ? b - a > 59 ? 'd' : 'm' : 'H', rev: [], d: 'Agora junta os tempos.' });
   return { linhas, reta: { ini: a, horas: true, saltos: g.map(r => [r, '+' + dura(r)]), esconde: g.map((_, i) => 's' + (i + 1)) } };
 }
 /** Um caminho mais curto para a conta de um passo: linhas para completar e a reta que se vai enchendo. */

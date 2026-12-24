@@ -120,7 +120,7 @@ function treina(p, T) {
     const sep = ativo && { h: ':', d: '→' }[ativo.k], t = ['7', '8', '9', '4', '5', '6', '1', '2', '3', sep || '', '0', '⌫']; return h('div.prob-tc.nao-ler', linha, h('div.teclas', t.map(k => k ? h('button.tecla' + (/\d/.test(k) ? '' : '.fraca'), { type: 'button', 'aria-label': { ':': 'Passar aos minutos', '→': 'Passar aos minutos', '⌫': 'Apagar' }[k] || k, onclick: () => { som('toque'); if (!ativo) return; k === '⌫' ? ativo.apaga() : /\d/.test(k) ? ativo.poe(k) : ativo.salta(); } }, k === '⌫' ? ic('apagar') : k) : h('span'))));
   }
   function calcular() {
-    etapa(2); sobe(); const x = P.passos[ip], des = h('div.prob-des.parado', visual(desenho(P, x))), linha = h('div.prob-ct.grande'), zona = h('div.junto'), F = forma(P, x), sinal = conta(P, x)[1]; let res; enche(corpo, entra(h('div', des, linha, zona))); ap.calcular > 2 && !tela.dataset.guiado ? monta() : escreveR();
+    etapa(2); sobe(); const x = P.passos[ip], des = h('div.prob-des.parado', visual(desenho(P, x))), linha = h('div.prob-ct.grande'), zona = h('div.junto'), F = forma(P, x), sinal = conta(P, x)[1], falta = h('b.por-saber', '?'); let res; enche(corpo, entra(h('div', des, linha, zona))); ap.calcular > 2 && !tela.dataset.guiado ? monta() : escreveR();
     // Nível 3: a criança escolhe os números e a ordem.
     function monta() {
       const ks = P.passos.length > 1 && ip ? [...sabe] : sabe.filter(k => k !== 's'), v = [null, null], cx = v.map((_, i) => h('button.cx.gr', { type: 'button', 'aria-label': `${i + 1}.º número`, onclick: () => { v[i] = null; pinta(); } })), fs = ks.map(k => h('button.ficha', { type: 'button', onclick: () => { const i = v.indexOf(null); if (i < 0 || v.includes(k)) return; v[i] = k; som('escolhe'); pinta(); if (!v.includes(null)) verifica(); } }, escreve(P.v[k], P.t[k])));
@@ -137,16 +137,16 @@ function treina(p, T) {
       function verifica() { const r = P.v[x.r]; if (res.valor() === r) return pronto(); som('errado'); res.limpa(); if (++erros < 2) return diz('Ainda não é. Confirma a conta com calma.'); pede(CALCULAR); porPartes(); }
     }
     function ativa(c) { ativo?.viva(false); ativo = c; c?.viva(true); }
-    /** A conta em passos pequenos, com a reta a encher-se. */
+    /** A conta em passos pequenos, com a reta a encher-se. Só há um sítio para escrever de cada vez: em cima, o resultado fica «?» até ao fim. */
     function porPartes(dado1) {
-      const o = partes(P, x), reta = h('div.prob-reta'), cs = o.linhas.map(l => campo({ k: l.k }, () => { const b = pe.querySelector('.principal'); if (b && ativo) b.disabled = !ativo.completo(); })), ls = o.linhas.map((l, i) => h('li', h('span', l.a), cs[i].el, l.b ? h('span', l.b) : null)); let i = 0, esc = [...o.reta.esconde]; const tc = h('div.junto'), pinta = () => enche(reta, visual({ ...o.reta, baixo: true, esconde: esc }));
-      const ol = h('ol.prob-ls', ls); des.hidden = true; des.after(linha); res.el.classList.remove('mal'); linha.classList.add(o.linhas.length > 1 ? 'miudo' : 'some'); enche(zona, reta, tc); diz(dado1 && o.linhas.length > 1 ? 'A primeira parte já está. Faz a seguinte.' : o.linhas.length > 1 ? 'Vamos por partes, um bocadinho de cada vez.' : 'O desenho ajuda. Onde vai parar a seta?', 'aponta'); if (dado1 && o.linhas.length > 1) mostra(); pinta(); segue();
+      const o = partes(P, x), reta = h('div.prob-reta'), cs = o.linhas.map(l => campo({ k: l.k }, () => { const b = pe.querySelector('.principal'); if (b && ativo) b.disabled = !ativo.completo(); })), ls = o.linhas.map((l, i) => h('li', h('span', l.a), cs[i].el, l.b ? h('span', l.b) : null)); let i = 0, esc = [...o.reta.esconde]; const tc = h('div.junto'), varias = o.linhas.length > 1, pinta = () => enche(reta, visual({ ...o.reta, baixo: true, esconde: esc, agora: +String(o.linhas[i]?.rev[0] ?? 0).replace('s', '') }));
+      const ol = h('ol.prob-ls', ls); des.hidden = true; des.after(linha); res.el.classList.remove('mal'); linha.classList.add(varias ? 'miudo' : 'some'); if (varias) res.el.replaceWith(falta); enche(zona, reta, tc); if (dado1 && varias) mostra(); pinta(); segue(dado1 && varias ? 'Uma parte já está. ' : '');
       function mostra() { cs[i].certo(o.linhas[i].r); ls[i].className = 'f'; esc = esc.filter(e => !o.linhas[i].rev.includes(e)); i++; }
-      function segue() { ls.forEach((l, j) => { l.hidden = j > i; l.classList.toggle('on', j === i); }); if (i >= ls.length) return pronto(); erros = 0; ativa(cs[i]); enche(tc, teclado(ol)); rodape('Verificar', ve, { off: true }); }
-      function ve() { const l = o.linhas[i]; if (cs[i].valor() === l.r) { som('certo'); mostra(); pinta(); return segue(); } som('errado'); cs[i].limpa(); if (++erros < 2) return diz('Ainda não é. Tenta outra vez.'); pede(CALCULAR); mostra(); pinta(); diz('Este já está escrito. Segue para o próximo.', 'aponta'); segue(); }
+      function segue(antes = '') { ls.forEach((l, j) => { l.hidden = j > i; l.classList.toggle('on', j === i); }); if (i >= ls.length) return pronto(); const l = o.linhas[i]; diz(antes && l.ja || antes + l.d, 'aponta'); erros = 0; ativa(cs[i]); enche(tc, teclado(ol)); rodape('Verificar', ve, { off: true }); }
+      function ve() { const l = o.linhas[i]; if (cs[i].valor() === l.r) { som('certo'); mostra(); pinta(); return segue(); } som('errado'); cs[i].limpa(); if (++erros < 2) return diz('Ainda não é. Tenta outra vez.'); pede(CALCULAR); mostra(); pinta(); segue('Este já está. '); }
     }
     function pronto() {
-      ativa(null); des.after(linha); linha.classList.remove('miudo', 'some'); res.certo(P.v[x.r]); som('certo'); des.hidden = false; des.classList.remove('parado'); enche(des, visual(desenho(P, x, true))); enche(zona); const mais = ip < P.passos.length - 1, R = escreve(P.v[x.r], P.t[x.r]); sobe();
+      ativa(null); falta.replaceWith(res.el); des.after(linha); linha.classList.remove('miudo', 'some'); res.certo(P.v[x.r]); som('certo'); des.hidden = false; des.classList.remove('parado'); enche(des, visual(desenho(P, x, true))); enche(zona); const mais = ip < P.passos.length - 1, R = escreve(P.v[x.r], P.t[x.r]); sobe();
       diz(mais ? `**${R}**: ${P.nomes.s}. Este número novo ajuda-te na pergunta que falta.` : `**${R}**: ${P.nomes.r}.`, 'feliz'); rodape('Continuar', () => { if (!mais) return responder(); sabe.push('s'); ip++; desenhaSei('s'); pensar(); }, { i: 'seguir' });
     }
   }
