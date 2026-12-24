@@ -2,9 +2,9 @@
 import { createServer } from 'node:http'; import { createReadStream, stat } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.bin': 'application/octet-stream' };
-/** Serve o projeto. porta 0 escolhe uma livre. pasta: outra raiz. Devolve { url, fecha() }. */
-export function serve(porta = 0, pasta = RAIZ) {
-  const s = createServer((q, r) => {
+/** Serve o projeto. porta 0 escolhe uma livre. pasta: outra raiz. ao: chamada a cada pedido. Devolve { url, fecha() }. */
+export function serve(porta = 0, pasta = RAIZ, ao) {
+  const s = createServer((q, r) => { ao?.(q);
     let u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (u.endsWith('/')) u += 'index.html'; const f = join(pasta, u); if (!f.startsWith(pasta) || /\/(node_modules|\.git)\//.test(f)) { r.writeHead(403); return r.end(); }
     stat(f, (e, i) => {
       if (e || !i.isFile()) { r.writeHead(404); return r.end('404'); } const t = { 'Content-Type': TIPO[extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' }, g = /bytes=(\d*)-(\d*)/.exec(q.headers.range || '');

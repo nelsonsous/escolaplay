@@ -22,6 +22,7 @@ export default {
 2. Os **exercícios** partem do que se vê: a mesma figura que na teoria tinha os nomes aparece agora com letras, com «?» ou com lugares para preencher.
 3. O **caderno** tem a forma de um teste a sério: figura, documento ou situação, e perguntas em escada (dizer → explicar → relacionar), com resolução e critérios de cotação.
 4. O teste modelo é montado pela app com perguntas do caderno.
+5. No fim vem o **treino infinito**: perguntas novas sempre que se quer, feitas por geradores com números e casos sorteados. Os geradores estão em `conteudo/geradores/` e têm guia próprio (`conteudo/geradores/GUIA.md`).
 
 **Metas por unidade:** figura em pelo menos 60 % dos exercícios e em 70 % dos cartões de teoria (o validador mostra as percentagens). Figura a sério: mostra o que se está a perguntar. Um enfeite não conta.
 

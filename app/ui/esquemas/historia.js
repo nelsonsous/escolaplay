@@ -43,7 +43,7 @@ export default {
     }
     if (postos.length < ord.length) postos = ord.map((b, i) => ({ ...b, bx: Math.min(w - b.w - 2, Math.max(2, b.x - b.w / 2)), lado: i % 2 ? 1 : -1, andar: i >> 1 }));
     const na = Math.max(0, ...postos.filter(o => o.lado < 0).map(o => o.andar + 1)), nb = Math.max(0, ...postos.filter(o => o.lado > 0).map(o => o.andar + 1));
-    const topo = 26, folga = 40, y = topo + na * alt + folga, yb = y + folga, fimM = yb + nb * alt;
+    const topo = 26, folga = esconde.length ? 74 : 40 /* com nomes tapados, é aí que ficam as vagas */, y = topo + na * alt + folga, yb = y + folga, fimM = yb + nb * alt;
     const E = epocas.map(([a, b, t], i) => { const l = quebra(t, 16), lw = larg(l, 14) + 8; return { i, a, b, t, l, lw, cx: Math.min(w - lw / 2 - 2, Math.max(lw / 2 + 2, X((a + b) / 2))), lin: 0 }; });
     E.forEach((e, i) => { while (E.slice(0, i).some(o => o.lin === e.lin && Math.abs(o.cx - e.cx) < (o.lw + e.lw) / 2 + 4)) e.lin++; });
     const altE = E.length ? Math.max(...E.map(e => e.l.length)) * 17 + 8 : 0, h = fimM + (E.length ? (Math.max(...E.map(e => e.lin)) + 1) * altE + 6 : 4);

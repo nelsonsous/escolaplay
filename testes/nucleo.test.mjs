@@ -82,3 +82,12 @@ test('prémios: contam só o esforço feito depois de combinados, e ganham-se um
   dia('2027-01-02', 1); dia('2027-01-03', 0); assert.equal(MEDIDAS.missoes.v(p), 1); assert.equal(MEDIDAS.dias.v(p), 2); const x = combina(p, { nome: 'Bolo', t: 'missoes', n: 2 }), y = combina(p, { nome: 'Filme', t: 'dias', n: 1 }); assert.equal(andou(p, x), 0); assert.equal(vePremios(p).length, 0);
   dia('2027-01-04', 1); assert.equal(andou(p, x), 1); assert.deepEqual(vePremios(p).map(z => z.nome), ['Filme']); assert.equal(vePremios(p).length, 0, 'não avisa duas vezes'); dia('2027-01-05', 1); assert.deepEqual(vePremios(p).map(z => z.nome), ['Bolo']); p.dias = {}; assert.equal(andou(p, x), 2, 'o que se ganhou não se perde'); y.x = 1; assert.deepEqual(premios(p).map(z => z.nome), ['Bolo']);
 });
+
+test('a app só usa o que o iOS 15.4 já conhece, ou tem alternativa', async () => {
+  const fs = await import('node:fs'), path = await import('node:path'), raiz = path.join(import.meta.dirname, '..'), maus = [];
+  const NOVOS = [[/\(\?<[=!]/, 'expressão que olha para trás (iOS 16.4)'], [/\.(findLast|findLastIndex|toSorted|toReversed|toSpliced)\(/, 'métodos de listas novos (iOS 15.4 a 16)'], [/(Object|Map)\.groupBy|Promise\.withResolvers|Array\.fromAsync|AbortSignal\.(timeout|any)|requestIdleCallback|startViewTransition/, 'função nova'], [/\bstatic\s*\{/, 'bloco estático de classe (iOS 16.4)']];
+  const ver = d => { for (const e of fs.readdirSync(path.join(raiz, d), { withFileTypes: true })) { const f = d + '/' + e.name; if (e.isDirectory()) { ver(f); continue; } if (!/\.(js|css)$/.test(f)) continue; const t = fs.readFileSync(path.join(raiz, f), 'utf8');
+    if (f.endsWith('.js')) { for (const [r, n] of NOVOS) if (r.test(t)) maus.push(`${f}: ${n}`); if (/color-mix\(/.test(t) && f !== 'app/ui/traco.js') maus.push(`${f}: mistura de cor sem alternativa: usar clara() ou escura()`); }
+    else for (const [r, a] of [[/color-mix\(/, '@supports not (color:color-mix('], [/\dcqw/, '@supports not (width:1cqw)'], [/@container/, '@supports not (container-type:']]) if (r.test(t) && !t.includes(a)) maus.push(`${f}: falta ${a}…)`); } };
+  for (const d of ['app', 'conteudo', 'lib']) ver(d); assert.deepEqual(maus, []);
+});

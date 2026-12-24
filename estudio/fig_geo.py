@@ -406,17 +406,17 @@ def _():
         parte('greenwich', 'meridiano de Greenwich', geo(58, 0, R * 1.04), 'Linha de partida para medir a longitude.')
 
 
-@figura('zonas-climaticas', 'O globo dividido nas zonas quente, temperadas e frias.', fundo='#1B2A56', elev=0, azim=0, margem=.08, tam=(900, 900), alvo=(0, 0, 2.3), luz=.6)
+@figura('zonas-climaticas', 'O globo dividido nas zonas quente, temperadas e frias.', fundo='#1B2A56', elev=0, azim=0, margem=.08, tam=(900, 900), alvo=(0, 0, 2.3), luz=.6, lente=600)
 def _():
     R = 2.0
     def cor(la, t):
-        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else ('#7ED957', '#4FAE3A') if a < 57 else ('#D8F7FF', '#A9E4FA'); return k[t]
+        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else ('#7ED957', '#4FAE3A') if a < 66.5 else ('#FFFFFF', '#BFE6F5'); return k[t]
     with grupo(0, 0, 2.3, (0, 0, -90 - 18)):
         mundo(R, cor, emis=.45)
     l = bpy.data.lights.new('baixo', 'AREA'); l.size, l.energy = 4, 220; o = bpy.data.objects.new('baixo', l); bpy.context.scene.collection.objects.link(o); o.location = (0, -5, -2); o.rotation_euler = Vector((0, 5, 3.5)).to_track_quat('-Z', 'Y').to_euler()  # luz de baixo: o sul fica igual ao norte
     with grupo(0, 0, 2.3, (0, 0, -90 - 18)):
-        for la in (23.4, -23.4, 57, -57): paralelo(R, la, 'tinta', .016)
-    for ch, n, la, x, d in (('fria-norte', 'zona fria do norte', 68, 0, 'Para lá do círculo polar ártico: frio quase todo o ano.'), ('temperada-norte', 'zona temperada do norte', 45, -.5, 'Entre o Trópico de Câncer e o círculo polar ártico.'), ('quente', 'zona quente', 0, .4, 'Entre os dois trópicos: calor todo o ano.'), ('temperada-sul', 'zona temperada do sul', -45, -.5, 'Entre o Trópico de Capricórnio e o círculo polar antártico.'), ('fria-sul', 'zona fria do sul', -68, 0, 'Para lá do círculo polar antártico: frio quase todo o ano.')):
+        for la in (23.4, -23.4, 66.5, -66.5): paralelo(R, la, 'tinta', .016)
+    for ch, n, la, x, d in (('fria-norte', 'zona fria do norte', 74, 0, 'Para lá do círculo polar ártico: frio quase todo o ano.'), ('temperada-norte', 'zona temperada do norte', 45, -.5, 'Entre o Trópico de Câncer e o círculo polar ártico.'), ('quente', 'zona quente', 0, .4, 'Entre os dois trópicos: calor todo o ano.'), ('temperada-sul', 'zona temperada do sul', -45, -.5, 'Entre o Trópico de Capricórnio e o círculo polar antártico.'), ('fria-sul', 'zona fria do sul', -74, 0, 'Para lá do círculo polar antártico: frio quase todo o ano.')):
         z = R * math.sin(math.radians(la)); parte(ch, n, (x, -math.sqrt(max(0, R * R * 1.02 - x * x - z * z)), 2.3 + z), d)
 
 

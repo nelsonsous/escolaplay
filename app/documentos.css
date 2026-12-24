@@ -95,3 +95,5 @@
 
 /* cotações */
 .doc-criterios .doc-faixa{font-weight:800}.doc-criterios td:last-child,.doc-criterios th:last-child{text-align:right}
+
+@supports not (color:color-mix(in srgb,red,blue)){.visual.doc-cartaz{background:var(--papel)}}

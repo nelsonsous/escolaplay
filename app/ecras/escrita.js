@@ -32,7 +32,7 @@ const CARTAS = { quem: ['um dragão com medo do escuro', 'uma coruja que não go
 const palavras = t => (t.trim().match(/[\p{L}\d]+(?:[-’'][\p{L}\d]+)*/gu) || []).length;
 /** Reparos simpáticos: nunca dizem que está «errado», mostram o que vale a pena ver. */
 function reparos(t, ano) {
-  const r = [], s = t.trim(), fr = s.split(/(?<=[.!?…])\s+/).filter(Boolean), conta = {}; if (!s) return r;
+  const r = [], s = t.trim(), fr = s.replace(/([.!?…])\s+/g, '$1\u0001').split('\u0001').filter(Boolean), conta = {}; if (!s) return r;
   if (!/^[«"—\-\s]*[A-ZÀ-Ý]/.test(s)) r.push('O texto começa com letra maiúscula?'); if (!/[.!?…»"]$/.test(s)) r.push('Falta um ponto no fim da última frase?');
   const min = fr.filter((f, i) => i && /^[a-zà-ÿ]/.test(f)); if (min.length) r.push(`Depois do ponto, usa maiúscula: «${min[0].split(' ').slice(0, 3).join(' ')}…»`);
   const lg = fr.find(f => palavras(f) > (ano === 3 ? 22 : 38)); if (lg) r.push(`Há uma frase muito comprida. Podes parti-la em duas: «${lg.split(' ').slice(0, 5).join(' ')}…»`);

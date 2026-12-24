@@ -1,4 +1,5 @@
 // Arranque: tema, rotas, navegação, mundo 3D de fundo e modo sem internet.
+import { ligaTeclado } from './nucleo/aparelho.js';
 import { h, $, espera, quando, calmo } from './nucleo/util.js';
 import { E, perfil, contaTempo, arruma, guarda } from './nucleo/estado.js';
 import { acorda, som } from './nucleo/som.js';
@@ -70,7 +71,7 @@ quando('medalha', l => festas(l.map(m => () => festaMedalha(m)))); quando('premi
 quando('sequencia', n => n > 1 && setTimeout(() => toast(`${n} dias seguidos!`, 'chama'), 900));
 quando('erro-guardar', () => toast('Não há espaço para guardar o progresso neste aparelho.', 'aviso', 6000));
 quando('perfil', p => { aplica(p); });
-addEventListener('pointerdown', acorda, { passive: true });
+addEventListener('pointerdown', acorda, { passive: true }); ligaTeclado();
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('click', e => { const x = e.target.closest('.est[lang]'); if (x && !x.closest('button')) fala(x.textContent, x.lang.slice(0, 2)); });
 document.addEventListener('visibilitychange', () => document.hidden && cala());

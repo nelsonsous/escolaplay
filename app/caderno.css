@@ -45,3 +45,6 @@
 /* iPad ao baixo: figura de um lado, perguntas do outro */
 @media(min-width:760px){.caderno .meio{max-width:760px}.cad-p{padding:18px 20px 14px}}
 @media(min-width:1000px) and (orientation:landscape){.leitor.caderno .palco-ex>.meio.lado{max-width:1140px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:30px;align-items:start}.leitor.caderno .palco-ex>.meio:has(>.cad-g),.leitor.caderno .palco-ex>.meio.cad-i{max-width:1140px}.caderno .palco-ex{padding-top:14px}.leitor.caderno .palco-ex>.meio.lado>.cad-l{display:block;position:sticky;top:0;max-height:calc(100dvh - 170px);overflow-y:auto}.lado .cad-ps{margin-top:0}.lado .cad-l .v-fig .fg{--fw:560px}}
+
+@supports not (container-type:inline-size){@media(max-width:500px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}}
+@supports not (color:color-mix(in srgb,red,blue)){.calc small{border-left:2.5px solid var(--cor)}.cad-r{background:var(--bom-c)}}

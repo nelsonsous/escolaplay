@@ -1,11 +1,11 @@
 // Um robô responde a todos os exercícios no ecrã: primeiro mal, depois bem. Vê se a app corrige como deve e se tudo cabe no ecrã.
-//   node testes/exercicios.mjs [3|7] [largura] [disc/unidade…] [--lista]   (sem nada: os dois anos, a 390)
+//   node testes/exercicios.mjs [3|7] [largura] [disc/unidade…] [--lista]   (sem nada: os dois anos, a 390; «mat/» é a disciplina toda)
 //   --infinito [--vezes n]: em vez dos exercícios da unidade, os do treino infinito, n de cada tipo de pergunta (1 se não se disser)
 import { abre } from './navegador.mjs';
 const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(Number), so = arg.filter(a => a.includes('/')), [larg, alt] = (l => [l, l > 1000 ? 820 : l > 700 ? 1180 : l < 380 ? 667 : 844])(+arg.find(a => +a > 100) || 390), inf = arg.includes('--infinito') ? +(arg[arg.indexOf('--vezes') + 1] || 0) * arg.includes('--vezes') || 1 : 0; let mal = 0;
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
-  const { p, erros, fecha } = await abre({ ano, tam: [larg, alt], depressa: true }), T0 = Date.now();
-  const R = await p.evaluate(async ({ ano, so, inf }) => {
+  const { p, erros, fecha, teclado } = await abre({ ano, tam: [larg, alt], depressa: true, teclado: true }), T0 = Date.now();
+  const R = await p.evaluate(async ({ ano, so, inf, teclado }) => {
     const { joga } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
     const app = document.getElementById('app'), pausa = ms => new Promise(r => setTimeout(r, ms * 40)), todos = s => [...app.querySelectorAll(s)], falhas = [], conta = {}, desliza = [], tapa = []; let n = 0;
     const cabe = (id, onde) => {
@@ -15,7 +15,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
       if (onde === 'pergunta') for (const b of todos('.op, .ficha:not(.voa), .tecla')) { const r = b.getBoundingClientRect(); if (r.height && r.height < 43) { falhas.push([id, onde + ': alvo pequeno (' + Math.round(r.height) + ') ' + b.className]); break; } }
     };
     for (const u of todasUnidades(ano, true)) {
-      const c = u.disc + '/' + u.id; if (so.length && !so.includes(c)) continue; const U = await carrega(ano, c), lista = inf ? tiposDe(U, c, ano, await proprios(ano, c)).flatMap(t => Array.from({ length: inf }, (_, k) => ({ ...t.faz(dado(k * 101 + 7)), n: t.n, id: `${c}:${t.id}#${k}`, disc: u.disc }))) : U.exercicios;
+      const c = u.disc + '/' + u.id; if (so.length && !so.some(s => s === c || s === u.disc + '/')) continue; const U = await carrega(ano, c), lista = inf ? tiposDe(U, c, ano, await proprios(ano, c)).flatMap(t => Array.from({ length: inf }, (_, k) => ({ ...t.faz(dado(k * 101 + 7)), n: t.n, id: `${c}:${t.id}#${k}`, disc: u.disc }))) : U.exercicios;
       for (const ex of lista) {
         n++; conta[ex.tipo] = (conta[ex.tipo] || 0) + 1; let acabou = null; const tela = joga({ p: perfil(), titulo: '', disc: u.disc, lista: [ex], sair() {}, fim: r => { acabou = r; } }); app.replaceChildren(tela);
         const F = t => falhas.push([ex.id, ex.tipo + ': ' + t]), segue = async ms => { clica(tela.querySelector('.fb .btn')); await pausa(ms); };
@@ -23,6 +23,11 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
           if (tela.querySelector('.fg, .visual svg')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
           cabe(ex.id, 'pergunta'); const rol = tela.querySelector('.palco-ex'), cs = getComputedStyle(rol), alto = rol.firstElementChild.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); const tc = tela.querySelector('.ex-num'), fg = ex.visual && tela.querySelector('.visual .fg, .visual svg'); if (tc && fg && getComputedStyle(tc).position === 'sticky' && fg.getBoundingClientRect().bottom > tc.getBoundingClientRect().top + 8) tapa.push(`${c}[${lista.indexOf(ex)}] ${ex.visual.v} ${Math.round(fg.getBoundingClientRect().bottom - tc.getBoundingClientRect().top)}`);
           if (!ex.textoLer && alto > rol.clientHeight + 4) desliza.push(`${c}[${lista.indexOf(ex)}] ${ex.tipo} ${ex.visual ? ex.visual.v + (ex.visual.id ? ':' + ex.visual.id : '') : 'sem'} (${(alto / rol.clientHeight).toFixed(2)})`); if (!tela.querySelector('.rodape .principal').disabled) F('dá para verificar sem responder');
+          if (ex.tipo === 'escreve') { // com o teclado do aparelho aberto, o campo e o botão têm de ficar à vista
+            const i = tela.querySelector('.escr'), be = i.parentElement.querySelector('.acentos'); i.focus(); await pausa(170); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const lim = innerHeight - teclado, ri = i.getBoundingClientRect(), rr = rol.getBoundingClientRect(), rb = tela.querySelector('.rodape .principal').getBoundingClientRect(); if (rb.bottom > lim + 1) F('botão atrás do teclado do aparelho (' + Math.round(rb.bottom - lim) + ')'); if (ri.bottom > rr.bottom + 1 || ri.top < rr.top - 1) F('campo escondido com o teclado do aparelho aberto'); if (be && be.getBoundingClientRect().bottom > rr.bottom + 1) F('acentos escondidos com o teclado do aparelho aberto'); i.blur(); await pausa(170);
+            if (document.documentElement.classList.contains('teclado')) F('não voltou ao tamanho inteiro');
+          }
           const a = responde(tela, false), uma = ex.tipo === 'vf'; if (a === 'ok') { F('aceitou uma resposta errada'); continue; } if (a !== (uma ? 'mal' : 'quase')) F('retorno errado na 1.ª tentativa: ' + a);
           await pausa(24); await segue(1); if (uma && !tela.querySelector('.selo')) F('não voltou a perguntar');
           const b = responde(tela, true); if (b !== 'ok') { F('não aceitou a certa: ' + b); continue; } if (!tela.querySelector('.fb .pq').textContent.trim()) F('sem explicação'); cabe(ex.id, 'certo'); await segue(1);
@@ -31,7 +36,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
       }
     }
     return { n, conta, falhas, desliza, tapa };
-  }, { ano, so, inf });
+  }, { ano, so, inf, teclado });
   console.log(`${ano}.º ano, ${larg} de largura: ${R.n} exercícios em ${((Date.now() - T0) / 1000).toFixed(0)} s, ${R.falhas.length} falhas; em ${R.desliza.length} é preciso deslizar`, JSON.stringify(R.conta)); if (R.tapa.length) console.log(`  figura atrás do teclado em ${R.tapa.length}: ` + R.tapa.join(' · ')); if (arg.includes('--lista')) console.log('  ' + R.desliza.join('\n  '));
   const por = {}; for (const [id, t] of R.falhas) (por[t.replace(/«.*»|\(\d+\)/g, '').slice(0, 60)] ||= []).push(id + ' ' + t); for (const [k, l] of Object.entries(por)) console.log(`  ${l.length} × ${k}\n     ` + l.slice(0, 6).join('\n     '));
   if (erros.length) console.log([...new Set(erros)].slice(0, 10).join('\n')); mal += R.falhas.length + erros.length; await fecha();

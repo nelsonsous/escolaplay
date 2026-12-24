@@ -25,5 +25,10 @@ export const TT = (x, y, t, n, o = {}) => { const l = quebra(t, n), e = (o.s || 
 /** Quais as partes que levam rótulo: true (todas) ou a lista das chaves. */
 export const rotuladas = (v, op) => { if (!op || op.toca || v.letras === true || v.nomes === true) return true; const n = Array.isArray(v.nomes) ? v.nomes : v.nomes ?? op.licao ? true : []; return n === true ? true : [...n, ...(Array.isArray(op.vagas) ? op.vagas : []), ...[v.alvo ?? []].flat(), ...(Array.isArray(v.letras) ? v.letras : Object.keys(v.letras || {}))]; };
 export const rotulada = (v, op) => !op || !!(op.toca || op.vagas || v.letras || [v.alvo ?? []].flat().length || (Array.isArray(v.nomes) ? v.nomes.length : v.nomes ?? op.licao));
-export const clara = (i, q = 18) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, white)`;
-export const escura = (i, q = 78) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, black)`;
+const MISTURA = typeof CSS === 'undefined' || CSS.supports('color', 'color-mix(in oklab, red, blue)');
+/** Uma cor da paleta com branco ou com preto. O iOS 15 não sabe misturar cores: aí faz-se a conta. */
+function mistura(i, q, com) {
+  const k = `--k${(i % 6) + 1}`; if (MISTURA) return `color-mix(in oklab, var(${k}) ${q}%, ${com})`;
+  const c = getComputedStyle(document.documentElement).getPropertyValue(k).trim(), b = com === 'white' ? 255 : 0; return '#' + [1, 3, 5].map(j => Math.round((parseInt(c.slice(j, j + 2), 16) * q + b * (100 - q)) / 100).toString(16).padStart(2, '0')).join('');
+}
+export const clara = (i, q = 18) => mistura(i, q, 'white'), escura = (i, q = 78) => mistura(i, q, 'black');

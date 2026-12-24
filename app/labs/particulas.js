@@ -63,7 +63,7 @@ export default {
     }
     // ——— painel ———
     const info = ui.info('');
-    const desenha = () => { const fim = Math.max(40, Math.ceil(tg / 20) * 20); if (fim !== g._f) { g._f = fim; g.eixos({ x: [0, fim, 'tempo (encurtado)', fim / 4] }); g.guia('g0', { y: 0 }, 'funde 0 °C'); g.guia('g1', { y: 100 }, 'ferve 100 °C'); } g.linha('t', pts, 'k1', { larg: 3.5 }); g.ponto('p', tg, temp(Q), 'k2'); };
+    const desenha = () => { const fim = Math.max(40, Math.ceil(tg / 20) * 20); if (fim !== g._f) { g._f = fim; g.eixos({ x: [0, fim, 'tempo (encurtado)', fim / 4] }); g.guia('g0', { y: 0 }, 'funde 0 °C'); g.guia('g1', { y: 100, esq: true }, 'ferve 100 °C'); } g.linha('t', pts, 'k1', { larg: 3.5 }); g.ponto('p', tg, temp(Q), 'k2'); };
     const diz = () => {
       const K = Math.round(temp(Q)), [ns, nl, ng] = contas(), quem = [ns && `<i style="color:#3C9FD0">●</i> sólido`, nl && `<i style="color:${COR[1]}">●</i> líquido`, ng && `<i style="color:${COR[2]}">●</i> gás`].filter(Boolean);
       const frase = Q > F0 && Q < F1 ? (modo < 0 ? 'solidificação: a temperatura não muda' : 'fusão: a temperatura não muda') : Q > E0 && Q < E1 ? (modo < 0 ? 'condensação: a temperatura não muda' : 'ebulição: a temperatura não muda') : ns === N ? 'arrumadas e juntas, só vibram' : nl === N ? 'juntas, deslizam umas sobre as outras' : ng === N ? 'afastadas, movem-se livremente' : '';

@@ -62,7 +62,7 @@ function treina(p, T) {
   // ——— a história, com frases e números onde se pode tocar ———
   function desenhaConto() {
     const frase = (i, ...c) => h('span.fr-h', { onclick: () => toca?.(i) }, ...c), dadoB = x => h('button.dado', { type: 'button', dados: { k: x.k }, onclick: e => { if (toca?.numero) { e.stopPropagation(); toca.numero(x.k, e.currentTarget); } } }, x.s);
-    enche(foto, cena(P.cena, { loading: 'eager', fetchpriority: 'high' })); const txt = h('p', P.frases.map((f, i) => [frase(i, f.map(x => x.k ? dadoB(x) : h('span', { html: md(x) }))), ' ']), h('span.fr-h.quer', { onclick: () => toca?.('q') }, P.pergunta.antes, h('b', P.pergunta.alvo), P.pergunta.depois)); conto.classList.remove('achada');
+    enche(foto, cena(P.cena, { loading: 'eager', fetchpriority: 'high' }), h('small', 'Os números estão no texto.')); const txt = h('p', P.frases.map((f, i) => [frase(i, f.map(x => x.k ? dadoB(x) : h('span', { html: md(x) }))), ' ']), h('span.fr-h.quer', { onclick: () => toca?.('q') }, P.pergunta.antes, h('b', P.pergunta.alvo), P.pergunta.depois)); conto.classList.remove('achada');
     enche(conto, ouve(() => [txt], 'Ouvir a história'), txt);
   }
   function desenhaSei(novo) {

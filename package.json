@@ -14,6 +14,10 @@
     "filma": "node ferramentas/filmar.mjs",
     "teste:figuras": "node testes/figuras.mjs && node testes/figuras.mjs --conteudo",
     "teste:caderno": "node testes/caderno.mjs 3 && node testes/caderno.mjs 7",
+    "teste:labs": "node testes/labs.mjs",
+    "teste:offline": "node testes/offline.mjs",
+    "teste:teclado": "node testes/teclado.mjs",
+    "teste:tudo": "node testes/tudo.mjs",
     "figuras": "node ferramentas/figuras.mjs"
   },
   "dependencies": {
