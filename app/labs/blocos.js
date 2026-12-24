@@ -4,7 +4,7 @@ import { em, grupo, caixa, texto, placa } from '../tres/pecas3.js';
 export default {
   async criar(P, ui) {
     const T = P.T, S = .17, X = [-2.95, -.983, .983, 2.95], NOMES = ['milhares', 'centenas', 'dezenas', 'unidades'], CORES = ['#22A866', '#3D7BFF', '#FF5D5D', '#FFB81C'], CLARAS = ['#C9F0DA', '#D3E2FF', '#FFDADA', '#FFEDBB'], VAL = [1000, 100, 10, 1], DIM = [[10, 10, 10], [10, 1, 10], [10, 1, 1], [1, 1, 1]].map(d => d.map(n => n * S)), MAX = [9, 19, 19, 19];
-    P.fundo('#DCE8FF', '#B9CFFF'); P.chao('branco', 6.6, { a: .3 }).position.y = -.75; P.olha({ para: [0, .8, -.9], cabe: [9.3, 6.6], az: 0, el: 42, elMin: 15, elMax: 70, azMin: -35, azMax: 35 });
+    P.fundo('#DCE8FF', '#B9CFFF'); P.chao('branco', 6.6, { a: .3 }).position.y = -.75; P.olha({ para: [0, .8, -.9], cabe: [9.3, 7.7], az: 0, el: 42, elMin: 15, elMax: 70, azMin: -35, azMax: 35 });
     // a mesa, as quatro colunas e os nomes
     P.poe(em(caixa(8.3, .4, 7, 'madeira', { r: .14, rug: .7 }), 0, -.21, -1.35));
     X.forEach((x, c) => { P.poe(em(caixa(1.9, .05, 6.8, CLARAS[c], { r: .02, rug: .7 }), x, -.02, -1.35), em(placa(NOMES[c], { l: 1.86, a: .52, fundo: CORES[c], cor: c === 3 ? 'tinta' : 'branco', tam: .66 }), x, -.14, 2.2)); });

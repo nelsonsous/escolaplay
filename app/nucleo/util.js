@@ -28,7 +28,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 const N_CONTA = '(?:\\d[\\d.,\u00a0]*[a-z]?|[a-z]|\\{[\\d?]+/[\\d?]+\\})[²³]?', CONTA = new RegExp(`(^|[^\\p{L}\\d])(${N_CONTA}(?: [×÷+−] ${N_CONTA})+)(?!\\p{L})`, 'gu');
 /** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
 export const md = t => esc(t)
-  .replace(CONTA, (m, a, c) => a + (c.length < 8 ? c.replace(/ /g, '\u00a0') : c.replace(/ ([×÷+−]) /g, ' $1\u00a0'))).replace(/ ([=≈]) (?=[\d−])/g, ' $1\u00a0')
+  .replace(CONTA, (m, a, c) => a + (c.length < 8 ? c.replace(/ /g, '\u00a0') : c.replace(/ ([×÷+−]) /g, ' $1\u00a0'))).replace(/ ([=≈]) (?=(?:\*\*|<b>|<strong>)?[\d−])/g, ' $1\u00a0')
   .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0') // «5 cm» também não
   .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>') // «ajuda-te» não se parte no fim da linha
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')

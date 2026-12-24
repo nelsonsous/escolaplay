@@ -35,4 +35,5 @@
 /* a escrever com o teclado do aparelho aberto, fica só o que faz falta */
 .teclado .fc-modos,.teclado .fc-l>.ouve{display:none}.teclado .fc-m{padding-top:2px;padding-bottom:18px}.teclado .fc-l .fc-c{padding:8px 20px 12px;gap:8px}.teclado .fc-l:has(.escr) .fc-im{flex-basis:30%}
 @media(max-width:700px),(max-height:900px){.teclado .fc-q,.teclado .fc-im>span{display:none}}
+@media(max-height:480px){.teclado .fc-m{padding-top:0;padding-bottom:12px}.teclado .fc-l .fc-c{padding:4px 20px 6px;gap:4px}.teclado .fc-l .escr{min-height:46px;padding-block:5px}}
 @supports not (width:1cqw){.fc-w{font-size:1.7rem}}

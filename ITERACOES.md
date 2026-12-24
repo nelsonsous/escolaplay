@@ -155,3 +155,7 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 125. iPhone pequeno, ou com «Zoom do ecrã» ligado: letra e teclas ajustadas para a figura ficar à vista.
 126. Com o teclado aberto num ecrã baixo, a barra do topo esconde-se e os acentos ficam numa só fila.
 127. A aplicação inteira percorrida em mais dez tamanhos, do iPhone SE ao iPad Pro, com ecrã dividido e com o entalhe de lado.
+128. Jogos no iPhone deitado: o tabuleiro à esquerda, os comandos à direita e os níveis na barra de cima, sem deslizar.
+129. Laboratórios no iPhone deitado: o painel ganha largura e o texto deixa de se ler palavra a palavra. Os 53 foram jogados até ao fim deitados e no iPhone mais pequeno.
+130. O «=» fica sempre junto do resultado, também quando o resultado está a negrito.
+131. Com o teclado aberto, o campo e os acentos voltam a ficar à vista sempre que a figura acaba de carregar ou o cartão acaba de entrar.

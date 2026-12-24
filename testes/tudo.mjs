@@ -5,13 +5,13 @@ const A = process.argv.slice(2), op = k => { const i = A.indexOf('--' + k); retu
 const testes = fs.readdirSync(path.join(RAIZ, 'testes')).filter(f => f.endsWith('.test.mjs')).map(f => 'testes/' + f), D = [[3, 'mat/'], [3, 'port/ em/ ing/'], [7, 'mat/'], [7, 'cn/ fq/'], [7, 'geo/ hist/'], [7, 'port/'], [7, 'ing/ fr/']];
 // [nome, ficheiro, argumentos]: as mais demoradas primeiro, para acabarem todas mais ou menos ao mesmo tempo
 const T = [
-  ...['390x844', '1180x820', '820x1180'].flatMap(t => [1, 2, 3, 4].map(i => [`laboratórios ${t} ${i}/4`, 'testes/labs.mjs', `${t} --parte ${i}/4`])),
+  ...['390x844', '1180x820', '820x1180', '320x568', '844x390'].flatMap(t => [1, 2, 3, 4].map(i => [`laboratórios ${t} ${i}/4`, 'testes/labs.mjs', `${t} --parte ${i}/4`])),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '844x390'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`percurso ${a}.º ${t}`, 'testes/percurso.mjs', `${a} ${t}`]),
   ...[390, 375, 320, 844, 820, 1180].flatMap(l => D.map(([a, d]) => [`exercícios ${a}.º ${d} ${l}`, 'testes/exercicios.mjs', `${a} ${l} ${d}`])),
   ...D.map(([a, d]) => [`treino infinito ${a}.º ${d}`, 'testes/exercicios.mjs', `${a} 390 ${d} --infinito`]),
   ...[390, 320, 844, 820, 1180].flatMap(l => [3, 7].map(a => [`caderno ${a}.º ${l}`, 'testes/caderno.mjs', `${a} ${l}`])),
   ...[390, 320, 844, 820, 1180].flatMap(l => [3, 7].map(a => [`lições ${a}.º ${l}`, 'testes/licoes.mjs', `${a} ${l}`])),
-  ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`jogos ${a}.º ${t}`, 'testes/jogos.mjs', `${a} ${t}`]),
+  ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '844x390'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`jogos ${a}.º ${t}`, 'testes/jogos.mjs', `${a} ${t}`]),
   ...['390x844', '320x568', '1180x820'].map(t => [`problemas ${t}`, 'testes/problemas.mjs', t]),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`fala ${a}.º ${t}`, 'testes/fala.mjs', `${a} ${t}`]),
   ...[['3', 1], ['7', 1], ['7', 2]].map(([a, i]) => [`papel ${a}.º ${i}`, 'testes/papel.mjs', a === '3' ? '3' : `7 --parte ${i}/2`]), ['papel testes modelo', 'testes/papel.mjs', '--modelo'], ['papel problemas', 'testes/papel.mjs', '3 --problemas'],
