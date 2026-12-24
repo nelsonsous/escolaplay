@@ -711,17 +711,17 @@ def _():
 @figura('fundo-oceanico', 'O fundo do oceano cortado, do continente até à fossa junto a ilhas vulcânicas.', fundo='#DFF1FF', elev=13, tam=(1040, 560), margem=.05)
 def _():
     P, W = 2.4, .25  # W = nível do mar
-    s = curva([(-5, .85), (-4.3, .75), (-3.75, .25), (-3.45, -.2), (-2.35, -.45), (-1.55, -2.05), (-.65, -2.1), (.1, -1.75), (.75, -.9), (1.0, -1.45), (1.25, -.9), (1.9, -1.75), (2.55, -2.1), (2.75, -2.1),
+    s = curva([(-5, .85), (-4.3, .75), (-3.75, .25), (-3.45, -.2), (-2.35, -.45), (-1.55, -2.05), (-.65, -2.1), (.1, -1.75), (.7, -.62), (1.0, -1.35), (1.3, -.62), (1.9, -1.75), (2.55, -2.1), (2.75, -2.1),
                (3.2, -3.15), (3.55, -1.9), (4.0, .7), (4.2, .75), (4.5, -.35), (4.8, .55), (4.95, .55), (5.3, -.7)])
     base = -3.9
     def faixa(a, b, cor, e=.22, **k): liso(a, b, s, lambda x: s(x) - e, cor, P, n=40, **k)
     liso(-5, -1.55, lambda x: s(x) - .2, base, '#C99563', P, n=80)  # crosta continental
-    liso(-1.55, 5.3, lambda x: s(x) - .2, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), BAS, P, n=140)
-    liso(-1.55, 5.3, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), base, RIG, P - .002, y=.002, n=140)
-    faixa(-5, -3.95, '#72BC5A'); faixa(-3.95, -3.3, '#FFD96A'); faixa(-3.3, -1.55, '#EBC98A'); faixa(-1.55, -.45, '#B9A88F'); faixa(-.45, 2.45, '#6D5E66'); faixa(2.45, 3.55, '#B9A88F'); faixa(3.55, 5.3, '#8A5A4A')
+    liso(-1.55, 5.3, lambda x: s(x) - .2, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), '#8D5B52', P, n=140)
+    liso(-1.55, 5.3, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), base, '#6E4A3C', P - .002, y=.002, n=140)
+    faixa(-5, -3.95, '#72BC5A'); faixa(-3.95, -3.3, '#FFD96A'); faixa(-3.3, -1.55, '#EBC98A'); faixa(-1.55, -.55, '#F3E3B8'); faixa(-.55, 2.45, '#B0554A'); faixa(2.45, 3.55, '#F3E3B8'); faixa(3.55, 5.3, '#8A5A4A')
     corte([(.82, -1.1), (1.0, -1.5), (1.18, -1.1), (1.06, -2.4), (1.3, -3.0), (.7, -3.0), (.94, -2.4)], .08, '#FF4A14', y=-.04, **MAGMA)
-    agua = dict(y=.03, alfa=.34, rug=.15, coat=0, sss=0)
-    for a, b in ((-3.75, 3.9), (4.34, 4.7), (5.07, 5.3)): liso(a, b, W, lambda x: min(s(x), W), '#1E8FE0', P, n=120, **agua)
+    agua = dict(y=.03, alfa=.2, rug=.15, coat=0, sss=0)
+    for a, b in ((-3.75, 3.9), (4.34, 4.7), (5.07, 5.3)): liso(a, b, W, lambda x: min(s(x), W), '#4FB8F5', P, n=120, **agua)
     for x, y, h in ((4.2, 1.5, 3.1), (4.85, 1.0, 2.6), (3.95, 2.0, 2.3)):  # arco de ilhas
         torno([(h * .36, 0), (h * .17, h * .6), (.12, h), (0, h - .05)], x, y, -2.2, '#7A5548', suave=False, **MATE)
     for x, z in ((4.1, .75), (4.88, .55)):
@@ -732,7 +732,7 @@ def _():
     parte('talude', 'talude continental', (-1.95, -.08, s(-1.95) - .12), 'Descida acentuada até ao fundo do oceano.')
     parte('planicie', 'planície abissal', (-1.1, -.08, -2.55), 'Fundo extenso e quase plano.')
     parte('dorsal', 'dorsal oceânica', (.15, -.08, s(.15) - .25), 'Longa cadeia de montanhas submarinas.')
-    parte('rifte', 'rifte', (1.0, -.1, -1.5), 'Vale central da dorsal, onde sai magma.')
+    parte('rifte', 'rifte', (1.0, -.1, -1.42), 'Vale central da dorsal, onde sai magma.')
     parte('fossa', 'fossa oceânica', (3.2, -.08, -3.12), 'Depressão estreita e muito profunda.')
     parte('ilhas', 'ilhas vulcânicas', (4.1, -.08, .45), 'Arco de vulcões que se forma junto a uma fossa.')
 
