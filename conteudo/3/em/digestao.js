@@ -1,4 +1,4 @@
-const orgaos = ['boca', 'esofago', 'estomago', 'delgado', 'grosso', 'anus'];
+const orgaos = ['boca', 'faringe', 'esofago', 'estomago', 'delgado', 'grosso', 'anus'];
 const corpo = (mais = {}) => ({ v: 'foto', id: 'digestivo', so: orgaos, ...mais });
 
 export default {
@@ -12,13 +12,13 @@ export default {
       corpo: 'Dás uma dentada numa maçã. Ela começa uma viagem dentro de ti.\nPassa pelos órgãos sempre pela **mesma ordem**.\nToca nos nomes para os conhecer.' },
     { t: 'texto', titulo: 'Na boca: os dentes', visual: { v: 'foto', id: 'dentes' },
       corpo: 'Os **incisivos** cortam. Os **caninos** rasgam. Os **molares** esmagam.\nA **saliva** molha a comida. A língua mistura tudo.\nA digestão já começou.' },
-    { t: 'texto', titulo: 'Descer e mexer', visual: corpo({ so: ['esofago', 'estomago'] }),
-      corpo: 'Engoles. A comida desce pelo **esófago**, um tubo comprido.\nChega ao **estômago**, um saco com músculos.\nEle mexe a comida com um suco, até ficar uma papa.' },
+    { t: 'texto', titulo: 'Descer e mexer', visual: corpo({ so: ['faringe', 'esofago', 'estomago'] }),
+      corpo: 'Engoles. A comida passa pela **faringe**, na garganta.\nDesce pelo **esófago**, um tubo comprido.\nChega ao **estômago**, um saco com músculos.\nEle mexe a comida com um suco, até ficar uma papa.' },
     { t: 'compara', titulo: 'Dois intestinos', visual: corpo({ so: ['delgado', 'grosso', 'anus'] }),
       a: { titulo: 'Intestino delgado', corpo: 'É fino e muito comprido. Os **nutrientes**, a parte boa da comida, passam para o sangue.' },
       b: { titulo: 'Intestino grosso', corpo: 'É mais largo, mas mais curto. **Absorve água** e forma as fezes, que saem pelo **ânus**.' } },
     { t: 'exemplo', titulo: 'A viagem da maçã', visual: corpo({ nomes: false }),
-      passos: ['Na boca, a maçã é mastigada e molhada com saliva.', 'Engoles, e ela desce pelo esófago.', 'No estômago, fica uma papa.', 'No intestino delgado, os nutrientes passam para o sangue.', 'No intestino grosso, sai água. O resto sai pelo ânus.'] },
+      passos: ['Na boca, a maçã é mastigada e molhada com saliva.', 'Passa pela faringe e desce pelo esófago.', 'No estômago, fica uma papa.', 'No intestino delgado, os nutrientes passam para o sangue.', 'No intestino grosso, sai água. O resto sai pelo ânus.'] },
     { t: 'explora', titulo: 'Segue a maçã', corpo: 'No laboratório, segue a maçã pelo corpo transparente. Por que órgãos passa? Diz os nomes em voz alta, por ordem.' },
     { t: 'verifica', q: 'Onde passam os nutrientes para o sangue?', visual: corpo({ letras: ['grosso', 'delgado', 'estomago'] }), ops: ['Na letra A', 'Na letra B', 'Na letra C'], certa: 1,
       porque: 'A letra B é o intestino delgado, fino e muito comprido. A letra A é o intestino grosso, que aproveita a água.' },
@@ -40,8 +40,8 @@ export default {
       porque: 'O esófago leva a comida da boca ao estômago. A traqueia também é um tubo, mas leva o ar.' },
     { tipo: 'toca', n: 2, q: 'Toca no órgão onde a comida é mexida até ficar uma papa.', visual: corpo(), certa: 'estomago',
       porque: 'É o estômago, o saco com músculos. Fica logo a seguir ao esófago.' },
-    { tipo: 'ordena', n: 2, q: 'Põe a viagem da comida por ordem.', visual: corpo({ nomes: false }), itens: ['boca', 'esófago', 'estômago', 'intestino delgado', 'intestino grosso'],
-      porque: 'A comida entra pela boca e desce. O intestino delgado vem antes do intestino grosso.' },
+    { tipo: 'ordena', n: 2, q: 'Põe a viagem da comida por ordem.', visual: corpo({ nomes: false }), itens: ['boca', 'faringe', 'esófago', 'estômago', 'intestino delgado', 'intestino grosso'],
+      porque: 'A comida entra pela boca, passa pela faringe e desce. O intestino delgado vem antes do intestino grosso.' },
     { tipo: 'lacunas', n: 2, q: 'Completa a frase sobre o órgão A.', visual: corpo({ letras: ['delgado'] }), frase: 'A é o intestino ___. Aí, os nutrientes passam para o ___.', certas: ['delgado', 'sangue'], banco: ['delgado', 'sangue', 'grosso', 'estômago'],
       porque: 'O órgão A é fino e enrolado: é o intestino delgado. O sangue leva os nutrientes a todo o corpo.' },
     { tipo: 'grupos', n: 2, q: 'Ajuda os teus dentes ou pode estragá-los?', grupos: ['Ajuda', 'Pode estragar'], itens: [['lavar os dentes à noite', 0], ['beber água', 0], ['comer gomas muitas vezes', 1], ['usar pasta com flúor', 0], ['beber refrigerantes todos os dias', 1], ['chupar rebuçados na cama', 1]],
@@ -57,7 +57,7 @@ export default {
     { tipo: 'mc', n: 3, q: 'O Tomás comeu depressa, quase sem mastigar. O que acontece?', ops: ['A comida não chega ao estômago', 'A comida vai logo para o intestino grosso', 'O estômago tem mais trabalho'], certa: 2,
       porque: 'A comida faz o mesmo caminho. Mas chega em pedaços grandes, mais difíceis de transformar.' },
     { tipo: 'ordena', n: 3, q: 'Põe por ordem o que acontece a um pedaço de pão.', itens: ['é mastigado', 'é engolido', 'transforma-se em papa', 'os nutrientes passam para o sangue', 'os restos saem do corpo'],
-      porque: 'Liga cada ação a um órgão: boca, esófago, estômago, intestino delgado e, no fim, intestino grosso e ânus.' },
+      porque: 'Liga cada ação a um órgão: boca, faringe e esófago, estômago, intestino delgado e, no fim, intestino grosso e ânus.' },
     { tipo: 'toca', n: 3, q: 'Toca no órgão que tira água aos restos e forma as fezes.', visual: corpo(), certa: 'grosso',
       porque: 'É o intestino grosso, o tubo mais largo, à volta do delgado. Depois, as fezes saem pelo ânus.' },
     { tipo: 'mc', n: 3, q: 'Que dentes esmagam melhor um pedaço de pão?', visual: { v: 'foto', id: 'dentes', letras: ['caninos', 'molares', 'incisivos'] }, ops: ['Os da letra A', 'Os da letra B', 'Os da letra C'], certa: 1,
@@ -68,7 +68,7 @@ export default {
   caderno: [
     { t: 'A viagem de um pedaço de pão', q: 'O Dinis come pão. As letras mostram quatro órgãos.', visual: corpo({ letras: ['estomago', 'boca', 'delgado', 'esofago'] }), itens: [
       { p: 6, q: '**Escreve** o nome dos órgãos A e B.', r: 'A — estômago. B — boca.', c: [[6, 'Os dois nomes certos.'], [3, 'Só um nome certo.']], l: 2 },
-      { p: 8, q: '**Ordena** as quatro letras pelo caminho do pão. Começa na boca.', r: 'B, D, A, C: boca, esófago, estômago e intestino delgado.', c: [[8, 'As quatro letras por ordem.'], [4, 'Comecei na B e na D, mas troquei o resto.']], l: 2 },
+      { p: 8, q: '**Ordena** as quatro letras pelo caminho do pão. Começa na boca.', r: 'B, D, A, C: boca, esófago, estômago e intestino delgado. A faringe fica entre B e D.', c: [[8, 'As quatro letras por ordem.'], [4, 'Comecei na B e na D, mas troquei o resto.']], l: 2 },
       { p: 10, q: '**Explica** o que acontece ao pão no órgão C.', r: 'No intestino delgado, os nutrientes do pão passam para o sangue. O sangue leva-os a todo o corpo.', c: [[10, 'Disse que os nutrientes passam para o sangue, numa frase completa.'], [5, 'Falei dos nutrientes, mas não do sangue.']], dica: 'Começa assim: «No intestino delgado, …»', l: 3 },
     ] },
     { t: 'A maçã da Matilde', q: 'A Matilde vai comer uma maçã. As letras mostram dois tipos de dentes.', visual: { v: 'foto', id: 'dentes', letras: ['incisivos', 'molares'] }, itens: [

@@ -56,7 +56,7 @@ dialog.folha{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;ma
 #confetes{position:fixed;inset:0;pointer-events:none;z-index:70;width:100%;height:100%}
 
 /* leitor (lições e exercícios) */
-.leitor{background:var(--fundo)}.leitor .topo{gap:14px}.leitor .cont{font-weight:750;color:var(--tinta2);font-size:.85rem;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.leitor{background:var(--fundo)}.leitor .topo{gap:14px}.paragem{text-align:center}.dez{display:flex;justify-content:center;gap:clamp(4px,1.6vw,9px)}.dez span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--meio);display:grid;place-items:center;color:#fff;font-size:.95rem}.dez .ok{background:var(--bom);border-color:var(--bom)}.leitor .cont:has(svg){display:flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--tinta)}.leitor .cont svg{color:var(--meio)}.leitor .cont{font-weight:750;color:var(--tinta2);font-size:.85rem;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 .leitor .palco-ex{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px calc(18px + var(--cd)) 26px calc(18px + var(--ce))}
 .rodape{flex:none;padding:12px calc(18px + var(--cd)) calc(14px + var(--cb)) calc(18px + var(--ce));background:linear-gradient(to top,var(--fundo) 72%,transparent)}.rodape .meio{display:flex;gap:12px;align-items:center}.rodape .btn{flex:1}.rodape .btn.dica{flex:none;padding-inline:18px}
 .pergunta{display:flex;gap:12px;align-items:flex-start;margin:4px 0 16px}.pergunta .q{flex:1;min-width:0;overflow-wrap:break-word;font-size:1.24rem;font-weight:700;line-height:1.35;text-wrap:pretty}[data-ano="7"] .pergunta .q{font-size:1.2rem;font-weight:650}

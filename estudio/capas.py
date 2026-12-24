@@ -4,6 +4,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pecas import *
 from pecas import _obj_, _bm_
+from figuras import vaga, seta3, corte
+from personagens import av_raposa, av_panda
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FUNDO = {'3': dict(mat=('#B9D2FF', '#DDE9FF'), port=('#FFC4BC', '#FFE4DF'), em=('#B5E8C6', '#DDF6E5'), ing=('#FFD993', '#FFEFCF')),
@@ -705,6 +707,158 @@ def _():
     arvore(-1.6, -.35, .62); arvore(1.7, -.65, .5)
 
 
+# ===================== Revisões do 1.º período =====================
+def rotulo3(t, tam, cor, x, y, z, **k): return texto(t, tam, cor, x, y, z, prof=k.pop('prof', .04), r=k.pop('r', .006), **k)
+def cruz(a, w): return [(a, -w), (a, w), (w, w), (w, a), (-w, a), (-w, w), (-a, w), (-a, -w), (-w, -w), (-w, -a), (w, -a), (w, -w)]
+@capa('3/mat/rev-numeros')
+def _():
+    for x, h, c, t, cx, b in ((-1.16, .72, 'azul', '2.º', 'branco', av_gato), (0, 1.08, 'amarelo', '1.º', 'tinta', av_tartaruga), (1.16, .5, 'coral', '3.º', 'branco', av_coelho)):
+        caixa(x, .1, 0, 1.1, .95, h, c, r=.07); rotulo3(t, .4, cx, x, -.39, h / 2 - .13)
+        with grupo(x, .1, h, esc=.54): b()
+@capa('3/mat/rev-contas')
+def _():
+    with grupo(-.95, .35, .86, (0, 0, 8)): forma(cruz(.72, .27), .4, 'coral', r=.08, y=.2, rot=(90, 0, 0)); olhos(.16, -.22, .1, .13); boca('sorriso', -.22, -.14, .13)
+    with grupo(.92, .35, .86, (0, 0, -8)): caixa(0, 0, -.28, 1.5, .4, .56, 'azul', r=.12); olhos(.2, -.22, .07, .13); boca('sorriso', -.22, -.14, .13)
+    caixa(0, -.85, 0, 3.4, .42, .12, 'branco', r=.04); [caixa(-1.5 + i * .3, -.85, .12, .035, .3, .02, 'tinta', r=.004) for i in range(11)]
+    for a, b, h, c in ((-1.5, -.3, .5, 'verde'), (-.3, .6, .42, 'laranja'), (.6, 1.5, .42, 'violeta')): seta3((a, -.85, .16), (b, -.85, .16), c, .04, 2.4, ((a + b) / 2, -.85, .16 + h))
+@capa('3/mat/rev-calendario')
+def _():
+    with grupo(-.2, .4, .06, (-11, 0, 7)):
+        caixa(0, 0, 0, 2.6, .12, 2.1, 'branco', r=.08); caixa(0, -.02, 1.58, 2.6, .13, .56, 'coral', r=.08); rotulo3('JANEIRO', .32, 'branco', 0, -.1, 1.7)
+        [toro(-1.0 + i * .4, 0, 2.14, .1, .025, 'cinzae', rot=(0, 90, 0)) for i in range(6)]
+        for j in range(5):
+            for i in range(7):
+                if j * 7 + i > 3 and j * 7 + i < 35: caixa(-1.02 + i * .34, -.07, 1.3 - j * .29, .27, .05, .22, 'amarelo' if (i, j) == (2, 2) else 'rosac' if i > 4 else 'azulc', r=.03)
+        estrela(-.34, -.16, .84, .15, 'coral', a=.06)
+    placa(.15, -.95, 0, '365 dias', 'azul', 'branco', tam=.34, a=.48); arvore(1.62, -.1, .95, 0, 'bola', '#F0A13C'); esfera(-1.62, -.5, .26, .26, 'amarelo', emis=.6)
+@capa('3/port/rev-silabas')
+def _():
+    for x, t, c, h in ((-1.32, 'jo', 'azul', .8), (-.44, 'a', 'verde', .8), (.44, 'ni', 'coral', 1.2), (1.32, 'nha', 'violeta', .8)): caixa(x, .05, 0, .82, .8, h, c, r=.1); rotulo3(t, .52 if len(t) < 3 else .4, 'branco', x, -.37, h / 2 - .14)
+    with grupo(.44, .05, 1.2, (0, 0, 38)):
+        esfera(0, 0, .22, .5, '#E8324A', esc=(1.12, .92, .74), rug=.25)
+        for a, b, r in ((.18, 40, .1), (.18, -40, .1), (-.16, 48, .085), (-.16, -48, .085), (.4, 24, .07), (.4, -24, .07)): s = math.sin(math.radians(b)); w = max(0, 1 - (a / .56) ** 2) ** .5; esfera(a, .46 * s * w, .22 + .37 * math.cos(math.radians(b)) * w, r, 'preto', esc=(1, 1, .5), rot=(-b, a * 60, 0), n=24)
+        esfera(-.52, 0, .24, .25, 'preto', rug=.3)
+        for d in (1, -1): esfera(-.69, d * .12, .34, .085, 'branco', rug=.15); esfera(-.755, d * .13, .345, .045, 'preto', rug=.1); tubo([(-.56, d * .08, .44), (-.66, d * .16, .66), (-.78, d * .2, .72)], .018, 'preto'); esfera(-.78, d * .2, .72, .04, 'preto')
+    [estrela(x, .3, z, s, 'amarelo') for x, z, s in ((-1.3, 1.45, .2), (-.5, 1.85, .14), (1.55, 1.55, .17))]
+@capa('3/port/rev-poema-bd')
+def _():
+    with grupo(-.98, .1, 0, (0, 0, 14), .74): av_raposa()
+    with grupo(.98, .1, 0, (0, 0, -14), .74): av_panda()
+    balao_fala(-.85, .3, 1.95, 1.4, .66, 'branco', -1); rotulo3('luar', .4, 'coral', -.85, .13, 2.16); balao_fala(.85, .3, 2.1, 1.4, .66, 'amareloc', 1); rotulo3('mar', .4, 'azul', .85, .13, 2.31)
+@capa('7/mat/rev-inteiros')
+def _():
+    for n in range(-3, 4): h = .4 + (n + 3) * .24; caixa(n * .52, .1, 0, .5, .95, h, 'azul' if n < 0 else 'branco' if n == 0 else 'coral', r=.05); rotulo3(('−' if n < 0 else '+' if n > 0 else '') + str(abs(n)), .27, 'tinta' if n == 0 else 'branco', n * .52, -.41, h - .31)
+    with grupo(-1.05, .75, .75, esc=1.05): cilindro(0, 0, 0, .19, 1.75, mat('gelo', **VID), bis=.1); esfera(0, 0, -.06, .3, 'coral', rug=.15); cilindro(0, 0, 0, .1, 1.0, 'coral'); [caixa(.0, -.19, .3 + i * .22, .2 if i % 2 else .13, .02, .025, 'tinta', r=.004) for i in range(6)]
+    pip(1.56, .1, 1.84, .4, bra=(145, 30), bs='aberta')
+@capa('7/mat/rev-potencias')
+def _():
+    texto('10', 2.15, 'coral', -.42, .55, .02, prof=.5); texto('6', 1.15, 'amarelo', .92, .55, 1.12, prof=.4)
+    mab(-1.72, -.75, 0, 1, 1, 1, .1, 'violeta'); mab(-1.0, -.75, 0, 10, 1, 1, .1, 'verde'); mab(.22, -.75, 0, 10, 10, 1, .1, 'turq'); mab(1.55, -.6, 0, 10, 10, 10, .1, 'azule')
+@capa('7/mat/rev-percentagens', elev=31)
+def _():
+    caixa(-.55, -.1, 0, 2.3, 2.3, .1, 'branco', r=.05)
+    for i in range(10):
+        for j in range(10): on = i < 5 and j < 5; caixa(-1.54 + i * .22, -1.09 + j * .22, .1, .19, .19, .34 if on else .07, 'coral' if on else 'azulc', r=.025)
+    texto('%', 1.5, 'amarelo', 1.38, .55, 0, prof=.36, rot=(90, 0, -10))
+    with grupo(1.42, -.85, .36, (70, 0, -10)): forma([(-.68, -.27), (.42, -.27), (.72, 0), (.42, .27), (-.68, .27)], .09, 'violeta', r=.03); cilindro(.5, 0, .09, .06, .02, 'branco', bis=.005); texto('−25 %', .3, 'branco', -.15, -.1, .1, rot=(0, 0, 0), prof=.03, r=.005)
+@capa('7/cn/rev-sedimentares')
+def _():
+    X = [-1.5 + i * .1 for i in range(31)]; o = lambda x, k: .05 * math.sin(x * 2.1 + k * .6) + .03 * math.sin(x * 5 + k); z = 0
+    for k, (h, c) in enumerate(((.4, '#7E5238'), (.42, '#DDB071'), (.34, '#B9743F'), (.5, '#F1DBA8'), (.3, '#A0693F'))):
+        a = [(x, 0 if k == 0 else z + o(x, k)) for x in X]; z += h; b = [(x, z + o(x, k + 1)) for x in X]; corte(a + b[::-1], 1.35, c, 0, -.5, 0, .012, rug=.95, coat=0)
+    corte([(x, z + o(x, 5)) for x in X] + [(x, z + .13 + o(x, 5)) for x in X][::-1], 1.35, 'relva', 0, -.5, 0, .02, rug=.95, coat=0); arvore(-.95, .3, .6, z + .1); arvore(-.5, .45, .42, z + .1, 'pinheiro')
+    G = [math.radians(g) for g in range(0, 961, 15)]; q = lambda a: .045 * math.exp(.142 * a); tubo([(-.55 + q(a) * math.cos(a), -.54, 1.0 + q(a) * math.sin(a)) for a in G], 1, '#FFF3D6', raios=[max(.02, q(a) * .3) for a in G], rug=.7)
+    with grupo(.75, -.53, .5): [esfera(.2 * math.sin(math.radians(g)), 0, .2 * math.cos(math.radians(g)), .1, '#FFE6D0', esc=(.42, .6, 2.1), rot=(0, g, 0), rug=.7, n=20) for g in range(-60, 61, 20)]
+    with grupo(1.35, -1.0, .1, (0, 80, 24)): cilindro(0, 0, -.75, .06, 1.35, 'madeira', bis=.02); caixa(0, 0, .55, .7, .17, .19, 'cinzae', r=.03, metal=.7, rug=.35)
+@capa('7/fq/rev-universo')
+def _():
+    from mathutils import Matrix
+    random.seed(11)
+    with grupo(.15, .75, 1.75, (58, -16, 0)):
+        esfera(0, 0, 0, .3, '#FFF0C4', esc=(1, 1, .6), emis=1.6); cilindro(0, 0, -.012, 1.5, .02, '#D9CBFF', alfa=.2, emis=.35, bis=.008)
+        for c, n, s in (('#FFFFFF', 260, .026), ('#A9C6FF', 200, .034), ('#FFB3E3', 110, .036), ('#FFE08A', 80, .034)):
+            def f(bm):
+                for i in range(n): t = random.random() ** .75; a = (i % 2) * math.pi + t * 5.2; r = .26 + 1.22 * t; e = .05 + .09 * t; bmesh.ops.create_icosphere(bm, subdivisions=2, radius=s * random.uniform(.6, 1.3), matrix=Matrix.Translation((r * math.cos(a) + random.gauss(0, e), r * math.sin(a) + random.gauss(0, e), random.gauss(0, .035))))
+            _obj_(_bm_(f), mat(c, emis=1.1), (0, 0, 0))
+    pip(-1.05, -.55, 0, .62, rot=(0, 0, 24), bra=(70, 24), bs='aberta', olhar=(.8, .8))
+    with grupo(-.1, -.6, .82, (0, 50, 0)): cilindro(0, 0, -.45, .1, .6, 'azule', bis=.02); cilindro(0, 0, .1, .15, .62, 'branco', bis=.02); cilindro(0, 0, .68, .18, .1, 'amarelo', bis=.02); cilindro(0, 0, -.56, .07, .14, 'tinta', bis=.01)
+    [tubo([(-.1, -.6, .78), (-.1 + .42 * math.cos(a), -.6 + .34 * math.sin(a), .03)], .03, 'madeirae') for a in (.5, 2.6, 4.7)]
+@capa('7/fq/rev-sistema-solar', podio=False, elev=30)
+def _():
+    R = (.72, .96, 1.22, 1.5, 1.92, 2.38, 2.76, 3.08)
+    with grupo(0, 0, 1.2, (0, 7, 0)):
+        esfera(0, 0, 0, .5, '#FFC21A', emis=2.2); [toro(0, 0, 0, r, .009, 'branco', emis=.5) for r in R]
+        for r, g, t, c in zip(R, (215, 330, 250, 25, 300, 200, 160, 20), (.075, .115, .125, .095, .33, .27, .18, .18), ('#A8A5A0', '#E8B765', '#3BA9F0', '#D9583B', '#E0B384', '#EFD08A', '#8FE3E8', '#3D62E0')):
+            x, y = r * math.cos(math.radians(g)), r * math.sin(math.radians(g)); esfera(x, y, 0, t, c, rug=.5)
+            if t == .125: [esfera(x + a * t, y - .72 * t, b * t, t * .42, '#6CC551', esc=(1, .55, .8), n=20) for a, b in ((-.3, .35), (.4, -.1))]
+            if t == .33: [toro(x, y, h * t, t * (1 - h * h) ** .5 - .012, .024, k) for h, k in ((.42, '#B9784C'), (.08, '#F3DCC0'), (-.3, '#B9784C'), (-.62, '#C98F62'))]; esfera(x + .13, y - .27, -.1, .06, '#C2502E', esc=(1.5, .5, .8))
+            if t == .27:
+                with grupo(x, y, 0, (18, -14, 0)): [toro(0, 0, 0, t * k, .032, q, esc=(1, 1, .25)) for k, q in ((1.42, '#D9B676'), (1.66, '#F3DFB0'), (1.9, '#CDA865'))]
+    [estrela(x, 1.6, z, s, 'amareloc', a=.05) for x, z, s in ((-2.7, 2.6, .11), (-1.2, 3.0, .08), (1.5, 2.9, .1), (2.8, 2.5, .08), (-2.9, .2, .08), (2.6, .0, .1))]
+@capa('7/geo/rev-paisagens', podio=False, elev=26)
+def _():
+    caixa(-.98, 0, -.32, 1.92, 2.3, .32, 'relva', r=.05, rug=.9, coat=0); caixa(.98, 0, -.32, 1.92, 2.3, .32, '#C4CAD6', r=.05)
+    for x, y, r, h in ((-1.35, .55, .62, 1.6), (-.62, .7, .5, 1.15)): cone(x, y, -.02, r, h, '#8A8C9C', n=7, bis=.03, rug=.9); cone(x, y, h * .66, r * .37, h * .36, 'branco', n=7, bis=.02, rug=.9)
+    tubo([(-.98, .32, .0), (-.75, -.05, .0), (-1.2, -.42, .0), (-.92, -.8, .0), (-1.0, -1.12, .0)], .1, '#3FB4F2', rug=.1); [arvore(x, y, h, 0, t) for x, y, h, t in ((-1.7, -.25, .62, 'pinheiro'), (-1.62, -.8, .5, 'pinheiro'), (-.35, -.25, .58, 'bola'), (-.42, -.8, .46, 'bola'))]
+    for x, y, h, c in ((.42, .62, 1.35, 'azul'), (.98, .72, 2.05, 'coral'), (1.54, .6, 1.0, 'amarelo')):
+        caixa(x, y, 0, .48, .48, h, c, r=.03); [caixa(x + d * .11, y - .245, .14 + k * .24, .12, .03, .13, 'branco', r=.01) for k in range(int((h - .1) / .24)) for d in (1, -1)]
+    caixa(.98, -.18, 0, 1.92, .5, .025, '#48506A', r=.005); [caixa(.24 + i * .37, -.18, .025, .2, .045, .008, 'branco', r=.002) for i in range(5)]
+    with grupo(1.2, -.2, .03): caixa(0, 0, .07, .56, .28, .15, 'coral', r=.05); caixa(-.02, 0, .2, .32, .24, .13, 'gelo', r=.05); [cilindro(a, b, .08, .075, .05, 'tinta', rot=(90, 0, 0), bis=.015) for a in (-.17, .17) for b in (-.12, .17)]
+    casa(.6, -.8, 0, .5, 'creme', 'coral', 0); casa(1.4, -.78, 0, .5, 'azulc', 'violeta', 0, 'coral')
+@capa('7/hist/rev-tempo')
+def _():
+    with grupo(0, .25, 0, esc=1.12):
+        cilindro(0, 0, 0, .66, .13, 'madeira', bis=.04); cilindro(0, 0, 2.1, .66, .13, 'madeira', bis=.04); [cilindro(.55 * math.cos(a), .55 * math.sin(a), .12, .045, 2.0, 'madeirae') for a in (.35, 1.57, 2.8, 4.2, 5.2)]
+        torno([(0, .14), (.4, .15), (.46, .5), (.3, .86), (.055, 1.12), (.3, 1.38), (.46, 1.74), (.4, 2.09), (0, 2.1)], cor=mat('gelo', **VID)); torno([(0, .16), (.38, .17), (.42, .42), (.2, .62), (0, .74)], cor='#F2BC4C', rug=.95, coat=0); torno([(0, 1.14), (.27, 1.4), (.36, 1.6), (0, 1.54)], cor='#F2BC4C', rug=.95, coat=0); tubo([(0, 0, .7), (0, 0, 1.16)], .02, '#F2BC4C', suave=False)
+    cilindro(-1.38, .3, 0, .82, 1.02, '#EFCB86', r2=.01, n=4, bis=.02, rot=(0, 0, 45), rug=.95, coat=0); coluna(1.4, .3, 0, 1.6, .17, '#FFF6E4')
+    for x, c, t in ((-.86, 'azul', 'a.C.'), (.86, 'coral', 'd.C.')): caixa(x, -.92, 0, 1.68, .3, .34, c, r=.05); rotulo3(t, .27, 'branco', x, -1.09, .09)
+    caixa(0, -.92, 0, .06, .34, .5, 'branco', r=.02)
+@capa('7/port/rev-verbos-passiva')
+def _():
+    boneco(-1.25, .1, 0, 1.3, 'azule', 'pele1', 'madeirae'); bola(1.25, .05, 0, .56)
+    seta3((-.72, .1, 1.75), (1.05, .1, 1.35), 'amarelo', .075, 2.4, (.35, .1, 2.35)); seta3((.6, -.1, .32), (-.72, -.1, .42), 'turq', .075, 2.4, (-.05, -.1, .78))
+    placa(-1.0, -.95, 0, 'ativa', 'amarelo', 'tinta', 1.55, .5, .36); placa(1.0, -.95, 0, 'passiva', 'turq', 'branco', 1.55, .5, .36)
+@capa('7/port/rev-palavras')
+def _():
+    def peca(x, z, w, c, t, cx='branco', esq=True, dir=True, y=.2):
+        p = [(-w / 2, 0), (w / 2, 0)] + ([(w / 2, .26), (w / 2 + .15, .21), (w / 2 + .21, .37), (w / 2 + .15, .53), (w / 2, .48)] if dir else []) + [(w / 2, .74), (-w / 2, .74)] + ([(-w / 2, .48), (-w / 2 + .15, .53), (-w / 2 + .21, .37), (-w / 2 + .15, .21), (-w / 2, .26)] if esq else [])
+        forma(p, .34, c, r=.035, x=x, y=y + .17, z=z, rot=(90, 0, 0)); rotulo3(t, .36, cx, x + (.08 if esq else 0), y - .185, z + .25)
+    peca(-1.36, .02, .86, 'coral', 'des', esq=False); peca(-.18, .02, 1.3, 'azule', 'leal'); peca(1.24, .02, 1.34, 'amarelo', 'dade', 'tinta', dir=False)
+    peca(-1.42, .98, .74, 'coral', 'in', esq=False); peca(-.26, .98, 1.38, 'violeta', 'feliz'); peca(1.24, 1.12, 1.4, 'amarelo', 'mente', 'tinta', dir=False)
+    texto(',', 1.5, 'turq', 1.55, -.85, .32, prof=.3); lapis(-1.5, -.95, .14, 1.4, 'turq', (0, 90, 12))
+@capa('7/port/rev-textos')
+def _():
+    with grupo(-.62, .3, .04, (-9, 0, 10)):
+        caixa(0, 0, 0, 1.9, .08, 2.35, 'branco', r=.03); rotulo3('NOTÍCIAS', .33, 'tinta', 0, -.05, 1.94, prof=.03, r=.004); caixa(0, -.045, 1.82, 1.66, .02, .035, 'coral', r=.004)
+        caixa(-.4, -.045, .98, .82, .03, .7, 'azulc', r=.02); forma([(-.36, 0), (.36, 0), (.12, .4), (0, .27), (-.12, .46)], .04, 'verde', r=.01, x=-.4, y=-.04, z=1.0, rot=(90, 0, 0)); esfera(-.15, -.06, 1.5, .08, 'amarelo', esc=(1, .4, 1))
+        [caixa(.5, -.045, 1.6 - i * .13, .72 - .14 * (i % 3 == 2), .02, .045, 'cinza', r=.004) for i in range(5)]; [caixa(-.4 + d * .9, -.045, .8 - i * .13, .76 - .16 * (i % 3 == 1), .02, .045, 'cinza', r=.004) for d in (0, 1) for i in range(5)]
+    with grupo(1.05, .15, 0, (0, 0, -18)): caixa(0, 0, 0, 1.05, .3, 1.45, 'coral', r=.05); caixa(.04, .0, .05, 1.0, .22, 1.35, 'creme', r=.02); cilindro(0, -.15, .85, .32, .04, 'amareloc', rot=(90, 0, 0)); esfera(0, -.2, .9, .15, 'pele1', esc=(1, .4, 1)); torno([(0, 0), (.2, 0), (.18, .1), (.08, .18), (0, .18)], 0, -.19, .58, 'azule', esc=(1, .4, 1)); esfera(0, -.17, .97, .16, 'madeirae', esc=(1, .35, .75)); rotulo3('vida', .24, 'branco', 0, -.16, .2)
+    with grupo(.35, -.9, .06, (76, 0, 24)): toro(0, .55, 0, .38, .06, 'azule'); cilindro(0, .55, -.02, .37, .03, 'gelo', **VID); caixa(0, -.25, -.06, .13, .75, .12, 'amarelo', r=.05)
+@capa('7/ing/rev-about-me')
+def _():
+    with grupo(-.42, .35, .1, (-9, 0, 9)):
+        caixa(0, 0, 0, 2.7, .12, 1.85, 'branco', r=.1); caixa(0, -.02, 1.38, 2.7, .13, .48, 'azule', r=.09); rotulo3('ABOUT ME', .31, 'branco', 0, -.1, 1.5)
+        caixa(-.8, -.05, .22, .86, .06, 1.02, 'azulc', r=.04); torno([(0, 0), (.32, 0), (.3, .14), (.12, .3), (0, .3)], -.8, -.09, .24, 'coral', esc=(1, .4, 1)); esfera(-.8, -.13, .76, .22, 'pele1', esc=(1, .5, 1)); esfera(-.8, -.09, .87, .235, 'madeirae', esc=(1.02, .5, .72)); [esfera(-.8 + d * .075, -.235, .74, .024, 'preto', n=16) for d in (1, -1)]; tubo([(-.86, -.235, .66), (-.8, -.24, .64), (-.74, -.235, .66)], .011, 'preto')
+        for i, c in enumerate(('coral', 'amarelo', 'verde', 'violeta')): esfera(-.12, -.07, 1.14 - i * .26, .07, c, esc=(1, .5, 1)); caixa(.56 - .12 * (i % 2), -.065, 1.11 - i * .26, 1.1 - .24 * (i % 2), .03, .07, 'cinza', r=.01)
+    balao_fala(1.3, .2, 1.45, 1.1, .72, 'coral', -1); rotulo3('Hi!', .46, 'branco', 1.3, .03, 1.65)
+    bola(1.35, -.45, 0, .36); [cilindro(.55 + i * .3, -.85, .02, .11, .08, 'violeta', rot=(0, 20, 0)) for i in range(2)]; [tubo([(.64 + i * .3, -.85, .1), (.64 + i * .3, -.85, .62)], .03, 'violeta', suave=False) for i in range(2)]; caixa(.79, -.85, .56, .36, .07, .1, 'violeta', r=.02)
+@capa('7/fr/rev-bonjour')
+def _():
+    boneco(-.82, .15, 0, 1.3, 'azule', 'pele1', 'madeirae', longo=True, rot=14); boina(-.82, .15, 1.74, 1.25, 'coral'); boneco(.82, .15, 0, 1.3, 'coral', 'pele2', '#4A2B18', rot=-14); boina(.82, .15, 1.74, 1.25, 'azule')
+    balao_fala(-1.0, .3, 2.2, 1.85, .62, 'branco', -1); rotulo3('Bonjour !', .34, 'azule', -1.0, .13, 2.38); balao_fala(1.05, .3, 2.2, 1.5, .62, 'amareloc', 1); rotulo3('Salut !', .34, 'coral', 1.05, .13, 2.38)
+    for x, t, c in ((-1.0, 'un', 'violeta'), (0, 'deux', 'turq'), (1.0, 'trois', 'laranja')): caixa(x, -.92, 0, .92, .4, .5, c, r=.07); rotulo3(t, .32, 'branco', x, -1.14, .15)
+@capa('7/fr/rev-verbes')
+def _():
+    caixa(-.98, .1, 0, 1.6, .8, 1.3, 'azule', r=.1); texto('parl', .7, 'branco', -.98, -.32, .44, prof=.08, r=.012)
+    with grupo(.86, .1, .78):
+        for k, (t, c) in enumerate((('ons', 'amarelo'), ('es', 'turq'), ('e', 'violeta'), ('ent', 'laranja'), ('e', 'verde'), ('ez', 'coral'))):
+            with grupo(0, 0, 0, (-k * 60, 0, 0)): caixa(0, -.6, -.36, 1.2, .1, .72, c, r=.04); texto(t, .52, 'tinta' if c == 'amarelo' else 'branco', 0, -.67, -.14, prof=.06, r=.01)
+        for d in (1, -1): cilindro(d * .66 - .05, 0, 0, .66, .1, 'cinzae', rot=(0, 90, 0), bis=.03)
+        cilindro(.7, 0, 0, .1, .26, 'tinta', rot=(0, 90, 0)); esfera(1.02, 0, 0, .17, 'coral')
+    [caixa(.86 + d * .68, .1, 0, .12, .5, .5, 'madeirae', r=.03) for d in (1, -1)]
+    placa(-1.35, .25, 1.3, 'être', 'branco', 'coral', .8, .44, .3); placa(-.5, .25, 1.3, 'avoir', 'branco', 'azul', .85, .44, .3)
+
+
 @capa('icone', podio=False, chao=-.42, elev=6)
 def _():
     globo(0, .25, -1.02, 1.55, rot=(0, 18, -96), sub=6)['fundo'] = 1; pip(-.02, -.05, .42, 1.0, bra=(145, 30), bs='aberta', rot=(0, 0, 4))
@@ -720,5 +874,7 @@ if __name__ == '__main__':
         if not r and os.environ.get('SO_NOVAS') and os.path.exists(os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp')): continue
         try:
             nova(F[0], F[1] if o.get('podio', True) else None, luz=o.get('luz', 1)); f(); L, A = ((480, 360) if r else (800, 600)) if k != 'icone' else ((256, 256) if r else (1024, 1024))
-            bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = L, A; o.get('podio', True) or assenta(o.get('chao')); camara((0, 0, .95), 11.5, o.get('elev', 17)); enquadra(.075 if k != 'icone' else .05); r and escondidos(k); '--sem' in sys.argv or fotografa(os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp'), L, A, 10 if r else 28)
+            bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = L, A; o.get('podio', True) or assenta(o.get('chao')); camara((0, 0, .95), 11.5, o.get('elev', 17)); enquadra(.075 if k != 'icone' else .05); r and escondidos(k); cam = os.path.join(base, 'media/capas', k.replace('/', '-') + '.webp')
+            if '--sem' not in sys.argv:
+                with vaga(): fotografa(cam, L, A, 10 if r else 28)
         except Exception as e: import traceback; print('FALHOU', k, repr(e)); traceback.print_exc(limit=-2)

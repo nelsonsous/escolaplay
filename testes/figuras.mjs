@@ -1,21 +1,25 @@
 // Desenha as figuras e confere que os rótulos cabem e não se tapam.
 //   node testes/figuras.mjs [filtro…]                 catálogo (imagens 3D, exemplos de esquemas e documentos): com nomes, com letras e com lugares por preencher
 //   node testes/figuras.mjs --conteudo [7/cn/…]        todas as figuras usadas nas unidades, tal como aparecem na teoria, nos exercícios e no caderno
+//   node testes/figuras.mjs --geradores 7/mat/equacoes [--vezes 2]   perguntas do treino infinito, com enunciado, figura, resposta e explicação (para rever nas folhas)
 //   opções: --fotos pasta (folhas .jpg) · --so nomes|letras|vagas · --largura 354 (326 = iPhone dentro do cartão)
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { abre } from './navegador.mjs';
 const arg = process.argv.slice(2), tira = n => { const i = arg.indexOf(n); return i < 0 ? null : arg.splice(i, 2)[1]; }, tem = n => { const i = arg.indexOf(n); if (i >= 0) arg.splice(i, 1); return i >= 0; };
-const conteudo = tem('--conteudo'), pasta = tira('--fotos'), so = tira('--so'), larg = +(tira('--largura') || 354), filtro = arg;
+const conteudo = tem('--conteudo'), ger = tem('--geradores'), vezes = +(tira('--vezes') || 2), pasta = tira('--fotos'), so = tira('--so'), larg = +(tira('--largura') || 354), filtro = arg;
 const ficheiros = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? ficheiros(p) : /^conteudo\/[37]\/[a-z]+\/[^/]+\.js$/.test(p) ? [p] : []; });
 const unidades = conteudo ? ficheiros('conteudo').filter(f => !filtro.length || filtro.some(x => f.includes(x))) : [];
 const { p, erros, fecha } = await abre({ ano: 7, tam: [1180, 1000], escala: pasta ? 1.5 : 1 });
-const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades }) => {
+const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades, ger, vezes }) => {
   const { visual } = await import('/app/ui/visuais.js'), { base, FIGURAS } = await import('/app/ui/figura-base.js'), { MODULOS } = await import('/app/ui/esquemas.js'), falhas = [], quadro = document.createElement('div'); let n = 0;
   document.documentElement.style.cssText = 'height:auto;overflow:auto'; document.body.style.cssText = 'height:auto;overflow:visible;background:#F3F5FC'; quadro.id = 'galeria'; quadro.style.cssText = `display:grid;grid-template-columns:repeat(3,${larg}px);gap:18px 20px;padding:14px;width:max-content;font-size:17px;align-items:start`; document.body.replaceChildren(quadro);
   const pausa = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  // cada tarefa: [nome, visual, opções, vagas a preencher]
+  // cada tarefa: [nome, visual, opções, vagas a preencher, exercício a mostrar por escrito]
   const T = [];
-  if (unidades.length) for (const u of unidades) {
+  if (ger) {
+    const { proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js'), { todasUnidades } = await import('/conteudo/plano.js');
+    for (const ano of [3, 7]) for (const u of todasUnidades(ano, true)) { const c = `${ano}/${u.disc}/${u.id}`; if (filtro.length && !filtro.some(f => c.includes(f))) continue; (await proprios(ano, `${u.disc}/${u.id}`)).forEach((g, i) => { for (let k = 0; k < vezes; k++) { const e = g.g(dado(k * 7919 + 13)); T.push([`${c} gerador ${i} (nível ${g.n})`, e.visual, e.tipo === 'toca' ? { toca: true } : e.tipo === 'legenda' ? { vagas: e.partes } : {}, e.tipo === 'legenda' ? e.partes : null, { ...e, disc: u.disc }]); } }); }
+  } else if (unidades.length) for (const u of unidades) {
     const U = (await import('/' + u)).default, id = u.slice(9, -3), poe = (o, v, op = {}, vagas) => { if (v) T.push([`${id} ${o}`, v, op, vagas]); };
     (U.licao || []).forEach((c, i) => { poe(`licao[${i}]`, c.visual, { licao: true }); poe(`licao[${i}].a`, c.a?.visual, { licao: true }); poe(`licao[${i}].b`, c.b?.visual, { licao: true }); });
     (U.exercicios || []).forEach((e, i) => poe(`exercicios[${i}]`, e.visual, e.tipo === 'toca' ? { toca: true } : e.tipo === 'legenda' ? { vagas: e.partes } : {}, e.tipo === 'legenda' ? e.partes : null));
@@ -25,9 +29,10 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades }) => {
     const lista = [...Object.keys(FIGURAS).map(id => ({ v: 'foto', id })), ...ex, ...docs].filter(v => !filtro.length || filtro.some(f => (v.id || v.v).includes(f) || v._m === f));
     for (const v of lista) for (const m of so ? [so] : ['nomes', 'letras', 'vagas']) { const nome = `${v.id || v.v} ${m}`; if (docs.includes(v)) { if (m === 'nomes') T.push([nome, v, { licao: true }]); continue; } const tudo = Object.keys(base(v).partes), ch = v.v === 'verso' && m === 'vagas' ? tudo.filter(k => ['v1', 'e1', 'rima'].includes(k)) : tudo; if (!ch.length && m !== 'nomes') continue; T.push(m === 'nomes' ? [nome, v, { licao: true }] : m === 'letras' ? [nome, { ...v, letras: true }, {}] : [nome, v, { vagas: ch }, ch]); }
   }
-  for (const [id, v, op, vagas] of T) {
-    n++; let e; try { e = visual(v, op); } catch (x) { falhas.push(`${id}: ${v.v} ${v.id || ''} dá erro: ${x.message}`); continue; }
-    const cx = document.createElement('div'); cx.style.width = larg + 'px'; cx.append(e); quadro.append(cx);
+  const { md, mdBlocos, num } = await import('/app/nucleo/util.js'), { certaEmTexto } = await import('/app/nucleo/corrigir.js'), { lgDe } = await import('/app/nucleo/voz.js');
+  for (const [id, v, op, vagas, ex] of T) {
+    n++; let e; try { e = v ? visual(v, op) : document.createElement('div'); } catch (x) { falhas.push(`${id}: ${v?.v} ${v?.id || ''} dá erro: ${x.message}`); continue; }
+    const cx = document.createElement('div'); cx.style.width = larg + 'px'; cx.append(e); quadro.append(cx); if (ex) { cx.insertAdjacentHTML('afterbegin', `<div style="font-weight:700;margin-bottom:8px">${md(ex.q)}${ex.ouvir ? ` <small>[ouve: ${ex.ouvir}]</small>` : ''}${ex.frase ? '<br>' + md(ex.frase) : ''}</div>`); cx.insertAdjacentHTML('beforeend', `<div style="font-size:14px;margin-top:8px">${ex.ops ? `<p>${ex.ops.map(md).join(' · ')}</p>` : ''}<p style="color:#117A49;font-weight:700">${md(certaEmTexto(ex, num, lgDe(ex.disc))).replace(/\n/g, '<br>')}</p><div class="pq">${mdBlocos(ex.porque)}</div></div>`); }
     if (vagas) e.fig.vagas.forEach((x, i) => { x.textContent = e.fig.base.partes[vagas[i]].n; x.classList.add('cheia'); });
     for (const im of e.querySelectorAll('img')) await im.decode().catch(() => falhas.push(`${id}: imagem não abre (${im.getAttribute('src')})`));
     await pausa(); if (vagas) e.fig.arruma();
@@ -41,7 +46,7 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades }) => {
     if (!fotos) cx.remove(); else { const l = document.createElement('p'); l.textContent = id; l.style.cssText = 'font:600 12px system-ui;margin:4px 0 0;color:#667'; cx.append(l); }
   }
   return { n, falhas };
-}, { filtro, larg, so, fotos: !!pasta, unidades });
+}, { filtro, larg, so, fotos: !!pasta, unidades, ger, vezes });
 if (pasta) { mkdirSync(pasta, { recursive: true }); const g = p.locator('#galeria'), bx = await g.boundingBox(); await p.setViewportSize({ width: Math.ceil(bx.width), height: 1000 }); for (let y = 0, i = 1; y < bx.height; y += 1150, i++) await p.screenshot({ path: `${pasta}/galeria-${i}.jpg`, quality: 80, type: 'jpeg', fullPage: true, clip: { x: 0, y, width: Math.ceil(bx.width), height: Math.min(1160, Math.ceil(bx.height - y)) } }); }
 console.log(`${R.n} desenhos, ${R.falhas.length} falhas`); if (R.falhas.length) console.log('  ' + R.falhas.join('\n  ')); if (erros.length) console.log([...new Set(erros)].slice(0, 8).join('\n'));
 await fecha(); process.exit(R.falhas.length + erros.length ? 1 : 0);

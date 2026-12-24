@@ -181,11 +181,11 @@ def _():
     parte('plataforma', 'plataforma de abrasão', (1.9, -1.15, .16), 'Superfície rochosa quase plana deixada pelo recuo da arriba.')
 
 
-@figura('vales', 'Três cortes de um vale: na secção superior, na média e na inferior.', fundo='#FFE9C7', elev=24, azim=0, margem=.04, tam=(1040, 620))
+@figura('vales', 'Três cortes de um vale: na secção superior, na média e na inferior.', fundo='#FFE9C7', elev=27, azim=0, margem=.035, tam=(1040, 760))
 def _():
     perfis = (lambda x: .18 + 1.75 * min(1, abs(x) / 1.05), lambda x: .2 + 1.0 * suave(.22, 1.2, abs(x)), lambda x: .2 + .55 * suave(.85, 1.22, abs(x)))
     for i, (p, w) in enumerate(zip(perfis, (.13, .2, .2))):
-        x0 = (i - 1) * 2.85
+        x0, z0 = (i - 1) * 2.68, (2 - i) * 1.25
         meio = lambda y, i=i: (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i])
         def f(x, y, p=p, w=w, meio=meio): d = abs(x - meio(y)); return p(x - meio(y) * suave(.9, .3, abs(x))) - .12 * suave(w * 1.3, w * .7, d)
         def c(x, y, h, i=i, w=w, meio=meio):
@@ -194,14 +194,14 @@ def _():
             if i == 2 and abs(x) < .95: return '#B5DE55' if int((y + 3) * 3.4) % 2 else '#DCE66B'
             if i == 0 and .35 < h < 1.6 and ruido(x * 4, y * 4) > .15: return '#9C8570'
             return mistura('#3F9E4D', '#7CCB5A', ruido(x * 2, y * 2) + .5)
-        with grupo(x0, 0, 0):
-            relevo(f, c, 2.5, 2.3, n=110, fundo=-.45)
+        with grupo(x0, 0, z0):
+            relevo(f, c, 2.5, 2.3, n=110, fundo=-.45 - z0)
             for x, y in (((-.8, .5), (.85, -.3)), ((-.95, .3), (.9, .5), (.75, -.6)), ((-1.1, .6), (1.1, -.4)))[i]: arvore(x, y, .34, f(x, y) - .04, 'pinheiro')
             if i == 2: casa(-.6, -.45, .18, .3); casa(.75, .55, .18, .26, 'creme', 'azul')
             if i == 0:
                 for x, y in ((meio(-.75) + .02, -.75), (meio(.1) - .05, .1)): pedra(x, y, f(x, y) + .04, .09, sem=3)
     for i, (ch, n, d, y) in enumerate((('superior', 'secção superior', 'Vale estreito e fundo, em V: predomina a erosão.', -.55), ('media', 'secção média', 'Vale mais aberto: predomina o transporte.', -.55), ('inferior', 'secção inferior', 'Vale muito largo e plano: predomina a acumulação.', -.55))):
-        parte(ch, n, ((i - 1) * 2.85 + (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i]), y, .24), d)
+        parte(ch, n, ((i - 1) * 2.68 + (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i]), y, .24 + (2 - i) * 1.25), d)
 
 
 @figura('curvas-nivel', 'Um monte colorido por altitude e, à frente, o mapa com as curvas de nível.', fundo='#E6DBFF', elev=40, azim=0, margem=.06, tam=(900, 900))
@@ -537,7 +537,7 @@ def _():
     marca('leao', 'leão', (.6, -1.33, .5), 'Grande predador da savana.')
 
 
-@figura('bioma-deserto', 'Deserto quente: dunas de areia, catos, um camelo e a raposa-do-deserto.', fundo='#BFE4FF', elev=17, azim=0, margem=.05, tam=(900, 820), chao=-.42)
+@figura('bioma-deserto', 'Deserto quente: dunas de areia, catos, um dromedário e a raposa-do-deserto.', fundo='#BFE4FF', elev=17, azim=0, margem=.05, tam=(900, 820), chao=-.42)
 def _():
     disco('#F7CE6B')
     for x, y, a, b, h in ((-.75, .8, .8, .5, .5), (.7, 1.0, .75, .42, .38), (1.1, -.55, .5, .35, .14)): esfera(x, y, -.02, 1, '#F2BC4E', esc=(a, b, h), **FOSCO)
@@ -549,8 +549,8 @@ def _():
     cato(1.0, .2, 1.35); cato(-1.42, -.05, .75)
     cg, cc = animal(-.35, -.05, 0, 1.15, -14, '#C98B4B', perna=.62, pe='#7A5030', corpo=(.45, .23, .25), pescoco=.55, ang=55, cab=.15, focinho='#E5B981')
     with em(cg):
-        for x, r in ((-.17, .2), (.16, .19)): esfera(x, 0, 1.0, r, '#C98B4B', esc=(1, .85, 1.25))
-    with grupo(.55, -1.0, 0, (0, 0, 0)):
+        esfera(-.04, 0, .98, .27, '#C98B4B', esc=(1.2, .82, 1.2))
+    with grupo(.72, -.8, 0, (0, 0, 0), 1.12):
         r = '#F1B46A'; esfera(.14, .08, .2, .2, r, esc=(1.3, .9, .95)); esfera(0, -.1, .44, .19, r); esfera(0, -.24, .38, .1, '#FFF1D6', esc=(1, .9, .8)); esfera(0, -.33, .4, .032, 'preto')
         for d in (-1, 1):
             with grupo(d * .15, -.06, .55, (0, d * 30, 0)): cone(0, 0, 0, .12, .4, r, bis=.03); cone(0, -.055, .03, .065, .27, '#FF9EB5', bis=.015)
@@ -558,8 +558,8 @@ def _():
         tubo([(.35, .1, .18), (.6, 0, .14), (.62, -.2, .2)], .09, r, raios=[.6, 1.2, .5]); esfera(.62, -.21, .2, .06, 'preto')
     for x, y, s in ((-1.2, -.85, 1), (1.4, -.3, 2)): pedra(x, y, .05, .12, '#C79A6B', s)
     marca('cato', 'cato', (1.0, .03, 1.0), 'Guarda água no caule e tem espinhos em vez de folhas.')
-    marca('camelo', 'camelo', ponto(cg, (-.1, -.23, .8)), 'Aguenta muitos dias sem beber.')
-    marca('raposa', 'raposa-do-deserto', (.4, -1.15, .66), 'Orelhas muito grandes, que ajudam a libertar o calor.')
+    marca('camelo', 'dromedário', ponto(cg, (-.1, -.23, .85)), 'Tem uma bossa com gordura e passa dias sem beber.')
+    marca('raposa', 'raposa-do-deserto', (.86, -1.07, .12), 'Orelhas muito grandes, que ajudam a libertar o calor.')
     marca('areia', 'dunas de areia', (-.62, -1.24, .27), 'Montes de areia formados pelo vento; quase não chove.')
 
 
@@ -704,52 +704,56 @@ def vaca(x, y, s=.4, rot=0):
             for a, b, r in ((-.2, .62, .15), (.14, .45, .12), (0, .76, .12)): esfera(a, -.22, b, r, '#2B2B2B', esc=(1, .45, 1))
 
 
-@figura('paisagens', 'Três paisagens lado a lado: natural, rural e urbana.', fundo='#CFE3FF', elev=36, azim=0, margem=.025, tam=(1040, 540), chao=-.42)
+@figura('paisagens', 'Três paisagens lado a lado: natural, rural e urbana.', fundo='#CFE3FF', elev=42, azim=0, margem=.05, tam=(1040, 900), chao=-.42)
 def _():
-    X = 3.6
-    # natural: serra, rio e floresta, sem casas
-    disco('#5DBA50', -X, 1.7, False)
-    for x, y, r, h in ((-.6, .75, .75, 1.55), (.3, .95, .65, 1.25), (1.0, .45, .55, .95)): cone(-X + x, y, 0, r, h, '#8A7460', bis=.05, **FOSCO); cone(-X + x, y, h * .62, r * .4, h * .39, 'branco', bis=.02)
-    faixa([(-X - .1, .55), (-X + .35, .05), (-X - .05, -.45), (-X + .4, -.95), (-X + .25, -1.62)], .42, '#2C9FDB', .005, rug=.2)
-    for x, y, h in ((-1.3, .1, .8), (-.95, -.2, .9), (-1.3, -.55, .75), (-.75, -.65, .85), (-1.0, -1.0, .65), (-.45, -1.15, .6), (-.6, .1, .65), (.95, -.3, .75), (1.3, -.65, .55), (.85, -.95, .6)): arvore(-X + x, y, h, 0, 'pinheiro')
-    # rural: campos em parcelas, aldeia, trator e gado
-    disco('#8ED35F', 0, 1.7, False)
-    for x, y, l, p, c, r in ((-.72, -.35, .8, .72, '#E8C14A', '#C99A2E'), (.12, -.35, .8, .72, '#9C6B44', '#3F9E4D'), (-.3, -1.12, 1.2, .6, '#B5DE55', '#5DAA3A'), (.95, -.55, .66, 1.05, '#D9B45A', '#F5E08A')):
-        caixa(x, y, 0, l, p, .05, c, r=.015, **FOSCO)
-        for i in range(int(l / .17)): caixa(x - l / 2 + .11 + i * .17, y, .045, .055, p * .9, .035, r, r=.012, **FOSCO)
-    igreja(-.15, .75, 0, .75)
-    for x, y, c, t in ((-1.05, .5, 'creme', 'coral'), (-.75, .95, 'branco', 'madeirae'), (.7, .9, 'creme', 'coral'), (1.05, .4, 'branco', '#C9554A'), (.45, .3, 'creme', 'madeirae')): casa(x, y, 0, .36, c, t, chamine=False)
-    arvore(-1.4, .1, .5); arvore(1.35, -.05, .5); arvore(.15, 1.4, .5)
-    with grupo(.1, -.4, .08, (0, 0, -12), .8):
-        caixa(0, 0, .1, .5, .25, .17, '#E5322D'); caixa(-.12, 0, .26, .22, .25, .23, '#BFE6FF', r=.03); caixa(-.12, 0, .48, .27, .29, .04, '#E5322D', r=.01)
-        for x, r in ((-.16, .15), (.19, .09)):
-            for d in (-.16, .16): cilindro(x, d + .03, r, r, .06, 'preto', rot=(90, 0, 0)); cilindro(x, d - .035 if d < 0 else d + .035, r, r * .45, .01, 'amarelo', rot=(90, 0, 0))
-    vaca(.95, -.55, .34, -20); vaca(-.35, -1.12, .3, 160)
-    # urbana: prédios, ruas, rio com ponte e carros
-    disco('#AEB9C9', X, 1.7, False)
-    for x, y, l, h, c in ((-1.0, .5, .5, 1.45, '#FF5D5D'), (-.42, .9, .55, 2.0, '#3D7BFF'), (.2, .85, .55, 2.5, '#FF9F1C'), (.82, .72, .55, 1.6, '#8A5CF6'), (1.25, .15, .42, 1.15, '#12B5B0'), (-.35, .2, .5, .85, '#FFCB3C')):
-        caixa(X + x, y, 0, l, .44, h, c, r=.04)
-        for i in range(int((h - .1) / .32)):
-            for d in (-.12, .12): caixa(X + x + d * l / .55, y - .225, .14 + i * .32, .12, .02, .17, '#FFF4C2', r=.008, emis=.35)
-    faixa([(X - 1.62, -.72), (X, -.8), (X + 1.62, -.72)], .46, '#2C9FDB', .005, rug=.2)
-    faixa([(X - 1.55, -.18), (X, -.2), (X + 1.55, -.18)], .34, '#3A4252', .008)
-    faixa([(X + .35, -.2), (X + .35, -1.4)], .36, '#3A4252', .01)
-    for i in range(7): caixa(X - 1.2 + i * .4, -.19, .04, .18, .035, .006, 'branco', r=.002)
-    caixa(X + .35, -.77, .04, .44, .72, .1, '#9AA3AE', r=.02)
-    for d in (-.2, .2):
-        caixa(X + .35 + d, -.77, .14, .05, .72, .12, 'branco', r=.012)
-    caixa(X + .35, -.77, .135, .3, .72, .008, '#3A4252', r=.002)
-    for x, y, c in ((-.8, -.18, 'coral'), (.75, -.2, 'amarelo'), (.35, -.72, 'branco')):
-        with grupo(X + x, y, .14 if y < -.5 else .04, (0, 0, 90 if y < -.5 else 0), .75): caixa(0, 0, .06, .55, .26, .17, c, r=.06); caixa(0, 0, .22, .3, .24, .14, c, r=.06); caixa(0, -.125, .25, .22, .01, .08, '#BFE6FF', r=.003); [cilindro(d, -.1, .06, .08, .06, 'preto', rot=(90, 0, 0)) for d in (-.17, .17)]
-    for x, y in ((-1.1, -1.15), (-.55, -1.3), (1.05, -1.15), (-1.3, -.45)): arvore(X + x, y, .4)
-    parte('natural', 'paisagem natural', (-X - .6, .75, 1.55), 'Só ou quase só elementos da natureza.')
-    parte('rural', 'paisagem rural', (-.52, .68, 1.0), 'Campos cultivados, animais e poucas casas.')
-    parte('urbana', 'paisagem urbana', (X - .42, .68, 2.0), 'Muitos prédios, ruas e trânsito.')
-    parte('rio', 'rio', (-X + .36, -1.0, .06), 'Curso de água natural.')
-    parte('floresta', 'floresta', (-X - 1.0, -.45, .65), 'Muitas árvores juntas.')
-    parte('campos', 'campos cultivados', (-.72, -.55, .1), 'Terrenos divididos em parcelas, onde se produzem alimentos.')
-    parte('predios', 'prédios', (X - 1.0, .28, 1.05), 'Edifícios altos, com muitas casas ou escritórios.')
-    parte('estrada', 'estrada', (X - .3, -.19, .07), 'Via por onde circulam os carros.')
+    X = 3.6; N, C, U = (-1.9, -1.45), (1.9, -1.45), (0, 1.85)  # ilhas em triângulo: a cidade atrás, para os prédios não taparem nada
+    with grupo(N[0] + X, N[1]):
+        # natural: serra, rio e floresta, sem casas
+        disco('#5DBA50', -X, 1.7, False)
+        for x, y, r, h in ((-.6, .75, .75, 1.55), (.3, .95, .65, 1.25), (1.0, .45, .55, .95)): cone(-X + x, y, 0, r, h, '#8A7460', bis=.05, **FOSCO); cone(-X + x, y, h * .62, r * .4, h * .39, 'branco', bis=.02)
+        faixa([(-X - .1, .55), (-X + .35, .05), (-X - .05, -.45), (-X + .4, -.95), (-X + .25, -1.62)], .42, '#2C9FDB', .005, rug=.2)
+        for x, y, h in ((-1.3, .1, .8), (-.95, -.2, .9), (-1.3, -.55, .75), (-.75, -.65, .85), (-1.0, -1.0, .65), (-.45, -1.15, .6), (-.6, .1, .65), (.95, -.3, .75), (1.3, -.65, .55), (.85, -.95, .6)): arvore(-X + x, y, h, 0, 'pinheiro')
+    with grupo(C[0], C[1]):
+        # rural: campos em parcelas, aldeia, trator e gado
+        disco('#8ED35F', 0, 1.7, False)
+        for x, y, l, p, c, r in ((-.72, -.35, .8, .72, '#E8C14A', '#C99A2E'), (.12, -.35, .8, .72, '#9C6B44', '#3F9E4D'), (-.3, -1.12, 1.2, .6, '#B5DE55', '#5DAA3A'), (.95, -.55, .66, 1.05, '#D9B45A', '#F5E08A')):
+            caixa(x, y, 0, l, p, .05, c, r=.015, **FOSCO)
+            for i in range(int(l / .17)): caixa(x - l / 2 + .11 + i * .17, y, .045, .055, p * .9, .035, r, r=.012, **FOSCO)
+        igreja(-.15, .75, 0, .75)
+        for x, y, c, t in ((-1.05, .5, 'creme', 'coral'), (-.75, .95, 'branco', 'madeirae'), (.7, .9, 'creme', 'coral'), (1.05, .4, 'branco', '#C9554A'), (.45, .3, 'creme', 'madeirae')): casa(x, y, 0, .36, c, t, chamine=False)
+        arvore(-1.4, .1, .5); arvore(1.35, -.05, .5); arvore(.15, 1.4, .5)
+        with grupo(.1, -.4, .08, (0, 0, -12), .8):
+            caixa(0, 0, .1, .5, .25, .17, '#E5322D'); caixa(-.12, 0, .26, .22, .25, .23, '#BFE6FF', r=.03); caixa(-.12, 0, .48, .27, .29, .04, '#E5322D', r=.01)
+            for x, r in ((-.16, .15), (.19, .09)):
+                for d in (-.16, .16): cilindro(x, d + .03, r, r, .06, 'preto', rot=(90, 0, 0)); cilindro(x, d - .035 if d < 0 else d + .035, r, r * .45, .01, 'amarelo', rot=(90, 0, 0))
+        vaca(.95, -.55, .34, -20); vaca(-.35, -1.12, .3, 160)
+    with grupo(U[0] - X, U[1]):
+        # urbana: prédios, ruas, rio com ponte e carros
+        disco('#AEB9C9', X, 1.7, False)
+        for x, y, l, h, c in ((-1.0, .5, .5, 1.45, '#FF5D5D'), (-.42, .9, .55, 2.0, '#3D7BFF'), (.2, .85, .55, 2.5, '#FF9F1C'), (.82, .72, .55, 1.6, '#8A5CF6'), (1.25, .15, .42, 1.15, '#12B5B0'), (-.35, .2, .5, .85, '#FFCB3C')):
+            caixa(X + x, y, 0, l, .44, h, c, r=.04)
+            for i in range(int((h - .1) / .32)):
+                for d in (-.12, .12): caixa(X + x + d * l / .55, y - .225, .14 + i * .32, .12, .02, .17, '#FFF4C2', r=.008, emis=.35)
+        faixa([(X - 1.62, -.72), (X, -.8), (X + 1.62, -.72)], .46, '#2C9FDB', .005, rug=.2)
+        faixa([(X - 1.55, -.18), (X, -.2), (X + 1.55, -.18)], .34, '#3A4252', .008)
+        faixa([(X + .35, -.2), (X + .35, -1.4)], .36, '#3A4252', .01)
+        for i in range(7): caixa(X - 1.2 + i * .4, -.19, .04, .18, .035, .006, 'branco', r=.002)
+        caixa(X + .35, -.77, .04, .44, .72, .1, '#9AA3AE', r=.02)
+        for d in (-.2, .2):
+            caixa(X + .35 + d, -.77, .14, .05, .72, .12, 'branco', r=.012)
+        caixa(X + .35, -.77, .135, .3, .72, .008, '#3A4252', r=.002)
+        for x, y, c in ((-.8, -.18, 'coral'), (.75, -.2, 'amarelo'), (.35, -.72, 'branco')):
+            with grupo(X + x, y, .14 if y < -.5 else .04, (0, 0, 90 if y < -.5 else 0), .75): caixa(0, 0, .06, .55, .26, .17, c, r=.06); caixa(0, 0, .22, .3, .24, .14, c, r=.06); caixa(0, -.125, .25, .22, .01, .08, '#BFE6FF', r=.003); [cilindro(d, -.1, .06, .08, .06, 'preto', rot=(90, 0, 0)) for d in (-.17, .17)]
+        for x, y in ((-1.1, -1.15), (-.55, -1.3), (1.05, -1.15), (-1.3, -.45)): arvore(X + x, y, .4)
+    em_ = lambda o, x, y, z: (o[0] + x, o[1] + y, z)
+    parte('natural', 'paisagem natural', em_(N, -.6, .75, 1.55), 'Só ou quase só elementos da natureza.')
+    parte('rural', 'paisagem rural', em_(C, -.52, .68, 1.0), 'Campos cultivados, animais e poucas casas.')
+    parte('urbana', 'paisagem urbana', em_(U, .2, .63, 2.5), 'Muitos prédios, ruas e trânsito.')
+    parte('rio', 'rio', em_(N, .36, -1.0, .06), 'Curso de água natural.')
+    parte('floresta', 'floresta', em_(N, -1.0, -.45, .65), 'Muitas árvores juntas.')
+    parte('campos', 'campos cultivados', em_(C, -.95, -.25, .12), 'Terrenos divididos em parcelas, onde se produzem alimentos.')
+    parte('predios', 'prédios', em_(U, -1.0, .28, 1.05), 'Edifícios altos, com muitas casas ou escritórios.')
+    parte('estrada', 'estrada', em_(U, -.5, -.19, .07), 'Via por onde circulam os carros.')
 
 
 def cumeeira(x, y, s, rot, cor):

@@ -24,7 +24,7 @@ export function abre(ano, chave) {
 // ——— registo e revisão espaçada ———
 // p.ex[unidade][id] = [fase, dia, certoÀPrimeira]; fase 0 = por aprender
 export function regista(p, ex, ok, tentativas = 1) {
-  const d = hoje(), D = dia(p), boa = ok && tentativas === 1, m = ex.unid ? ex.unid.split('/')[0] : 'mat';
+  const d = hoje(), D = dia(p), boa = ok && tentativas === 1, m = ex.disc || (ex.unid ? ex.unid.split('/')[0] : 'mat');
   if (ex.unid) {
     const o = (p.ex[ex.unid] ||= {}), a = o[ex.id] || [0, '', 1]; if (boa && o[ex.id] && !a[2]) p.voltas = (p.voltas || 0) + 1;
     o[ex.id] = [boa ? (a[1] === d && a[0] > 0 ? a[0] : Math.min(ESPERA.length, a[0] + 1)) : ok ? 1 : 0, d, boa ? 1 : 0];

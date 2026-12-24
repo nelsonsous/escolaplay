@@ -22,7 +22,20 @@
   "volume-pedra": {"w": 1040, "h": 780, "alt": "Duas provetas iguais, antes e depois de mergulhar uma pedra: o nível da água sobe.", "partes": [["inicial", "nível inicial", 0.2287, 0.5271, "Volume da água antes de meter a pedra."], ["final", "nível final", 0.7756, 0.3231, "Volume da água mais o volume da pedra."], ["pedra", "pedra", 0.7787, 0.7699, "O volume dela é a diferença entre os dois níveis."]]}
 },
 "objetos": {
+  "alianca": ["aliança de ouro", "gold ring", "une alliance en or"],
+  "ar-balao": ["balão cheio de ar", "balloon", "un ballon"],
+  "barra-ouro": ["barra de ouro", "gold bar", "un lingot d’or"],
+  "copo-agua-azeite": ["copo de água com azeite", "glass of water and oil", "un verre d’eau et d’huile"],
+  "copo-agua-sal": ["copo de água salgada", "glass of salt water", "un verre d’eau salée"],
+  "copo-leite": ["copo de leite", "glass of milk", "un verre de lait"],
+  "fosforo-aceso": ["fósforo aceso", "lit match", "une allumette allumée"],
   "gelo-derreter": ["gelo a derreter", "melting ice", "de la glace qui fond"],
-  "papel-rasgado": ["papel rasgado", "torn paper", "un papier déchiré"]
+  "granito-bloco": ["bloco de granito", "granite block", "un bloc de granite"],
+  "macas-cortadas": ["maçã cortada", "cut apple", "une pomme coupée"],
+  "ovo-estrelado": ["ovo estrelado", "fried egg", "un œuf au plat"],
+  "papel-rasgado": ["papel rasgado", "torn paper", "un papier déchiré"],
+  "prego-ferrugem": ["prego enferrujado", "rusty nail", "un clou rouillé"],
+  "salada": ["salada", "salad", "une salade"],
+  "vela-acesa": ["vela acesa", "lit candle", "une bougie allumée"]
 }
 }

@@ -24,8 +24,24 @@
   "tres-rs": {"w": 1100, "h": 660, "alt": "Três maneiras de fazer menos lixo: reduzir, reutilizar e reciclar.", "partes": [["reduzir", "reduzir", 0.1292, 0.6006, "Um saco de pano evita sacos novos."], ["reutilizar", "reutilizar", 0.5, 0.6411, "O frasco serve agora para lápis."], ["reciclar", "reciclar", 0.8587, 0.5692, "O vidro transforma-se em vidro novo."]]}
 },
 "objetos": {
+  "automovel": ["automóvel", "car", "une voiture"],
+  "caixa-cartao": ["caixa de cartão", "cardboard box", "un carton"],
+  "camisola": ["camisola", "sweater", "un pull"],
+  "candeeiro-petroleo": ["candeeiro a petróleo", "oil lamp", "une lampe à pétrole"],
+  "cantaro": ["cântaro", "water jug", "une cruche"],
+  "carroca": ["carroça", "cart", "une charrette"],
+  "casca-banana": ["casca de banana", "banana peel", "une peau de banane"],
+  "colher-pau": ["colher de pau", "wooden spoon", "une cuillère en bois"],
+  "computador": ["computador", "computer", "un ordinateur"],
+  "ferro-carvao": ["ferro a carvão", "charcoal iron", "un fer à charbon"],
   "garrafa-plastico": ["garrafa de plástico", "plastic bottle", "une bouteille en plastique"],
   "garrafa-vidro": ["garrafa de vidro", "glass bottle", "une bouteille en verre"],
-  "lata": ["lata", "can", "une canette"]
+  "jornal": ["jornal", "newspaper", "un journal"],
+  "lata": ["lata", "can", "une canette"],
+  "pilha": ["pilha", "battery", "une pile"],
+  "saco-plastico": ["saco de plástico", "plastic bag", "un sac en plastique"],
+  "tacho": ["tacho", "pot", "une casserole"],
+  "telefone-disco": ["telefone de disco", "rotary phone", "un téléphone à cadran"],
+  "telemovel": ["telemóvel", "mobile phone", "un portable"]
 }
 }

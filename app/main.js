@@ -8,7 +8,7 @@ import { ic, vai, toast, confetes, folha, btn, pip } from './ui/base.js';
 import { aplica } from './tema.js';
 import { mapa, disciplina, ecraUnidade } from './ecras/mapa.js';
 import * as ES from './ecras/estudo.js';
-import { treino, contas, caderno, teste, ler } from './ecras/treino.js';
+import { treino, contas, caderno, teste, infinitos, ler } from './ecras/treino.js';
 import { escrita, jogoFrases, novoTexto, verTexto, editaTexto } from './ecras/escrita.js';
 import { explorar, ecraLab, ecraVideo } from './ecras/explorar.js';
 import { ecraProgresso, pais, mostraMedalha, imagemMedalha } from './ecras/progresso.js';
@@ -26,9 +26,9 @@ const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) =
 
 const ROTAS = {
   mapa: () => mapa(), d: d => disciplina(d), treino: () => treino(), explorar: () => explorar(), progresso: () => ecraProgresso(), pais: () => pais(), perfil: () => ecraPerfil(), novo: () => inicio(() => vai('mapa')),
-  u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : k === 'resolve' ? resolve(d, u) : ecraUnidade(d, u),
+  u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : k === 'resolve' ? resolve(d, u) : k === 'infinito' ? ES.fazInfinito(d, [`${d}/${u}`], `u/${d}/${u}/infinito`, `u/${d}/${u}`) : ecraUnidade(d, u),
   jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(),
-  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b, c) => rotaAgenda(a, b, c), resumo: (d, u) => resumo(d, u), rever: () => rever(), cartoes: (d, u) => cartoes(d, u), album: d => album(d), modelo: (d, u, v) => modelo(d, u, v), premios: () => ecraPremios(),
+  lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), infinito: (d, us) => us ? ES.fazInfinito(d, us.split('+').map(u => `${d}/${u}`), `infinito/${d}/${us}`, 'infinito/' + d) : infinitos(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b, c) => rotaAgenda(a, b, c), resumo: (d, u) => resumo(d, u), rever: () => rever(), cartoes: (d, u) => cartoes(d, u), album: d => album(d), modelo: (d, u, v) => modelo(d, u, v), premios: () => ecraPremios(),
   escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
 let atual = null, pedido = 0, ultima = ''; const onde = new Map();

@@ -32,18 +32,19 @@ function audicao(ex, disc) {
 
 /**
  * joga({ p, titulo, disc, lista, modo:'treino'|'prova', rapido, contexto, sair(), fim(res) }) devolve o ecrã.
+ * Com infinito (de nucleo/infinito.js) em vez de lista, as perguntas não acabam: há uma paragem de dez em dez.
  * fim recebe { certas, total, xp, tempo, itens:[{ex, ok, r}] }.
  */
-export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido = false, sair, fim }) {
-  const prova = modo === 'prova', fila = lista.map(ex => ({ ex, volta: 0 })), itens = [], D = DIZ[p.ano], t0 = Date.now(); let i = 0, xp = 0, seguidas = 0, atual = null, tent = 0, preso = false, vivo = true;
+export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido = false, infinito, sair, fim }) {
+  const prova = modo === 'prova', fila = (infinito ? [infinito.proxima()] : lista).map(ex => ({ ex, volta: 0 })), itens = [], D = DIZ[p.ano], t0 = Date.now(); let i = 0, xp = 0, seguidas = 0, atual = null, tent = 0, preso = false, vivo = true;
   const bar = barra(0), cont = h('span.cont'), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor', { dados: { disc } }, topo({ voltar: sai, i: 'fechar', titulo: null, direita: null }), rol, pe), cab = tela.firstChild; cab.querySelector('.tit').replaceWith(bar); cab.append(cont);
-  function sai() { if (!itens.length) return acaba(true); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
+  function sai() { if (!itens.length) return acaba(true); if (infinito) return acaba(); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
   function acaba(cedo) { vivo = false; cala(); removeEventListener('keydown', teclas); cedo ? sair() : fim({ certas: itens.filter(x => x.ok).length, total: itens.length, xp, tempo: Date.now() - t0, itens }); }
   function teclas(e) { if (document.querySelector('dialog[open]') || !vivo) return; if (e.key === 'Enter' && e.target.tagName !== 'INPUT') { const b = tela.querySelector('.fb .btn, .rodape .btn.principal:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } } else if (!preso && !/INPUT|TEXTAREA/.test(e.target.tagName) && atual?.tecla?.(e)) e.preventDefault(); }
   addEventListener('keydown', teclas);
 
   function mostra() {
-    const { ex, volta } = fila[i], d = ex.unid ? ex.unid.split('/')[0] : disc; tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', i / fila.length); cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
+    const { ex, volta } = fila[i], d = ex.disc || (ex.unid ? ex.unid.split('/')[0] : disc); tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', infinito ? i % 10 / 10 : i / fila.length); infinito ? cont.replaceChildren(ic('chama'), String(infinito.serie)) : cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
     const figura = ex.visual && !COM_FIGURA.includes(ex.tipo) ? visual(ex.visual) : null; ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
     atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() }); atual.figura = figura;
     const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
@@ -58,8 +59,8 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     if (prova) { itens.push({ ex, ok: c.ok, r }); xp += regista(p, ex, c.ok, 1); som('solta'); return seguinte(); }
     const ultima = c.ok || atual.umaVez || tent >= (c.nota === 'acento' ? 3 : 2); preso = ultima; atual.mostra(c, ultima); if (ultima) atual.figura?.fig?.revela();
     if (ultima) {
-      const g = regista(p, ex, c.ok, volta ? 2 : tent); xp += g; if (!volta) itens.push({ ex, ok: c.ok && tent === 1, r }); if (!c.ok && volta < 1) fila.push({ ex, volta: volta + 1 });
-      seguidas = c.ok && tent === 1 ? seguidas + 1 : 0; som(c.ok ? 'certo' : 'errado'); if (c.ok && seguidas && seguidas % 5 === 0) { confetes(50, .5); toast(`${seguidas} seguidas!`, 'chama'); }
+      const g = regista(p, ex, c.ok, volta ? 2 : tent); xp += g; if (!volta) itens.push({ ex, ok: c.ok && tent === 1, r }); if (!c.ok && volta < 1 && !infinito) fila.push({ ex, volta: volta + 1 }); const sobe = infinito?.anota(ex, c.ok && tent === 1); if (infinito) cont.lastChild.textContent = infinito.serie;
+      seguidas = c.ok && tent === 1 ? seguidas + 1 : 0; som(c.ok ? 'certo' : 'errado'); if (sobe) toast(p.ano === 3 ? 'Agora vêm perguntas um pouco mais difíceis!' : `Subiste ao nível ${sobe} de 3.`, 'cresce'); else if (c.ok && seguidas && seguidas % 5 === 0) { confetes(50, .5); toast(`${seguidas} seguidas!`, 'chama'); }
       if (rapido && c.ok) { pe.replaceChildren(h('div.meio', h('div.btn.toda', { style: 'background:var(--bom);box-shadow:0 5px 0 #0A5A35' }, ic('certo'), `Certo! +${g}`))); return espera(750).then(() => vivo && seguinte()); }
       return retorno(c.ok ? 'ok' : 'mal', c.ok ? (tent > 1 || volta ? D.volta : frase('ok', D.ok)) : frase('fim', D.fim), ex.porque, 'Continuar', seguinte, c.ok ? null : certaEmTexto(ex, num, lgDe(tela.dataset.disc)), c.ok ? `+${g}` : null);
     }
@@ -72,7 +73,14 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null, porque ? ouve(() => [t, ce, pq]) : null), ce, pq, btn(bt, faz))); pe.hidden = true; tela.append(f);
     requestAnimationFrame(() => { const alvo = atual.el.querySelector('.mal, .era, .ok') || atual.el; alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
-  function seguinte() { i++; tela.querySelector('.fb')?.remove(); if (i < fila.length) mostra(); else { bar.style.setProperty('--f', 1); acaba(); } }
+  /** De dez em dez perguntas, o treino infinito pergunta se chega. */
+  function paragem() {
+    const l = itens.slice(-10), n = l.filter(x => x.ok).length; preso = true; bar.style.setProperty('--f', 1); som('fim');
+    rol.replaceChildren(h('div.meio.pilha2.paragem', p.ano === 3 ? pip(n > 5 ? 'feliz' : 'ola', 'pip-g') : anel(n / 10), h('h1', `${i} perguntas feitas`), h('div.dez', { role: 'img', 'aria-label': `Nas últimas dez, ${n} certas à primeira` }, l.map(x => h('span' + (x.ok ? '.ok' : ''), x.ok ? ic('visto') : null))),
+      h('div.placar.tres', placa(`${n}/10`, 'à primeira', 'certo'), placa(num(infinito.melhor), 'seguidas', 'chama'), placa(`${infinito.fase} de 3`, 'nível', 'cresce')), h('p.sec', 'Queres mais dez?'))); rol.scrollTop = 0;
+    pe.hidden = false; pe.replaceChildren(h('div.meio', btn('Já chega', () => acaba(), { cls: 'claro' }), btn('Mais dez', () => { fila.push({ ex: infinito.proxima(), volta: 0 }); mostra(); }, { cls: 'principal' })));
+  }
+  function seguinte() { i++; tela.querySelector('.fb')?.remove(); if (infinito) { if (i % 10 === 0) return paragem(); fila.push({ ex: infinito.proxima(), volta: 0 }); } if (i < fila.length) mostra(); else { bar.style.setProperty('--f', 1); acaba(); } }
   mostra(); return tela;
 }
 

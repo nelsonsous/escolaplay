@@ -207,7 +207,7 @@ def _():
         for j in range(3): caixa(xm, -.72 + i * .16, 1.55 + j * .16, .08, .16, .16, 'preto' if (i + j) % 2 else 'branco', r=.004)
     for i, (nome, f) in enumerate((('raposa', av_raposa), ('coelho', av_coelho), ('pinguim', av_pinguim), ('tartaruga', av_tartaruga), ('panda', av_panda), ('urso', av_urso), ('gato', av_gato), ('axolote', av_axolote))):
         x = 3.75 - i * 1.19
-        with grupo(x, 0, 0, (0, 0, 48), .72): f()
+        with grupo(x, 0, 0, (0, 0, 46), .9): f()
         parte(f'p{i + 1}', nome, (x + .2, -.55, .45), ('Vai em 1.º lugar: está mais perto da meta.' if i == 0 else 'Vai em 8.º lugar: é o último.' if i == 7 else f'Vai em {i + 1}.º lugar: é o {i + 1}.º a contar da meta.'))
 
 
@@ -223,7 +223,7 @@ def _():
     esfera(x, -.14, z, .09, 'amarelo', metal=.5, rug=.3, sss=0); plano(arco(x, z, .68, .76, 70, 110), V, y=-.12, a=.05, r=.012)
     x, z = 1.0, 2.35  # esquadro: 90 graus
     plano([(x, z), (x + 1.9, z), (x, z + 1.75)], 'turq', a=.16, furos=[[(x + .38, z + .36), (x + .38, z + .95), (x + 1.02, z + .36)]])
-    for i in range(1, 8): caixa(x + i * .2, -.165, z + .02, .025, .02, .17 if i % 2 == 0 else .1, 'branco', r=.004)
+    for i in range(3, 8): caixa(x + i * .2, -.165, z + .02, .025, .02, .17 if i % 2 == 0 else .1, 'branco', r=.004)
     plano([(x + .08, z + .26), (x + .26, z + .26), (x + .26, z + .08), (x + .32, z + .08), (x + .32, z + .32), (x + .08, z + .32)], V, y=-.16, a=.05, r=.008)
     x, z = -1.8, .15  # leque: 120 graus
     for i in range(8): plano(arco(x, z, .55, 1.62, 30 + i * 15, 45 + i * 15, 6), ('rosa', 'rosac')[i % 2], y=(i % 2) * .03, a=.07, r=.012)
@@ -283,34 +283,34 @@ def _():
     parte('mais-leve', 'mais leve', (dx, -1.0, 1.28 + dz), 'O prato que sobe tem menos massa.')
 
 
-@figura('medidas-objetos', 'Uma fita métrica, uma balança de cozinha, um jarro graduado com água e um cronómetro.', fundo='#E6DDFF', elev=24, margem=.07)
+@figura('medidas-objetos', 'Uma fita métrica, uma balança de cozinha, um jarro graduado com água e um cronómetro.', fundo='#E6DDFF', elev=34, margem=.07)
 def _():
-    x, y = -1.45, 1.0  # balança de cozinha
+    x, y = -1.0, 1.35  # balança de cozinha
     caixa(x, y, 0, 1.5, 1.0, .85, 'coral', r=.18)
     with grupo(x, y - .5, .43, (90, 0, 0)):
         cilindro(0, 0, 0, .34, .06, 'branco', bis=.01)
         for i in range(12): a = math.radians(i * 30); caixa(.26 * math.cos(a), .26 * math.sin(a), .06, .08, .02, .012, 'tinta', r=.002, rot=(0, 0, i * 30))
         tubo([(0, 0, .09), (.13, .18, .09)], .025, 'coral', suave=False); esfera(0, 0, .09, .045, 'tinta')
     cilindro(x, y, .83, .12, .2, 'cinza', metal=.6, rug=.3, sss=0); torno([(0, 0), (.6, 0), (.85, .16), (.82, .2), (.58, .06), (0, .05)], x, y, 1.0, '#C9D2DE', metal=.6, rug=.3, sss=0)
-    x, y = 1.3, 1.0  # jarro
+    x, y = 1.7, 1.35  # jarro
     torno([(0, 0), (.55, 0), (.6, .05), (.62, 1.55), (.68, 1.66)], x, y, 0, mat('gelo', **VID), suave=False); toro(x, y, 1.66, .68, .03, 'gelo'); cilindro(x, y, .05, .55, .95, 'agua', bis=.02, rug=.15, sss=.1)
     tubo([(x + .6, y, 1.35), (x + 1.02, y, 1.2), (x + 1.0, y, .55), (x + .6, y, .35)], .08, 'azule')
     for i in range(1, 8): l = .4 if i % 2 == 0 else .22; caixa(x - .25 + l / 2, y - .63, .05 + i * .19, l, .03, .035, 'branco' if i < 5 else 'tinta', r=.006)
-    x, y = -1.4, -.85  # fita métrica
+    x, y = -1.9, -1.1  # fita métrica
     with grupo(x - .35, y, .55, (90, 0, 0)): cilindro(0, 0, -.2, .55, .4, 'amarelo', bis=.12); cilindro(0, 0, .18, .22, .05, 'tinta', bis=.012)
     caixa(x + .55, y - .1, .02, 1.6, .34, .04, 'amareloc', r=.008); caixa(x + 1.37, y - .1, 0, .08, .4, .14, 'cinzae', r=.02)
     for i in range(1, 16): l = .2 if i % 5 == 0 else .11; caixa(x - .1 + i * .092, y - .27 + l / 2, .06, .018, l, .01, 'tinta', r=.002)
-    x, y = 1.45, -.8  # cronómetro
+    x, y = .85, -1.15  # cronómetro
     with grupo(x, y, .7, (90, 0, 0)):
         cilindro(0, 0, -.2, .68, .35, 'azul', bis=.1); cilindro(0, 0, .13, .56, .05, 'branco', bis=.008); toro(0, 0, .17, .58, .05, 'azul')
         for i in range(12): a = math.radians(i * 30); caixa(.45 * math.cos(a), .45 * math.sin(a), .18, .12 if i % 3 == 0 else .07, .028, .015, 'tinta', r=.003, rot=(0, 0, i * 30))
         tubo([(0, 0, .22), (.24, .3, .22)], .03, 'coral', suave=False); esfera(0, 0, .22, .06, 'tinta')
     cilindro(x, y, 1.34, .1, .2, 'cinza', metal=.7, rug=.3, sss=0); cilindro(x, y, 1.52, .18, .12, 'coral', bis=.03)
     for d in (-1, 1): cilindro(x + d * .45, y, 1.2, .07, .2, 'cinza', metal=.7, rug=.3, sss=0, rot=(0, d * 38, 0))
-    parte('comprimento', 'comprimento', (-1.05, -1.0, .1), 'A fita métrica mede comprimentos, em metros e centímetros.')
-    parte('massa', 'massa', (-1.45, .48, .43), 'A balança mede a massa, em quilogramas e gramas.')
-    parte('capacidade', 'capacidade', (1.05, .35, .6), 'O jarro graduado mede a capacidade, em litros.')
-    parte('tempo', 'tempo', (1.45, -1.05, .5), 'O cronómetro mede o tempo, em minutos e segundos.')
+    parte('comprimento', 'comprimento', (-1.55, -1.25, .1), 'A fita métrica mede comprimentos, em metros e centímetros.')
+    parte('massa', 'massa', (-1.0, .83, .43), 'A balança mede a massa, em quilogramas e gramas.')
+    parte('capacidade', 'capacidade', (1.45, .7, .6), 'O jarro graduado mede a capacidade, em litros.')
+    parte('tempo', 'tempo', (.85, -1.4, .5), 'O cronómetro mede o tempo, em minutos e segundos.')
 
 
 @figura('frascos-capacidade', 'Três recipientes iguais com marcas: um com água até à 4.ª marca (1 litro), um até à 2.ª (meio litro) e um até à 1.ª (um quarto).', fundo='#FFEFCF', elev=9, margem=.07)

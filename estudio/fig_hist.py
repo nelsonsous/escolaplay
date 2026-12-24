@@ -896,7 +896,7 @@ def _():
     random.seed(5)
     for i in range(7):
         for j in range(3): pedra(-3.15 + i * .29 + (j % 2) * .07, -.7 + j * .25, 0, .27, .23, .08 + random.random() * .015, mistura('#8E98A8', '#8C8371', random.random()), r=.035)
-    marco(-2.5, -1.35, 0, 1.05)
+    marco(-1.55, -1.45, 0, 1.0)
     # ânforas
     anfora(2.15, -1.3, 0, .9)
     with grupo(2.8, -1.5, .28, (0, 82, 20)): anfora(0, 0, -.6, .85)
@@ -904,8 +904,8 @@ def _():
     parte('ponte', 'ponte', (.32, -.76, .7), 'Permitia atravessar rios, como a ponte de Trajano em Chaves.')
     parte('templo', 'templo', (-2.55, .42, .28), 'Edifício religioso, como o templo romano de Évora.')
     parte('mosaico', 'mosaico', (2.05, .65, .14), 'Desenho feito com pedrinhas, como em Conímbriga.')
-    parte('estrada', 'estrada', (-2.6, -.7, .1), 'Via calcetada que ligava as cidades.')
-    parte('marco', 'marco miliário', (-2.5, -1.55, .75), 'Indicava as distâncias ao longo das estradas.')
+    parte('estrada', 'estrada', (-2.75, -.45, .12), 'Via calcetada que ligava as cidades.')
+    parte('marco', 'marco miliário', (-1.55, -1.65, .7), 'Indicava as distâncias ao longo das estradas.')
     parte('anfora', 'ânfora', (2.15, -1.6, .7), 'Vaso de barro para transportar azeite, vinho ou molhos de peixe.')
 
 

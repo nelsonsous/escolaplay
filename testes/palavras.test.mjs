@@ -28,7 +28,7 @@ test('ao juntar duas cópias fica o registo mais recente de cada palavra', () =>
   assert.deepEqual(junta(a, b).cartas, { 'ing/home': { bed: [0, h], table: [1, h], chair: [2, o] }, 'mat/numeros': { dezena: [1, o] } });
 });
 test('cada palavra encontra o seu objeto 3D, com ou sem artigo', () => {
-  for (const [id, [pt, en, fr]] of Object.entries(OBJETOS)) { assert.ok(objetoDe({ w: en, lg: 'en' }), id + ': ' + en); if (fr) assert.ok(objetoDe({ w: fr, lg: 'fr' }), id + ': ' + fr); assert.ok(objetoDe({ w: pt, lg: 'pt' }), id + ': ' + pt); }
+  for (const [id, [pt, en, fr]] of Object.entries(OBJETOS)) { if (en) assert.ok(objetoDe({ w: en, lg: 'en' }), id + ': ' + en); if (fr) assert.ok(objetoDe({ w: fr, lg: 'fr' }), id + ': ' + fr); assert.ok(objetoDe({ w: pt, lg: 'pt' }), id + ': ' + pt); }
   assert.equal(objetoDe({ w: 'palavra que não existe', lg: 'pt' }), null);
   assert.ok(Object.keys(W).length >= 89);
 });

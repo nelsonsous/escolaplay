@@ -20,7 +20,7 @@ const cartao = (i, t, s, r, disc, n) => h('button.cart.linha.toque', { type: 'bu
 export function treino() {
   const p = perfil(), d = devidos(p).length, e = erros(p).length, prox = proximosTestes(p)[0], w = porRever(p).length, k = cartasDevidas(p).length;
   return Object.assign(h('section.tela', topo({ titulo: 'Treino' }), h('div.rola', h('div.meio.largo.pilha', h('div.grelha', { style: { '--min': '290px' } },
-    cartao('rever', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : 'treino', null, d), cartao('c_maismenos', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), cartao('jogos', 'Jogos', 'Sudoku, cofre, alvo e outros', 'jogos', 'em'), cartao('erros', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), cartao('calendario', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'), cartao('escrita', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve o caderno de uma unidade', w ? 'rever' : 'treino', 'ing', w), cartao('teste', 'Testes', 'Rápido ou modelo, como na escola', 'teste', 'fq'), cartao('cartas', 'Cartões', k ? 'Há palavras à espera' : 'As palavras de cada unidade', 'cartoes', 'fr', k), cartao('ler', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), cartao('palavras', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'port'))))), { aba: 'treino' });
+    cartao('rever', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : 'treino', null, d), cartao('c_maismenos', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), cartao('infinito', 'Treino infinito', 'Perguntas sempre novas, até quereres parar', 'infinito', 'cn'), cartao('jogos', 'Jogos', 'Sudoku, cofre, alvo e outros', 'jogos', 'em'), cartao('erros', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), cartao('calendario', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'), cartao('escrita', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve o caderno de uma unidade', w ? 'rever' : 'treino', 'ing', w), cartao('teste', 'Testes', 'Rápido ou modelo, como na escola', 'teste', 'fq'), cartao('cartas', 'Cartões', k ? 'Há palavras à espera' : 'As palavras de cada unidade', 'cartoes', 'fr', k), cartao('ler', 'Leitura', 'Ouve e segue as palavras', 'ler', 'geo'), cartao('palavras', 'Estúdio de escrita', 'Planeia, escreve e revê', 'escrita', 'port'))))), { aba: 'treino' });
 }
 
 export function contas() {
@@ -34,12 +34,27 @@ export function caderno() {
   return Object.assign(h('section.tela', topo({ voltar: 'treino', titulo: 'Caderno de erros' }), h('div.rola', h('div.meio.pilha', l.length ? [h('p.sec', p.ano === 3 ? 'Errar faz parte. Aqui voltas ao que falhou, até saberes.' : 'Um erro só sai daqui quando acertares à primeira.'), btn(`Rever ${Math.min(10, l.length)} agora`, () => vai('erros/rever'), { i: 'erros', cls: 'toda' }), Object.entries(g).map(([c, x]) => { const [d, id] = c.split('/'), u = unidade(p.ano, d, id); return u ? h('button.cart.linha.toque', { type: 'button', dados: { disc: d }, onclick: () => vai('u/' + c) }, h('span.mini', img(capaDe(p.ano, c))), h('span.cresce', h('b', u.titulo), h('small.sec', nomeDisc(p.ano, d))), h('span.num', x.length)) : null; })] : h('div.vazio', p.ano === 3 ? pip('feliz') : ic('certo'), h('h2', 'Está vazio!'), h('p.sec', 'Quando falhares uma pergunta, ela vem para aqui até a saberes.'))))), { aba: 'treino' });
 }
 
+/** Ecrã para escolher a disciplina e as unidades. conteudo({ p, d, D, sel, discs, outra }) devolve o que se mostra; outra() volta a desenhar. */
+function escolheUnidades(titulo, d0, conteudo) {
+  const p = perfil(), T = DISCIPLINAS(p.ano), s = Math.max(1, semana()), corpo = h('div.meio.pilha'), tela = h('section.tela', topo({ voltar: 'treino', titulo }), h('div.rola', corpo)); let sel;
+  const desenha = d => enche(corpo, conteudo({ p, d, D: T.find(x => x.id === d), sel, tela, discs: h('div.fita', T.map(x => chip(x.nome, x.id === d, () => muda(x.id), x.id))), outra: () => desenha(d) }));
+  const muda = d => { tela.dataset.disc = d; const us = T.find(x => x.id === d).unidades, a = us.filter(u => u.semana <= s || progresso(p, d + '/' + u.id).mexida); sel = new Set((a.length ? a : us.slice(0, 1)).map(u => u.id)); desenha(d); };
+  muda(T.some(x => x.id === d0) ? d0 : 'mat'); return Object.assign(tela, { aba: 'treino' });
+}
 export function teste(d0) {
-  const p = perfil(), D = DISCIPLINAS(p.ano), s = Math.max(1, semana()); let d = D.some(x => x.id === d0) ? d0 : 'mat', n = 12, sel = new Set(), tela;
-  const corpo = h('div.meio.pilha'), escolheDisc = x => { d = x; tela.dataset.disc = d; const us = D.find(y => y.id === d).unidades, a = us.filter(u => u.semana <= s || progresso(p, d + '/' + u.id).mexida); sel = new Set((a.length ? a : us.slice(0, 1)).map(u => u.id)); desenha(); };
-  const desenha = () => enche(corpo, h('p.sec', p.ano === 3 ? 'Escolhe a matéria e o tipo de teste. As respostas certas aparecem só no fim.' : 'O rápido corrige-se sozinho. O modelo resolve-se no papel, com cotações e critérios.'), h('div.fita', D.map(x => chip(x.nome, x.id === d, () => escolheDisc(x.id), x.id))), h('div.cart', h('h3', 'O que sai no teste'), listaUnidades(D.find(y => y.id === d), sel, () => { ir.disabled = im.disabled = !sel.size; })), h('div.cart', h('h3', 'Teste modelo'), h('p.sec', { style: 'margin:4px 0 14px' }, 'Grupos com figuras, respostas escritas e 100 pontos.'), im = btn('Fazer o teste modelo', () => vai(`modelo/${d}/${[...sel].join('+')}/A`), { i: 'teste', cls: 'toda' })), h('div.cart', h('h3', 'Teste rápido'), h('div.linha', { style: 'margin:8px 0 14px;flex-wrap:wrap' }, h('b', 'Perguntas'), [8, 12, 20].map(k => chip(String(k), k === n, () => { n = k; desenha(); }))), ir = btn('Começar o teste rápido', async () => vaiTeste(), { i: 'raio', cls: 'claro toda' })));
-  let ir, im; const vaiTeste = async () => { const e = await fazTeste(d, [...sel].map(x => d + '/' + x), n); tela.dispatchEvent(new CustomEvent('troca', { detail: e, bubbles: true })); };
-  tela = h('section.tela', { dados: { disc: d } }, topo({ voltar: 'treino', titulo: 'Testes' }), h('div.rola', corpo)); escolheDisc(d); return Object.assign(tela, { aba: 'treino' });
+  let n = 12;
+  return escolheUnidades('Testes', d0, ({ p, d, D, sel, tela, discs, outra }) => {
+    const im = btn('Fazer o teste modelo', () => vai(`modelo/${d}/${[...sel].join('+')}/A`), { i: 'teste', cls: 'toda' }), ir = btn('Começar o teste rápido', async () => { const e = await fazTeste(d, [...sel].map(x => d + '/' + x), n); tela.dispatchEvent(new CustomEvent('troca', { detail: e, bubbles: true })); }, { i: 'raio', cls: 'claro toda' });
+    return [h('p.sec', p.ano === 3 ? 'Escolhe a matéria e o tipo de teste. As respostas certas aparecem só no fim.' : 'O rápido corrige-se sozinho. O modelo resolve-se no papel, com cotações e critérios.'), discs, h('div.cart', h('h3', 'O que sai no teste'), listaUnidades(D, sel, () => { ir.disabled = im.disabled = !sel.size; })),
+      h('div.cart', h('h3', 'Teste modelo'), h('p.sec', { style: 'margin:4px 0 14px' }, 'Grupos com figuras, respostas escritas e 100 pontos.'), im), h('div.cart', h('h3', 'Teste rápido'), h('div.linha', { style: 'margin:8px 0 14px;flex-wrap:wrap' }, h('b', 'Perguntas'), [8, 12, 20].map(k => chip(String(k), k === n, () => { n = k; outra(); }))), ir)];
+  });
+}
+/** Treino infinito com várias unidades misturadas. */
+export function infinitos(d0) {
+  return escolheUnidades('Treino infinito', d0, ({ p, d, D, sel, discs }) => {
+    const ir = btn('Começar', () => vai(`infinito/${d}/${[...sel].join('+')}`), { i: 'infinito', cls: 'toda' });
+    return [h('p.sec', p.ano === 3 ? 'As perguntas nunca acabam e nunca são iguais. Paras quando quiseres.' : 'Perguntas sempre novas, com resolução. Ficam mais difíceis à medida que acertas.'), discs, h('div.cart', h('h3', 'O que queres treinar'), listaUnidades(D, sel, () => { ir.disabled = !sel.size; })), ir];
+  });
 }
 
 /** Um parágrafo comprido lê-se por frases: parte-o em <span class="parte"> com pelo menos 60 letras cada. */

@@ -3,6 +3,7 @@ import { h, plural, num, hoje } from '../nucleo/util.js';
 import { perfil, unid, guarda } from '../nucleo/estado.js';
 import { abre, paraTreino, paraProva, paraTeste, progresso, passo, missao, missaoFez, devidos, erros, busca } from '../nucleo/aprender.js';
 import { fazContas, TEMAS } from '../nucleo/contas.js';
+import { infinito } from '../nucleo/infinito.js';
 import { unidade } from '../../conteudo/plano.js';
 import { vai, btn, pip, toast, confetes, ic } from '../ui/base.js';
 import { joga, resultado } from '../ui/jogador.js';
@@ -49,6 +50,12 @@ export async function fazProva(d, id) {
     monta(resultado({ p, disc: d, res, prova: true, estrela: g.estrelas, extra: cromoGanho(p, { ...unidade(p.ano, d, id), disc: d }, antes), titulo: n === 100 ? 'Prova perfeita!' : n >= 80 ? 'Passaste na prova!' : n >= 50 ? 'Quase lá!' : 'Ainda não foi desta', sub: n >= 80 ? 'A estrela da prova é tua.' : 'Precisas de 8 certas em 10 para a estrela. Vê as explicações e volta a tentar: as perguntas mudam.',
       botoes: depois(p, fez, n >= 80 ? [['Voltar à unidade', () => vai('u/' + c), { i: 'visto' }]] : [['Treinar o que faltou', () => vai(`u/${c}/treino/${Date.now() % 1e5}`), { i: 'treinoc' }], ['Tentar outra vez', () => vai(`u/${c}/prova/${G.np}`), { cls: 'claro' }]]) }));
   } });
+}
+
+/** Treino infinito de uma unidade (rota u/…/infinito) ou de várias da mesma disciplina (rota infinito/…). */
+export async function fazInfinito(d, chaves, rota, volta) {
+  const p = perfil(), I = await infinito(p, chaves); if (!I) { toast('Aqui ainda não há treino infinito.', 'aviso'); return null; }
+  return joga({ p, disc: d, infinito: I, sair: fora(volta), fim: res => { premeia(p); monta(resultado({ p, disc: d, res, titulo: res.certas / res.total >= .8 ? 'Muito bem!' : 'Bom treino!', sub: `${plural(res.total, 'pergunta nova', 'perguntas novas')}, ${plural(res.certas, 'certa', 'certas')} à primeira.`, botoes: [['Mais perguntas', () => vai(`${rota}/${Date.now() % 1e5}`), { i: 'infinito' }], ['Voltar', () => vai(volta), { cls: 'claro' }]] })); } });
 }
 
 /** Missão do dia: abre o passo que falta. */
