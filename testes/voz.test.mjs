@@ -1,7 +1,7 @@
 // Leitura em voz alta: o instante de cada palavra e a divisão do texto em pedidos à voz fluente.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compassos, pedacos, bocados, aquece, reserva } from '../app/nucleo/voz.js';
+import { compassos, pedacos, bocados, aquece, reserva, temServidor } from '../app/nucleo/voz.js';
 
 /** Um bloco de texto (um parágrafo, uma opção…) como lista de palavras. */
 const g = (texto, mais = {}) => texto.split(' ').map((d, i) => ({ d, lg: 'pt', meu: false, novo: !i, e: [d + i], ...mais })), frase = P => P.map(w => w.d).join(' ');
@@ -31,6 +31,14 @@ test('pedacos: o primeiro é curto para começar depressa e nenhum passa dos lim
 
 test('pedacos: não estraga as palavras de quem chamou', () => { const W = g('sem ponto'), antes = JSON.stringify(W); pedacos([...W, ...g('outro')]); assert.equal(JSON.stringify(W), antes); assert.deepEqual(pedacos([]), []); });
 
+test('só se pede alguma coisa ao servidor depois de ele dizer que está pronto, e isso pergunta-se até haver um sim', async () => {
+  const viva = await import('../app/nucleo/viva.js'), f = globalThis.fetch, pedidos = []; let pronto = false; globalThis.fetch = async u => { pedidos.push(new URL(u).search); return new Response('', { status: pronto ? 200 : 503 }); };
+  try {
+    assert.equal(await temServidor(), false); aquece('A casa é grande.'); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(pedidos, ['?pronta']); assert.equal(viva.escolhida(), false);
+    pronto = true; assert.equal(await temServidor(), true); assert.equal(viva.escolhida(), true); assert.equal(await temServidor(), true); assert.deepEqual(pedidos, ['?pronta', '?pronta']);
+  } finally { globalThis.fetch = f; }
+});
+
 test('o nome de um perfil nunca vai ao servidor, mesmo com emojis, parênteses ou outros sinais', async () => {
   const pedidos = [], f = globalThis.fetch, espera = () => new Promise(r => setTimeout(r, 5));
   globalThis.fetch = async u => { pedidos.push(new URL(u).searchParams.getAll('text').join(' ')); return new Response('', { status: 400 }); };
@@ -39,4 +47,11 @@ test('o nome de um perfil nunca vai ao servidor, mesmo com emojis, parênteses o
     for (const [t, lg] of [['My name is Bia ❤️.', 'en'], ['My name is Bia.', 'en'], ['Hi, Leo 🦁!', 'en'], ['Je m’appelle Rui (Bé).', 'fr'], ['A ANA-RITA ganhou.', 'pt'], ['O Zé* chegou.', 'pt'], ['Olá, Eva Sol!', 'pt']]) { aquece(t, lg); await espera(); assert.deepEqual(pedidos, [], t); }
     for (const [t, lg] of [['The cat is black.', 'en'], ['A Leonor viu um ruivo.', 'pt'], ['A casa é grande.', 'pt']]) { aquece(t, lg); await espera(); } assert.equal(pedidos.length, 3, pedidos.join(' | '));
   } finally { globalThis.fetch = f; reserva(() => []); }
+});
+
+test('uma frase guardada sem os tempos das palavras volta a pedir-se ao servidor', async () => {
+  const viva = await import('../app/nucleo/viva.js'), antes = [globalThis.fetch, globalThis.caches], som = new Uint8Array(9); let pedidos = 0, guardadas = 0;
+  globalThis.fetch = async () => { pedidos++; return new Response(som, { headers: { 'X-Palavras': '[[0,100],[-1,900]]' } }); };
+  globalThis.caches = { open: async () => ({ match: async () => new Response(som), put: async () => { guardadas++; }, keys: async () => [] }) };
+  try { const c = await viva.traz([['pt', 'Uma frase guardada sem tempos.']]); assert.deepEqual(c?.P, [[0, 100], [-1, 900]]); assert.deepEqual([pedidos, guardadas], [1, 1]); } finally { [globalThis.fetch, globalThis.caches] = antes; }
 });

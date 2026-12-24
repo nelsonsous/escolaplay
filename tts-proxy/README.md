@@ -2,7 +2,7 @@
 
 Um Cloudflare Worker que recebe uma frase da app e devolve-a lida por uma voz neuronal, com o instante em que começa cada palavra. O iPhone e o iPad só tocam o som.
 
-As vozes são do serviço oficial **Azure AI Speech**: em português de Portugal, a Raquel e o Duarte; em inglês, a Sonia e o Ryan; em francês, a Denise e o Henri. Se o servidor faltar, a app lê com a voz do aparelho.
+As vozes são do serviço oficial **Azure AI Speech**: em português de Portugal, a Raquel e o Duarte; em inglês, a Sonia e o Ryan; em francês, a Denise e o Henri. Se o servidor faltar, a app lê com a voz do aparelho. Enquanto ele não existir ou não tiver a chave, a app nem conta com ele; quando estiver pronto, a Raquel e o Duarte aparecem sozinhos no perfil, sem ser preciso publicar a app outra vez.
 
 ## Ligar (uma vez)
 

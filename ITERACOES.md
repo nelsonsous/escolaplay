@@ -182,3 +182,9 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 149. Tirar os auscultadores, a Siri ou uma chamada param a leitura toda, em vez de ela continuar no altifalante. O vídeo fica em pausa, pronto a retomar.
 150. Vídeos: um salto com a rede lenta já não faz a frase seguinte cortar a anterior, e a imagem segue mesmo que o iOS não deixe tocar vídeo e voz ao mesmo tempo.
 151. Trocar da voz do aparelho para a Raquel ou o Duarte ouve-se logo nesse toque.
+152. Vídeos no iPhone: a voz do aparelho parava o vídeo em cada frase, por um erro conhecido do Safari, e a imagem ficava parada quase metade do tempo. No leitor novo o vídeo toca sem som por baixo da narração, e a imagem abranda se a frase for mais comprida do que a cena.
+153. Da primeira vez, um vídeo toca logo da internet, em vez de esperar pelo ficheiro todo, e fica guardado para as seguintes.
+154. Quem pára um vídeo a meio de uma frase ouve-a outra vez do princípio quando continua. Andar para trás e arrastar a barra também começam numa frase inteira.
+155. O vídeo e o perfil avisam que a voz do aparelho não se ouve com o iPhone em modo silencioso.
+156. Robô novo: vê os 18 vídeos do princípio ao fim com as regras de som do iPhone a fingir, também com a voz lenta, com uma voz que não arranca, com as legendas atrasadas e com a página escondida.
+157. Enquanto não houver servidor de voz, a app não espera por ele nem mostra as vozes dele. Quando houver, a Raquel e o Duarte aparecem sozinhos no perfil, sem publicar a app outra vez.

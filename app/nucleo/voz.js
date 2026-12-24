@@ -22,11 +22,14 @@ export const ligaVoz = (v, r = .95, quem) => { ligada = v; ritmo = r; if (quem) 
 const COD = { pt: ['pt-PT'], en: ['en-GB', 'en-IE', 'en-US'], fr: ['fr-FR', 'fr-CA'] };
 const BOAS = /premium|enhanced|melhorada|aprimorada|siri|catarina|joana|serena|kate|daniel|audrey|aur[ée]lie|thomas/i, MAS = /eloquence|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox/i;
 function voz(lg) {
+  if (!vozes.length) carrega(); // o Safari pode dar a lista tarde e sem avisar
   for (const c of COD[lg]) { const l = vozes.filter(v => v.lang.replace('_', '-') === c && !MAS.test(v.name)); if (l.length) return l.sort((a, b) => nota(b) - nota(a))[0]; } return null;
 }
 const nota = v => (/premium/i.test(v.name + v.voiceURI) ? 4 : 0) + (/enhanced|melhorada/i.test(v.name + v.voiceURI) ? 2 : 0) + (BOAS.test(v.name) ? 1 : 0);
 export { dito, fracDita, cola };
-export const temVoz = lg => viva.pronta() || !!voz(lg), temFluente = viva.pronta;
+export const temVoz = lg => viva.pronta() || !!voz(lg), temFluente = viva.pronta, temServidor = viva.existe;
+/** Se se mandar ler agora, ouve-se alguma voz? */
+export const vaiFalar = (lg = 'pt') => ligada && temVoz(lg);
 
 // ——— que língua é? ———
 export const lgDe = disc => disc === 'ing' ? 'en' : disc === 'fr' ? 'fr' : 'pt';
@@ -68,9 +71,10 @@ function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
     const compasso = () => palavras.forEach((_, i) => tm.push(setTimeout(() => meu === turno && !viu && aoPalavra?.(i), ini[i] / Math.max(1, txt.length) * (total - 300))));
     if (!S || !v) { if (aoPalavra) { compasso(); tm.push(setTimeout(acaba, total)); } else acaba(); return; }
     const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = r; u.pitch = tom;
-    u.onstart = () => { tm.push(setTimeout(() => !viu && compasso(), 500)); }; u.onend = u.onerror = acaba;
-    u.onboundary = e => { if (e.name && e.name !== 'word') return; viu = true; let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; if (meu === turno) aoPalavra?.(i); };
-    tm.push(setTimeout(acaba, total * 2.5 + 4000)); S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
+    let ouve = false; u.onstart = () => { ouve = true; tm.push(setTimeout(() => !viu && compasso(), 500)); }; u.onend = u.onerror = acaba;
+    u.onboundary = e => { if (e.name && e.name !== 'word') return; ouve = viu = true; let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; if (meu === turno) aoPalavra?.(i); };
+    tm.push(setTimeout(() => { if (!ouve) { S.cancel(); acaba(); } }, 4000), setTimeout(acaba, total * 2.5 + 4000)); // às vezes o iOS aceita e não chega a falar
+    S.speak(u); globalThis.__u = u; // o Safari larga a fala se o objeto for recolhido
   });
 }
 /** Instante (ms) em que começa cada palavra: os que o servidor mediu e, para as que faltarem, à proporção das letras. */

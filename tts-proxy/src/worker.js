@@ -80,17 +80,18 @@ async function pagina(env) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), quem = origem(req, url, env), cors = { 'Access-Control-Allow-Origin': quem || ORIGENS[0], 'Access-Control-Expose-Headers': 'X-Palavras', Vary: 'Origin' };
-    const nao = (estado, porque) => new Response(porque, { status: estado, headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    const diz = (estado, porque) => new Response(porque, { status: estado, headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400' } });
-    if (req.method !== 'GET') return nao(405, 'Só aceita GET.'); if (url.pathname !== '/') return nao(404, 'Não existe.');
+    if (req.method !== 'GET') return diz(405, 'Só aceita GET.'); if (url.pathname !== '/') return diz(404, 'Não existe.');
     // eslint-disable-next-line no-control-regex
     const p = url.searchParams, T = p.getAll('text').map(t => t.replace(/[\x00-\x1f]/g, ' ')), V = p.getAll('voice'), ritmo = RITMO.test(p.get('rate') || '') ? p.get('rate') : ''; if (T.length === 1 && !V.length) V.push('pt-PT-RaquelNeural');
-    if (!T.join('').trim()) return pagina(env); if (!quem) return nao(403, 'Esta voz só serve o EscolaPlay.');
-    if (V.length !== T.length || T.length > BOCADOS || !V.every(v => VOZ.test(v))) return nao(400, 'Falta a voz de cada texto, ou há uma desconhecida.'); if (T.join(' ').length > MAX) return nao(413, `Texto comprido demais (máximo ${MAX} letras).`);
+    if (p.has('pronta')) return env.AZURE_KEY ? diz(200, 'Pronta.') : diz(503, 'Falta a chave AZURE_KEY.'); // a app pergunta isto antes de contar com o servidor
+    if (!T.join('').trim()) return pagina(env); if (!quem) return diz(403, 'Esta voz só serve o EscolaPlay.');
+    if (V.length !== T.length || T.length > BOCADOS || !V.every(v => VOZ.test(v))) return diz(400, 'Falta a voz de cada texto, ou há uma desconhecida.'); if (T.join(' ').length > MAX) return diz(413, `Texto comprido demais (máximo ${MAX} letras).`);
     try {
       const B = T.map((t, i) => [V[i], t]), chave = 'v1:' + await resumo(JSON.stringify([ritmo, ...B])); let x = await doArquivo(env, chave);
-      if (!x) { if (!env.AZURE_KEY) return nao(503, 'Falta a chave AZURE_KEY.'); x = await azure(B, ritmo, env); ctx.waitUntil(Promise.resolve(guarda(env, chave, x))); }
+      if (!x) { if (!env.AZURE_KEY) return diz(503, 'Falta a chave AZURE_KEY.'); x = await azure(B, ritmo, env); ctx.waitUntil(Promise.resolve(guarda(env, chave, x))); }
       return new Response(x.som, { headers: { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Palavras': JSON.stringify(x.marcas) } });
-    } catch (e) { return nao(e.estado || 502, e.message); }
+    } catch (e) { return diz(e.estado || 502, e.message); }
   },
 };

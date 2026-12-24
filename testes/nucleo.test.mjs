@@ -100,3 +100,8 @@ test('a app só usa o que o iOS 15.4 já conhece, ou tem alternativa', async () 
     else for (const [r, a] of [[/color-mix\(/, '@supports not (color:color-mix('], [/\dcqw/, '@supports not (width:1cqw)'], [/@container/, '@supports not (container-type:']]) if (r.test(t) && !t.includes(a)) maus.push(`${f}: falta ${a}…)`); } };
   for (const d of ['app', 'conteudo', 'lib']) ver(d); assert.deepEqual(maus, []);
 });
+
+test('o leitor de vídeo procura os vídeos na memória em que o sw.js os guarda', async () => {
+  const fs = await import('node:fs'), ler = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), nome = /\bC = '([^']+)'/.exec(ler('sw.js'))[1];
+  assert.ok(ler('app/ecras/video.js').includes(`caches.open('${nome}')`), nome);
+});

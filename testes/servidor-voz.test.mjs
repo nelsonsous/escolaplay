@@ -87,6 +87,11 @@ test('se a ligação com tempos não estiver disponível, usa o pedido simples e
   assert.deepEqual(JSON.parse(r.headers.get('X-Palavras')), [[0, 100], [-1, 300]]);
 });
 
+test('diz à app se está pronto, sem gastar o Azure', async () => {
+  const v = azure(); for (const [env, estado] of [[{}, 503], [{ AZURE_KEY: 'k' }, 200]]) { const r = await pede({ pronta: '' }, env); assert.equal(r.status, estado); assert.equal(r.headers.get('Access-Control-Allow-Origin'), APP); assert.equal(r.headers.get('Cache-Control'), 'no-store'); assert.match(r.headers.get('Content-Type'), /text\/plain/); }
+  assert.equal(v.ligacoes.length + v.rest.length, 0);
+});
+
 test('a página do servidor diz o que falta', async () => {
   azure(); const r = await pede(null, {}, {}), t = await r.text(); assert.equal(r.status, 200); assert.match(r.headers.get('Content-Type'), /text\/html/); assert.match(t, /AZURE_KEY/);
 });

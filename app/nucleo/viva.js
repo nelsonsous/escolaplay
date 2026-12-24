@@ -1,11 +1,16 @@
 // Voz fluente: pede cada frase ao servidor de voz (pasta tts-proxy), guarda-a no aparelho e toca-a.
 // Só recebe textos da própria app: o que é pessoal nunca chega aqui (ver voz.js) e é lido pela voz do aparelho.
-const CASA = 'https://escolaplay-tts.mercados-proxy.workers.dev/', GUARDA = 'escolaplay-voz-1', MAX = 3000, SILENCIO = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQQAAAAAAA==';
+const CASA = 'https://escolaplay-tts.mercados-proxy.workers.dev/', GUARDA = 'escolaplay-voz-1', MAX = 3000, SINAL = 'escolaplay-voz-casa', SILENCIO = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQQAAAAAAA==';
 const VOZES = { pt: ['pt-PT-RaquelNeural', 'pt-PT-DuarteNeural'], en: ['en-GB-SoniaNeural', 'en-GB-RyanNeural'], fr: ['fr-FR-DeniseNeural', 'fr-FR-HenriNeural'] }, QUEM = ['raquel', 'duarte'];
-let quem = QUEM[0], folga = 0, el = null, larga = null; const clips = new Map();
+let quem = QUEM[0], ha = false, folga = 0, el = null, larga = null; const clips = new Map(); try { ha = localStorage.getItem(SINAL) === CASA; } catch { /* sem memória: pergunta-se outra vez */ }
 
-export const escolhe = q => { quem = q; };
-export const escolhida = () => QUEM.includes(quem);
+/** O servidor existe e tem a chave? Pergunta-se até haver um sim, que fica guardado. Até lá ninguém espera por ele: lê logo a voz do aparelho. */
+export async function existe() {
+  if (!ha && navigator.onLine !== false && await fetch(CASA + '?pronta', { cache: 'no-store' }).then(r => r.ok, () => false)) { ha = true; try { localStorage.setItem(SINAL, CASA); } catch { /* sem memória */ } }
+  return ha;
+}
+export const escolhe = q => { quem = q; if (QUEM.includes(q)) existe(); };
+export const escolhida = () => ha && QUEM.includes(quem);
 const semRede = () => navigator.onLine === false || Date.now() < folga;
 export const pronta = () => escolhida() && !semRede();
 
@@ -20,7 +25,7 @@ export function traz(B, outra = false, lenta = false) {
 }
 async function busca(u) {
   const c = await globalThis.caches?.open(GUARDA).catch(() => null); let r = await c?.match(u, { ignoreVary: true });
-  if (!r) {
+  if (!r?.headers.has('X-Palavras')) {
     if (semRede()) return null; const corta = new AbortController(), t = setTimeout(() => corta.abort(), 15000);
     try { r = await fetch(u, { signal: corta.signal }); if (r.ok) { await c?.put(u, r.clone()).catch(() => {}); if (Math.random() < .02) poda(c); } } catch { r = null; } finally { clearTimeout(t); }
     // 400 e 413 são desta frase; o resto é do servidor, e espera-se antes de voltar a tentar
