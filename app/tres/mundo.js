@@ -112,9 +112,9 @@ const OLA = { 7: ['A luz do Sol demora cerca de 8 minutos a chegar à Terra.', '
 
 export async function abreMundo() {
   let ano = 0, W = null, cena = null, cam = null, el = null, tap = null, ets = {}, tam = { w: 1, h: 1 }, az = 0, qaz = 0, el0 = 38, dist = 20, foco = new T.Vector3(), voo = null, t0 = 0, ult = 0, mexe = 0, visto = true, oi = null, or = null, ouv = [], bal = null; const v = new T.Vector3(), Pr = {};
-  /** Enquadra o mundo na parte visível: --mt, --mb e --mr (px) dizem o que o cabeçalho e os painéis tapam. */
+  /** Enquadra o mundo na parte visível: --mt, --mb e --mr dizem o que o cabeçalho e os painéis tapam (lidos do scroll-padding, que já vem em px). */
   function mede() {
-    tam = encosta(el); const cs = getComputedStyle(el), px = k => parseFloat(cs.getPropertyValue(k)) || 0, mt = px('--mt'), mb = px('--mb'), mr = px('--mr'), uw = tam.w - mr, uh = tam.h - mt - mb, a = uw / uh, g = Math.tan(13 * G); cam.aspect = tam.w / tam.h; cam.fov = 26; W.a = cam.aspect; W.disp?.(a); const [l, al] = W.cabe;
+    tam = encosta(el); const cs = getComputedStyle(el), px = k => parseFloat(cs['scrollPadding' + k]) || 0, mt = px('Top'), mb = px('Bottom'), mr = px('Right'), uw = tam.w - mr, uh = tam.h - mt - mb, a = uw / uh, g = Math.tan(13 * G); cam.aspect = tam.w / tam.h; cam.fov = 26; W.a = cam.aspect; W.disp?.(a); const [l, al] = W.cabe;
     el0 = W.el + (W.fixo ? 0 : limita((1.02 / a - 1) * 20, -4, 12)); dist = Math.max(al / 2 / g * tam.h / uh, l / 2 / g * tam.h / uw); cam.setViewOffset(tam.w, tam.h, mr / 2, (mb - mt) / 2, tam.w, tam.h); tam.d = uw; for (const x of Object.values(ets)) x.m = x.e.offsetWidth / 2 + 5;
   }
   function quadro(dt, t) {

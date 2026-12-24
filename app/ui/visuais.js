@@ -24,12 +24,12 @@ const D = {
     return svg(w, a, s, por === 'colunas' ? `${c} colunas com ${l} em cada uma` : `${l} filas com ${c} em cada uma`, w * 1.25);
   },
   mab({ n }) {
-    const m = Math.floor(n / 1000), c = Math.floor(n / 100) % 10, d = Math.floor(n / 10) % 10, u = n % 10; let x = 0, y = 4, s = '', mx = 0; const LIM = 356;
+    const m = Math.floor(n / 1000), c = Math.floor(n / 100) % 10, d = Math.floor(n / 10) % 10, u = n % 10; let x = 0, y = 4, s = '', mx = 0; const LIM = 356, junto = w => { if (x && w <= LIM && x + w > LIM) { x = 0; y += 60; } }; // cada ordem fica toda na mesma fila, se couber
     const poe = (w, f) => { if (x + w > LIM) { x = 0; y += 60; } s += f(x, y); x += w; mx = Math.max(mx, x); }, grelha = (px, py, t, cor) => { let g = R(px, py, t, t, 3, cor); for (let i = 1; i < 10; i++) g += `<path d="M${f1(px + i * t / 10)} ${py}v${t}M${px} ${f1(py + i * t / 10)}h${t}" stroke="#fff" stroke-width=".7" opacity=".6"/>`; return g; };
     for (let i = 0; i < m; i++) poe(60, (a, b) => P(`M${a} ${b + 12}l10 -10h42l-10 10z`, 'color-mix(in oklab, var(--k3) 72%, white)') + P(`M${a + 42} ${b + 12}l10 -10v42l-10 10z`, 'color-mix(in oklab, var(--k3) 78%, black)') + grelha(a, b + 12, 42, K(2))); if (m) x += 10;
-    for (let i = 0; i < c; i++) poe(48, (a, b) => grelha(a, b + 12, 42, K(0))); if (c) x += 10;
-    for (let i = 0; i < d; i++) poe(10, (a, b) => { let g = R(a, b + 12, 7, 42, 2, K(1)); for (let k = 1; k < 10; k++) g += `<path d="M${a} ${f1(b + 12 + k * 4.2)}h7" stroke="#fff" stroke-width=".8" opacity=".7"/>`; return g; }); if (d) x += 10;
-    for (let i = 0; i < u; i++) { const col = Math.floor(i / 5), lin = i % 5; if (!lin && i) x += 11; if (x + 12 > LIM) { x = 0; y += 60; } s += R(x, y + 46 - lin * 8.6, 7.5, 7.5, 2, K(3)); mx = Math.max(mx, x + 9); }
+    junto(48 * c); for (let i = 0; i < c; i++) poe(48, (a, b) => grelha(a, b + 12, 42, K(0))); if (c) x += 10;
+    junto(10 * d); for (let i = 0; i < d; i++) poe(10, (a, b) => { let g = R(a, b + 12, 7, 42, 2, K(1)); for (let k = 1; k < 10; k++) g += `<path d="M${a} ${f1(b + 12 + k * 4.2)}h7" stroke="#fff" stroke-width=".8" opacity=".7"/>`; return g; }); if (d) x += 10;
+    junto(11 * Math.ceil(u / 5)); for (let i = 0; i < u; i++) { const col = Math.floor(i / 5), lin = i % 5; if (!lin && i) x += 11; if (x + 12 > LIM) { x = 0; y += 60; } s += R(x, y + 46 - lin * 8.6, 7.5, 7.5, 2, K(3)); mx = Math.max(mx, x + 9); }
     return svg(Math.max(mx, 60), y + 58, s, `Blocos: ${m} milhares, ${c} centenas, ${d} dezenas e ${u} unidades`, Math.max(mx, 60) * 1.45);
   },
   /** larguras: [2, 1, 1] desenha partes que não são iguais (só em barra). */

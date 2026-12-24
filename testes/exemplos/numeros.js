@@ -35,7 +35,7 @@ export default [
   { v: 'modelo', tipo: 'juntar', partes: [1245, 368], total: '?' }, { v: 'modelo', tipo: 'juntar', partes: [35, '?'], total: 120 }, { v: 'modelo', tipo: 'tirar', total: 240, tirou: 35, resta: '?' },
   { v: 'modelo', tipo: 'comparar', a: 132, b: 108, dif: '?', quem: ['Rita', 'Tomás'] }, { v: 'modelo', tipo: 'grupos', n: 6, cada: '?', total: 48 }, { v: 'modelo', tipo: 'grupos', n: 8, cada: 125, total: '?' }, { v: 'modelo', tipo: 'dois-passos', partes: [450, 375], tirou: 690, resta: '?' },
   // sequencia: padrões. termos (quantos em cada figura); forma 'quadrados' | 'pontos' | 'fosforos'; ate
-  { v: 'sequencia', termos: [1, 3, 5], ate: 4 }, { v: 'sequencia', termos: [4, 7, 10], forma: 'fosforos', ate: 4 }, { v: 'sequencia', termos: [1, 3, 6, 10], forma: 'pontos', ate: 5 }, { v: 'sequencia', termos: [3, 5, 7], forma: 'fosforos' },
+  { v: 'sequencia', termos: [1, 3, 5], ate: 4 }, { v: 'sequencia', termos: [4, 7, 10], forma: 'fosforos', ate: 4 }, { v: 'sequencia', termos: [1, 3, 6, 10], forma: 'pontos', ate: 5 }, { v: 'sequencia', termos: [3, 5, 7], forma: 'fosforos' }, { v: 'sequencia', termos: [3, 5, 7], forma: 'fosforos', pede: 8 }, { v: 'sequencia', termos: [1, 3, 5], forma: 'pontos', pede: 6 },
   // planificacao: s 'cubo' | 'paralelepipedo' | 'prisma' | 'piramide' | 'cilindro' | 'cone'; dobras
   { v: 'planificacao', s: 'cubo' }, { v: 'planificacao', s: 'paralelepipedo' }, { v: 'planificacao', s: 'prisma' }, { v: 'planificacao', s: 'piramide' }, { v: 'planificacao', s: 'cilindro' }, { v: 'planificacao', s: 'cone', dobras: false },
   // angulos3: classificar ângulos. graus

@@ -235,8 +235,9 @@ export default {
     }
     return { w: W, h, max: 520, corpo: s, partes: {}, alt };
   },
-  /** Padrão que cresce. termos: quantos elementos tem cada figura; forma: 'quadrados', 'pontos' ou 'fosforos'; ate: quantas posições (as que faltam levam «?»). */
-  sequencia({ termos, forma = 'quadrados', ate = termos.length }) {
+  /** Padrão que cresce. termos: quantos elementos tem cada figura; forma: 'quadrados', 'pontos' ou 'fosforos'; ate: quantas posições (as que faltam levam «?»); pede: só a figura que se pergunta, depois de «…». */
+  sequencia({ termos, forma = 'quadrados', ate = termos.length, pede }) {
+    const salta = pede > termos.length + 1; if (pede) ate = salta ? termos.length + 1 : pede;
     const quad = termos.every(n => Number.isInteger(Math.sqrt(n))) && termos.length > 1, tri = !quad && termos.every(n => Number.isInteger(Math.sqrt(8 * n + 1))) && termos.length > 1, cubos = termos.every(n => (n - 1) % 3 === 0);
     const figs = termos.map(n => {
       if (forma === 'fosforos') { const k = cubos ? (n - 1) / 3 : (n - 1) / 2, seg = []; if (cubos) for (let i = 0; i < k; i++) { seg.push([i, 0, i + 1, 0], [i, 1, i + 1, 1], [i + 1, 0, i + 1, 1]); if (!i) seg.push([0, 0, 0, 1]); } else for (let i = 0; i < k; i++) { const x = i / 2, up = i % 2 === 0; if (!i) seg.push([0, 1, .5, 0]); seg.push(up ? [x, 1, x + 1, 1] : [x, 0, x + 1, 0], [x + .5, up ? 0 : 1, x + 1, up ? 1 : 0]); } return { seg, w: cubos ? k : (k + 1) / 2, h: 1 }; }
@@ -249,13 +250,13 @@ export default {
     const m = Math.max(ate, termos.length), fos = forma === 'fosforos', col = fos && m > 2 ? 2 : m > 4 ? Math.ceil(m / 2) : m, cw = 356 / col, u = Math.min(fos ? 44 : 30, (cw - 16) / Math.max(...figs.map(f => f.w)), 120 / Math.max(...figs.map(f => f.h))), alto = Math.max(...figs.map(f => f.h)) * u + (fos ? 10 : 0), ch = alto + 52; let s = '';
     for (let i = 0; i < m; i++) {
       const cx = 2 + cw * (i % col) + cw / 2, y0 = 10 + Math.floor(i / col) * ch, f = figs[i];
-      if (!f) s += R(cx - cw / 2 + 8, y0, cw - 16, alto, 12, 'var(--vf)', 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="5 5"') + T(cx, y0 + alto / 2 + 10, '?', { s: 30, w: 800 });
+      if (!f) s += (salta ? T(cx - cw / 2 + 14, y0 + alto / 2 + 6, '…', { s: 26, w: 800 }) : '') + R(cx - cw / 2 + (salta ? 30 : 8), y0, cw - (salta ? 38 : 16), alto, 12, 'var(--vf)', 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="5 5"') + T(cx + (salta ? 11 : 0), y0 + alto / 2 + 10, '?', { s: 30, w: 800 });
       else { const x = cx - f.w * u / 2, y = y0 + alto - f.h * u - (fos ? 5 : 0);
         if (f.seg) for (const [a, b, c, d] of f.seg) { const X1 = x + a * u, Y1 = y + b * u, X2 = x + c * u, Y2 = y + d * u, e = k => [X1 + (X2 - X1) * k, Y1 + (Y2 - Y1) * k]; s += L(...e(.1), ...e(.86), K(3), 4.5) + C(...e(.88), 3.6, K(1)); }
         else for (const [a, b] of f.c) s += forma === 'pontos' ? C(x + a * u + u / 2, y + b * u + u / 2, u * .34, K(0)) : R(x + a * u + 1.5, y + b * u + 1.5, u - 3, u - 3, u * .18, K(0)) + R(x + a * u + u * .2, y + b * u + u * .16, u * .4, u * .14, u * .06, '#fff', 'opacity=".45"'); }
-      s += T(cx, y0 + alto + 26, `${i + 1}.ª`, { s: 16, w: 800 });
+      s += T(cx + (salta && !f ? 11 : 0), y0 + alto + 26, `${salta && !f ? pede : i + 1}.ª`, { s: 16, w: 800 });
     }
-    return { w: 360, h: Math.ceil(m / col) * ch + 4, max: 540, corpo: s, partes: {}, alt: `Sequência de figuras que cresce: ${termos.join(', ')}${m > termos.length ? ' e a seguinte por descobrir' : ''}.` };
+    return { w: 360, h: Math.ceil(m / col) * ch + 4, max: 540, corpo: s, partes: {}, alt: `Sequência de figuras que cresce: ${termos.join(', ')}${m > termos.length ? ` e a ${pede || termos.length + 1}.ª por descobrir` : ''}.` };
   },
   /** Planificação: s = 'cubo', 'paralelepipedo', 'prisma', 'piramide', 'cilindro' ou 'cone'. dobras: false desenha só linhas cheias. */
   planificacao(v, op) {

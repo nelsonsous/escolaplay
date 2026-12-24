@@ -715,7 +715,15 @@ const EXCL = `Que bolo tão grande|Que frio que está|Que susto|Que bom ver-te|C
 const INFO = `Tenho oito anos|O meu cão chama-se Faísca|Hoje almocei sopa|A escola fica perto|O avô plantou uma árvore|Gosto de maçãs|A biblioteca abre às dez|O meu livro é azul|Amanhã vou à piscina|A minha tia mora em Braga|Chegou o carteiro|O gato dorme no sofá|Levo o casaco na mochila|O recreio já acabou|Comprei um caderno novo`.split('|');
 const NARR = ['O sol já se tinha posto.', 'A Inês sentou-se no banco.', 'O Rui abriu a porta.', 'O pai olhou para o relógio.', 'A Yara guardou o livro.', 'O vento soprava com força.', 'O cão correu até ao portão.', 'A mãe sorriu.', 'O Dinis pensou um momento.', 'As luzes apagaram-se.', 'A Leonor pegou na mochila.', 'A chuva começou a cair.', 'O Tomás levantou a mão.', 'A professora fechou a janela.'];
 const FALAS = ['— Tenho fome!', '— Posso ir contigo?', '— Boa noite.', '— Já cheguei!', '— Onde está o mapa?', '— Vamos brincar?', '— Que calor!', '— Eu sei a resposta.', '— Esperem por mim!', '— Queres um lanche?', '— Olha um arco-íris!', '— Hoje é o meu dia.', '— Não encontro a chave.', '— Até amanhã.'];
-const LISTAS = ['pão queijo leite fruta mel ovos arroz', 'peras uvas figos kiwis maçãs bananas morangos', 'palhaços malabaristas trapezistas mágicos músicos bailarinos', 'lápis borrachas réguas cadernos colas canetas tintas', 'cenouras couves alfaces tomates cebolas batatas', 'gatos cães coelhos patos galinhas ovelhas'].map(lista);
+// cada lista com os começos e os verbos que lhe ficam bem
+const LISTAS = [
+  ['pão queijo leite fruta mel ovos arroz', ['Na loja comprei', 'Na lista escrevi'], ['Comprei', 'Quero', 'Trouxe']],
+  ['peras uvas figos kiwis maçãs bananas morangos', ['Na feira comprei', 'Na taça há'], ['Comprei', 'Quero', 'Trouxe']],
+  ['palhaços malabaristas trapezistas mágicos músicos bailarinos', ['No circo vi', 'No espetáculo entram'], ['Vi', 'Aplaudi', 'Desenhei']],
+  ['lápis borrachas réguas cadernos colas canetas tintas', ['Na mochila levo', 'No armário há'], ['Levo', 'Guardo', 'Trouxe']],
+  ['cenouras couves alfaces tomates cebolas batatas', ['Na horta apanhei', 'Na sopa há'], ['Apanhei', 'Comprei', 'Lavei']],
+  ['gatos cães coelhos patos galinhas ovelhas', ['Na quinta vi', 'Na quinta há'], ['Vi', 'Desenhei', 'Encontrei']],
+].map(([l, ini, verbos]) => Object.assign(lista(l), { ini, verbos }));
 const APRES = ['A mãe perguntou', 'O pai disse', 'A avó chamou', 'O avô avisou', 'A Yara pediu', 'O Rui gritou', 'A Inês respondeu', 'O Dinis explicou', 'A Leonor contou', 'O Tomás anunciou'];
 const DIALOGOS = linhas(`O pai abriu a janela e disse:|Vem ver a neve!|Vou já calçar as botas.
 A mãe entrou na cozinha e perguntou:|Queres ajudar no bolo?|Quero, vou lavar as mãos.
@@ -738,21 +746,21 @@ const pontuacao = [
     return { tipo: 'mc', q: `Que sinal falta na fala ${dele(a)}?`, visual: { v: 'dialogo', falas: [[a, `${t}__`], [b, '…']] }, ops: ['.', '?', '!'], certa: k, porque };
   } },
   { n: 1, g(s) {
-    const l = s.varios(s.um(LISTAS), 5), x = s.um(['Levo', 'Comprei', 'Vejo', 'Guardo', 'Trouxe']), j = s.int(0, 2);
+    const L = s.um(LISTAS), l = s.varios(L, 5), x = s.um(L.verbos), j = s.int(0, 2);
     const partes = [[x, 'verbo'], ...l.slice(0, 4).map((w, k) => [k < 3 && k !== j ? `${w},` : w, w]), [`e ${l[4]}.`, l[4]]];
-    return { tipo: 'toca', q: 'Falta uma vírgula. Toca na palavra que a deve ter logo a seguir.', visual: frase(partes), certa: 'p' + (j + 2), porque: `A vírgula separa as coisas da lista. Falta entre «${l[j]}» e «${l[j + 1]}». Antes do «e» final não se põe.` };
+    return { tipo: 'toca', q: 'Falta uma vírgula. Toca na palavra que a deve ter logo a seguir.', visual: frase(partes), certa: 'p' + (j + 2), porque: `A vírgula separa os nomes da lista. Falta entre «${l[j]}» e «${l[j + 1]}». Antes do «e» final não se põe.` };
   } },
   { n: 1, g(s) {
     const n = s.varios(NARR, 3), f = s.varios(FALAS, 3);
     return { tipo: 'grupos', q: 'É o narrador ou uma personagem a falar?', grupos: ['Narrador', 'Personagem'], itens: s.baralha([...n.map(x => [x, 0]), ...f.map(x => [x, 1])]), porque: 'Procura o travessão no início: a fala de uma personagem começa com travessão. O narrador conta, sem travessão.' };
   } },
   { n: 2, g(s) {
-    const L = s.um(LISTAS), k = s.int(3, 5), l = s.varios(L, k), c = crianca(s), ini = s.um(['Na feira vi', 'Na loja comprei', 'Na mochila levo', 'No campo vi', 'Para a festa trouxe']);
-    return { tipo: 'num', q: 'Quantas vírgulas faltam no recado?', visual: recado(c.n, 'avó', `${ini} ${l.slice(0, -1).join(' ')} e ${l.at(-1)}.`), certa: k - 2, unidade: k > 3 ? 'vírgulas' : 'vírgula', porque: `São ${k} coisas. Fica: ${l.slice(0, -1).join(', ')} e ${l.at(-1)}. Antes do «e» não há vírgula.` };
+    const L = s.um(LISTAS), k = s.int(3, 5), l = s.varios(L, k), c = crianca(s), ini = s.um(L.ini);
+    return { tipo: 'num', q: 'Quantas vírgulas faltam no recado?', visual: recado(c.n, 'avó', `${ini} ${l.slice(0, -1).join(' ')} e ${l.at(-1)}.`), certa: k - 2, unidade: k > 3 ? 'vírgulas' : 'vírgula', porque: `A lista tem ${k} nomes. Fica: ${l.slice(0, -1).join(', ')} e ${l.at(-1)}. Antes do «e» não há vírgula.` };
   } },
   { n: 2, g(s) {
-    const [a, b, c, d] = s.varios(s.um(LISTAS), 4), x = s.um(['Levo', 'Comprei', 'Vi', 'Trago', 'Quero']);
-    return { ...s.mc(`${x} ${a}, ${b}, ${c} e ${d}.`, [`${x} ${a} ${b}, ${c}, e ${d}.`, `${x}, ${a} ${b} ${c}, e ${d}.`, `${x} ${a}, ${b} ${c} e, ${d}.`], 3), q: 'Qual frase tem as vírgulas certas?', visual: cadeia('1.ª coisa,', '2.ª coisa,', '… e a última'), porque: 'Separa cada coisa da lista com vírgula. Entre as duas últimas basta o «e».' };
+    const L = s.um(LISTAS), [a, b, c, d] = s.varios(L, 4), x = s.um(L.verbos);
+    return { ...s.mc(`${x} ${a}, ${b}, ${c} e ${d}.`, [`${x} ${a} ${b}, ${c}, e ${d}.`, `${x}, ${a} ${b} ${c}, e ${d}.`, `${x} ${a}, ${b} ${c} e, ${d}.`], 3), q: 'Qual frase tem as vírgulas certas?', visual: cadeia('1.º nome,', '2.º nome,', '… e o último'), porque: 'Separa cada nome da lista com vírgula. Entre os dois últimos basta o «e».' };
   } },
   { n: 2, g(s) {
     const [n, f, r] = s.um(DIALOGOS);

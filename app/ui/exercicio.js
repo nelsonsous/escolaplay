@@ -36,9 +36,10 @@ const ficha = (t, disc, k) => { const f = h('button.ficha', { type: 'button', da
 
 const T = {
   mc(ex, o) {
-    const letras = soLetras(ex.ops), idx = letras || soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
+    const fim = ex.ops.map(x => /\s([A-L])$/.exec(x)?.[1]), nomes = fim.every(Boolean) && new Set(fim).size === fim.length; // «Amostra B» leva a sua letra, e não outra
+    const letras = soLetras(ex.ops), idx = nomes ? ex.ops.map((_, i) => i).sort((a, b) => fim[a] < fim[b] ? -1 : 1) : letras || soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
     const curto = Math.max(...ex.ops.map(x => String(x).length)) <= 13 && ex.ops.length % 2 === 0;
-    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', letras ? null : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
+    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', letras ? null : nomes ? fim[i] : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
     return { el: h('div.ops' + (ex.ops.every(ehImagem) ? '.quadros' : letras ? '.de-letras' : curto ? '.dois' : ''), { role: 'group' }, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
       for (const b of bs) { b.classList.remove('sel'); if (b.i === sel) { b.classList.add(r.ok ? 'ok' : 'mal'); b.disabled = true; if (!r.ok) b.querySelector('.let').replaceChildren(ic('fechar')); else b.querySelector('.let').replaceChildren(ic('visto')); } if (fim) { b.disabled = true; if (!r.ok && b.i === ex.certa) { b.classList.add('era'); b.querySelector('.let').replaceChildren(ic('visto')); } else if (b.i !== sel) b.classList.add('apagada'); } } sel = null;
     } };
