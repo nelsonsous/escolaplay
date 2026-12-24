@@ -6,7 +6,7 @@ import { num } from '../nucleo/util.js';
 import { quadro, redondo, escreve } from './pecas-fq.js';
 
 const A = [
-  { id: 'terra', n: 'Terra', g: 10, chao: '#5FBE55', lado: '#A66A3F', ceu: ['#4FA9F0', '#CDEBFF'] },
+  { id: 'terra', n: 'Terra', g: 9.8, chao: '#5FBE55', lado: '#A66A3F', ceu: ['#4FA9F0', '#CDEBFF'] },
   { id: 'lua', n: 'Lua', g: 1.6, chao: '#C3C9D6', lado: '#8A92A5', ceu: ['#0E0F2A', '#34365E'] },
   { id: 'marte', n: 'Marte', g: 3.7, chao: '#E06A3B', lado: '#9E4326', ceu: ['#C9805A', '#F6C9A0'] },
   { id: 'jupiter', n: 'Júpiter', g: 25, chao: '#E9C9A0', lado: '#B98258', ceu: ['#B06F55', '#F3DDBF'] }];
@@ -72,7 +72,7 @@ export default {
     return { largar, poe, anda, desafios: [
       { texto: '**Larga** o objeto nos quatro astros ao mesmo tempo. Repara em qual chega **em último**.', prepara: reinicia, feito: () => caidas > 0, resolve: () => largar(), depois: 'Na **Lua**, que atrai menos (1,6 N por kg), demora 5,0 s. Marte 3,3 s, Terra 2,0 s e Júpiter só 1,3 s.' },
       { texto: 'Onde chegou **primeiro**, e porquê?', pergunta: true, ops: ['Na Lua: lá é mais leve', 'Em Júpiter: atrai mais', 'Chegam todos ao mesmo tempo'], certa: 1, depois: '**Júpiter** puxa cada quilograma com cerca de 25 N, por isso a velocidade aumenta mais depressa. (Júpiter é gasoso: o chão aqui é imaginado.)' },
-      { texto: 'Muda a massa até o objeto pesar **22,2 N em Marte**.', prepara: reinicia, feito: () => massa === 6, resolve: () => poe(6), depois: '6 kg × 3,7 N = **22,2 N**. Na Terra o mesmo objeto pesa 60 N: o peso muda de astro, a massa não.' },
-      { texto: 'Um astronauta de **70 kg** vai para a Lua. Qual é lá a sua massa?', pergunta: true, ops: ['70 kg', '11 kg', '112 kg'], certa: 0, prepara: reinicia, depois: 'A massa é a mesma: **70 kg**. O que muda é o peso: 70 × 1,6 = 112 N, em vez de 700 N na Terra.' }] };
+      { texto: 'Muda a massa até o objeto pesar **22,2 N em Marte**.', prepara: reinicia, feito: () => massa === 6, resolve: () => poe(6), depois: '6 kg × 3,7 N = **22,2 N**. Na Terra o mesmo objeto pesa 58,8 N: o peso muda de astro, a massa não.' },
+      { texto: 'Um astronauta de **70 kg** vai para a Lua. Qual é lá a sua massa?', pergunta: true, ops: ['70 kg', '11 kg', '112 kg'], certa: 0, prepara: reinicia, depois: 'A massa é a mesma: **70 kg**. O que muda é o peso: 70 × 1,6 = 112 N, em vez de 686 N na Terra.' }] };
   },
 };

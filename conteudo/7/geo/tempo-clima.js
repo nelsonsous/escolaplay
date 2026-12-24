@@ -15,16 +15,16 @@ export default {
     { t: 'compara', titulo: 'Hoje ou quase sempre?',
       a: { titulo: 'Estado do tempo', corpo: 'Como está a atmosfera **num lugar e num momento**. Muda em horas ou dias: «Hoje chove no Porto.»' },
       b: { titulo: 'Clima', corpo: 'O padrão do tempo num lugar, calculado com dados de **pelo menos 30 anos**: «O verão no Porto é pouco chuvoso.»' } },
-    { t: 'tabela', titulo: 'Os elementos do clima', cab: ['Elemento', 'Instrumento', 'Unidade'], linhas: [
+    { t: 'tabela', titulo: 'Os elementos do clima', visual: { v: 'foto', id: 'estacao-meteo' }, cab: ['Elemento', 'Instrumento', 'Unidade'], linhas: [
       ['Temperatura', 'termómetro', '°C'], ['Precipitação', 'pluviómetro', 'mm'], ['Vento', 'anemómetro e cata-vento', 'km/h e rumo'],
       ['Pressão atmosférica', 'barómetro', 'hPa'], ['Humidade relativa', 'higrómetro', '%']] },
-    { t: 'texto', titulo: 'Fator: a latitude', visual: { v: 'climas' },
+    { t: 'texto', titulo: 'Fator: a latitude', visual: { v: 'foto', id: 'raios-latitude' },
       corpo: 'Os **fatores do clima** explicam porque é que os climas diferem de lugar para lugar.\nQuanto maior a **latitude** (mais longe do equador), mais inclinados chegam os raios solares, espalham-se por uma área maior e aquecem menos.' },
     { t: 'texto', titulo: 'Fator: a altitude', visual: { ...SERRA, marcas: { base: [20, 'mais quente'], topo: [60, 'mais frio'] } },
       corpo: 'Ao subir, o ar é mais rarefeito, retém menos calor e a temperatura desce, em média, cerca de **6 °C por cada 1000 m**.\n> 20 − 6 = 14 | 20 °C em baixo, 14 °C a 1000 m de altura' },
     { t: 'tabela', titulo: 'Fator: o mar', visual: IBERIA, cab: ['', 'A: litoral', 'B: interior'], linhas: [
       ['Verão', 'ameno', 'muito quente'], ['Inverno', 'suave', 'frio'], ['Amplitude térmica', 'menor', 'maior'], ['Porquê', 'o mar aquece e arrefece devagar', 'está longe do mar']] },
-    { t: 'texto', titulo: 'Fator: o relevo e as correntes', visual: { ...SERRA, marcas: { h: [40, 'chove mais'], s: [85, 'mais seco'] } },
+    { t: 'texto', titulo: 'Fator: o relevo e as correntes', visual: { v: 'foto', id: 'fatores-clima', so: ['mar', 'relevo', 'interior'] },
       corpo: 'O ar húmido vindo do mar (à esquerda) é obrigado a **subir** a serra, arrefece, o vapor condensa e chove. Do outro lado, o ar desce, aquece e está mais seco: é a **chuva de relevo**.\nAs **correntes marítimas** quentes aquecem a costa; as frias arrefecem-na.' },
     { t: 'exemplo', titulo: 'Ler um gráfico termopluviométrico', visual: LISBOA, passos: [
       'A **linha** mostra a temperatura e as **barras** mostram a precipitação, mês a mês.',
@@ -51,7 +51,7 @@ export default {
       porque: 'A temperatura lê-se na linha. O ponto mais baixo é o de janeiro, com −7 °C. Julho é o mais quente.' },
     { tipo: 'vf', n: 1, q: 'O clima de um lugar determina-se com as observações de uma única semana.', certa: false,
       porque: 'Uma semana mostra apenas estados do tempo. Para o clima usam-se médias de pelo menos 30 anos.' },
-    { tipo: 'escreve', n: 1, q: 'Como se chama o instrumento que mede a quantidade de chuva?', certas: ['pluviómetro', 'o pluviómetro', 'udómetro'],
+    { tipo: 'escreve', n: 1, q: 'Como se chama o instrumento assinalado com «?», que mede a quantidade de chuva?', visual: { v: 'foto', id: 'estacao-meteo', alvo: 'pluviometro' }, certas: ['pluviómetro', 'o pluviómetro', 'udómetro'],
       porque: 'O pluviómetro recolhe a água da chuva num recipiente graduado, em milímetros.' },
     { tipo: 'num', n: 2, q: 'Qual é a amplitude térmica anual deste lugar?', visual: CIDADE_B, certa: 26, unidade: '°C',
       porque: 'O mês mais quente tem 19 °C e o mais frio −7 °C. De −7 até 19 vão 7 + 19 = 26 graus.' },
@@ -59,7 +59,7 @@ export default {
       porque: 'A precipitação acumula-se, por isso soma: 80 + 65 + 45 = 190 mm. Não se divide pelo número de meses.' },
     { tipo: 'mc', n: 2, q: 'A e B estão à mesma latitude. Qual deve ter maior amplitude térmica?', visual: IBERIA, ops: ['O lugar A', 'O lugar B', 'São iguais'], certa: 1,
       porque: 'B fica no interior. O mar aquece e arrefece devagar e suaviza o clima em A; longe dele, os verões são mais quentes e os invernos mais frios.' },
-    { tipo: 'lacunas', n: 2, q: 'Completa a explicação.', visual: { v: 'climas', nomes: false }, frase: 'Quanto maior é a ___, mais inclinados chegam os raios solares e mais ___ é a temperatura.', certas: ['latitude', 'baixa'], banco: ['latitude', 'baixa', 'longitude', 'alta'],
+    { tipo: 'lacunas', n: 2, q: 'Completa a explicação.', visual: { v: 'foto', id: 'raios-latitude', nomes: false }, frase: 'Quanto maior é a ___, mais inclinados chegam os raios solares e mais ___ é a temperatura.', certas: ['latitude', 'baixa'], banco: ['latitude', 'baixa', 'longitude', 'alta'],
       porque: 'Perto dos polos a mesma energia espalha-se por uma área maior. A longitude não altera a inclinação média dos raios.' },
     { tipo: 'multi', n: 2, q: 'Quais são os dois fatores do clima?', ops: ['Precipitação', 'Altitude', 'Temperatura', 'Relevo', 'Vento'], certas: [1, 3],
       porque: 'Os fatores explicam porque é que o clima muda de lugar para lugar. Temperatura, precipitação e vento são elementos, aquilo que se mede.' },

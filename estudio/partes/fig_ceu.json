@@ -24,12 +24,17 @@
   "via-lactea": {"w": 1040, "h": 820, "alt": "A Via Láctea vista de cima, com o Sistema Solar num dos braços.", "partes": [["nucleo", "núcleo", 0.5, 0.498, "Centro da galáxia, com muitas estrelas juntas."], ["braco", "braço", 0.6619, 0.7448, "Faixa em espiral cheia de estrelas, gás e poeiras."], ["sistema-solar", "Sistema Solar", 0.5112, 0.241, "Fica num braço, longe do centro da Via Láctea."]]}
 },
 "objetos": {
+  "jupiter": ["Júpiter", "", ""],
   "lua-cheia-vista": ["lua cheia", "", ""],
   "lua-crescente-vista": ["quarto crescente", "", ""],
   "lua-minguante-vista": ["quarto minguante", "", ""],
   "lua-nova-vista": ["lua nova", "", ""],
+  "marte": ["Marte", "", ""],
   "mercurio": ["Mercúrio", "", ""],
+  "neptuno": ["Neptuno", "", ""],
+  "saturno": ["Saturno", "", ""],
   "terra": ["Terra", "", ""],
+  "urano": ["Úrano", "", ""],
   "venus": ["Vénus", "", ""]
 }
 }

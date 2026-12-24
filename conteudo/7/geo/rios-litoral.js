@@ -1,5 +1,3 @@
-const LEITO = { v: 'perfil', u: 'm', pontos: [[0, 12], [10, 10], [18, 6], [24, 5], [30, 2], [36, 1], [42, 2], [48, 5], [56, 6], [64, 10], [72, 12]] };
-const NOMES_LEITO = { estiagem: [36, 'estiagem'], normal: [24, 'normal'], cheia: [10, 'de cheia'] };
 const RIO = { v: 'perfil', pontos: [[0, 1400], [20, 850], [40, 500], [70, 280], [100, 160], [130, 80], [160, 40], [200, 0]] };
 const PONTOS_RIO = { A: [20], B: [100], C: [160] };
 const CAUDAL = { v: 'linha', titulo: 'Caudal de um rio ao longo do ano', x: 'mês (1 = janeiro)', y: 'm³/s', pontos: [[1, 90], [2, 85], [3, 70], [4, 55], [5, 40], [6, 22], [7, 12], [8, 8], [9, 15], [10, 35], [11, 60], [12, 80]] };
@@ -13,7 +11,7 @@ export default {
     'Consigo apontar medidas de gestão dos rios e do litoral.',
   ],
   licao: [
-    { t: 'texto', titulo: 'Rio, rede e bacia', visual: { v: 'bacia' },
+    { t: 'texto', titulo: 'Rio, rede e bacia', visual: { v: 'foto', id: 'bacia-hidrografica', rot: { divisoria: 'linha de cumeada' } },
       corpo: 'Um rio que desagua noutro é um **afluente**; o que desagua num afluente é um **subafluente**.\nA **rede hidrográfica** é o rio principal com os seus afluentes e subafluentes. A **bacia hidrográfica** é todo o território cujas águas escorrem para essa rede. Duas bacias são separadas pela **linha de cumeada**.' },
     { t: 'texto', titulo: 'Os rios de Portugal', visual: { ...FOZES, pontos: { minho: [-8.87, 41.87, 'Minho'], douro: [-8.67, 41.15, 'Douro'], mondego: [-8.86, 40.15, 'Mondego'], tejo: [-9.2, 38.69, 'Tejo'], guadiana: [-7.4, 37.19, 'Guadiana'] } },
       corpo: 'O mapa mostra onde desaguam alguns rios.\nO **Minho**, o **Douro**, o **Tejo** e o **Guadiana** nascem em Espanha. O **Mondego** nasce em Portugal, na Serra da Estrela.' },
@@ -22,11 +20,11 @@ export default {
       'Procura o ponto mais alto da linha: é em janeiro, no inverno chuvoso.',
       'Procura o mais baixo: é em agosto, no verão. É a **estiagem**.',
       'Este regime **irregular** é comum nos rios portugueses.'] },
-    { t: 'tabela', titulo: 'O leito muda com o caudal', visual: { ...LEITO, marcas: NOMES_LEITO }, cab: ['Leito', 'Quando'], linhas: [
+    { t: 'tabela', titulo: 'O leito muda com o caudal', visual: { v: 'foto', id: 'leitos' }, cab: ['Leito', 'Quando'], linhas: [
       ['De estiagem', 'Época seca: a água ocupa só a parte mais funda'],
       ['Normal', 'Situação habitual do rio'],
       ['De cheia', 'Muita chuva: a água alaga os terrenos das margens']] },
-    { t: 'tabela', titulo: 'Da nascente à foz', visual: { v: 'foto', id: 'rio' }, cab: ['Secção', 'Vale', 'Predomina'], linhas: [
+    { t: 'tabela', titulo: 'Da nascente à foz', visual: { v: 'foto', id: 'vales' }, cab: ['Secção', 'Vale', 'Predomina'], linhas: [
       ['Superior (muito declive)', 'Estreito e fundo, em V', 'Erosão (desgaste)'],
       ['Média', 'Mais aberto', 'Transporte'],
       ['Inferior (pouco declive)', 'Muito largo, de fundo plano: planícies aluviais e **meandros** (curvas largas)', 'Acumulação (deposição)']] },
@@ -44,19 +42,19 @@ export default {
       porque: 'Em C, perto da foz, o declive é pequeno e a água perde velocidade, por isso já não transporta tudo e deposita.' },
   ],
   exercicios: [
-    { tipo: 'mc', n: 1, q: 'O que é o curso de água assinalado com «?»', visual: { v: 'bacia', alvo: 'afluente' }, ops: ['Um afluente', 'O rio principal', 'Um subafluente'], certa: 0,
+    { tipo: 'mc', n: 1, q: 'O que é o curso de água assinalado com «?»', visual: { v: 'foto', id: 'bacia-hidrografica', alvo: 'afluente' }, ops: ['Um afluente', 'O rio principal', 'Um subafluente'], certa: 0,
       porque: 'Desagua diretamente no rio principal, por isso é um afluente. Um subafluente desagua num afluente.' },
-    { tipo: 'legenda', n: 1, q: 'Arrasta cada nome para o seu lugar na rede hidrográfica.', visual: { v: 'bacia' }, partes: ['nascente', 'foz', 'principal', 'afluente'], banco: ['delta'],
-      porque: 'O rio principal vai da nascente, na zona alta, até à foz, no mar. Os afluentes desaguam nele.' },
+    { tipo: 'legenda', n: 1, q: 'Arrasta cada nome para o seu lugar na rede hidrográfica.', visual: { v: 'foto', id: 'bacia-hidrografica', so: ['foz', 'principal', 'afluente', 'subafluente'] }, partes: ['foz', 'principal', 'afluente', 'subafluente'], banco: ['delta'],
+      porque: 'O rio principal leva a água até à foz, no mar. Os afluentes desaguam nele e os subafluentes desaguam num afluente.' },
     { tipo: 'toca', n: 1, q: 'Toca no cabo.', visual: { v: 'foto', id: 'litoral' }, certa: 'cabo',
       porque: 'O cabo é a ponta de terra que avança pelo mar. A baía é o contrário: é o mar que entra na terra.' },
     { tipo: 'pares', n: 1, q: 'Liga cada forma do litoral à sua descrição.', pares: [['Arriba', 'Costa alta e íngreme'], ['Cabo', 'Terra que avança no mar'], ['Baía', 'Mar que entra na terra'], ['Praia', 'Acumulação de areia ou seixos']],
       porque: 'Cabo e baía são opostos: num é a terra que avança, na outra é o mar. A arriba é rochosa e a praia é depositada.' },
     { tipo: 'ordena', n: 1, q: 'Ordena o percurso de um rio como o da figura.', visual: { v: 'foto', id: 'rio', nomes: false }, itens: ['Nascente', 'Secção superior', 'Secção média', 'Secção inferior', 'Foz'],
       porque: 'A água começa na nascente, desce pelas três secções, com declive cada vez menor, e chega à foz.' },
-    { tipo: 'vf', n: 1, q: 'No corte deste vale, a letra A marca o nível da água no leito de cheia.', visual: { ...LEITO, marcas: { A: [36] }, letras: true }, certa: false,
+    { tipo: 'vf', n: 1, q: 'No corte deste vale, a letra A marca o nível da água no leito de cheia.', visual: { v: 'foto', id: 'leitos', so: ['estiagem', 'normal', 'cheia'], letras: ['estiagem', 'normal', 'cheia'] }, certa: false,
       porque: 'A está na parte mais funda, ocupada na época seca: é o leito de estiagem. O leito de cheia chega aos terrenos das margens.' },
-    { tipo: 'escreve', n: 1, q: 'Que nome tem todo o território dentro da linha a tracejado, cujas águas vão para o mesmo rio?', visual: { v: 'bacia', nomes: false }, certas: ['bacia hidrográfica', 'bacia', 'a bacia hidrográfica'],
+    { tipo: 'escreve', n: 1, q: 'Que nome tem todo o território dentro da linha vermelha a tracejado, cujas águas vão para o mesmo rio?', visual: { v: 'foto', id: 'bacia-hidrografica', nomes: false }, certas: ['bacia hidrográfica', 'bacia', 'a bacia hidrográfica'],
       porque: 'A bacia é uma área de terreno. A rede hidrográfica é o conjunto das linhas de água, o que costuma causar confusão.' },
     { tipo: 'legenda', n: 2, q: 'Arrasta cada nome para a forma certa desta costa.', visual: { v: 'foto', id: 'arriba-recuo' }, partes: ['gruta', 'arco', 'leixao', 'plataforma'], banco: ['restinga'],
       porque: 'A gruta é um buraco na arriba, o arco é uma passagem aberta, o leixão é um bloco isolado e a plataforma é a rocha plana na base.' },
@@ -76,7 +74,7 @@ export default {
       porque: 'Grande parte da areia das praias é trazida pelos rios. Se fica presa a montante, o mar retira areia que já não é reposta.' },
     { tipo: 'mc', n: 3, q: 'Na costa oeste, a corrente leva a areia de norte para sul. Construído um esporão, o que é mais provável?', ops: ['Acumula areia a sul e perde-a a norte', 'Acumula areia a norte e perde-a a sul', 'Acumula areia por igual dos dois lados'], certa: 1,
       porque: 'O esporão trava a areia que vem do norte, que se junta desse lado. A sul chega menos areia e a erosão agrava-se.' },
-    { tipo: 'vf', n: 3, q: 'O terreno abaixo do nível C só alaga de vez em quando, por isso é o melhor local para construir casas.', visual: { ...LEITO, marcas: { C: [10] }, letras: true }, certa: false,
+    { tipo: 'vf', n: 3, q: 'O terreno abaixo do nível C só alaga de vez em quando, por isso é o melhor local para construir casas.', visual: { v: 'foto', id: 'leitos', so: ['estiagem', 'normal', 'cheia'], letras: ['estiagem', 'normal', 'cheia'] }, certa: false,
       porque: 'C marca o leito de cheia. As cheias voltam, mesmo que passem anos: construir aí põe pessoas e bens em risco.' },
     { tipo: 'num', n: 3, q: 'Em média, quantos centímetros recuou esta arriba por ano?', visual: { v: 'tabela', cab: ['Ano', 'Recuo total desde 1970'], linhas: [['1970', '0 m'], ['2020', '10 m']] }, certa: 20, unidade: 'cm',
       porque: 'De 1970 a 2020 passaram 50 anos. 10 m são 1000 cm, e 1000 : 50 = 20 cm por ano.' },
@@ -86,7 +84,7 @@ export default {
       porque: 'O meandro é uma curva larga do rio. É comum onde o declive é pequeno e a água corre devagar.' },
   ],
   caderno: [
-    { t: 'Uma rede vista de cima', q: 'A figura mostra uma rede hidrográfica. As letras assinalam quatro elementos.', visual: { v: 'bacia', so: ['afluente', 'foz', 'cumeada', 'subafluente'], letras: ['afluente', 'foz', 'cumeada', 'subafluente'] }, itens: [
+    { t: 'Uma rede vista de cima', q: 'A figura mostra uma rede hidrográfica. As letras assinalam quatro elementos.', visual: { v: 'foto', id: 'bacia-hidrografica', so: ['afluente', 'foz', 'divisoria', 'subafluente'], letras: ['afluente', 'foz', 'divisoria', 'subafluente'] }, itens: [
       { p: 8, q: '**Identifica** os elementos A, B, C e D.', r: 'A — afluente; B — foz; C — linha de cumeada; D — subafluente.', c: [[8, 'Quatro certos.'], [6, 'Três certos.'], [4, 'Dois certos.'], [2, 'Um certo.']], l: 4 },
       { p: 6, q: '**Distingue** rede hidrográfica de bacia hidrográfica.', r: 'A rede hidrográfica é o conjunto das linhas de água (rio principal, afluentes e subafluentes). A bacia hidrográfica é o território cujas águas escorrem para essa rede.', c: [[6, 'Diz que uma é o conjunto de rios e a outra é o território.'], [3, 'Define só uma.']], l: 3 },
       { p: 6, q: '**Explica** por que razão chuvas fortes junto aos afluentes aumentam o caudal do rio principal na foz.', r: 'Os afluentes recebem a água da chuva e levam-na para o rio principal, que a junta toda e a transporta até à foz. Por isso o caudal aumenta.', c: [[6, 'Liga a chuva aos afluentes e estes ao rio principal.'], [3, 'Diz só que há mais água.']], l: 3 },

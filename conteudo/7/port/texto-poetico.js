@@ -24,9 +24,9 @@ export default {
       'Divide pelo ouvido. Quando uma vogal no fim de uma palavra se junta à vogal seguinte, contam como uma só: ca-**sa‿es**-tá.',
       'Para de contar na **última sílaba tónica**: ca-LA-da.',
       'A | ca | sa‿es | tá | ca | **la** (da): são **6** sílabas métricas.'] },
-    { t: 'texto', titulo: 'Quem fala no poema', visual: { v: 'verso', versos: J2 },
+    { t: 'texto', titulo: 'Quem fala no poema', visual: { v: 'foto', id: 'texto-janela' },
       corpo: 'O **sujeito poético** é a voz que se exprime no poema. Não é necessariamente o poeta: um homem pode escrever com a voz de uma menina ou até de uma árvore.\nNum teste, escreve «o sujeito poético sente…» e justifica com palavras do poema.' },
-    { t: 'tabela', titulo: 'Recursos expressivos', visual: { v: 'verso', versos: M2 }, cab: ['Recurso', 'Exemplo'], linhas: [
+    { t: 'tabela', titulo: 'Recursos expressivos', visual: { v: 'foto', id: 'texto-mar' }, cab: ['Recurso', 'Exemplo'], linhas: [
       ['Comparação', 'O riso é **como** um sino'], ['Metáfora', 'O riso é um sino'], ['Personificação', 'O vento resmunga'],
       ['Anáfora', '**Vem** o sol, **vem** a flor'], ['Enumeração', 'livros, lápis, mapas'], ['Hipérbole', 'Chorei rios'],
       ['Aliteração', '**F**ofas **f**olhas **f**ogem'], ['Adjetivação', 'noite **fria, funda, quieta**']] },

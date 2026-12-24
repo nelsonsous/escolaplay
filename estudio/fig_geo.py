@@ -181,11 +181,11 @@ def _():
     parte('plataforma', 'plataforma de abrasão', (1.9, -1.15, .16), 'Superfície rochosa quase plana deixada pelo recuo da arriba.')
 
 
-@figura('vales', 'Três cortes de um vale: na secção superior, na média e na inferior.', fundo='#FFE9C7', elev=27, azim=0, margem=.035, tam=(1040, 760))
+@figura('vales', 'Três cortes de um vale: na secção superior, na média e na inferior.', fundo='#FFE9C7', elev=34, azim=0, margem=.035, tam=(1040, 760))
 def _():
     perfis = (lambda x: .18 + 1.75 * min(1, abs(x) / 1.05), lambda x: .2 + 1.0 * suave(.22, 1.2, abs(x)), lambda x: .2 + .55 * suave(.85, 1.22, abs(x)))
     for i, (p, w) in enumerate(zip(perfis, (.13, .2, .2))):
-        x0, z0 = (i - 1) * 2.68, (2 - i) * 1.25
+        x0, y0, z0 = (i - 1) * 2.2, (1 - i) * 1.8, (2 - i) * .45  # em degrau: do superior, atrás, ao inferior, à frente
         meio = lambda y, i=i: (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i])
         def f(x, y, p=p, w=w, meio=meio): d = abs(x - meio(y)); return p(x - meio(y) * suave(.9, .3, abs(x))) - .12 * suave(w * 1.3, w * .7, d)
         def c(x, y, h, i=i, w=w, meio=meio):
@@ -194,14 +194,14 @@ def _():
             if i == 2 and abs(x) < .95: return '#B5DE55' if int((y + 3) * 3.4) % 2 else '#DCE66B'
             if i == 0 and .35 < h < 1.6 and ruido(x * 4, y * 4) > .15: return '#9C8570'
             return mistura('#3F9E4D', '#7CCB5A', ruido(x * 2, y * 2) + .5)
-        with grupo(x0, 0, z0):
+        with grupo(x0, y0, z0):
             relevo(f, c, 2.5, 2.3, n=110, fundo=-.45 - z0)
             for x, y in (((-.8, .5), (.85, -.3)), ((-.95, .3), (.9, .5), (.75, -.6)), ((-1.1, .6), (1.1, -.4)))[i]: arvore(x, y, .34, f(x, y) - .04, 'pinheiro')
             if i == 2: casa(-.6, -.45, .18, .3); casa(.75, .55, .18, .26, 'creme', 'azul')
             if i == 0:
                 for x, y in ((meio(-.75) + .02, -.75), (meio(.1) - .05, .1)): pedra(x, y, f(x, y) + .04, .09, sem=3)
     for i, (ch, n, d, y) in enumerate((('superior', 'secção superior', 'Vale estreito e fundo, em V: predomina a erosão.', -.55), ('media', 'secção média', 'Vale mais aberto: predomina o transporte.', -.55), ('inferior', 'secção inferior', 'Vale muito largo e plano: predomina a acumulação.', -.55))):
-        parte(ch, n, ((i - 1) * 2.68 + (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i]), y, .24 + (2 - i) * 1.25), d)
+        parte(ch, n, ((i - 1) * 2.2 + (.04, .15, .42)[i] * math.sin(y * (2.2, 2.6, 3.2)[i]), y + (1 - i) * 1.8, .24 + (2 - i) * .45), d)
 
 
 @figura('curvas-nivel', 'Um monte colorido por altitude e, à frente, o mapa com as curvas de nível.', fundo='#E6DBFF', elev=40, azim=0, margem=.06, tam=(900, 900))

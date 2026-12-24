@@ -1,4 +1,4 @@
-const mar = { v: 'foto', id: 'montanha-mar' };
+const mar = { v: 'foto', id: 'origem-sedimentares' };
 const det = { v: 'foto', id: 'rochas-detriticas' };
 const bq = { v: 'foto', id: 'rochas-bio-quimio' };
 const gelo = { v: 'foto', id: 'gelo-fendas' };
@@ -42,7 +42,7 @@ export default {
   exercicios: [
     { tipo: 'toca', n: 1, q: 'Toca no sítio onde a rocha se parte sem sair do local.', visual: mar, certa: 'meteorizacao',
       porque: 'É a meteorização, no alto da montanha. Depois vem a erosão, que arranca os pedaços e os leva.' },
-    { tipo: 'legenda', n: 1, q: 'Leva cada etapa ao seu lugar, da montanha ao mar.', visual: mar, partes: ['meteorizacao', 'erosao', 'transporte', 'sedimentacao', 'diagenese'],
+    { tipo: 'legenda', n: 1, q: 'Leva cada etapa ao seu lugar, da montanha ao mar.', visual: mar, partes: ['meteorizacao', 'erosao', 'transporte', 'deposicao', 'diagenese'],
       porque: 'A ordem segue o percurso do grão: partir, arrancar, levar, depositar e, por fim, transformar em rocha.' },
     { tipo: 'vf', n: 1, q: 'A erosão parte a rocha e deixa todos os pedaços no mesmo sítio.', visual: gelo, certa: false,
       porque: 'Isso descreve a meteorização. A erosão é precisamente a remoção dos materiais soltos para fora do local.' },
@@ -50,7 +50,7 @@ export default {
       porque: 'O gelo ocupa mais volume do que a água líquida. Funciona como uma cunha que vai abrindo a fenda.' },
     { tipo: 'grupos', n: 1, q: 'Meteorização ou erosão?', grupos: ['Meteorização', 'Erosão'], itens: [['rocha racha com o calor e o frio', 0], ['chuva leva terra pela encosta', 1], ['raízes abrem uma fenda', 0], ['vento leva areia de uma duna', 1], ['gelo parte um bloco no local', 0], ['rio arrasta seixos', 1]],
       porque: 'Pergunta sempre: a rocha partiu-se ali ou os materiais foram levados? Ali é meteorização, levados é erosão.' },
-    { tipo: 'ordena', n: 1, q: 'Ordena as etapas da formação de um arenito.', visual: mar, itens: ['Meteorização', 'Erosão', 'Transporte', 'Sedimentação', 'Diagénese'],
+    { tipo: 'ordena', n: 1, q: 'Ordena as etapas da formação de um arenito.', visual: mar, itens: ['Meteorização', 'Erosão', 'Transporte', 'Deposição', 'Diagénese'],
       porque: 'Primeiro a rocha parte-se, depois os grãos são arrancados, levados e depositados. Só no fim a areia vira arenito.' },
     { tipo: 'toca', n: 2, q: 'Toca na rocha feita de pedaços grandes e angulosos.', visual: det, certa: 'brecha',
       porque: 'É a brecha. Os bicos mostram que os pedaços andaram pouco. No conglomerado estão arredondados.' },
@@ -78,7 +78,7 @@ export default {
       porque: 'X risca-se com a unha, sem efervescência: é gesso, muito mole. O calcário reage ao ácido.' },
     { tipo: 'vf', n: 3, q: 'No estrato B há conchas marinhas, por isso o local já esteve coberto pelo mar.', visual: camadas, certa: true,
       porque: 'Os fósseis mostram o ambiente em que o estrato se formou. Conchas marinhas indicam que ali houve mar.' },
-    { tipo: 'mc', n: 3, q: 'Onde a corrente perde energia, que sedimentos ficam depositados primeiro?', visual: { ...mar, alvo: 'sedimentacao' }, ops: ['Argilas', 'Balastros', 'Todos ao mesmo tempo'], certa: 1,
+    { tipo: 'mc', n: 3, q: 'Onde a corrente perde energia, que sedimentos ficam depositados primeiro?', visual: { ...mar, alvo: 'deposicao' }, ops: ['Argilas', 'Balastros', 'Todos ao mesmo tempo'], certa: 1,
       porque: 'Os pedaços maiores e mais pesados são os primeiros a parar. As argilas, muito finas, vão mais longe.' },
     { tipo: 'mc', n: 3, q: 'Numa região há grutas e algares. Que rocha é mais provável e porquê?', visual: { v: 'mapa', area: 'peninsula', pontos: { aire: [-8.8, 39.5, 'Aire e Candeeiros', 'Uma serra com muitas grutas.', 'd'] } }, ops: ['Calcário, que a água vai dissolvendo', 'Arenito, que o vento vai colando', 'Argilito, que não deixa passar água'], certa: 0,
       porque: 'A água da chuva, ligeiramente ácida, dissolve o calcário ao longo das fendas e abre cavidades: a paisagem cársica.' },
@@ -90,10 +90,10 @@ export default {
       porque: 'A areia rica em quartzo funde-se em vidro, a argila moldada e cozida dá cerâmica e o calcário aquecido dá cal.' },
   ],
   caderno: [
-    { t: 'Da montanha ao mar', q: 'A figura mostra o percurso dos materiais. As letras assinalam cinco etapas.', visual: { ...mar, letras: ['transporte', 'meteorizacao', 'diagenese', 'erosao', 'sedimentacao'] }, itens: [
+    { t: 'Da montanha ao mar', q: 'A figura mostra o percurso dos materiais. As letras assinalam cinco etapas.', visual: { ...mar, letras: ['transporte', 'meteorizacao', 'diagenese', 'erosao', 'deposicao'] }, itens: [
       { p: 6, q: '**Identifica** as etapas A, B e D.', r: 'A — transporte; B — meteorização; D — erosão.', c: [[6, 'As três certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 3 },
       { p: 8, q: '**Explica** o que acontece aos sedimentos na etapa C.', r: 'É a **diagénese**: o peso das camadas de cima compacta os sedimentos, sai água e, depois, substâncias dissolvidas cimentam os grãos, formando uma rocha consolidada.', c: [[8, 'Refere compactação e cimentação e o que cada uma faz.'], [4, 'Refere só uma delas.'], [2, 'Diz apenas o nome da etapa.']], l: 4 },
-      { p: 6, q: '**Relaciona** a etapa E com a velocidade da água.', r: 'Na **sedimentação**, a água chega ao mar, perde velocidade e energia e deixa de conseguir levar os sedimentos, que se depositam.', c: [[6, 'Liga a perda de energia à deposição.'], [3, 'Só diz que se depositam.']], l: 3 },
+      { p: 6, q: '**Relaciona** a etapa E com a velocidade da água.', r: 'Na **deposição** (sedimentação), a água chega ao mar, perde velocidade e energia e deixa de conseguir levar os sedimentos, que se depositam.', c: [[6, 'Liga a perda de energia à deposição.'], [3, 'Só diz que se depositam.']], l: 3 },
     ] },
     { t: 'Quatro rochas de pedaços', q: 'As letras assinalam quatro rochas detríticas.', visual: { ...det, letras: ['conglomerado', 'argilito', 'brecha', 'arenito'] }, itens: [
       { p: 8, q: '**Identifica** as rochas A, B, C e D.', r: 'A — conglomerado; B — argilito; C — brecha; D — arenito.', c: [[8, 'As quatro certas.'], [6, 'Três certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 4 },

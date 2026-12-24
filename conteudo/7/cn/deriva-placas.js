@@ -1,8 +1,6 @@
-const fundo = { v: 'perfil', pontos: [[0, 300], [50, 0], [150, -100], [250, -250], [300, -2000], [360, -4000], [500, -5000], [700, -5000], [900, -5000], [1060, -2500], [1200, -3800], [1340, -2500], [1500, -5000], [1700, -5000], [1900, -5000], [2000, -9500], [2100, -3000]], marcas: {
-  plataforma: [150, 'plataforma continental', 'Prolongamento submerso do continente.'], talude: [300, 'talude continental', 'Descida acentuada até ao fundo.'], planicie: [700, 'planície abissal', 'Fundo extenso e quase plano.'],
-  dorsal: [1060, 'dorsal', 'Cadeia de montanhas submarinas.'], rifte: [1200, 'rifte', 'Vale central da dorsal.'], fossa: [2000, 'fossa', 'Depressão estreita e muito profunda.'] } };
+const fundo = { v: 'foto', id: 'fundo-oceanico', so: ['plataforma', 'talude', 'planicie', 'dorsal', 'rifte', 'fossa'], rot: { dorsal: 'dorsal', fossa: 'fossa' } };
+const encaixe = { v: 'foto', id: 'encaixe-continentes' };
 const idades = { v: 'linha', titulo: 'Idade do fundo oceânico', x: 'distância à dorsal (km)', y: 'idade (M.a.)', pontos: [[0, 0], [200, 10], [400, 20], [600, 30], [800, 40]] };
-const atlantico = { v: 'mapa', pontos: { a: [-50, -25, 'América do Sul', '', 'e'], b: [20, -25, 'África', '', 'd'] } };
 
 export default {
   objetivos: [
@@ -14,7 +12,7 @@ export default {
   licao: [
     { t: 'texto', titulo: 'Os continentes já estiveram juntos', visual: { v: 'tempo', marcos: [['há 250 M.a.', 'um só continente: a Pangeia'], ['há 200 M.a.', 'a Pangeia começa a partir-se'], ['hoje', 'continentes afastados']] },
       corpo: 'Em **1912**, o alemão Alfred Wegener propôs a **deriva continental**: os continentes movem-se.\nHá muito tempo formavam um só supercontinente, a **Pangeia**, rodeado por um único oceano, a Pantalassa. **M.a.** quer dizer milhões de anos.' },
-    { t: 'tabela', titulo: 'Os quatro argumentos de Wegener', visual: { v: 'mapa', continentes: true }, cab: ['Argumento', 'Pista'], linhas: [
+    { t: 'tabela', titulo: 'Os quatro argumentos de Wegener', visual: encaixe, cab: ['Argumento', 'Pista'], linhas: [
       ['Morfológico', 'As costas da América do Sul e de África encaixam'],
       ['Litológico', 'Rochas e cadeias montanhosas continuam de um continente para o outro'],
       ['Paleontológico', 'Fósseis iguais em continentes separados: Mesosaurus (réptil de água doce) e Glossopteris (planta)'],
@@ -45,17 +43,17 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 1, q: 'Que nome deu Wegener ao continente assinalado com «?»', visual: { v: 'tempo', marcos: [['há 250 M.a.', 'um só continente: ?'], ['há 200 M.a.', 'começa a partir-se'], ['hoje', 'vários continentes']] }, ops: ['Pantalassa', 'Pangeia', 'Atlântida'], certa: 1,
       porque: 'Pangeia significa «toda a Terra». Pantalassa é o nome do oceano único que a rodeava, por isso é a opção que mais engana.' },
-    { tipo: 'toca', n: 1, q: 'Pelo argumento morfológico, a costa leste da América do Sul encaixa noutro continente. Toca nele.', visual: { v: 'mapa', continentes: true }, certa: 'africa',
-      porque: 'A saliência do Brasil encaixa na reentrância do golfo da Guiné, em África, como duas peças de um puzzle.' },
-    { tipo: 'legenda', n: 1, q: 'O perfil mostra um fundo oceânico. Leva cada nome ao seu lugar.', visual: fundo, partes: ['plataforma', 'talude', 'planicie', 'dorsal', 'fossa'], banco: ['Pangeia'],
+    { tipo: 'toca', n: 1, q: 'Toca na pista da figura que é um argumento litológico.', visual: encaixe, certa: 'rochas',
+      porque: 'Litológico refere-se às rochas: as faixas de rochas iguais continuam de um continente para o outro. Os fósseis são o argumento paleontológico.' },
+    { tipo: 'legenda', n: 1, q: 'A figura mostra um fundo oceânico. Leva cada nome ao seu lugar.', visual: fundo, partes: ['plataforma', 'talude', 'planicie', 'dorsal', 'fossa'], banco: ['Pangeia'],
       porque: 'A partir da costa: plataforma, talude e planície. A dorsal é a cadeia que se eleva; a fossa é o sítio mais fundo e estreito.' },
-    { tipo: 'ordena', n: 1, q: 'Entras no mar pela esquerda do perfil. Ordena o que encontras até à planície abissal.', visual: fundo, itens: ['Plataforma continental', 'Talude continental', 'Planície abissal'],
+    { tipo: 'ordena', n: 1, q: 'Entras no mar pela esquerda da figura. Ordena o que encontras até à planície abissal.', visual: fundo, itens: ['Plataforma continental', 'Talude continental', 'Planície abissal'],
       porque: 'Primeiro há o prolongamento pouco inclinado do continente, depois a descida acentuada e só depois o fundo quase plano.' },
     { tipo: 'escreve', n: 1, q: 'Que nome tem o vale assinalado com «?», no centro da dorsal?', visual: { ...fundo, alvo: 'rifte' }, certas: ['rifte', 'o rifte', 'vale de rifte'],
       porque: 'O rifte é a fenda central por onde sobe magma, que arrefece e forma fundo oceânico novo. A dorsal é a cadeia inteira.' },
     { tipo: 'grupos', n: 2, q: 'A que tipo de argumento pertence cada pista?', grupos: ['Paleontológico', 'Paleoclimático', 'Litológico'], itens: [['fósseis de Mesosaurus', 0], ['marcas de glaciares na Índia', 1], ['rochas iguais nas duas margens do Atlântico', 2], ['fósseis de Glossopteris', 0], ['carvão na Antártida', 1], ['cadeia montanhosa que continua noutro continente', 2]],
       porque: 'Fósseis são paleontologia; pistas sobre climas antigos, como gelo ou carvão, são paleoclimáticas; rochas e estruturas são litológicas.' },
-    { tipo: 'mc', n: 2, q: 'O Mesosaurus, réptil de água doce, aparece fossilizado em A e em B. Porque é um bom argumento?', visual: { ...atlantico, letras: ['a', 'b'] }, ops: ['Porque nadava facilmente através do oceano', 'Porque os fósseis têm todos o mesmo tamanho', 'Porque dificilmente atravessaria um oceano'], certa: 2,
+    { tipo: 'mc', n: 2, q: 'O Mesosaurus, réptil de água doce, aparece fossilizado em A e em B. Porque é um bom argumento?', visual: { ...encaixe, letras: ['america-sul', 'africa'] }, ops: ['Porque nadava facilmente através do oceano', 'Porque os fósseis têm todos o mesmo tamanho', 'Porque dificilmente atravessaria um oceano'], certa: 2,
       porque: 'Um animal de água doce não conseguiria atravessar um oceano salgado. O mais simples é os dois territórios terem estado unidos.' },
     { tipo: 'vf', n: 2, q: 'No ponto A há marcas de glaciares antigos. Isso prova que aí faz hoje muito frio.', visual: { v: 'mapa', pontos: { a: [27, -28, 'sul de África', '', 'd'] }, letras: ['a'] }, certa: false,
       porque: 'Mostram o clima do passado, não o atual. Indicam que essa região já esteve noutra latitude, mais perto do polo sul.' },
@@ -67,7 +65,7 @@ export default {
       porque: 'Tal como numa panela ao lume: o quente dilata e sobe, o frio fica mais denso e desce. O ciclo repete-se.' },
     { tipo: 'num', n: 2, q: 'Segundo o gráfico, que idade tem uma rocha a 600 km da dorsal?', visual: idades, certa: 30, unidade: 'M.a.',
       porque: 'Procura 600 km no eixo horizontal, sobe até à linha e lê a idade no eixo vertical: 30 milhões de anos.' },
-    { tipo: 'toca', n: 2, q: 'Toca no local do perfil onde o fundo oceânico antigo mergulha e é destruído.', visual: fundo, certa: 'fossa',
+    { tipo: 'toca', n: 2, q: 'Toca no local da figura onde o fundo oceânico antigo mergulha e é destruído.', visual: fundo, certa: 'fossa',
       porque: 'É na fossa que uma placa mergulha para o manto. No rifte acontece o contrário: nasce fundo novo.' },
     { tipo: 'mc', n: 3, q: 'Três amostras do fundo do Atlântico foram datadas. Qual foi recolhida mais longe da dorsal?', visual: { v: 'tabela', cab: ['Amostra', 'Idade (M.a.)'], linhas: [['X', '10'], ['Y', '120'], ['Z', '45']] }, ops: ['Amostra X', 'Amostra Y', 'Amostra Z'], certa: 1,
       porque: 'O fundo forma-se no rifte e vai sendo afastado. A rocha mais antiga teve mais tempo para se afastar da dorsal.' },
@@ -83,12 +81,12 @@ export default {
       porque: '200 km em 10 M.a. são 20 km por cada milhão de anos: 2 000 000 cm a dividir por 1 000 000 de anos dá 2 cm.' },
   ],
   caderno: [
-    { t: 'Os mesmos fósseis dos dois lados', q: 'Nos locais A e B foram encontrados fósseis de Mesosaurus, um réptil de água doce.', visual: { ...atlantico, letras: ['a', 'b'] }, itens: [
-      { p: 4, q: '**Identifica** os continentes onde estão os locais A e B.', r: 'A — América do Sul; B — África.', c: [[4, 'Os dois certos.'], [2, 'Só um certo.']], l: 2 },
+    { t: 'Os mesmos fósseis dos dois lados', q: 'Os continentes A e B têm pistas iguais. Os fósseis desenhados são de Mesosaurus, um réptil de água doce.', visual: { ...encaixe, letras: ['america-sul', 'africa'] }, itens: [
+      { p: 4, q: '**Identifica** os continentes A e B.', r: 'A — América do Sul; B — África.', c: [[4, 'Os dois certos.'], [2, 'Só um certo.']], l: 2 },
       { p: 8, q: '**Explica** como é que estes fósseis apoiam a deriva continental.', r: 'Um réptil de água doce não conseguia atravessar um oceano salgado. Por isso, A e B deviam estar **unidos**, na Pangeia, quando o animal viveu, e afastaram-se depois.', c: [[8, 'Diz que não podia atravessar o oceano e que os continentes estiveram unidos.'], [4, 'Só uma das duas ideias.']], l: 4 },
       { p: 8, q: '**Indica** dois outros tipos de argumentos de Wegener, com um exemplo de cada.', r: 'Morfológico: as costas da América do Sul e de África encaixam. Litológico: rochas e cadeias montanhosas iguais dos dois lados do Atlântico. (Também vale o paleoclimático: marcas de glaciares antigos em zonas hoje quentes.)', c: [[8, 'Dois tipos de argumento, cada um com o seu exemplo.'], [4, 'Um argumento completo, ou dois nomes sem exemplos.'], [2, 'Só um nome.']], l: 4 },
     ] },
-    { t: 'O que há no fundo do mar', q: 'O perfil mostra um fundo oceânico. As letras assinalam quatro formas.', visual: { ...fundo, letras: ['planicie', 'dorsal', 'talude', 'fossa'] }, itens: [
+    { t: 'O que há no fundo do mar', q: 'A figura mostra um fundo oceânico. As letras assinalam quatro formas.', visual: { ...fundo, letras: ['planicie', 'dorsal', 'talude', 'fossa'] }, itens: [
       { p: 8, q: '**Identifica** as formas A, B, C e D.', r: 'A — planície abissal; B — dorsal; C — talude continental; D — fossa.', rv: fundo, c: [[8, 'As quatro certas.'], [6, 'Três certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 4 },
       { p: 6, q: '**Explica** o que acontece no vale que fica no meio da forma B.', r: 'Nesse vale, o **rifte**, sobe magma que arrefece e solidifica, formando fundo oceânico novo, que se afasta para os dois lados.', c: [[6, 'Refere a subida de magma e a formação de fundo novo.'], [3, 'Só uma das duas ideias.']], l: 3 },
       { p: 8, q: '**Relaciona** a forma D com o facto de a Terra não aumentar de tamanho.', r: 'Na **fossa**, o fundo antigo mergulha no manto e é destruído. Isso compensa o fundo novo criado nos riftes, por isso a Terra mantém o tamanho.', c: [[8, 'Refere a destruição na fossa e a compensação do que se cria nos riftes.'], [4, 'Só uma das duas ideias.']], dica: 'O que se cria num lado tem de desaparecer noutro.', l: 4 },

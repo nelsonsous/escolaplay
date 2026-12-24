@@ -58,8 +58,8 @@ const PERIGOS = {
 };
 const losango = (x, y, k, s = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0 -36L36 0L0 36L-36 0Z" fill="#fff" stroke="#D7262E" stroke-width="5" stroke-linejoin="round"/>${PERIGOS[k]?.[2] || ''}</g>`;
 
-const ASTROS = { Terra: [10, '#4C86E8', 'na'], Lua: [1.6, '#B9C0CC', 'na'], Marte: [3.7, '#D9694A', 'em'], 'Júpiter': [25, '#D9A066', 'em'] };
-const PLANETAS = { 'Mercúrio': [.39, '#A89F95', 5], 'Vénus': [.72, '#E5B567', 7], Terra: [1, '#4C86E8', 7.5], Marte: [1.52, '#D9694A', 6], 'Júpiter': [5.2, '#D9A066', 12], Saturno: [9.6, '#E3C77A', 11], 'Úrano': [19.2, '#7FD1D8', 9], Neptuno: [30.1, '#4F6FD8', 9] };
+const ASTROS = { Terra: [9.8, '#4C86E8', 'na'], Lua: [1.6, '#B9C0CC', 'na'], Marte: [3.7, '#D9694A', 'em'], 'Júpiter': [25, '#D9A066', 'em'] };
+const PLANETAS = { 'Mercúrio': [.39, '#A89F95', 5], 'Vénus': [.72, '#E5B567', 7], Terra: [1, '#4C86E8', 7.5], Marte: [1.52, '#D9694A', 6], 'Júpiter': [5.2, '#D9A066', 12], Saturno: [9.5, '#E3C77A', 11], 'Úrano': [19.2, '#7FD1D8', 9], Neptuno: [30, '#4F6FD8', 9] };
 const DATAS = { junho: 23.44, dezembro: -23.44, marco: 0, setembro: 0 };
 
 export default {

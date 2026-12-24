@@ -2,6 +2,7 @@ const guiao = (titulo, texto) => ({ v: 'doc', n: 1, titulo, texto, fonte: 'Texto
 const linha = (partes, o = {}) => ({ v: 'analise', partes, ...o });
 const fala = [['TOMÁS', 'personagem'], ['(aparecendo à porta)', 'didascália'], ['— Chamaste?', 'fala']];
 const palco = { v: 'foto', id: 'texto-bolo-7' };
+const espetaculo = { v: 'foto', id: 'palco-teatro', so: ['cenario', 'personagem', 'plateia'], rot: { personagem: 'ator', plateia: 'público' } };
 export default {
   objetivos: [
     'Sei identificar atos, cenas, falas e didascálias.',
@@ -30,7 +31,7 @@ export default {
       'No teste, explica o que a didascália **revela** sobre a personagem, além do gesto.'] },
     { t: 'texto', titulo: 'A ação no teatro', visual: { v: 'narrativa', simples: true },
       corpo: 'A história também tem momentos:\n- **exposição** (princípio): quem, onde, quando\n- **conflito** (meio): o problema que opõe ou preocupa as personagens\n- **desenlace** (fim): como se resolve\nAs personagens conhecem-se pelo que dizem e fazem.' },
-    { t: 'compara', titulo: 'Texto ou espetáculo?', visual: palco,
+    { t: 'compara', titulo: 'Texto ou espetáculo?', visual: espetaculo,
       a: { titulo: 'Texto dramático', corpo: 'O que se **lê**: título, nomes, falas e didascálias.' },
       b: { titulo: 'Espetáculo teatral', corpo: 'A peça **representada**: atores, cenário, figurinos, luz, som e público.' } },
     { t: 'tabela', titulo: 'Quem faz o espetáculo', visual: { v: 'comoSeFaz', titulo: 'Da folha ao palco', passos: ['O autor escreve a peça.', 'A equipa prepara e ensaia.', 'Os atores representam para o público.'] }, cab: ['Profissão', 'O que faz'], linhas: [
@@ -50,9 +51,9 @@ export default {
       porque: 'O nome ajuda: «cena» no encenador e no cenógrafo, «lumen» (luz) no luminotécnico e «figurino» (traje) no figurinista.' },
     { tipo: 'escreve', n: 1, q: 'Que nome tem a última fala do Tomás, que a Matilde não deve ouvir?', visual: guiao('O bolo desaparecido', 'MATILDE — O bolo que era para a festa de logo à noite.\nTOMÁS (à parte) — Estou perdido.'), certas: ['aparte', 'um aparte', 'à parte'],
       porque: 'A didascália «à parte» avisa que o Tomás comenta para si e para o público, antes de voltar a falar alto.' },
-    { tipo: 'ordena', n: 2, texto: 'bolo', q: 'Ordena os acontecimentos da cena.', itens: ['A Matilde vê o prato vazio', 'O Tomás culpa o gato', 'A avó entra com o bolo', 'Os três riem'],
+    { tipo: 'ordena', n: 2, texto: 'bolo', visual: { v: 'foto', id: 'texto-bolo-7' }, q: 'Ordena os acontecimentos da cena.', itens: ['A Matilde vê o prato vazio', 'O Tomás culpa o gato', 'A avó entra com o bolo', 'Os três riem'],
       porque: 'Acompanha a ação: descoberta, desculpa do Tomás, entrada da avó que esclarece tudo e desfecho cómico.' },
-    { tipo: 'grupos', n: 2, q: 'Fala ou didascália?', grupos: ['Fala', 'Didascália'], itens: [['Nós não temos gato.', 0], ['aparecendo à porta', 1], ['Que bolo?', 0], ['Apaga-se a luz.', 1], ['Cá está o bolo!', 0], ['Entra a avó Rosa.', 1]], texto: 'bolo',
+    { tipo: 'grupos', n: 2, q: 'Fala ou didascália?', grupos: ['Fala', 'Didascália'], itens: [['Nós não temos gato.', 0], ['aparecendo à porta', 1], ['Que bolo?', 0], ['Apaga-se a luz.', 1], ['Cá está o bolo!', 0], ['Entra a avó Rosa.', 1]], texto: 'bolo', visual: { v: 'foto', id: 'texto-bolo-7' },
       porque: 'As falas são o que as personagens dizem. As didascálias descrevem ações, entradas e efeitos de luz.' },
     { tipo: 'mc', n: 2, q: 'O que revela a didascália desta fala?', visual: guiao('O bolo desaparecido', 'TOMÁS (aparecendo à porta, com a boca suja de chocolate) — Chamaste?'), ops: ['Que o Tomás sabe cozinhar', 'Que o Tomás pode ter comido bolo', 'Que o Tomás vai a uma festa', 'Que o gato andou na cozinha'], certa: 1,
       porque: 'É uma pista visual para o público: contradiz a pergunta inocente «Que bolo?» e cria cómico antes de ele confessar.' },
@@ -64,9 +65,9 @@ export default {
       porque: 'Réplica é a fala com que uma personagem responde a outra. Aqui a Matilde desmonta a desculpa do Tomás.' },
     { tipo: 'multi', n: 3, q: 'Que dois elementos pertencem ao espetáculo teatral e não apenas ao texto escrito?', ops: ['A iluminação em palco', 'O título da peça', 'A presença do público', 'O nome das personagens'], certas: [0, 2],
       porque: 'O texto pode ser lido em casa; só a representação tem luzes reais e público. O título e os nomes já estão no texto.' },
-    { tipo: 'mc', n: 3, texto: 'bolo', q: 'O que permite ao público desconfiar do Tomás antes de ele confessar?', ops: ['A explicação dada por um narrador', 'A boca suja de chocolate e o aparte', 'O aviso da avó logo no início', 'A confissão na primeira fala'], certa: 1,
+    { tipo: 'mc', n: 3, texto: 'bolo', visual: { v: 'foto', id: 'texto-bolo-7' }, q: 'O que permite ao público desconfiar do Tomás antes de ele confessar?', ops: ['A explicação dada por um narrador', 'A boca suja de chocolate e o aparte', 'O aviso da avó logo no início', 'A confissão na primeira fala'], certa: 1,
       porque: 'No teatro, o público recebe pistas pelo que vê e por apartes. Não há narrador a explicar e a confissão só vem no fim.' },
-    { tipo: 'mc', n: 3, texto: 'bolo', q: 'O que resolve o conflito da cena?', ops: ['O aparte do Tomás', 'A desculpa do gato', 'A entrada da avó com o bolo'], certa: 2,
+    { tipo: 'mc', n: 3, texto: 'bolo', visual: { v: 'foto', id: 'texto-bolo-7' }, q: 'O que resolve o conflito da cena?', ops: ['O aparte do Tomás', 'A desculpa do gato', 'A entrada da avó com o bolo'], certa: 2,
       porque: 'O conflito é o desaparecimento do bolo. A avó mostra-o intacto e explica as migalhas: é o desenlace.' },
     { tipo: 'grupos', n: 3, q: 'Que profissional resolve cada pedido?', grupos: ['Cenógrafo', 'Luminotécnico', 'Encenador'], itens: [['Construir uma cozinha em palco', 0], ['Escurecer o palco no final', 1], ['Pedir ao ator que fale mais zangado', 2], ['Acender um foco sobre a avó', 1], ['Pintar uma janela no fundo', 0], ['Decidir por onde os atores entram', 2]],
       porque: 'O cenógrafo trata do espaço que se vê, o luminotécnico da luz e o encenador da interpretação e dos movimentos dos atores.' },
@@ -74,8 +75,8 @@ export default {
       porque: 'Primeiro vem o nome da personagem, entre parênteses a didascália e depois do travessão a fala. No texto dramático não há, em regra, narrador.' },
     { tipo: 'toca', n: 2, q: 'Toca na parte que o sonoplasta tem de preparar.', visual: linha([['(Toca o telefone.)', ''], ['DINIS', ''], ['(sem se levantar)', ''], ['— Atende tu!', '']]), certa: 'p1',
       porque: 'O sonoplasta trata do som: o toque do telefone. «Sem se levantar» é também didascália, mas é um gesto do ator.' },
-    { tipo: 'mc', n: 2, q: 'Numa representação, quem constrói o espaço com cortinas e mesa que vês na imagem?', visual: palco, ops: ['O sonoplasta', 'O ponto', 'O cenógrafo'], certa: 2,
-      porque: 'Cortinas, mesa e objetos formam o cenário, criado pelo cenógrafo. O sonoplasta trata do som e o ponto ajuda nas falas esquecidas.' },
+    { tipo: 'toca', n: 2, q: 'Toca na parte do espetáculo que o cenógrafo cria.', visual: espetaculo, certa: 'cenario',
+      porque: 'O cenógrafo cria o cenário, o espaço que se vê atrás do ator. Quem representa é o ator e quem assiste é o público.' },
     { tipo: 'toca', n: 2, q: 'A avó entra com o bolo intacto e explica tudo. Toca no momento da ação a que isto pertence.', visual: { v: 'narrativa', simples: true }, certa: 'fim', texto: 'bolo',
       porque: 'Com a chegada da avó, o conflito do bolo desaparecido resolve-se: é o desenlace, o fim da ação.' },
     { tipo: 'multi', n: 3, q: 'Que dois profissionais têm de cumprir esta didascália?', visual: guiao('Guião', '(As luzes apagam-se devagar. Ouve-se chover.)'), ops: ['Luminotécnico', 'Figurinista', 'Sonoplasta', 'Cenógrafo'], certas: [0, 2],

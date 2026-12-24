@@ -32,7 +32,7 @@ export default {
       porque: 'Pelo nariz, a letra B. O nariz limpa, aquece e humedece o ar antes de ele descer.' },
     { tipo: 'vf', n: 1, q: 'Quando inspiras, o ar vai até ao órgão com «?».', visual: ar({ alvo: 'pulmoes' }), certa: true,
       porque: 'Esse órgão são os pulmões. Inspirar é meter ar para dentro, até lá.' },
-    { tipo: 'escreve', n: 1, q: 'Que músculo está assinalado com «?»', visual: sangue({ alvo: 'coracao' }), certas: ['coração', 'o coração', 'coracao'],
+    { tipo: 'escreve', n: 1, q: 'Que músculo está assinalado com «?»', visual: { v: 'foto', id: 'coracao', alvo: 'coracao' }, certas: ['coração', 'o coração', 'coracao'],
       porque: 'É o coração. Trabalha como uma bomba, de dia e de noite, mesmo quando dormes.' },
     { tipo: 'pares', n: 1, q: 'Liga cada parte do corpo ao que faz.', pares: [['Pulmões', 'recebem o ar'], ['Coração', 'empurra o sangue'], ['Rins', 'fazem a urina'], ['Bexiga', 'guarda a urina']],
       porque: 'Os rins e a bexiga trabalham juntos: os rins fazem a urina e a bexiga guarda-a até ires à casa de banho.' },

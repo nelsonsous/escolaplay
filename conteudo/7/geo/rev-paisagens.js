@@ -1,4 +1,5 @@
-const CIDADE = { v: 'foto', id: 'texto-towns' };
+const TRES = { v: 'foto', id: 'paisagens' };
+const ALDEIAS = { v: 'objetos', lista: [['aldeia-horizontal', 1], ['aldeia-obliqua', 1], ['aldeia-vertical', 1]] };
 const CONTS = { v: 'mapa', continentes: true };
 const OCEANOS = { v: 'mapa', oceanos: true };
 const MUNDO = { v: 'mapa', continentes: true, oceanos: true };
@@ -17,10 +18,10 @@ export default {
   licao: [
     { t: 'texto', titulo: 'A Geografia e o seu método', visual: { v: 'cadeia', elos: ['observar', 'localizar', 'descrever', 'explicar'] },
       corpo: 'A Geografia estuda a **superfície terrestre**: os elementos naturais e humanos, onde estão e como se relacionam.\n- **Observar**: o que existe?\n- **Localizar**: onde fica?\n- **Descrever**: como é?\n- **Interpretar e explicar**: porque é assim?' },
-    { t: 'compara', titulo: 'Observar de perto ou por documentos', visual: { v: 'tabela', cab: ['Fotografia', 'De onde é tirada'], linhas: [['horizontal', 'à altura de quem está no chão'], ['oblíqua', 'de um ponto alto, inclinada'], ['vertical', 'de cima, a pique']] },
+    { t: 'compara', titulo: 'Observar de perto ou por documentos', visual: ALDEIAS,
       a: { titulo: 'Observação direta', corpo: 'Estás no próprio local e usas os teus sentidos: visita de estudo, trabalho de campo.' },
-      b: { titulo: 'Observação indireta', corpo: 'Usas documentos: fotografias, mapas, imagens de satélite, gráficos, vídeos e textos.' } },
-    { t: 'texto', titulo: 'Elementos e tipos de paisagem', visual: CIDADE,
+      b: { titulo: 'Observação indireta', corpo: 'Usas documentos: fotografias, mapas, imagens de satélite, gráficos, vídeos e textos.\nNa imagem: fotografia **horizontal** (à altura do chão), **oblíqua** (do alto, inclinada) e **vertical** (a pique).' } },
+    { t: 'texto', titulo: 'Elementos e tipos de paisagem', visual: { ...TRES, so: ['natural', 'rural', 'urbana'] },
       corpo: 'Uma **paisagem** é o que a vista alcança num lugar.\n- **Elementos naturais**: relevo, rios, mar, vegetação espontânea.\n- **Elementos humanos**: casas, estradas, barragens e também pomares e campos cultivados.\nUma paisagem **natural** quase não tem marcas humanas. A **humanizada** pode ser **rural** (campos, aldeias, casas espalhadas) ou **urbana** (prédios juntos, comércio, serviços).' },
     { t: 'exemplo', titulo: 'Descrever por planos', visual: FOTO, passos: [
       '**Primeiro plano**, o que está mais perto: a horta e o muro.',
@@ -44,22 +45,22 @@ export default {
       porque: 'Os subcolaterais começam pelo cardeal mais próximo, o Sul, seguido do colateral: Su-sudoeste (SSW).' },
   ],
   exercicios: [
-    { tipo: 'mc', n: 1, q: 'Qual destas perguntas sobre a imagem é uma pergunta de Geografia?', visual: CIDADE, ops: ['Porque há prédios juntos de um lado e casas baixas do outro?', 'De que marca são os carros que se veem?', 'Quem pintou este desenho e em que dia?'], certa: 0,
-      porque: 'A Geografia pergunta onde estão os elementos, como se distribuem e porquê. A marca dos carros ou o autor do desenho não explicam a paisagem.' },
+    { tipo: 'mc', n: 1, q: 'Qual destas perguntas sobre a imagem é uma pergunta de Geografia?', visual: TRES, ops: ['Porque há prédios juntos numa zona e campos cultivados noutra?', 'De que marca são as tintas dos prédios?', 'Quem pintou este desenho e em que dia?'], certa: 0,
+      porque: 'A Geografia pergunta onde estão os elementos, como se distribuem e porquê. A marca das tintas ou o autor do desenho não explicam a paisagem.' },
     { tipo: 'pares', n: 1, q: 'Liga cada etapa do método à sua pergunta.', pares: [['Observar', 'O que existe?'], ['Localizar', 'Onde fica?'], ['Descrever', 'Como é?'], ['Explicar', 'Porque é assim?']],
       porque: 'Primeiro vê-se o que há, depois situa-se, descreve-se e só no fim se procura a razão.' },
     { tipo: 'ordena', n: 1, q: 'Ordena as etapas do método geográfico.', itens: ['Observar', 'Localizar', 'Descrever', 'Interpretar e explicar'],
       porque: 'Não se explica o que ainda não se observou, situou e descreveu. A explicação é sempre a última etapa.' },
     { tipo: 'grupos', n: 1, q: 'Observação direta ou indireta?', grupos: ['Direta', 'Indireta'], itens: [['medir a largura de um ribeiro no local', 0], ['ver uma imagem de satélite', 1], ['contar os carros na tua rua', 0], ['ler um mapa de relevo', 1], ['visitar uma salina', 0], ['ver um documentário sobre glaciares', 1]],
       porque: 'Na direta estás no local. Na indireta há um documento entre ti e o lugar: imagem, mapa ou filme.' },
-    { tipo: 'grupos', n: 2, q: 'Que tipo de fotografia é cada uma?', grupos: ['Horizontal', 'Oblíqua', 'Vertical'], itens: [['de pé, no passeio', 0], ['do cimo de uma torre, inclinada', 1], ['de um satélite, a pique', 2], ['sentado na areia, a olhar o mar', 0], ['de um miradouro, a olhar para o vale', 1], ['de um drone, a apontar para baixo', 2]],
+    { tipo: 'grupos', n: 2, q: 'Que tipo de fotografia é cada uma?', grupos: ['Horizontal', 'Oblíqua', 'Vertical'], itens: [['img:aldeia-horizontal', 0], ['img:aldeia-obliqua', 1], ['img:aldeia-vertical', 2], ['sentado na areia, a olhar o mar', 0], ['de um miradouro, a olhar para o vale', 1], ['de um drone, a apontar para baixo', 2]],
       porque: 'Ao nível do chão é horizontal; do alto e inclinada é oblíqua; de cima, a pique, é vertical e parece uma planta.' },
-    { tipo: 'mc', n: 2, q: 'Uma fotografia mostra só telhados e o traçado das ruas, como numa planta. Como foi tirada?', ops: ['De cima, a pique', 'De um monte, inclinada', 'Do chão, de frente'], certa: 0,
-      porque: 'Se só se veem os telhados, a câmara olhava a direito para baixo: é vertical. Numa oblíqua ainda se veem paredes.' },
-    { tipo: 'grupos', n: 1, q: 'Classifica os elementos desta paisagem.', visual: CIDADE, grupos: ['Natural', 'Humano'], itens: [['rio', 0], ['árvore', 0], ['prédio', 1], ['carro', 1], ['casa', 1], ['estrada', 1]],
-      porque: 'O rio e as árvores existem na natureza. Prédios, casas, estradas e carros só existem porque alguém os construiu ou fabricou.' },
-    { tipo: 'mc', n: 1, q: 'Que tipo de paisagem mostra esta imagem?', visual: { v: 'foto', id: 'bioma-equatorial' }, ops: ['Humanizada urbana', 'Natural', 'Humanizada rural'], certa: 1,
-      porque: 'A floresta densa e os animais não mostram construções nem campos cultivados: não há marcas visíveis da ação humana.' },
+    { tipo: 'mc', n: 2, q: 'Qual destas fotografias da aldeia é vertical?', ops: ['img:aldeia-obliqua', 'img:aldeia-vertical', 'img:aldeia-horizontal'], certa: 1,
+      porque: 'Na vertical a câmara olha a direito para baixo: veem-se os telhados, como numa planta. Na oblíqua ainda se veem paredes.' },
+    { tipo: 'grupos', n: 1, q: 'Classifica os elementos destas paisagens.', visual: TRES, grupos: ['Natural', 'Humano'], itens: [['rio', 0], ['floresta', 0], ['prédios', 1], ['estrada', 1], ['campos cultivados', 1], ['casas', 1]],
+      porque: 'O rio e a floresta existem sem o ser humano. Prédios, casas e estradas foram construídos e os campos foram cultivados por alguém.' },
+    { tipo: 'legenda', n: 1, q: 'Leva o nome de cada tipo de paisagem para o seu lugar.', visual: TRES, partes: ['urbana', 'natural', 'rural'],
+      porque: 'A natural quase não tem marcas humanas; a rural tem campos cultivados e casas espalhadas; a urbana tem prédios juntos.' },
     { tipo: 'pares', n: 2, q: 'Liga cada descrição ao tipo de paisagem.', pares: [['dunas e catos, sem construções', 'Natural'], ['vinhas em socalcos e uma quinta', 'Rural'], ['arranha-céus, metro e centros comerciais', 'Urbana']],
       porque: 'Sem marcas humanas é natural; campos e quintas são rurais; prédios, transportes e comércio em grande número são urbanos.' },
     { tipo: 'escreve', n: 2, q: 'Segundo o documento, em que plano está a serra? Escreve o nome do plano.', visual: FOTO, certas: ['plano de fundo', 'fundo', 'de fundo'],
@@ -111,9 +112,9 @@ export default {
       { p: 6, q: '**Transcreve** do documento um elemento natural e dois elementos humanos.', r: 'Natural: «uma serra coberta de mato». Humanos: «um muro de pedra» e «uma estrada» (também a horta, a aldeia ou a igreja).', c: [[6, 'Um natural e dois humanos.'], [4, 'Dois elementos certos.'], [2, 'Um elemento certo.']], l: 3 },
       { p: 7, q: '**Classifica** a paisagem e **justifica** com duas provas do documento.', r: 'É uma paisagem humanizada **rural**: há uma horta cultivada e uma aldeia, sem prédios nem grande movimento.', c: [[7, 'Diz humanizada rural e dá duas provas do documento.'], [4, 'Classifica bem com uma só prova.'], [2, 'Diz apenas «humanizada».']], l: 4 },
     ] },
-    { t: 'Aldeia e cidade', q: 'Observa a imagem: tem uma cidade de um lado e uma aldeia do outro.', visual: CIDADE, itens: [
-      { p: 8, q: '**Compara** a paisagem urbana e a paisagem rural da imagem, referindo as construções e os espaços verdes.', r: 'Na cidade há prédios altos e juntos, muitos carros e poucos espaços verdes. Na aldeia há poucas casas, baixas, muitas árvores e um rio.', c: [[8, 'Compara construções e espaços verdes nos dois lados.'], [5, 'Compara só um dos aspetos.'], [2, 'Descreve só um lado.']], l: 5 },
-      { p: 7, q: '**Explica** como poderias estudar esta aldeia por observação direta e por observação indireta.', r: 'Direta: ir à aldeia, ver as casas e o rio e tirar notas ou falar com quem lá vive. Indireta: consultar um mapa, uma fotografia aérea ou uma imagem de satélite.', c: [[7, 'Um exemplo certo de cada tipo, com a diferença clara.'], [3, 'Só um dos tipos.']], dica: 'Numa estás lá; na outra usas um documento.', l: 4 },
+    { t: 'Aldeia e cidade', q: 'A imagem mostra três paisagens: uma natural, uma rural e uma urbana.', visual: TRES, itens: [
+      { p: 8, q: '**Compara** a paisagem urbana e a paisagem rural da imagem, referindo as construções e os espaços verdes.', r: 'Na cidade há prédios altos e juntos, muitos carros e poucos espaços verdes. Na aldeia há casas baixas à volta da igreja, campos cultivados, animais e árvores.', c: [[8, 'Compara construções e espaços verdes nos dois lados.'], [5, 'Compara só um dos aspetos.'], [2, 'Descreve só um lado.']], l: 5 },
+      { p: 7, q: '**Explica** como poderias estudar a aldeia da paisagem rural por observação direta e por observação indireta.', r: 'Direta: ir à aldeia, ver as casas e os campos e tirar notas ou falar com quem lá vive. Indireta: consultar um mapa, uma fotografia aérea ou uma imagem de satélite.', c: [[7, 'Um exemplo certo de cada tipo, com a diferença clara.'], [3, 'Só um dos tipos.']], dica: 'Numa estás lá; na outra usas um documento.', l: 4 },
     ] },
   ],
 };

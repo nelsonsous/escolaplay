@@ -1,6 +1,7 @@
 const coisas = (mais = {}) => ({ v: 'foto', id: 'materiais', ...mais });
 const agua = (mais = {}) => ({ v: 'foto', id: 'agua-estados', ...mais });
 const luz = { v: 'cadeia', elos: ['lanterna', 'bola', 'parede'] };
+const sombra = (mais = {}) => ({ v: 'foto', id: 'sombra', ...mais });
 const sombras = { v: 'barras', titulo: 'Altura da sombra da bola', eixo: 'centímetros', dados: [['perto da lanterna', 60], ['a meio', 40], ['perto da parede', 20]] };
 
 export default {
@@ -15,8 +16,8 @@ export default {
       corpo: '**Naturais**, da natureza: Sol, pirilampo, relâmpago.\n**Artificiais**, feitas por pessoas: vela, lâmpada, lanterna.\nA Lua não é fonte: só reflete a luz do Sol.' },
     { t: 'texto', titulo: 'A luz passa ou não?', visual: { v: 'foto', id: 'luz-passa' },
       corpo: '**Transparente**: vês bem através dele, como o vidro limpo.\n**Translúcido**: passa luz, mas vês mal, como o papel vegetal.\n**Opaco**: a luz não passa, como a madeira ou o metal.' },
-    { t: 'texto', titulo: 'Como nasce uma sombra', visual: luz,
-      corpo: 'A luz anda em **linha reta**. Não contorna os objetos.\nUm objeto **opaco**, como uma bola, trava a luz.\nDo outro lado fica uma zona escura: a **sombra**.' },
+    { t: 'texto', titulo: 'Como nasce uma sombra', visual: sombra(),
+      corpo: 'A luz anda em **linha reta**. Não contorna os objetos.\nUm objeto **opaco**, como esta estrela de cartão, trava a luz.\nDo outro lado fica uma zona escura: a **sombra**.' },
     { t: 'texto', titulo: 'Sombra grande ou pequena', visual: sombras,
       corpo: 'A lanterna e a parede ficam paradas.\nBola **perto da lanterna**: trava mais luz, sombra **maior**.\nBola **perto da parede**: sombra **menor**.' },
     { t: 'explora', titulo: 'Faz a sombra crescer', corpo: 'No laboratório, aproxima o objeto da lanterna. A sombra na parede cresce ou encolhe? Depois afasta-o e compara.' },
@@ -38,16 +39,16 @@ export default {
       porque: 'É a colher. A madeira é dura e opaca: a luz não passa através dela.' },
     { tipo: 'escreve', n: 1, q: 'Como se chama a água sólida, assinalada com «?»', visual: agua({ alvo: 'gelo' }), certas: ['gelo', 'o gelo'],
       porque: 'Chama-se gelo. Tem forma própria, ao contrário da água líquida, que toma a forma do copo.' },
-    { tipo: 'legenda', n: 1, q: 'Leva cada material para o seu objeto.', visual: coisas(), partes: ['madeira', 'vidro', 'metal', 'la'], banco: ['pedra'],
-      porque: 'A colher é de madeira, o copo de vidro, o tacho de metal e a camisola de lã.' },
+    { tipo: 'pares', n: 1, q: 'Liga cada objeto ao seu material.', pares: [['img:colher-pau', 'madeira'], ['img:garrafa-vidro', 'vidro'], ['img:saco-plastico', 'plástico'], ['img:camisola', 'lã']],
+      porque: 'A colher vem das árvores, a garrafa é de vidro, o saco de plástico e a camisola de lã.' },
     { tipo: 'toca', n: 2, q: 'Toca na seta que mostra o gelo a derreter.', visual: agua({ so: ['fusao', 'solidificacao', 'evaporacao', 'condensacao'] }), certa: 'fusao',
       porque: 'Derreter é passar de gelo a água líquida. A seta começa no gelo e acaba no copo de água.' },
     { tipo: 'pares', n: 2, q: 'Liga cada mudança ao seu nome.', visual: agua({ nomes: false }), pares: [['gelo passa a água', 'fusão'], ['água passa a gelo', 'solidificação'], ['água passa a vapor', 'evaporação'], ['vapor passa a gotas', 'condensação']],
       porque: 'Vê onde começa e onde acaba. Solidificação tem a palavra sólido; evaporação tem a palavra vapor.' },
-    { tipo: 'lacunas', n: 2, q: 'Completa a frase sobre a experiência.', visual: luz, frase: 'A luz anda em linha ___ e a bola opaca faz ___.', certas: ['reta', 'sombra'], banco: ['reta', 'sombra', 'curva', 'vapor'],
-      porque: 'Como a luz não faz curvas para contornar a bola, a zona atrás dela fica escura.' },
-    { tipo: 'mc', n: 2, q: 'A luz vem da lanterna. Onde fica a sombra da bola?', visual: luz, ops: ['Entre a lanterna e a bola', 'Na parede, atrás da bola', 'Dentro da lanterna'], certa: 1,
-      porque: 'A sombra fica do lado oposto à luz. A bola trava a luz e a parede fica escura atrás dela.' },
+    { tipo: 'lacunas', n: 2, q: 'Completa a frase sobre a experiência.', visual: sombra({ nomes: false }), frase: 'A luz anda em linha ___ e a estrela opaca faz ___.', certas: ['reta', 'sombra'], banco: ['reta', 'sombra', 'curva', 'vapor'],
+      porque: 'Como a luz não faz curvas para contornar a estrela, a zona atrás dela fica escura.' },
+    { tipo: 'mc', n: 2, q: 'A luz vem da lâmpada. Que letra mostra a sombra?', visual: sombra({ letras: ['objeto', 'sombra', 'lampada'] }), ops: ['A letra A', 'A letra B', 'A letra C'], certa: 1,
+      porque: 'A sombra, B, fica na parede, do lado oposto à lâmpada. A estrela trava a luz.' },
     { tipo: 'multi', n: 2, q: 'Quais são as duas coisas de material opaco?', visual: coisas({ letras: ['madeira', 'vidro', 'metal'] }), ops: ['O objeto A', 'O objeto B', 'O objeto C', 'Uma janela limpa'], certas: [0, 2],
       porque: 'A é madeira e C é metal: não passa luz. O copo B e a janela de vidro são transparentes.' },
     { tipo: 'mc', n: 2, q: 'Como se chama a mudança da seta com «?»', visual: agua({ alvo: 'condensacao' }), ops: ['Condensação', 'Fusão', 'Evaporação'], certa: 0,

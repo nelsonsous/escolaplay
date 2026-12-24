@@ -704,7 +704,7 @@ def rio(sujo):
         saco(2.6, -1.9, 0, .8, '#3A3F4A'); lata(1.1, -.6, -.3, .75, (0, 70, 0)); garrafa(.2, .25, -.05, .75, vidro=False, rot=(0, 78, 0)); pilha(-2.9, -1.9, .2, .7, (0, 80, 0)); casca(-1.6, -2.0, 0, .75); caixa_cartao(.5, -2.0, 0, .55); saco(-2.9, .1, -.3, .55)
     y = -.75
     if sujo:
-        for c in (('fumo', 'fumo', (1.0, 1.75, 2.72), 'Polui o ar.'), ('esgoto', 'esgoto', (2.38, .18, .0), 'Água suja que vai para o rio.'), ('lixo', 'lixo', (2.6, -2.15, .5), 'Suja a terra e a água.'), ('peixe', 'peixe doente', (-1.25, -.82, -.02), 'Sofre com a água suja.'), ('arvores', 'árvores secas', (-3.7, 1.82, .75), 'Sem folhas, não dão abrigo.')): parte(*c)
+        for c in (('fumo', 'fumo', (1.0, 1.75, 2.72), 'Polui o ar.'), ('esgoto', 'esgoto', (2.38, -.06, .08), 'Água suja que vai para o rio.'), ('lixo', 'lixo', (2.6, -2.15, .5), 'Suja a terra e a água.'), ('peixe', 'peixe doente', (-1.25, -.82, -.02), 'Sofre com a água suja.'), ('arvores', 'árvores secas', (-3.7, 1.82, .75), 'Sem folhas, não dão abrigo.')): parte(*c)
     else:
         for c in (('agua', 'água limpa', (.2, -.9, -.1), 'Os animais podem viver nela.'), ('peixe', 'peixe', (-1.25, -.82, -.02), 'Está saudável na água limpa.'), ('arvores', 'árvores', (-3.7, 1.2, 1.3), 'Dão abrigo, alimento e ar puro.'), ('pessoas', 'pessoas a passear', (-.4, 1.65, .9), 'Cuidam do rio e não sujam.'), ('pato', 'pato', (2.65, .0, .1), 'Vive e come no rio.')): parte(*c)
 

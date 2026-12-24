@@ -825,7 +825,7 @@ def _():
         forma(p, .34, c, r=.035, x=x, y=y + .17, z=z, rot=(90, 0, 0)); rotulo3(t, .36, cx, x + (.08 if esq else 0), y - .185, z + .25)
     peca(-1.36, .02, .86, 'coral', 'des', esq=False); peca(-.18, .02, 1.3, 'azule', 'leal'); peca(1.24, .02, 1.34, 'amarelo', 'dade', 'tinta', dir=False)
     peca(-1.42, .98, .74, 'coral', 'in', esq=False); peca(-.26, .98, 1.38, 'violeta', 'feliz'); peca(1.24, 1.12, 1.4, 'amarelo', 'mente', 'tinta', dir=False)
-    texto(',', 1.5, 'turq', 1.55, -.85, .32, prof=.3); lapis(-1.5, -.95, .14, 1.4, 'turq', (0, 90, 12))
+    lapis(-1.5, -.95, .14, 1.4, 'turq', (0, 90, 12)); lapis(.35, -1.0, .12, 1.15, 'violeta', (0, 90, -8))
 @capa('7/port/rev-textos')
 def _():
     with grupo(-.62, .3, .04, (-9, 0, 10)):
@@ -833,7 +833,7 @@ def _():
         caixa(-.4, -.045, .98, .82, .03, .7, 'azulc', r=.02); forma([(-.36, 0), (.36, 0), (.12, .4), (0, .27), (-.12, .46)], .04, 'verde', r=.01, x=-.4, y=-.04, z=1.0, rot=(90, 0, 0)); esfera(-.15, -.06, 1.5, .08, 'amarelo', esc=(1, .4, 1))
         [caixa(.5, -.045, 1.6 - i * .13, .72 - .14 * (i % 3 == 2), .02, .045, 'cinza', r=.004) for i in range(5)]; [caixa(-.4 + d * .9, -.045, .8 - i * .13, .76 - .16 * (i % 3 == 1), .02, .045, 'cinza', r=.004) for d in (0, 1) for i in range(5)]
     with grupo(1.05, .15, 0, (0, 0, -18)): caixa(0, 0, 0, 1.05, .3, 1.45, 'coral', r=.05); caixa(.04, .0, .05, 1.0, .22, 1.35, 'creme', r=.02); cilindro(0, -.15, .85, .32, .04, 'amareloc', rot=(90, 0, 0)); esfera(0, -.2, .9, .15, 'pele1', esc=(1, .4, 1)); torno([(0, 0), (.2, 0), (.18, .1), (.08, .18), (0, .18)], 0, -.19, .58, 'azule', esc=(1, .4, 1)); esfera(0, -.17, .97, .16, 'madeirae', esc=(1, .35, .75)); rotulo3('vida', .24, 'branco', 0, -.16, .2)
-    with grupo(.35, -.9, .06, (76, 0, 24)): toro(0, .55, 0, .38, .06, 'azule'); cilindro(0, .55, -.02, .37, .03, 'gelo', **VID); caixa(0, -.25, -.06, .13, .75, .12, 'amarelo', r=.05)
+    with grupo(.3, -.95, .56, (74, 0, 26), .92): toro(0, .55, 0, .38, .06, 'azule'); cilindro(0, .55, -.02, .37, .03, 'gelo', **VID); caixa(0, -.25, -.06, .13, .75, .12, 'amarelo', r=.05)
 @capa('7/ing/rev-about-me')
 def _():
     with grupo(-.42, .35, .1, (-9, 0, 9)):
