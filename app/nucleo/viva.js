@@ -35,14 +35,14 @@ const som = () => { if (!el) { el = new Audio(); el.preload = 'auto'; el.preserv
 /** O iOS só deixa tocar por iniciativa da app um elemento que já tenha tocado dentro de um toque: o primeiro toque toca silêncio nele. */
 export function solta() { if (larga) return; const e = som(); e.src = SILENCIO; e.play().catch(() => {}); }
 
-/** Toca uma frase; aoTempo(ms) corre enquanto toca. Resolve true no fim e false se não conseguiu ou foi calada. */
+/** Toca uma frase; aoTempo(ms) corre enquanto toca. Resolve true no fim, false se não conseguiu ou foi calada, e null se foi o sistema a parar o som (auscultadores tirados, Siri, uma chamada). */
 export function toca({ src, P }, ritmo = 1, aoTempo) {
   para(); return new Promise(f => {
     const e = som(), fim = P[P.length - 1][1]; let id = 0;
     const acaba = ok => { if (larga !== cala) return; larga = null; cancelAnimationFrame(id); e.onended = e.onerror = e.onpause = null; e.pause(); f(ok); }, cala = () => acaba(false); larga = cala;
     const anda = () => { if (larga !== cala) return; const t = e.currentTime * 1000; aoTempo?.(t); if (t > fim + 90) return acaba(true); id = requestAnimationFrame(anda); };
     e.onended = () => acaba(true); e.onerror = cala; e.src = src; e.defaultPlaybackRate = e.playbackRate = ritmo;
-    e.play().then(() => { if (larga === cala) { e.onpause = () => acaba(true); anda(); } }, cala);
+    e.play().then(() => { if (larga === cala) { e.onpause = () => acaba(e.ended || null); anda(); } }, cala);
   });
 }
 export const para = () => larga?.();

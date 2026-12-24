@@ -178,3 +178,7 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 145. «Fala» e os cartões de palavras já leem a primeira palavra ao abrir, e a palavra tocada ouve-se.
 146. «Fazer crescer»: a frase-modelo «Outra maneira» aparecia vazia. Já aparece.
 147. No perfil escolhe-se quem lê, com uma amostra de cada voz.
+148. Revisão independente do código da voz: um nome de perfil com emoji ou parênteses escapava à proteção. Já não escapa, e o robô passou a usar um nome desses.
+149. Tirar os auscultadores, a Siri ou uma chamada param a leitura toda, em vez de ela continuar no altifalante. O vídeo fica em pausa, pronto a retomar.
+150. Vídeos: um salto com a rede lenta já não faz a frase seguinte cortar a anterior, e a imagem segue mesmo que o iOS não deixe tocar vídeo e voz ao mesmo tempo.
+151. Trocar da voz do aparelho para a Raquel ou o Duarte ouve-se logo nesse toque.

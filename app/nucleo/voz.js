@@ -11,10 +11,12 @@ let vozes = [], turno = 0, ligada = true, ritmo = .95;
 const carrega = () => { vozes = S?.getVoices() || []; };
 if (S) { carrega(); S.addEventListener?.('voiceschanged', carrega); }
 // O iOS só deixa a app falar por iniciativa própria depois de ter falado uma vez dentro de um toque: o primeiro toque diz um texto vazio.
-const solta = () => { if (!ligada) return; removeEventListener('click', solta, true); if (S.speaking || S.pending) return; S.speak(new SpeechSynthesisUtterance('')); };
-if (S) globalThis.addEventListener?.('click', solta, true);
-const destranca = () => { if (!ligada || !viva.escolhida()) return; removeEventListener('click', destranca, true); viva.solta(); };
-globalThis.addEventListener?.('click', destranca, true);
+// O toque ouve-se à ida e à volta: se for ele a ligar a voz, ou a escolher a fluente, já serve.
+const noToque = (f, liga = true) => { for (const ida of [true, false]) globalThis[liga ? 'addEventListener' : 'removeEventListener']?.('click', f, ida); };
+const solta = () => { if (!ligada) return; noToque(solta, false); if (S.speaking || S.pending) return; S.speak(new SpeechSynthesisUtterance('')); };
+if (S) noToque(solta);
+const destranca = () => { if (!ligada || !viva.escolhida()) return; noToque(destranca, false); viva.solta(); };
+noToque(destranca);
 export const ligaVoz = (v, r = .95, quem) => { ligada = v; ritmo = r; if (quem) viva.escolhe(quem); if (!v) cala(); };
 
 const COD = { pt: ['pt-PT'], en: ['en-GB', 'en-IE', 'en-US'], fr: ['fr-FR', 'fr-CA'] };
@@ -94,12 +96,14 @@ export function pedacos(W) {
   return R;
 }
 const pede = (g, fator, tom) => viva.traz(bocados(g), tom !== 1, fator < .9);
+let parada = 0; // a leitura que o sistema interrompeu
 let pressa = 0; // com a rede lenta, espera-se uma vez; no minuto seguinte, a voz do aparelho entra logo
 /** Lê um pedido com a voz fluente. false: não chegou a tempo, e quem chamou usa a do aparelho. */
 async function fluente(g, meu, acende, fator, tom) {
   const c = await Promise.race([pede(g, fator, tom), pausa(Date.now() < pressa ? 700 : 3500).then(() => 0)]); if (c === 0) pressa = Date.now() + 6e4; if (meu !== turno) return true; if (!c) return false;
   const T = acende && compassos(g.map(w => w.d), c.P); let i = -1;
-  return await viva.toca(c, ritmo / .95, T && (t => { let k = i; while (k + 1 < T.length && T[k + 1] <= t + 40) k++; if (k !== i && meu === turno) acende(g[i = k].e); })) || meu !== turno;
+  const r = await viva.toca(c, ritmo / .95, T && (t => { let k = i; while (k + 1 < T.length && T[k + 1] <= t + 40) k++; if (k !== i && meu === turno) acende(g[i = k].e); }));
+  if (r === null && meu === turno) { parada = meu; cala(); } return r !== false || meu !== turno;
 }
 /** Lê as palavras com a melhor voz que houver. Se a fluente falhar, a do aparelho leva o resto até ao fim, para não andar a trocar. */
 async function le(W, meu, acende, fator, tom) {
@@ -115,9 +119,10 @@ async function le(W, meu, acende, fator, tom) {
 // ——— o que fica no aparelho ———
 let nomes = () => []; /** Quem dá os nomes dos perfis: um bloco que tenha um deles nunca sai do aparelho. O que se escreve na app leva data-meu. */
 export const reserva = f => { nomes = f; };
-function resguarda(W) {
-  const N = nomes().map(n => n?.trim()).filter(Boolean).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')); if (!N.length) return W;
-  const r = new RegExp(`(^|[^\\p{L}])(${N.join('|')})($|[^\\p{L}])`, 'iu'); for (const b of reparte(W, (x, y) => y.novo)) if (r.test(junta(b))) for (const w of b) w.meu = true; return W;
+/** Este texto, tal como está no ecrã, tem o nome de alguém? Do nome só contam as letras e os algarismos: os emojis e os parênteses mudam ao serem lidos. */
+function temNome(t) {
+  const N = nomes().map(n => n?.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu)?.join('[^\\p{L}\\p{N}]+')).filter(n => n?.length > 1);
+  return N.length > 0 && new RegExp(`(^|[^\\p{L}])(${N.join('|')})($|[^\\p{L}])`, 'iu').test(t);
 }
 
 // ——— do texto às palavras ———
@@ -125,7 +130,7 @@ const parte = t => t.match(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?\S*|\S+/g) 
 /** As palavras de um texto simples. Num estrangeirismo com explicação, «cat (gato)», o que está entre parênteses é português. */
 function simples(texto, lg) {
   const t = String(texto), m = lg !== 'pt' && /^(.+?)\s*(\(.+\))$/.exec(t), T = (m ? [[m[1], lg], [m[2], 'pt']] : [[t, lg]]).flatMap(([x, l]) => parte(x).map(t => ({ t, lg: l })));
-  return resguarda(ditos(T).map((d, i) => ({ d, lg: T[i].lg, meu: false, novo: !i, e: [] })).filter(w => w.d));
+  const meu = temNome(t); return ditos(T).map((d, i) => ({ d, lg: T[i].lg, meu, novo: !i, e: [] })).filter(w => w.d);
 }
 export async function fala(texto, lg = 'pt', fator = 1) { if (!ligada) return false; cala(); const meu = turno; await pausa(60); return le(simples(texto, lg), meu, null, fator, 1); }
 /** Pede já o que se vai ler a seguir (um texto simples da app), para não haver espera. */
@@ -153,7 +158,7 @@ export function palavrasDe(els) {
   const W = [];
   for (const el of [els].flat().filter(Boolean)) {
     prepara(el); const casas = new Map(); let bloco = null, T = [];
-    const fecha = () => { let novo = true; ditos(T).forEach((d, i) => { if (d) { const { lg, meu, e } = T[i]; W.push({ d, lg, meu, novo, e }); novo = false; } }); T = []; };
+    const fecha = () => { let novo = true; const nome = temNome(T.map(x => x.t).join(' ')); ditos(T).forEach((d, i) => { if (d) { const { lg, meu, e } = T[i]; W.push({ d, lg, meu: meu || nome, novo, e }); novo = false; } }); T = []; };
     for (const p of el.matches('.pal, .frac') ? [el] : el.querySelectorAll('.pal, .frac')) {
       if (p.closest('.nao-ler, [hidden]')) continue; const l = p.closest('[lang]')?.lang.slice(0, 2), lg = COD[l] ? l : 'pt', frac = p.classList.contains('frac') && [p.firstChild.textContent, p.lastChild.textContent], t = frac ? '' : p.textContent, pai = p.parentElement;
       if (!casas.has(pai)) { let b = pai; while (b && b !== el && corrido(b)) b = b.parentElement; casas.set(pai, b); } const b = casas.get(pai), u = T[T.length - 1];
@@ -162,12 +167,12 @@ export function palavrasDe(els) {
     }
     fecha();
   }
-  return resguarda(W);
+  return W;
 }
-/** Lê um ou vários elementos por ordem, acendendo as palavras. fator: velocidade; tom: diferente de 1, fala a segunda voz (as personagens das conversas). */
+/** Lê um ou vários elementos por ordem, acendendo as palavras. fator: velocidade; tom: diferente de 1, fala a segunda voz (as personagens das conversas). Dá true no fim, false se foi calada e null se foi o sistema a interromper. */
 export async function leElementos(els, botao, fator = 1, tom = 1) {
   if (!ligada) return false; cala(); const meu = turno; botao?.classList.add('a-falar'); await pausa(60); if (meu !== turno) return false; let acesas = [];
   const acende = E => { acesas.forEach(e => e.classList.remove('on')); (acesas = E).forEach(e => e.classList.add('on')); };
-  if (!await le(palavrasDe(els), meu, acende, fator, tom)) return false; acende([]); botao?.classList.remove('a-falar'); return true;
+  if (!await le(palavrasDe(els), meu, acende, fator, tom)) return parada === meu ? null : false; acende([]); botao?.classList.remove('a-falar'); return true;
 }
 export const aFalar = () => !!document.querySelector('.a-falar');

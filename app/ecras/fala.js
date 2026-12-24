@@ -139,8 +139,8 @@ function conversa(p, chave, trocados = false, escolhas = []) {
     atual = null; enche(op); mic.poe('inativo', ''); i++; const meu = vez; await espera(450); if (meu === vez) passo();
   }
   async function ouve(f) { const meu = ++vez; cala(); await uma(f); return meu === vez; }
-  async function uma(f) { f.b.classList.add('on'); f.b.scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); if (f.rec) await toca(f.rec, f.b.onda.anda); else await leElementos([f.b.el], null, 1, f.eu ? 1 : TOM); f.b.classList.remove('on'); }
-  async function tudo() { const meu = ++vez; cala(); calaGravado(); for (const f of falas) { if (meu !== vez) return; await uma(f); if (meu !== vez) return; await espera(220); } }
+  async function uma(f) { f.b.classList.add('on'); f.b.scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); const r = await (f.rec ? toca(f.rec, f.b.onda.anda) : leElementos([f.b.el], null, 1, f.eu ? 1 : TOM)); f.b.classList.remove('on'); return r; }
+  async function tudo() { const meu = ++vez; cala(); calaGravado(); for (const f of falas) { if (meu !== vez || await uma(f) === null || meu !== vez) return; await espera(220); } }
   function acaba() {
     bar.style.setProperty('--f', 1); const xp = registaConversa(p, chave); premeia(p); som('fim'); confetes(80); let bT; tela.classList.add('fl-fim');
     enche(op, h('div.fl-boa', h('h2', 'Conversa feita!'), h('p.sec', minhas ? (xp ? `Mais ${xp} pontos. Ouve-a agora do princípio ao fim.` : 'Ouve-a agora do princípio ao fim.') : 'Da próxima vez, experimenta dizer as tuas falas em voz alta.')));

@@ -1,7 +1,7 @@
 // Leitura em voz alta: o instante de cada palavra e a divisão do texto em pedidos à voz fluente.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compassos, pedacos, bocados } from '../app/nucleo/voz.js';
+import { compassos, pedacos, bocados, aquece, reserva } from '../app/nucleo/voz.js';
 
 /** Um bloco de texto (um parágrafo, uma opção…) como lista de palavras. */
 const g = (texto, mais = {}) => texto.split(' ').map((d, i) => ({ d, lg: 'pt', meu: false, novo: !i, e: [d + i], ...mais })), frase = P => P.map(w => w.d).join(' ');
@@ -30,3 +30,13 @@ test('pedacos: o primeiro é curto para começar depressa e nenhum passa dos lim
 });
 
 test('pedacos: não estraga as palavras de quem chamou', () => { const W = g('sem ponto'), antes = JSON.stringify(W); pedacos([...W, ...g('outro')]); assert.equal(JSON.stringify(W), antes); assert.deepEqual(pedacos([]), []); });
+
+test('o nome de um perfil nunca vai ao servidor, mesmo com emojis, parênteses ou outros sinais', async () => {
+  const pedidos = [], f = globalThis.fetch, espera = () => new Promise(r => setTimeout(r, 5));
+  globalThis.fetch = async u => { pedidos.push(new URL(u).searchParams.getAll('text').join(' ')); return new Response('', { status: 400 }); };
+  try {
+    reserva(() => ['Bia ❤️', 'Leo 🦁', 'Rui (Bé)', 'Ana-Rita', 'Zé*', 'Eva  Sol', '🦄', '(.*)', 'A', '', undefined]);
+    for (const [t, lg] of [['My name is Bia ❤️.', 'en'], ['My name is Bia.', 'en'], ['Hi, Leo 🦁!', 'en'], ['Je m’appelle Rui (Bé).', 'fr'], ['A ANA-RITA ganhou.', 'pt'], ['O Zé* chegou.', 'pt'], ['Olá, Eva Sol!', 'pt']]) { aquece(t, lg); await espera(); assert.deepEqual(pedidos, [], t); }
+    for (const [t, lg] of [['The cat is black.', 'en'], ['A Leonor viu um ruivo.', 'pt'], ['A casa é grande.', 'pt']]) { aquece(t, lg); await espera(); } assert.equal(pedidos.length, 3, pedidos.join(' | '));
+  } finally { globalThis.fetch = f; reserva(() => []); }
+});
