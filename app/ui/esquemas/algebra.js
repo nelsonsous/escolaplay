@@ -128,7 +128,7 @@ export default {
       v.forEach((q, i) => {
         const n = nomes[i], dx = q[0] - cx, dy = q[1] - cy, d = Math.hypot(dx, dy) || 1, r = v[(i + 1) % v.length], o = v[(i + v.length - 1) % v.length];
         s += C(q[0], q[1], 4, 'var(--vt)') + T(q[0] + dx / d * 16, q[1] + dy / d * 16 + 6, n, { s: 17, w: 800 }); p[n] = [q[0], q[1], n, `Vértice ${n}.`, dy < 0 ? 'c' : 'b'];
-        if (mostra[n]) { const g = w => -Math.atan2(w[1] - q[1], w[0] - q[0]) * 180 / Math.PI; let g1 = g(r), g2 = g(o); if ((g2 - g1 + 360) % 360 > 180) [g1, g2] = [g2, g1]; const amp = (g2 - g1 + 360) % 360, t = pol(q[0], q[1], 34, g1 + amp / 2); s += P(arco(q[0], q[1], 18, g1, g1 + amp), 'none', K(1), 2.5) + T(t[0], t[1] + 5, mostra[n], { s: 14, w: 800, x: HALO }); }
+        if (mostra[n]) { const g = w => -Math.atan2(w[1] - q[1], w[0] - q[0]) * 180 / Math.PI; let g1 = g(r), g2 = g(o); if ((g2 - g1 + 360) % 360 > 180) [g1, g2] = [g2, g1]; const amp = (g2 - g1 + 360) % 360, t = pol(q[0], q[1], 34, g1 + amp / 2); const e1 = pol(q[0], q[1], 14, g1), e2 = pol(q[0], q[1], 14, g2); s += (Math.abs(amp - 90) < .6 ? P(`M${e1.map(f1).join(' ')}L${f1(e1[0] + e2[0] - q[0])} ${f1(e1[1] + e2[1] - q[1])}L${e2.map(f1).join(' ')}`, 'none', K(1), 2.5) : P(arco(q[0], q[1], 18, g1, g1 + amp), 'none', K(1), 2.5)) + T(t[0], t[1] + 5, mostra[n], { s: 14, w: 800, x: HALO }); }
         const lado = mostra[n + nomes[(i + 1) % v.length]] ?? mostra[nomes[(i + 1) % v.length] + n];
         if (lado != null) { const m = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], ex = r[0] - q[0], ey = r[1] - q[1], e = Math.hypot(ex, ey); let nx = ey / e, ny = -ex / e; if (nx * (m[0] - cx) + ny * (m[1] - cy) < 0) { nx = -nx; ny = -ny; } s += T(m[0] + nx * 11, m[1] + ny * 14 + 5, lado, { s: 15, w: 800, x: HALO, a: nx > .4 ? 'start' : nx < -.4 ? 'end' : 'middle' }); }
       });
@@ -230,6 +230,12 @@ export default {
     ord.forEach(([, , c], i) => { const l = Math.floor(i / col), nl = Math.min(col, n - l * col), bx = 180 + (i % col - (nl - 1) / 2) * q, by = h - 12 - (lin - l - .5) * q, k = cor(c); s += C(bx, by, q * .42, escura(k, 90)) + C(bx - q * .14, by - q * .18, q * .09, '#fff', 'opacity=".5"') + simbolo(bx, by + q * .03, q * .2, k); });
     return { w: 360, h: h + 40, max: 440, corpo: s + legenda(bolas, 180, h + 24), partes: {}, alt: `Saco com ${n} bolas: ${bolas.map(([c, v]) => `${v} ${c}`).join(', ')}.` };
   },
+  /** Dados vistos de cima. faces: [5, 3]. */
+  dados(v) {
+    v.nomes ??= false; const { faces = [5, 3] } = v, n = faces.length, q = Math.min(96, 330 / n - 14), PT = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }, p = {};
+    const s = faces.map((f, i) => { const x = 180 + (i - (n - 1) / 2) * (q + 18), y = 12 + q / 2; p['d' + (i + 1)] = [x, y + q / 2, `dado ${i + 1}`, `Saiu o ${f}.`, 'b']; return R(x - q / 2, y - q / 2 + 5, q, q, q * .2, 'var(--vs)') + R(x - q / 2, y - q / 2, q, q, q * .2, '#fff', `stroke="${K(n < 4 && i % 2)}" stroke-width="3.5"`) + PT[f].map(([a, b]) => C(x + a * q * .26, y + b * q * .26, q * .085, K(n < 4 && i % 2))).join(''); }).join('');
+    return { w: 360, h: q + 34, max: 420, corpo: s, partes: p, alt: `${n === 1 ? 'Um dado com a face' : 'Dados com as faces'} ${faces.join(', ')} para cima.` };
+  },
   /** Diagrama em árvore. niveis: os resultados possíveis de cada experiência, por ordem. */
   arvore({ niveis = [['cara', 'coroa'], ['cara', 'coroa']] }) {
     const folhas = niveis.reduce((a, l) => a * l.length, 1), lh = folhas > 12 ? 30 : 38, H = folhas * lh + 16, W = 380, dx = 356 / niveis.length, larg = Math.min(dx - 26, Math.max(34, ...niveis.flat().map(v => String(v).length * 8.6 + 16))); let s = '';
@@ -238,13 +244,13 @@ export default {
     return { w: W, h: H, max: 500, corpo: s, partes: {}, alt: `Diagrama em árvore com ${niveis.length} níveis: ${niveis.map(l => l.join(' ou ')).join('; depois ')}.` };
   },
   /** Barra da probabilidade, de 0 a 1. pontos {A: 0.25}. */
-  escala01(v) {
+  escala01(v, op) {
     v.nomes ??= false; const { pontos = {}, letras } = v;
     const X = v => 30 + v * 320, p = {}, D = 44; let s = `<defs><linearGradient id="escala01"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="var(--k1)" stop-opacity=".75"/></linearGradient></defs>` + R(30, 66 + D, 320, 30, 8, 'url(#escala01)', 'stroke="var(--vt)" stroke-width="2"');
     [0, .25, .5, .75, 1].forEach(v => { s += L(X(v), 96 + D, X(v), 106 + D, 'var(--vt)', 2) + T(X(v), 124 + D, num(v), { s: 15, w: 700 }); });
     s += T(12, 148 + D, 'impossível', { s: 14, a: 'start', c: 'var(--v2)' }) + T(368, 148 + D, 'certo', { s: 14, a: 'end', c: 'var(--v2)' });
     const usados = [];
-    for (const [nome, v] of Object.entries(pontos).sort((a, b) => a[1] - b[1])) { const x = X(Math.max(0, Math.min(1, v))), alto = usados.some(o => Math.abs(o - x) < 34) ? 1 : 0; if (!alto) usados.push(x); const y = 46 + D - alto * 30; s += L(x, y + 10, x, 81 + D, 'var(--vt)', 2) + C(x, 81 + D, 6.5, K(1), 'stroke="#fff" stroke-width="2"') + C(x, y, 13, '#fff', 'stroke="var(--vt)" stroke-width="2"') + (letras ? '' : T(x, y + 5.5, nome, { s: 16, w: 800 })); p[nome] = [x, y - 12, `ponto ${nome}`, '', 'c']; }
+    for (const [nome, v] of Object.entries(pontos).sort((a, b) => a[1] - b[1])) { const x = X(Math.max(0, Math.min(1, v))), alto = usados.some(o => Math.abs(o - x) < 34) ? 1 : 0; if (!alto) usados.push(x); const y = 46 + D - alto * 30; s += L(x, y + 10, x, 81 + D, 'var(--vt)', 2) + C(x, 81 + D, 6.5, K(1), 'stroke="#fff" stroke-width="2"') + C(x, y, 13, '#fff', 'stroke="var(--vt)" stroke-width="2"') + (letras ? '' : T(x, y + 5.5, nome, { s: 16, w: 800 })); p[nome] = [x, op?.toca ? 81 + D : y - 12, `ponto ${nome}`, '', 'c']; }
     return { w: 380, h: 160 + D, max: 540, corpo: s, partes: p, alt: `Escala da probabilidade de 0 a 1${Object.keys(pontos).length ? ` com os pontos ${Object.keys(pontos).join(', ')}` : ''}.` };
   },
   /** Valores por ordem em cartões, com o do meio (ou os dois do meio) assinalado. */
@@ -288,7 +294,7 @@ export default {
     v.nomes ??= false; const { escala = 50000, cm = 4 } = v;
     const c = Math.max(1, Math.min(9, cm)), u = Math.min(52, 280 / c), ax = 190 - c * u / 2, bx = ax + c * u, ay = 112, W = 380, milhar = String(escala).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     let s = R(8, 8, 364, 184, 16, clara(2, 14), `stroke="${escura(2)}" stroke-width="2"`) + P('M8 52C90 30 130 84 210 58S330 30 372 66', 'none', clara(0, 55), 13) + P('M58 192C80 130 150 176 196 140S290 96 372 150', 'none', '#fff', 9) + P('M250 8C236 60 290 110 262 192', 'none', '#fff', 6);
-    for (const [x, y] of [[46, 92], [70, 80], [320, 108], [338, 122], [128, 166], [308, 174], [176, 30]]) s += C(x, y, 10, clara(2, 60)) + C(x - 3, y - 3, 3.5, '#fff', 'opacity=".5"');
+    for (const [x, y] of [[46, 92], [70, 80], [320, 108], [338, 122], [128, 166], [308, 174], [176, 30]]) if (Math.min(Math.abs(x - ax), Math.abs(x - bx)) > 24 || Math.abs(y - ay - 10) > 34) s += C(x, y, 10, clara(2, 60)) + C(x - 3, y - 3, 3.5, '#fff', 'opacity=".5"');
     s += L(ax, ay, bx, ay, 'var(--vt)', 2.5, 'stroke-dasharray="7 6"') + T((ax + bx) / 2, ay - 10, `${num(cm)} cm`, { s: 16, w: 800, x: HALO });
     for (const [x, n] of [[ax, 'A'], [bx, 'B']]) s += C(x, ay, 8, K(1), 'stroke="#fff" stroke-width="3"') + T(x, ay + 29, n, { s: 19, w: 900, x: HALO });
     const sx = 190 - u / 2, sy = 222;

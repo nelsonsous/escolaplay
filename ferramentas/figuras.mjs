@@ -25,11 +25,11 @@ if (process.argv[2] === '--ver') {
     if (fi.length) { console.log(`\n== Imagens 3D · ${g}   {v:'foto', id:'…'}`); for (const id of fi) console.log(`${id} — ${F[id].alt}\n    ${chaves(Object.fromEntries(F[id].partes.map(p => [p[0], { n: p[1] }]))) || 'sem partes'}`); }
     if (ob.length) console.log(`\n== Objetos 3D · ${g}   {v:'objeto', id} · {v:'objetos', lista:[[id, n]]} · {v:'vocab', ids:[…], lg} · opções 'img:<id>'\n` + ob.map(id => `${id} (${O[id].join(' / ')})`).join(' · '));
   }
-  for (const m of [...Object.keys(MODULOS), 'documentos']) {
+  for (const m of [...Object.keys(MODULOS), 'documentos', 'outros']) {
     const src = fs.readFileSync(path.join(RAIZ, `testes/exemplos/${m}.js`), 'utf8'), ex = (await import(`../testes/exemplos/${m}.js`)).default, nomes = [...new Set(ex.map(v => v.v))].filter(n => quer(m, n)); if (!nomes.length) continue;
     const com = {}; let atual = null; for (const l of src.split('\n')) { const t = /^\s*\/\/ (.*)/.exec(l); if (t) { const n = /^([a-zA-Z0-9]+)\b/.exec(t[1]); if (n && ex.some(v => v.v === n[1])) { atual = n[1]; com[atual] = t[1]; } else if (atual) com[atual] += ' ' + t[1]; } else if (l.trim()) atual = null; }
-    console.log(`\n== ${m === 'documentos' ? 'Documentos' : 'Esquemas · ' + m}`);
-    for (const n of nomes) { console.log(com[n] || n); for (const v of ex.filter(v => v.v === n).slice(0, 2)) { const b = m === 'documentos' ? null : base(v), k = b && chaves(b.partes); console.log(`    ${js(v).slice(0, 330)}${k ? `\n      partes: ${k}` : ''}`); } }
+    console.log(`\n== ${m === 'documentos' ? 'Documentos' : m === 'outros' ? 'Outros desenhos' : 'Esquemas · ' + m}`);
+    for (const n of nomes) { console.log(com[n] || n); for (const v of ex.filter(v => v.v === n).slice(0, 2)) { const b = ['documentos', 'outros'].includes(m) ? null : base(v), k = b && chaves(b.partes); console.log(`    ${js(v).slice(0, 330)}${k ? `\n      partes: ${k}` : ''}`); } }
   }
   process.exit(0);
 }

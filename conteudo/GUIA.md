@@ -97,13 +97,13 @@ A figura **mostra a situação, nunca a resposta**: confirma que a legenda, os n
 
 ### Outros desenhos
 
-- Matemática: `{v:'matriz',l:4,c:6,corte:5}` · `{v:'mab',n:1234}` · `{v:'fracao',forma:'pizza',partes:8,pintadas:3}` ·
+- Matemática: `{v:'matriz',l:4,c:6,corte:5}` (`por:'colunas'` realça as colunas) · `{v:'mab',n:1234}` · `{v:'fracao',forma:'pizza',partes:8,pintadas:3}` (`forma:'barra',larguras:[2,1,1]` desenha partes desiguais) ·
   `{v:'fracoes',forma:'barra',lista:[[3,8],[1,2]]}` ([pintadas, partes]) · `{v:'reta',min:0,max:100,passo:10,marcas:[35]}` ·
   `{v:'relogio',h:15,m:20}` · `{v:'angulo',graus:60}` · `{v:'triangulo',angulos:[60,70,null]}` · `{v:'poligono',lados:5}` ·
   `{v:'retangulo',c:8,l:3,u:'cm'}` · `{v:'retas',graus:65}` (paralelas e secante) · `{v:'barra',total:24,partes:[['3 livros',15],['?',null]]}` ·
-  `{v:'balanca',esq:'2x + 3',dir:'11'}` · `{v:'dinheiro',notas:[10,5],moedas:[2,0.5]}` · `{v:'solido',s:'cubo'}`
+  `{v:'balanca',esq:'2x + 3',dir:'11'}` (`pende:'esq'` ou `'dir'` inclina-a para o lado mais pesado) · `{v:'dinheiro',notas:[10,5],moedas:[2,0.5]}` · `{v:'solido',s:'cubo'}`
   (cubo, paralelepipedo, piramide, prisma, cilindro, cone, esfera)
-- Gráficos: `{v:'barras',titulo:'…',eixo:'…',dados:[['Maçã',7],…]}` · `{v:'picto',valor:2,nome:'livros',dados:[['Ana',3],…]}` ·
+- Gráficos: `{v:'barras',titulo:'…',eixo:'…',dados:[['Maçã',7],…]}` · `{v:'picto',valor:2,nome:'livros',obj:'livro',dados:[['Ana',6],…]}` (`obj`: um objeto 3D ou livro, flor, bola, estrela, sol, lua, cubo, coracao; os `dados` são as quantidades, não os símbolos) ·
   `{v:'caule',titulo:'…',dados:[[1,[2,5]],[2,[0,3]]]}` · `{v:'circular',titulo:'…',dados:[['A',50],['B',50]]}` ·
   `{v:'linha',titulo:'…',x:'t (h)',y:'d (km)',pontos:[[0,0],[1,60]]}` · `{v:'termo',local:'…',T:[12 valores],P:[12 valores]}`
 - Geral: `{v:'tabela',cab:[…],linhas:[[…]]}` · `{v:'tempo',marcos:[['508 a.C.','…'],…]}` · `{v:'frase',partes:[['O gato','sujeito'],['dorme','predicado']]}` ·

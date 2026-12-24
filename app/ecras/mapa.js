@@ -6,6 +6,7 @@ import { DISCIPLINAS, todasUnidades, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, avatar, vai, topo, redondo, estrelas, barra, ouve, folha } from '../ui/base.js';
 import { som } from '../nucleo/som.js';
 import { testesNoMapa } from './agenda.js';
+import { daUnidade, sabidas } from '../nucleo/palavras.js';
 
 export const capaDe = (ano, chave) => `media/capas/${ano}-${chave.replace('/', '-')}.webp`;
 export const nomeDisc = (ano, d) => DISCIPLINAS(ano).find(x => x.id === d)?.nome || '';
@@ -59,9 +60,10 @@ export async function ecraUnidade(d, id) {
     ['prova', 'Prova-te', g.prova ? `Melhor resultado: ${num(g.prova)} %` : '10 perguntas, sem ajudas', 'trofeu', g.prova >= 80, 'u/' + c + '/prova'],
   ].filter(Boolean);
   const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === MAXE ? 'certo' : 'alvo'), h('span', { html: md(o) })))));
-  const res = h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('resumo/' + c); } }, h('span.bola2', ic('resumo')), h('span.cresce', h('b', 'Resumo'), h('small.sec', 'O essencial numa página, com palavras para tapar')), ic('dir'));
+  const res = h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('resumo/' + c); } }, h('span.bola2', ic('resumo')), h('span.cresce', h('b', 'Resumo'), h('small.sec', 'O essencial numa página, com palavras para tapar')), ic('dir')), tw = daUnidade(p.ano, c).length, sw = sabidas(p, c);
+  const pal = tw ? h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('cartoes/' + c); } }, h('span.bola2', ic('cartas')), h('span.cresce', h('b', 'Palavras'), h('small.sec', sw ? `Já sabes ${sw} de ${tw}` : `${tw} cartões para virar`), sw ? barra(sw / tw) : null), sw === tw ? h('span', { style: 'color:var(--bom)' }, ic('certo')) : ic('dir')) : null;
   return Object.assign(h('section.tela.unidade', { dados: { disc: d } }, h('div.rola', h('div.heroi', img(capaDe(p.ano, c), '', { loading: 'eager', fetchpriority: 'high' }), redondo('voltar', 'Voltar', () => vai('d/' + d))),
     h('div.meio.largo.corpo-u', h('div', h('span.selo', ic(d), nomeDisc(p.ano, d) + ' · Semana ' + u.semana), h('div.linha', { style: 'margin-top:8px;align-items:flex-start' }, h('h1.cresce', u.titulo), h('span', { style: 'font-size:1.35rem;padding-top:3px' }, estrelas(g.estrelas))), h('p.sec', { html: md(u.resumo), style: 'margin-top:6px' })),
-      h('div.duas', h('div.trilho', passos.map(([k, t, s, i, ok, r, nota, f]) => h('button.etapa' + (ok ? '.ok' : '') + (k === prox ? '.agora' : ''), { type: 'button', onclick: () => { som('toque'); vai(r); } }, h('span.bola', ic(ok ? 'visto' : i)), h('span.cresce', h('b', t), h('small', nota || s), f ? barra(f) : null), k === prox ? h('span.ja', 'Agora') : ic('dir')))), h('div.pilha', obj, res)))),
+      h('div.duas', h('div.trilho', passos.map(([k, t, s, i, ok, r, nota, f]) => h('button.etapa' + (ok ? '.ok' : '') + (k === prox ? '.agora' : ''), { type: 'button', onclick: () => { som('toque'); vai(r); } }, h('span.bola', ic(ok ? 'visto' : i)), h('span.cresce', h('b', t), h('small', nota || s), f ? barra(f) : null), k === prox ? h('span.ja', 'Agora') : ic('dir')))), h('div.pilha', obj, res, pal)))),
     prox ? h('footer.rodape.sobre', h('div.meio', btn(PASSO[prox][1], () => vai(passos.find(y => y[0] === prox)[5]), { i: PASSO[prox][0], cls: 'toda' }))) : null), { aba: null });
 }

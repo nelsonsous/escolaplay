@@ -15,7 +15,7 @@ export const asLetras = (v, b) => !v.letras ? {} : v.letras === true ? Object.fr
 
 export function figura(v, op = {}) {
   if (DE_OBJETOS.includes(v.v)) return objetos(v, op);
-  const b = base(v), raiz = h('div.visual.v-fig' + (b?.img ? '.foto' : '')); if (!b) return raiz;
+  const b = base(v, op), raiz = h('div.visual.v-fig' + (b?.img ? '.foto' : '')); if (!b) return raiz;
   const quadro = h('div.fg.nao-ler', { style: `aspect-ratio:${b.w}/${b.h};--fr:${(b.w / b.h).toFixed(3)};--fw:${b.max || (b.img ? 620 : Math.round(b.w * 1.5))}px${b.largo ? `;--rl:${b.largo}%` : ''}` }), linhas = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), letras = asLetras(v, b), alvos = [v.alvo || []].flat(), chaves = Object.keys(b.partes), rots = [], lg = LG[v.lg];
   if (b.img) quadro.append(h('img.fg-i', { src: b.img, alt: b.alt, width: b.w, height: b.h, decoding: 'async', draggable: 'false' })); else quadro.innerHTML = `<svg class="fg-i" viewBox="0 0 ${b.w} ${b.h}" role="img" aria-label="${b.alt.replace(/"/g, '&quot;')}">${b.corpo}</svg>`;
   linhas.setAttribute('class', 'fg-s'); linhas.setAttribute('aria-hidden', 'true'); quadro.append(linhas); raiz.append(quadro);
@@ -38,6 +38,7 @@ export function figura(v, op = {}) {
   // um rótulo de duas linhas fica só com a largura do texto
   const justo = r => { if (!'nv'.includes(r.tipo)) return; const e = r.el; e.style.width = ''; if (e.offsetHeight < 32) return; const g = document.createRange(); g.selectNodeContents(e); const w = Math.ceil(g.getBoundingClientRect().width), f = e.offsetWidth - e.clientWidth + 2 * parseFloat(getComputedStyle(e).paddingLeft); if (w && w + f + 2 < e.offsetWidth) e.style.width = w + f + 2 + 'px'; };
   function arruma() { const r = quadro.getBoundingClientRect(); if (r.width < 40) return; W = r.width; const escrito = [...quadro.querySelectorAll('svg.fg-i text')].map(t => { const q = t.getBoundingClientRect(); return { x: q.left - r.left, y: q.top - r.top + q.height * .16, w: q.width, h: q.height * .68 }; }); const poe = peq => { quadro.classList.toggle('peq', peq); rots.forEach(justo); return coloca(rots, r.width, r.height, linhas, escrito); }, a = poe(false); if (a > 60 && poe(true) > a * .7) poe(false); }
+  if (!b.img && !rots.length) apara(quadro, b);
   if (rots.length) new ResizeObserver(() => { if (Math.abs(quadro.getBoundingClientRect().width - W) > .5) arruma(); }).observe(quadro);
 
   raiz.fig = {
@@ -57,6 +58,13 @@ export function figura(v, op = {}) {
     },
   };
   return raiz;
+}
+
+/** Sem nomes nem letras por cima, corta o espaço que o esquema guardava para eles e centra o desenho. */
+function apara(quadro, b) {
+  const s = quadro.querySelector('.fg-i'), casa = h('div', { style: 'position:absolute;left:-2000px;top:0;width:360px;visibility:hidden' }); document.body.append(casa); casa.append(s); const g = s.getBBox(); quadro.prepend(s); casa.remove(); if (!g.width || !g.height) return;
+  const y = Math.max(0, g.y - 8), a = Math.min(b.h, g.y + g.height + 8) - y, d = g.x + g.width / 2 - b.w / 2, x = Math.abs(d) > b.w * .06 ? d : 0; if (a > b.h - 10 && !x) return;
+  s.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${b.w} ${a.toFixed(1)}`); quadro.style.aspectRatio = `${b.w}/${a.toFixed(1)}`; quadro.style.setProperty('--fr', (b.w / a).toFixed(3));
 }
 
 /** Arruma os rótulos à volta dos pontos: perto, sem se taparem uns aos outros, nem aos pontos, nem ao que já está escrito no desenho, e puxados para fora. */

@@ -51,6 +51,7 @@ const PERIGOS = {
   toxico: ['muito tóxico', 'Pode matar, mesmo em pequena quantidade.', L(-15, 3, 15, 19, '#111', 5) + L(15, 3, -15, 19, '#111', 5) + [[-15, 3], [15, 19], [15, 3], [-15, 19]].map(([x, y]) => C(x, y, 3.8, '#111')).join('') + P('M-11 -8a11 11 0 0 1 22 0c0 5-3 6-5 8v5h-12v-5c-2-2-5-3-5-8Z', '#111', '#fff', 1.5) + C(-4.5, -8, 3, '#fff') + C(4.5, -8, 3, '#fff') + P('M0 -3l-2 3h4Z', '#fff')],
   corrosivo: ['corrosivo', 'Destrói a pele, os olhos e os metais.', P('M-21 -15L-7 -8L-10 -2L-23 -10ZM21 -15L7 -8L10 -2L23 -10Z', '#111') + [[-7, -1], [-4, 4], [7, -1], [4, 4]].map(([x, y]) => C(x, y, 1.8, '#111')).join('') + P('M-21 9h6l2 5 4-4 5 3v5h-17Z', '#111') + P('M3 12q4-5 9-3q7-4 10 2v7H3Z', '#111')],
   irritante: ['irritante ou nocivo', 'Faz mal à pele, aos olhos ou à respiração.', P('M-4.5 -18h9l-2 24h-5Z', '#111') + C(0, 14, 4.5, '#111')],
+  saude: ['perigo grave para a saúde', 'Pode causar doenças graves, mesmo que só apareçam mais tarde.', C(0, -13, 6.6, '#111') + P('M-15 18V3Q-15-5 -6-6H6Q15-5 15 3V18Z', '#111') + `<path d="M2 -4L4 3.2L10.5 -.5L6.8 6L14 8L6.8 10L10.5 16.5L4 12.8L2 20L0 12.8L-6.5 16.5L-2.8 10L-10 8L-2.8 6L-6.5 -.5L0 3.2Z" fill="#fff" transform="translate(1 -1) scale(.72)"/>`],
   ambiente: ['perigoso para o ambiente', 'Faz mal aos seres vivos da água e do solo.', P('M-12 9V-15M-12 -6l-8-7M-12 -10l7-9M-12 0l7-6', 'none', '#111', 3) + L(-21, 9, 2, 9, '#111', 3) + P('M-6 16q10-9 21 0l7-6v13l-7-5q-11 9-21-2Z', '#111') + C(1, 14.5, 1.6, '#fff')],
   gas: ['gás sob pressão', 'Recipiente com gás comprimido: pode rebentar se for aquecido.', `<g transform="rotate(-20)">${R(-19, -5, 32, 13, 6, '#111')}${R(13, -2, 6, 7, 1, '#111')}${R(18, -4, 3, 11, 1, '#111')}</g>`],
   explosivo: ['explosivo', 'Pode explodir com o calor ou com um choque.', C(-3, 8, 10, '#111') + P('M-3 -4l4-8 2 7 9-9-4 11 13-2-10 7 9 6-12-1 3 8-8-6', '#111') + [[-14, -10], [-18, 1], [-8, -18], [14, -16], [19, 14]].map(([x, y]) => R(x, y, 4.5, 4.5, 1, '#111')).join('')],
@@ -168,7 +169,7 @@ export default {
   pictogramas({ lista = Object.keys(PERIGOS) }) {
     const col = Math.min(lista.length, lista.length === 4 ? 2 : 3), w = 360, lin = Math.ceil(lista.length / col), h = lin * 150, partes = {}; let c = '';
     lista.forEach((k, i) => { const nesta = Math.min(col, lista.length - Math.floor(i / col) * col), x = w / 2 + (i % col - (nesta - 1) / 2) * 120, y = 46 + Math.floor(i / col) * 150; c += losango(x, y, k, 1.15); partes[k] = [x, y + 42, PERIGOS[k]?.[0] || k, PERIGOS[k]?.[1] || '', 'b']; });
-    return { w, h, max: 480, largo: col > 2 ? 34 : 46, corpo: c, partes, alt: 'Pictogramas de perigo: losangos com desenhos.' };
+    return { w, h, max: 480, largo: col > 2 ? 36.5 : 46, corpo: c, partes, alt: 'Pictogramas de perigo: losangos com desenhos.' };
   },
   /** Passos em caixas ligadas por setas. esconde: índices (desde 0) das caixas com «?». */
   fluxo({ passos = [], esconde = [] }) {

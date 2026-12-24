@@ -90,13 +90,13 @@ def terra(pos, r, sol=ESQ, rot=None, noite=.09, sub=7, extra=None):
     return malha(pos, r, cor, sub, rot=rot)
 
 
-def lua(pos, r, sol=ESQ, cor='#D5D9E2', noite=.05, sub=6):
+def lua(pos, r, sol=ESQ, cor='#D5D9E2', noite=.05, sub=7):
     base = rgb(cor); CR = [(V3(*q), t) for q, t in (((-.45, -.8, .35), .24), ((.3, -.9, -.1), .17), ((-.1, -.8, -.55), .2), ((.55, -.6, .55), .14), ((-.75, -.55, -.2), .13), ((.1, -.75, .65), .11), ((.7, -.5, -.5), .16), ((0, .3, 1), .25), ((-.6, .6, .3), .3), ((.7, .7, -.1), .3))]
     def f(c, n, p):
         k = 1 + .12 * ruido(c.x * 3, c.y * 3, c.z * 3, 3)
         for q, t in CR:
             d = (c - q).length / t
-            if d < 1: k *= .72 if d < .75 else 1.18
+            if d < 1.15: k *= 1 - .28 * min(1, max(0, (.85 - d) / .2)) + .16 * max(0, 1 - abs(d - .92) / .18)
         b = tuple(min(1, v * k) for v in base)
         return metade(b, n, sol, noite) if sol else b
     return malha(pos, r, f, sub)
@@ -109,7 +109,7 @@ def sol(pos, r, halo=True, sub=5):
     return o
 
 
-GIGANTES = dict(mercurio=((.0, '#A9A39B'),), venus=((0, '#F3CD7E'),), marte=((0, '#E0613A'),),
+GIGANTES = dict(mercurio=((.0, '#BEB8B0'),), venus=((0, '#F3CD7E'),), marte=((0, '#D9784F'),),
     jupiter=('#C99A6B', '#F4E3C6', '#B9764E', '#F7E9CF', '#E3BE90', '#F4E3C6', '#B9764E', '#EAD3AE', '#C99A6B'),
     saturno=('#C9A465', '#F2DCA0', '#DDBB77', '#F7E6B4', '#E5C783', '#F2DCA0', '#C9A465'),
     urano=('#86DCE4', '#9BE7EA', '#86DCE4'), neptuno=('#2E52D8', '#4272F0', '#2E52D8', '#3A64E6'))
@@ -128,7 +128,7 @@ def planeta(nome, pos, r, s):
     s = Vector(s).normalized()
     if nome == 'terra': return terra(pos, r, s, Matrix.Rotation(math.radians(-18), 3, 'Y') @ Matrix.Rotation(math.radians(-70), 3, 'Z'), sub=6)
     if nome in ('mercurio', 'marte', 'venus'):
-        base = rgb(GIGANTES[nome][0][1]); forca, esc = dict(mercurio=(.55, 4), marte=(.45, 2.4), venus=(.2, 2))[nome]
+        base = rgb(GIGANTES[nome][0][1]); forca, esc = dict(mercurio=(.45, 4), marte=(.35, 2.4), venus=(.2, 2))[nome]
         def f(c, n, p):
             k = 1 + forca * ruido(c.x * esc, c.y * esc, c.z * (esc * (3 if nome == 'venus' else 1)), 3)
             b = tuple(min(1, max(0, v * k)) for v in base)
@@ -139,7 +139,7 @@ def planeta(nome, pos, r, s):
     def f(c, n, p):
         t = (c.z + 1) / 2 * (len(faixas) - 1) + .18 * ruido(c.x * 4, c.y * 4, c.z * 4, 2); i = max(0, min(len(faixas) - 2, int(t))); q = max(0, min(1, (t - i - .5) * 3 + .5))
         b = mistura(faixas[i], faixas[i + 1], q)
-        if nome == 'jupiter' and (Vector((c.x * 1, c.y, c.z * 1.9)) - Vector((.25, -.9, -.6))).length < .3: b = rgb('#C4533A')
+        if nome == 'jupiter' and (Vector((c.x * 1, c.y, c.z * 1.9)) - Vector((.25, -.9, -.6))).length < .34: b = mistura(b, '#C4533A', min(1, (.34 - (Vector((c.x, c.y, c.z * 1.9)) - Vector((.25, -.9, -.6))).length) * 14))
         return metade(b, n, s, .09)
     malha(pos, r, f, 6, rot=R)
     if nome == 'saturno': anel(pos, r * 1.18, r * 2)
@@ -157,7 +157,7 @@ for _id, _nome, _ in PLANETAS:
     objeto(_id, _nome, elev=0, azim=0)(_f)
 
 for _id, _nome, _s in (('lua-nova-vista', 'lua nova', (0, 1, 0)), ('lua-crescente-vista', 'quarto crescente', (1, 0, 0)), ('lua-cheia-vista', 'lua cheia', (0, -1, 0)), ('lua-minguante-vista', 'quarto minguante', (-1, 0, 0))):
-    def _f(s=_s): lua((0, 0, .5), .5, Vector(s), noite=.09)
+    def _f(s=_s): lua((0, 0, .5), .5, Vector(s), noite=.13)
     objeto(_id, _nome, elev=0, azim=0)(_f)
 
 
@@ -167,7 +167,7 @@ def _():
     espaco(0, 90, 5, (6, 0, 3.5), 9, 6)
     S = Vector((-.5, 0, -.3))
     # nome: (x, z, raio)
-    P = dict(mercurio=(1.75, .75, .17), venus=(2.0, 2.3, .31), terra=(3.35, 1.35, .33), marte=(3.6, 3.15, .23), jupiter=(6.25, 2.6, 1.02), saturno=(7.3, 5.35, .7), urano=(9.8, 3.7, .52), neptuno=(10.35, 6.2, .5))
+    P = dict(mercurio=(1.75, .75, .21), venus=(2.0, 2.3, .31), terra=(3.35, 1.35, .33), marte=(3.6, 3.15, .23), jupiter=(6.25, 2.6, 1.02), saturno=(7.3, 5.35, .7), urano=(9.8, 3.7, .52), neptuno=(10.35, 6.2, .5))
     CINTURA = math.dist((4.75, 2.3), (S.x, S.z))
     for o in sol(tuple(S), 1.5): fundo(o)
     orb = brilho('orbita', '#6F86C4', redondo=0)
@@ -179,7 +179,7 @@ def _():
     for i in range(170):
         a = math.radians(random.uniform(-8, 84)); d = CINTURA + random.gauss(0, .14)
         fundo(sem_sombra(esfera(S.x + d * math.cos(a), random.uniform(-.1, .1), S.z + d * math.sin(a), random.uniform(.022, .06), pedra[i % 3], esc=(1.3, 1, .8), n=10)))
-    ancora(0, 0, -.1); ancora(10.95, 0, 6.85)
+    ancora(-.3, 0, -.3); ancora(11.45, 0, 6.85)
     for n, nome, d in PLANETAS:
         x, z, r = P[n]; parte(n, nome, (x, -r - .05, z), d)
     a = math.atan2(2.3 - S.z, 4.75 - S.x) - math.radians(2)
@@ -289,7 +289,7 @@ def linhas(pares, cor='#FFD23A'):
 @figura('eclipse-sol', 'Sol, Lua e Terra em linha: a sombra e a penumbra da Lua caem na Terra.', fundo=NOITE, elev=0, azim=-16, lente=110, margem=.07, tam=(1040, 620), alvo=(0, 0, 0))
 def _():
     espaco(0, 70, 15, (0, 0, 0), 11, 6)
-    Rs, Rm, Rt, xs, xt = 1.6, .46, 1.45, -5.0, 3.05; xc = xt - Rt; d = -xs
+    Rs, Rm, Rt, xs, xt = 1.6, .54, 1.55, -5.0, 3.35; xc = xt - Rt; d = -xs
     um = lambda x: Rm - (Rs - Rm) * x / d; pen = lambda x: Rm + (Rs + Rm) * x / d; apice = Rm * d / (Rs - Rm)
     sol((xs, 0, 0), Rs); lua((0, 0, 0), Rm, noite=.1)
     def marca(p, k):
@@ -302,25 +302,25 @@ def _():
     plano([(0, -Rm), (x1, -pen(x1)), (x1, pen(x1)), (0, Rm)], '#9AA6D0', .45, .02); plano([(0, -Rm), (x2, -um(x2)), (x2, um(x2)), (0, Rm)], '#01020A', .92, 0)
     linhas([((xs, -.02, s * Rs), (0, -.02, s * Rm)) for s in (1, -1)])
     parte('sol', 'Sol', (xs, -Rs * 1.18, 0), 'Estrela que dá a luz.')
-    parte('lua', 'Lua', (0, -Rm - .08, 0), 'Fica no meio e tapa a luz do Sol.')
+    parte('lua', 'Lua', (-.25, -Rm, -.2), 'Fica no meio e tapa a luz do Sol.')
     parte('terra', 'Terra', (xt + .5, -1.3, -.5), 'Onde cai a sombra da Lua.')
-    parte('sombra', 'sombra', (.8, -.05, 0), 'Zona sem luz do Sol: aí o eclipse é total.')
-    parte('penumbra', 'penumbra', (1.2, -.05, pen(1.2) * .72), 'Zona com alguma luz: aí o eclipse é parcial.')
+    parte('sombra', 'sombra', (1.25, -.05, 0), 'Zona sem luz do Sol: aí o eclipse é total.')
+    parte('penumbra', 'penumbra', (1.1, -.05, pen(1.1) * .7), 'Zona com alguma luz: aí o eclipse é parcial.')
 
 
 @figura('eclipse-lua', 'Sol, Terra e Lua em linha: a Lua, avermelhada, está dentro da sombra da Terra.', fundo=NOITE, elev=0, azim=-12, lente=110, margem=.05, tam=(1040, 600), alvo=(0, 0, 0))
 def _():
     espaco(0, 70, 16, (0, 0, 0), 11, 6)
-    Rs, Rt, Rm, d, xl = 1.6, 1.05, .42, 4.6, 3.7
+    Rs, Rt, Rm, d, xl = 1.6, 1.05, .5, 4.6, 3.7
     um = lambda x: Rt - (Rs - Rt) * x / d
     sol((-d, 0, 0), Rs); terra((0, 0, 0), Rt, ESQ, Matrix.Rotation(math.radians(-115), 3, 'Z'), noite=.14, sub=6)
     lua((xl, 0, 0), Rm, None, cor='#F0764A')
-    feixe(0, Rt, xl + 1.1, um(xl + 1.1), '#02040C', .62)
+    sem_sombra(_obj_(_bm_(lambda bm: bm.faces.new([bm.verts.new((x, .6, z)) for x, z in ((0, -Rt), (xl + 1.1, -um(xl + 1.1)), (xl + 1.1, um(xl + 1.1)), (0, Rt))])), brilho('cone', '#02040C', .7, 0), (0, 0, 0)))
     linhas([((-d, -.02, s * Rs), (0, -.02, s * Rt)) for s in (1, -1)])
     linhas([((0, 0, s * Rt), (xl + 1.1, 0, s * um(xl + 1.1))) for s in (1, -1)], '#7E90C8')
     parte('sol', 'Sol', (-d, -Rs * 1.18, 0), 'Estrela que dá a luz.')
     parte('terra', 'Terra', (-.2, -Rt - .05, .2), 'Fica no meio e tapa a luz que ia para a Lua.')
-    parte('lua', 'Lua', (xl, -Rm - .08, 0), 'Dentro da sombra da Terra fica avermelhada.')
+    parte('lua', 'Lua', (xl, -Rm - .05, .15), 'Dentro da sombra da Terra fica avermelhada.')
     parte('sombra', 'sombra', (1.9, -um(1.9) - .04, .05), 'Zona atrás da Terra onde não chega a luz direta.')
 
 
@@ -382,7 +382,7 @@ def _():
     chapa([(0, oy), (d[0] * 1.95, oy + d[1] * 1.95), (.02, oy + 1.55)], .09, '#4A4F63')
     with grupo(0, oy, .08, (0, 0, 0)):
         with grupo(-.05, 0, 0, (90, 0, 90)): sem_sombra(forma([(0, 0), (1.55, 0), (1.55, 1.55 * math.tan(f))], .1, mat('#E08A1E', metal=.5, rug=.3), r=.02))
-    parte('gnomon', 'gnómon', (0, oy + 1.35, .08 + .8), 'Ponteiro do relógio de sol, que faz a sombra.')
+    parte('gnomon', 'gnómon', (-.13, oy + 1.3, .08 + .85), 'Ponteiro do relógio de sol, que faz a sombra.')
     parte('sombra', 'sombra', (d[0] * 1.15 + .02, oy + d[1] * 1.15 + .12, .13), 'Fica do lado contrário ao Sol e indica a hora.')
     parte('mostrador', 'mostrador', (1.05, -.8, .1), 'Disco com os traços das horas.')
 
@@ -531,17 +531,17 @@ def lanterna(x, y, z, cor='azul'):
 @figura('luz-passa', 'Três placas com um boneco atrás de cada: transparente, translúcida e opaca.', fundo='#D5E8FF', elev=10, margem=.04, tam=(1040, 660))
 def _():
     for x, tipo in ((-2.25, 'transparente'), (0, 'translucido'), (2.25, 'opaco')):
-        sem_sombra(boneco(x, .75, 0, 1.55, 'coral', 'pele2', 'preto') or caixa(x, .75, -.02, .9, .6, .02, 'cinza'))
-        W, z0, H = 1.55, .1, 1.3
+        boneco(x, .85, 0, 1.55, 'coral', 'pele2', 'preto')
+        W, z0, H = 1.55, .1, 1.72
         if tipo == 'transparente': sem_sombra(caixa(x, 0, z0, W, .06, H, mat('gelo', alfa=.07, rug=.03, coat=0, sss=0), r=.01))
-        elif tipo == 'translucido': sem_sombra(caixa(x, 0, z0, W, .03, H, mat('#EAF2F7', transm=1, rug=.3, ior=1.45, coat=0), r=.004))
+        elif tipo == 'translucido': sem_sombra(caixa(x, 0, z0, W, .03, H, mat('#F4F8FA', transm=1, rug=.48, ior=1.45, coat=0), r=.004))
         else: sem_sombra(caixa(x, 0, z0, W, .09, H, '#B07440', r=.02, rug=.8, coat=0))
         for d in (1, -1): caixa(x + d * (W / 2 + .03), 0, 0, .1, .16, H + .16, 'madeirae', r=.03); caixa(x + d * (W / 2 + .03), 0, 0, .18, .55, .1, 'madeirae', r=.03)
         caixa(x, 0, z0 - .07, W + .1, .12, .08, 'madeirae', r=.02); sem_sombra(caixa(x, 0, z0 + H, W + .1, .12, .08, 'madeirae', r=.02))
-        lanterna(x, -1.45, .2, 'amarelo')
-    parte('transparente', 'transparente', (-2.6, -.1, .75), 'A luz passa e vê-se bem através dele.')
-    parte('translucido', 'translúcido', (-.35, -.1, .75), 'Passa alguma luz, mas vê-se mal.')
-    parte('opaco', 'opaco', (2.25, -.12, .75), 'A luz não passa: não se vê o que está atrás.')
+        with grupo(x + .25, -1.0, .2, (0, 0, 38)): lanterna(0, -.3, 0, 'azul')
+    parte('transparente', 'transparente', (-2.6, -.1, .95), 'A luz passa e vê-se bem através dele.')
+    parte('translucido', 'translúcido', (-.35, -.1, .95), 'Passa alguma luz, mas vê-se mal.')
+    parte('opaco', 'opaco', (2.25, -.12, .95), 'A luz não passa: não se vê o que está atrás.')
 
 
 @figura('sombra', 'Uma lâmpada ilumina uma estrela de cartão e a sombra aparece na parede, maior.', fundo='#3A4A78', elev=12, azim=-38, margem=.05, tam=(1040, 760))
@@ -562,18 +562,20 @@ def _():
     parte('sombra', 'sombra', (wx - .05, -.33, zc - .42), 'Zona escura onde a luz não chega.')
 
 
-@figura('orientar-sol', 'Um menino de costas, de braços abertos, com o braço direito para o Sol que nasce.', fundo='#FFDDB8', elev=30, lente=75, margem=.03, tam=(1040, 720))
+@figura('orientar-sol', 'Um menino de costas, de braços abertos, com o braço direito para o Sol que nasce.', fundo='#FFDDB8', elev=44, lente=75, margem=.03, tam=(1040, 720))
 def _():
-    sem_sombra(cilindro(0, 0, -.3, 3.0, .3, '#7CCB5A', bis=.09, n=128, rug=.9, coat=0, sss=0))
+    sem_sombra(cilindro(0, 0, -.3, 3.15, .3, '#7CCB5A', bis=.09, n=128, rug=.9, coat=0, sss=0))
     for a in range(4):
-        with grupo(0, 0, .006 + a * .002, (0, 0, -90 * a)): chapa([(-.14, .55), (.14, .55), (.14, 1.75), (.36, 1.75), (0, 2.35), (-.36, 1.75), (-.14, 1.75)], 0, 'coral' if a == 0 else 'creme', .02)
-    s = 1.4
-    boneco(0, 0, 0, s, 'azul', 'pele2', 'madeirae', rot=180, olhos=False)
-    esfera(0, -.06, 1.06 * s, .295 * s, 'madeirae', esc=(1, .9, .95))
+        with grupo(0, 0, .006 + a * .002, (0, 0, -90 * a)): chapa([(-.14, .55), (.14, .55), (.14, 2.1), (.38, 2.1), (0, 2.75), (-.38, 2.1), (-.14, 2.1)], 0, 'coral' if a == 0 else 'creme', .02)
+    with grupo(0, 0, 0, esc=.85):
+        torno([(0, 0), (.36, 0), (.4, .08), (.36, .45), (.26, .9), (.13, 1.05), (0, 1.08)], cor='azul'); esfera(0, 0, 1.4, .36, 'pele2')
+        esfera(0, -.03, 1.49, .375, 'madeirae', esc=(1, 1, .86))
+        for d in (1, -1): esfera(d * .36, 0, 1.36, .085, 'pele2')
+        caixa(0, -.36, .35, .44, .22, .52, 'coral', r=.09)
     for d in (1, -1):
-        tubo([(d * .2, 0, .93), (d * .65, 0, .96), (d * 1.12, 0, .98)], .11, 'azul'); esfera(d * 1.25, 0, .98, .13, 'pele2')
-    sol_bola(3.45, .6, .55, .55)
-    parte('este', 'este (nascente)', (1.95, 0, .03), 'Lado onde o Sol nasce: aponta o braço direito.')
-    parte('oeste', 'oeste (poente)', (-1.95, 0, .03), 'Lado onde o Sol se põe: braço esquerdo.')
-    parte('norte', 'norte', (0, 1.95, .03), 'Fica à tua frente.')
-    parte('sul', 'sul', (0, -1.95, .03), 'Fica atrás de ti.')
+        tubo([(d * .17, 0, .76), (d * .55, 0, .79), (d * .94, 0, .81)], .095, 'azul'); esfera(d * 1.05, 0, .81, .11, 'pele2')
+    sol_bola(3.55, .6, .6, .55)
+    parte('este', 'este (nascente)', (2.2, 0, .03), 'Lado onde o Sol nasce: aponta o braço direito.')
+    parte('oeste', 'oeste (poente)', (-2.2, 0, .03), 'Lado onde o Sol se põe: braço esquerdo.')
+    parte('norte', 'norte', (0, 2.3, .03), 'Fica à tua frente.')
+    parte('sul', 'sul', (0, -2.3, .03), 'Fica atrás de ti.')

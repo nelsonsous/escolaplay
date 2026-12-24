@@ -412,7 +412,7 @@ def papel_rasgado(x=0, y=0, z=0):
         for d, ang in ((-1, 10), (1, -10)):
             with grupo(d * .2, 0, .02, (0, ang, 0)):
                 pts = [(d * .62, 0)] + Z + [(d * .62, 1.35)]; forma(pts if d > 0 else pts[::-1], .05, '#FFFDF5', r=.008, rot=(90, 0, 0), rug=.9, coat=0, emis=.1)
-                for i in range(5): caixa(d * .37, -.04, .25 + i * .21, .34, .012, .035, '#5B8DEF', r=.003)
+                for i in range(5): caixa(d * .37, -.062, .25 + i * .21, .34, .014, .045, '#5B8DEF', r=.003)
 
 def acucar(x=0, y=0, z=0):
     with grupo(x, y, z):
@@ -480,7 +480,7 @@ def _():
     parte('cor', 'mudança de cor', (-.85, .66, 2.55), 'Uma cor nova pode indicar uma substância nova.')
     parte('gas', 'libertação de gás', (1.5, .3, 2.7), 'As bolhas mostram que se está a formar um gás.')
     parte('solido', 'formação de um sólido', (-1.5, -1.17, .2), 'Aparece um precipitado, que assenta no fundo.')
-    parte('chama', 'libertação de calor e luz', (1.5, -.85, .7), 'A chama mostra que se liberta energia.')
+    parte('chama', 'libertação de calor e luz', (1.5, -.8, .95), 'A chama mostra que se liberta energia.')
 
 
 @figura('fisicas-quimicas', 'Seis transformações: em cima gelo, papel e açúcar; em baixo vela, prego e ovo.', fundo='#FFEFD2', elev=19, margem=.07)

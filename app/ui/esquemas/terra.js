@@ -94,19 +94,44 @@ function suave(p) {
   return p.slice(1).map((b, i) => { const a = p[i], h = (b[0] - a[0]) / 3; return `C${f1(a[0] + h)} ${f1(a[1] + t[i] * h)} ${f1(b[0] - h)} ${f1(b[1] - t[i + 1] * h)} ${f1(b[0])} ${f1(b[1])}`; }).join('');
 }
 const passoBom = x => { const b = 10 ** Math.floor(Math.log10(x)); return [1, 2, 2.5, 5, 10].map(k => k * b).find(v => v >= x); };
+/** Regiões com partes já marcadas: chave: [lon, lat, nome, explicação, lado, é um sítio (leva ponto)]. */
+const REGIOES = {
+  grecia: { nomes: ['atenas', 'esparta', 'troia', 'mileto', 'creta', 'mar-egeu'], alt: 'Mapa da Grécia e da costa da Ásia Menor.', partes: {
+    atenas: [23.73, 37.98, 'Atenas', 'Pólis da Ática, berço da democracia.', 'c', 1], esparta: [22.43, 37.07, 'Esparta', 'Pólis guerreira do Peloponeso.', 'b', 1],
+    olimpia: [21.63, 37.64, 'Olímpia', 'Aqui se faziam os Jogos Olímpicos.', 'e', 1], corinto: [22.88, 37.91, 'Corinto', 'Pólis comercial, junto ao istmo.', 'c', 1],
+    delfos: [22.5, 38.48, 'Delfos', 'Santuário de Apolo, com o oráculo.', 'c', 1], maratona: [23.96, 38.15, 'Maratona', 'Vitória sobre os Persas em 490 a.C.', 'd', 1],
+    mileto: [27.28, 37.53, 'Mileto', 'Cidade grega da Ásia Menor, terra de Tales.', 'd', 1], troia: [26.24, 39.96, 'Troia', 'Cidade da guerra contada na Ilíada.', 'd', 1],
+    'mar-egeu': [25.2, 38.7, 'Mar Egeu', 'Mar cheio de ilhas, entre a Grécia e a Ásia Menor.'], 'mar-jonico': [20.3, 37.1, 'Mar Jónico', 'Mar a oeste da Grécia.', 'b'],
+    creta: [24.9, 35.25, 'Creta', 'A maior ilha grega.', 'c'], 'asia-menor': [28.7, 38.7, 'Ásia Menor', 'Atual Turquia: os gregos fundaram cidades na costa.'] } },
+  'atlantico-1755': { nomes: ['epicentro', 'lisboa', 'lagos', 'cadis', 'marrocos'], alt: 'Mapa do sudoeste da Península Ibérica, de Marrocos e do oceano Atlântico.', partes: {
+    epicentro: [-10.6, 36.2, 'zona provável do epicentro', 'No mar, a sudoeste do cabo de São Vicente.', 'b'], lisboa: [-9.14, 38.72, 'Lisboa', 'Destruída pelo sismo, pelo tsunami e pelo incêndio.', 'd', 1],
+    lagos: [-8.67, 37.1, 'Lagos', 'Cidade algarvia muito atingida pelo tsunami.', 'c', 1], cadis: [-6.29, 36.53, 'Cádis', 'Também atingida pelo tsunami.', 'd', 1], marrocos: [-6.4, 33.6, 'Marrocos', 'O sismo e o tsunami também causaram estragos aqui.'] } },
+};
+
 const RELEVO = { montanha: 'montanha', colina: 'colina', planalto: 'planalto', planicie: 'planície', vale: 'vale', serra: 'serra' };
 
 export default {
   /** Mapa do mundo ou de uma região. */
-  mapa({ area = 'mundo', pontos, continentes, oceanos, linhas = [], grelha, destaque }) {
+  mapa(v) {
+    const { area = 'mundo', pontos, continentes, oceanos, linhas = [], grelha, destaque } = v, reg = REGIOES[area];
     const m = MAPAS[area] || MAPAS.mundo, mundo = m === MAPAS.mundo, w = m.w, topo = mundo ? 30 : 0, h = m.h + 2 * topo, partes = {};
     const em = (lon, lat) => { const [x, y] = projeta(m, lon, lat); return [x, y + topo]; };
     let c = carta(mundo ? 'mundo' : area, 0, topo, w, m.h, { cores: continentes, destaque, fronteiras: !mundo || !!destaque, dentro: k => (grelha ? quadricula(m, grelha, k) : '') + linhas.map(n => { const l = LINHAS[n]; if (!l) return ''; const d = 'M' + Array.from({ length: 73 }, (_, i) => projeta(m, ...(l[1] == null ? [0, -90 + i * 2.5] : [-180 + i * 5, l[1]])).map(f1).join(' ')).join('L'); return P(d, 'none', n === 'equador' || n === 'greenwich' ? '#D63B3B' : '#1F5D85', n2((n === 'equador' || n === 'greenwich' ? 2 : 1.4) / k), n === 'equador' || n === 'greenwich' ? '' : `stroke-dasharray="${n2(5 / k)} ${n2(4 / k)}"`); }).join('') }) + moldura(0, topo, w, m.h);
     for (const [k, [lon, lat, nome, d, lado]] of Object.entries(pontos || {})) { const [x, y] = em(lon, lat); c += marca(x, y); partes[k] = [x, y, nome || k, d || '', lado]; }
+    if (reg) {
+      // só as partes por omissão e as que o exercício pede, para não se atropelarem
+      const pedidas = v.partes || [...reg.nomes, ...[v.nomes, v.letras, v.alvo].flatMap(x => (Array.isArray(x) || typeof x === 'string' ? x : Object.keys(x && x !== true ? x : {})))];
+      for (const k of new Set(pedidas)) {
+        const p = reg.partes[k]; if (!p) continue; const [lon, lat, nome, d, lado, sitio] = p, [x, y] = em(lon, lat);
+        if (k === 'epicentro') c += C(x, y, 40, '#E5383B', 'fill-opacity=".14" stroke="#C0262C" stroke-width="2.5" stroke-dasharray="7 5"');
+        if (sitio) c += marca(x, y);
+        partes[k] = [x, y, nome, d, lado];
+      }
+    }
     if (continentes) for (const [k, [lon, lat, nome, lado]] of Object.entries(CONTS)) partes[k] ??= [...em(lon, lat), nome, '', lado];
     if (oceanos) for (const [k, [lon, lat, nome, lado]] of Object.entries(OCEANOS)) partes[k] ??= [...em(lon, lat), nome, '', lado];
     for (const n of linhas) { const l = LINHAS[n]; if (l) partes[l[0]] = l[1] == null ? [...em(0, mundo ? 82 : 50), l[2], l[3], mundo ? 'c' : 'd'] : [...em(mundo ? l[4] : -5, l[1]), l[2], l[3], mundo ? l[5] : undefined]; }
-    return { w, h, max: 640, corpo: c, partes, alt: { mundo: 'Mapa do mundo.', europa: 'Mapa da Europa.', peninsula: 'Mapa da Península Ibérica.', mediterraneo: 'Mapa da região do Mediterrâneo.' }[area] || 'Mapa.' };
+    return { w, h, max: 640, corpo: c, partes, nomes: reg && !v.partes ? reg.nomes : undefined, alt: reg?.alt || { mundo: 'Mapa do mundo.', europa: 'Mapa da Europa.', peninsula: 'Mapa da Península Ibérica.', mediterraneo: 'Mapa da região do Mediterrâneo.' }[area] || 'Mapa.' };
   },
   /** Ler e marcar latitude e longitude: quadrícula com os graus nas margens. */
   coordenadas({ pontos = {}, passo, area = 'mundo', limpo }) {
@@ -253,7 +278,7 @@ export default {
   cicloRochas({ esconde = [] }) {
     const w = 380, h = 380, cx = 190, cy = 190, r = 134, N = [['magma', 'magma', '#F26A3D'], ['magmaticas', 'rochas magmáticas', '#C9BBB4'], ['sedimentos', 'sedimentos', '#F1D58E'], ['sedimentares', 'rochas sedimentares', '#E0B978'], ['metamorficas', 'rochas metamórficas', '#B9C4DA']], partes = {}; let c = '';
     const E = [['arrefecimento', 'arrefecimento', 'O magma arrefece e solidifica.'], ['erosao', 'erosão', 'A rocha altera-se, solta grãos e eles são transportados.'], ['sedimentacao', 'compactação', 'Os sedimentos depositam-se, compactam-se e ligam-se.'], ['metamorfismo', 'metamorfismo', 'A rocha transforma-se no estado sólido, com calor e pressão.'], ['fusao', 'fusão', 'A rocha funde e volta a ser magma.']];
-    E.forEach(([k, nome, d], i) => { const a = 90 - i * 72, a1 = a - (i === 0 ? 24 : 21), a2 = a - 72 + (i === 4 ? 24 : 21), p = pol(cx, cy, r, a1), q = pol(cx, cy, r, a2), [mx, my] = pol(cx, cy, r - 7, a - 36); c += seta(p[0], p[1], q[0], q[1], '#56637A', 4, -16); partes[k] = [mx, my, nome, d, mx > cx + 20 ? 'e' : mx < cx - 20 ? 'd' : 'c']; });
+    E.forEach(([k, nome, d], i) => { const a = 90 - i * 72, a1 = a - (i === 0 ? 24 : 21), a2 = a - 72 + (i === 4 ? 24 : 21), p = pol(cx, cy, r, a1), q = pol(cx, cy, r, a2), dentro = i === 1 || i === 3, [mx, my] = pol(cx, cy, r + (dentro ? -7 : 19), a - 36); c += seta(p[0], p[1], q[0], q[1], '#56637A', 4, -16); partes[k] = [mx, my, nome, d, 'debde'[i]]; });
     N.forEach(([k, nome, cor], i) => { const [x, y] = pol(cx, cy, r, 90 - i * 72); c += R(x - 52, y - 26, 104, 52, 14, cor, 'stroke="#fff" stroke-width="3"') + TT(x, y, esconde.includes(k) ? '?' : nome, 12, { s: 14, w: 700, c: '#1F2A44' }); });
     return { w, h, max: 520, corpo: c, partes, alt: 'Ciclo das rochas: materiais ligados por setas em círculo.' };
   },

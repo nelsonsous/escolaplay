@@ -1,5 +1,5 @@
 // Língua: frases em caixas, tempos verbais, sílabas, famílias, narrativa, poema, comparativos, árvore de família, horário e banda desenhada.
-import { K, f1, T, R, L, P, C, seta, quebra, clara } from '../traco.js';
+import { K, f1, T, R, L, P, C, seta, quebra, clara, rotulada } from '../traco.js';
 
 const larg = (t, s) => String(t).length * s * .56;
 const linhas = (x, y, l, o = {}) => l.map((t, i) => T(x, y + i * (o.s || 14) * 1.2, t, o)).join('');
@@ -7,7 +7,7 @@ const caixa = (x, y, w, h, i, o = '') => R(x, y, w, h, 12, clara(i, 14), `stroke
 /** Pessoa simples, de pé, com os pés em (x, y) e altura a. */
 const pessoa = (x, y, a, i, cabelo = '#5A3A22', ela = false) => {
   const r = a * .17, cy = y - a + r;
-  return (ela ? P(`M${f1(x - r * 1.25)} ${f1(cy + r * 1.3)}Q${f1(x - r * 1.45)} ${f1(cy - r * 1.3)} ${f1(x)} ${f1(cy - r * 1.3)}Q${f1(x + r * 1.45)} ${f1(cy - r * 1.3)} ${f1(x + r * 1.25)} ${f1(cy + r * 1.3)}Z`, cabelo) : '') +
+  return (ela ? P(`M${f1(x - r * 1.1)} ${f1(cy + r * .5)}Q${f1(x - r * 1.35)} ${f1(cy - r * 1.3)} ${f1(x)} ${f1(cy - r * 1.3)}Q${f1(x + r * 1.35)} ${f1(cy - r * 1.3)} ${f1(x + r * 1.1)} ${f1(cy + r * .5)}Z`, cabelo) : '') +
     R(x - a * .1, y - a * .28, a * .08, a * .28, a * .03, '#2B3A55') + R(x + a * .02, y - a * .28, a * .08, a * .28, a * .03, '#2B3A55') +
     P(`M${f1(x - a * .2)} ${f1(y - a * .22)}L${f1(x - a * .13)} ${f1(y - a * .66)}H${f1(x + a * .13)}L${f1(x + a * .2)} ${f1(y - a * .22)}Z`, K(i), K(i), 3) +
     C(x, cy, r, '#F2C29B') + P(`M${f1(x - r)} ${f1(cy)}Q${f1(x - r)} ${f1(cy - r * 1.2)} ${f1(x)} ${f1(cy - r * 1.1)}Q${f1(x + r)} ${f1(cy - r * 1.2)} ${f1(x + r)} ${f1(cy)}Q${f1(x)} ${f1(cy - r * .8)} ${f1(x - r)} ${f1(cy)}Z`, cabelo) +
@@ -30,16 +30,17 @@ const retrato = (x, y, m, i) => C(x, y, 23, clara(i, 22), `stroke="${K(i)}" stro
 
 export default {
   /** Frase em caixas com a função (ou classe) de cada uma. partes [[texto, função, {dentro:[[texto, função]…]}]]; mostra: true escreve as funções. */
-  analise(v) {
-    const { partes: frase, mostra, lg } = v; if (mostra) v.nomes ??= false;
+  analise(v, op) {
+    const { partes: frase, mostra, lg } = v; if (mostra || frase.every(p => !p[1] && !p[2]?.dentro)) v.nomes ??= false; const rot = rotulada(v, op), py = op?.toca ? 22 : -2;
     const w = 360, F = frase.some(p => p[2]?.dentro) ? 16 : 17, itens = [], tapa = v.letras === true ? true : [v.alvo || [], Array.isArray(v.letras) ? v.letras : Object.keys(v.letras || {})].flat(), ve = k => tapa !== true && !tapa.includes(k);
     frase.forEach(([t, f, o], i) => { const k = 'p' + (i + 1); if (o?.dentro) o.dentro.forEach(([a, b], j) => itens.push({ k: k + 'abcdef'[j], t: a, f: b, grupo: { k, f, n: o.dentro.length }, j, cor: i })); else itens.push({ k, t, f, cor: i }); });
+    if (itens.some(e => !e.f)) v.nomes ??= itens.flatMap(e => [e.f && e.k, !e.j && e.grupo?.f && e.grupo.k]).filter(Boolean);
     const largo = f => mostra ? Math.max(...quebra(f, 12).map(l => larg(l, 14.5))) + 8 : Math.min(172, String(f).length * 8.2 + 26);
     for (const e of itens) { e.l = quebra(e.t, 26); e.w = Math.min(336, Math.max(Math.max(...e.l.map(l => larg(l, F))) + 12, largo(e.f))); }
     // um grupo encaixado começa numa fila nova e fica dentro de uma moldura
     const filas = [[]]; let x = 0;
     itens.forEach((e, i) => { const junto = e.grupo && !e.j ? itens.slice(i, i + e.grupo.n).reduce((s, o) => s + o.w + 6, -6) : 0, max = e.grupo ? 340 : 354, muda = i && (e.grupo?.k !== itens[i - 1].grupo?.k); if (x && (muda || x + (junto && junto <= max ? junto : e.w) > max)) { filas.push([]); x = 0; } filas.at(-1).push(e); x += e.w + 6; });
-    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, baixo = mostra ? nLin * 17 + 10 : 52;
+    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, baixo = mostra ? nLin * 17 + 10 : rot ? 52 : 2;
     let y = 4, c = '', fundo = '', partes = {}, g = null;
     filas.forEach((fila, n) => {
       const grupo = fila[0].grupo, hb = Math.max(...fila.map(e => e.l.length)) * 21 + 16, lf = fila.reduce((s, e) => s + e.w + 6, -6); let px = (w - lf) / 2;
@@ -49,15 +50,15 @@ export default {
         const cx = px + e.w / 2, cor = e.grupo ? e.j : e.cor;
         c += R(px, y, e.w, hb, 11, clara(cor % 6, 15), 'style="stroke:#fff;stroke-width:1"') + R(px + 3, y + hb - 5, e.w - 6, 5, 2.5, K(cor % 6)) + linhas(cx, y + hb / 2 - (e.l.length - 1) * 10.5 + 5, e.l, { s: F });
         if (mostra && ve(e.k)) c += linhas(cx, y + hb + 18, quebra(e.f, 12), { s: 14.5, w: 800, c: 'var(--v2)' });
-        partes[e.k] = [cx, y + hb - 2, e.f, `«${e.t}»`, 'b'];
+        partes[e.k] = [cx, y + hb + py, e.f || e.t, e.f ? `«${e.t}»` : '', 'b'];
         px += e.w + 6;
       }
       y += hb + baixo;
       if (g && filas[n + 1]?.[0].grupo?.k !== g.k) {
-        const fim = y + (mostra ? 24 : 50), lm = Math.min(354, Math.max(g.lf + 18, 200));
+        const fim = y + (mostra ? 24 : rot ? 50 : 8), lm = Math.min(354, Math.max(g.lf + 18, 200));
         fundo += R((w - lm) / 2, g.y, lm, fim - g.y, 16, 'var(--vf)', 'stroke="var(--vt)" stroke-width="2" stroke-dasharray="7 5"');
         if (mostra && ve(g.k)) c += T(w / 2, y + 15, g.f, { s: 16, w: 800 });
-        partes[g.k] = [w / 2, y + 2, g.f, `«${frase[g.k.slice(1) - 1][0]}»`, 'b'];
+        partes[g.k] = [w / 2, y + (op?.toca ? 24 : 2), g.f, `«${frase[g.k.slice(1) - 1][0]}»`, 'b'];
         y = fim; g = null;
       }
       y += 8;
@@ -65,8 +66,8 @@ export default {
     return { w, h: y, max: 620, corpo: lg ? `<g lang="${lg}">${fundo}${c}</g>` : fundo + c, partes, alt: `Frase dividida em partes: ${frase.map(p => p[0]).join(' | ')}.` };
   },
   /** Linha do tempo verbal. marcos [[zona, texto, tempo verbal?, 'dura'?]] por ordem de acontecimento; zona: 'passado' | 'presente' | 'futuro'; 'dura' desenha uma ação prolongada. */
-  tempos(v) {
-    const { marcos, lg } = v; if (!marcos.some(m => m[2])) v.nomes ??= false;
+  tempos(v, op) {
+    const { marcos, lg } = v; if (!marcos.some(m => m[2])) v.nomes ??= false; const pe = rotulada(v, op) ? 88 : 36;
     const NOMES = { en: ['past', 'now', 'future'], fr: ['passé', 'maintenant', 'futur'], pt: ['passado', 'agora', 'futuro'] }[lg || 'pt'], ZONAS = ['passado', 'presente', 'futuro'];
     const w = 360, n = [0, 1, 2].map(z => marcos.filter(m => m[0] === ZONAS[z]).length);
     // largura de cada zona conforme o que tem; «agora» é a linha do presente
@@ -75,12 +76,12 @@ export default {
     const M = marcos.map(([zona, t, nome, dura], i) => { const z = Math.max(0, ZONAS.indexOf(zona)), j = conta[z]++, x = z === 1 && n[1] === 1 ? agora : ini[z] + (ini[z + 1] - ini[z]) * (j + .5) / n[z]; return { i, z, x, t, nome: nome || NOMES[z], dura: dura === 'dura', l: quebra(t, 13) }; });
     const ord = [...M].sort((a, b) => a.x - b.x), fim = [];
     for (const m of ord) { m.w = Math.min(160, Math.max(...m.l.map(l => larg(l, 15.5))) + 18); m.bx = Math.min(w - m.w - 3, Math.max(3, m.x - m.w / 2)); let a = 0; while (fim[a] > m.bx - 5) a++; m.a = a; fim[a] = m.bx + m.w; m.h = m.l.length * 19 + 12; }
-    const andares = Math.max(...M.map(m => m.a + 1)), alt = Math.max(...M.map(m => m.h)) + 8, y = 8 + andares * alt + 18, h = y + 100;
+    const andares = Math.max(...M.map(m => m.a + 1)), alt = Math.max(...M.map(m => m.h)) + 8, y = 8 + andares * alt + 18, h = y + pe + 12;
     let c = '', partes = {};
     c += L(8, y, w - 14, y, 'var(--vt)', 3.5) + P(`M${w - 18} ${y - 8}l13 8l-13 8`, 'none', 'var(--vt)', 3.5);
     for (const m of [...ord].reverse()) { const cor = K(m.z === 0 ? 0 : m.z === 1 ? 2 : 4), i = m.z === 0 ? 0 : m.z === 1 ? 2 : 4, by = y - 18 - m.a * alt - m.h;
       c += L(m.x, by + m.h, m.x, y, cor, 2.5) + caixa(m.bx, by, m.w, m.h, i) + linhas(m.bx + m.w / 2, by + 21, m.l, { s: 15.5 }) + (m.dura ? R(m.x - 34, y - 7, 68, 14, 7, cor) + L(m.x - 24, y, m.x + 24, y, '#fff', 2, 'stroke-dasharray="4 6"') : C(m.x, y, 8, cor, 'stroke="#fff" stroke-width="2.5"')); }
-    c += L(agora, y - 14, agora, y + 16, K(1), 4) + T(agora, y + 88, NOMES[1], { s: 15, w: 800 }) + T(8, y + 88, '← ' + NOMES[0], { a: 'start', s: 14, c: 'var(--v2)' }) + T(w - 6, y + 88, NOMES[2] + ' →', { a: 'end', s: 14, c: 'var(--v2)' });
+    c += L(agora, y - 14, agora, y + 16, K(1), 4) + T(agora, y + pe, NOMES[1], { s: 15, w: 800 }) + T(8, y + pe, '← ' + NOMES[0], { a: 'start', s: 14, c: 'var(--v2)' }) + T(w - 6, y + pe, NOMES[2] + ' →', { a: 'end', s: 14, c: 'var(--v2)' });
     for (const m of M) partes['t' + (m.i + 1)] = [m.x, y + (m.dura ? 7 : 8), m.nome, `«${m.t}»`, 'b'];
     return { w, h, max: 600, corpo: c, partes, alt: `Linha do tempo verbal com ${marcos.map(m => `«${m[1]}» no ${m[0]}`).join(', ')}.` };
   },
@@ -95,10 +96,10 @@ export default {
   /** Família de palavras: o radical r ao centro, com peças de prefixos e de sufixos que encaixam. */
   palavraFamilia(v) {
     const { r, pref = [], suf = [] } = v; v.nomes ??= ['radical', ...(pref.length ? ['pref1'] : []), ...(suf.length ? ['suf1'] : [])];
-    const w = 360, n = Math.max(pref.length, suf.length, 1), H = 46, h = n * (H + 10) + 90, meio = 44 + (n * (H + 10) - 10) / 2, wr = Math.max(96, larg(r, 24) + 36), lado = (w - wr) / 2 - 12;
-    const xr = (w - wr) / 2; let c = R(xr, meio - 36, wr, 72, 14, clara(3, 36), `stroke="${K(3)}" stroke-width="3.5"`) + T(w / 2, meio + 8, r, { s: 24, w: 800 }), partes = { radical: [w / 2, meio + 36, 'radical', 'A parte comum a todas as palavras da família.', 'b'] };
+    const w = 360, n = Math.max(pref.length, suf.length, 1), H = 46, h = n * (H + 10) + 90, meio = 44 + (n * (H + 10) - 10) / 2, wr = Math.max(96, larg(r, 24) + 36), so = !pref.length || !suf.length, lado = so ? w - wr - 60 : (w - wr) / 2 - 12;
+    const mede = t => Math.min(lado - 36, Math.max(74, larg(t, 20) + 30)), outro = so && (pref.length || suf.length) ? Math.max(...[...pref, ...suf].map(mede)) + 12 : 0, xr = (w - wr - outro) / 2 + (pref.length ? outro : 0), xm = xr + wr / 2; let c = R(xr, meio - 36, wr, 72, 14, clara(3, 36), `stroke="${K(3)}" stroke-width="3.5"`) + T(xm, meio + 8, r, { s: 24, w: 800 }), partes = { radical: [xm, meio + 36, 'radical', 'A parte comum a todas as palavras da família.', 'b'] };
     const pecas = (lista, esq) => lista.forEach((t, i) => {
-      const q = Math.min(lado - 36, Math.max(74, larg(t, 20) + 30)), y = 44 + (i + (n - lista.length) / 2) * (H + 10), x = esq ? xr - 12 - q : xr + wr + 12, ym = y + H / 2, cor = esq ? 0 : 2;
+      const q = mede(t), y = 44 + (i + (n - lista.length) / 2) * (H + 10), x = esq ? xr - 12 - q : xr + wr + 12, ym = y + H / 2, cor = esq ? 0 : 2;
       // o encaixe: a peça tem um dente virado para o radical
       const d = esq ? `M${x + 10} ${y}H${x + q}V${ym - 9}c14 -4 14 22 0 18V${y + H}H${x + 10}q-10 0 -10 -10V${y + 10}q0 -10 10 -10Z` : `M${x} ${y}H${x + q - 10}q10 0 10 10V${y + H - 10}q0 10 -10 10H${x}V${ym + 9}c-14 4 -14 -22 0 -18Z`;
       c += P(d, clara(cor, 22), K(cor), 2.5) + T(x + q / 2 + (esq ? 0 : 2), ym + 7, esq ? t + '-' : '-' + t, { s: 20, w: 800 });
@@ -108,14 +109,15 @@ export default {
     return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${pref.length} prefixos e ${suf.length} sufixos.` };
   },
   /** Momentos da ação: situação inicial, problema, peripécias e desenlace; simples: princípio, meio e fim. */
-  narrativa({ simples }) {
+  narrativa({ simples }, op) {
+    const longe = op?.toca ? 35 : 15;
     const w = 360, D = simples ? { principio: [58, 150, 'princípio', 'Quem, onde e quando.'], meio: [180, 76, 'meio', 'O que acontece: o problema.'], fim: [302, 150, 'fim', 'Como tudo se resolve.'] }
       : { inicial: [40, 156, 'situação inicial', 'Apresentam-se as personagens, o lugar e o tempo.'], problema: [126, 110, 'problema', 'Algo vem mudar a situação.'], peripecias: [222, 62, 'peripécias', 'As ações para resolver o problema.'], desenlace: [320, 150, 'desenlace', 'Como a história acaba.'] };
     const pts = Object.values(D), y0 = 44;
     const caminho = simples ? `M16 ${150 + y0}H80C130 ${150 + y0} 130 ${76 + y0} 180 ${76 + y0}S230 ${150 + y0} 280 ${150 + y0}H344` : `M14 ${156 + y0}H62C92 ${156 + y0} 100 ${120 + y0} 126 ${110 + y0}L170 ${70 + y0}L196 ${92 + y0}L222 ${62 + y0}L246 ${82 + y0}L266 ${48 + y0}C292 ${80 + y0} 288 ${150 + y0} 320 ${150 + y0}H348`;
     let c = P(`${caminho}V${200 + y0}H16Z`, clara(0, 12)) + P(caminho, 'none', K(0), 5), partes = {};
     Object.entries(D).forEach(([k, [x, y, n, d]], i) => { c += C(x, y + y0, 17, K(simples ? [2, 1, 4][i] : [2, 1, 3, 4][i]), 'stroke="#fff" stroke-width="3"') + T(x, y + y0 + 6, i + 1, { s: 17, w: 800, c: '#fff' });
-      partes[k] = [x, y + y0 + (i === 2 && !simples || i === 1 && simples ? -15 : 15), n, d, i === 2 && !simples || i === 1 && simples ? 'c' : 'b']; });
+      partes[k] = [x, y + y0 + (i === 2 && !simples || i === 1 && simples ? -longe : longe), n, d, i === 2 && !simples || i === 1 && simples ? 'c' : 'b']; });
     return { w, h: 208 + y0, max: 600, corpo: c, partes, alt: `Arco da narrativa com ${pts.length} momentos numerados.` };
   },
   /** tipo: 'participante' (quem conta vive a história), 'nao' (conta de fora); sem tipo, os dois. */
@@ -153,9 +155,9 @@ export default {
   comparativo(v) {
     const { lista, u = '', forma = 'pessoa' } = v; if (!lista.some(e => e[2])) v.nomes ??= false;
     const w = 360, n = lista.length, mx = Math.max(...lista.map(e => e[1])), col = 340 / n, base = 236; let c = L(10, base, 350, base, 'var(--vt)', 3), partes = {};
-    lista.forEach(([nome, val, rot], i) => {
+    lista.forEach(([nome, val, rot, cab], i) => {
       const x = 10 + col * (i + .5), a = Math.max(36, val / mx * 160), topo = base - a;
-      c += forma === 'caixa' ? R(x - 32, topo, 64, a, 8, clara(i, 34), `stroke="${K(i)}" stroke-width="3"`) : pessoa(x, base, a, [0, 1, 2, 4][i % 4], ['#5A3A22', '#222', '#B5651D'][i % 3], i % 2 === 1);
+      c += forma === 'caixa' ? R(x - 32, topo, 64, a, 8, clara(i, 34), `stroke="${K(i)}" stroke-width="3"`) : pessoa(x, base, a, [0, 1, 2, 4][i % 4], ['#5A3A22', '#222', '#B5651D'][i % 3], cab ? cab === 'comprido' : i % 2 === 1);
       c += L(x - 34, topo, x + 34, topo, 'var(--vs)', 2, 'stroke-dasharray="4 5"') + T(x, base + 22, nome, { s: 16, w: 800 }) + T(x, base + 42, `${String(val).replace('.', ',')} ${u}`.trim(), { s: 15, c: 'var(--v2)' });
       partes['o' + (i + 1)] = [x, topo - 2, rot || nome, '', 'c'];
     });

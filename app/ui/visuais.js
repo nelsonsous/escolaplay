@@ -4,6 +4,7 @@ import { md, num, h } from '../nucleo/util.js';
 import { K, f1, T, R, L, P, C, svg, pol, arco, setor, quebra } from './traco.js';
 import { ehFigura, figura } from './figura.js';
 import { DOCS } from './documentos.js';
+import { simbolo } from './simbolos.js';
 
 const LADO = '<defs><linearGradient id="lado"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B1A3A" stop-opacity=".42"/></linearGradient></defs>';
 const mdc = (a, b) => b ? mdc(b, a % b) : a;
@@ -15,10 +16,12 @@ function marcas(min, max, dados = [], quantas = 6) {
 }
 
 const D = {
-  matriz({ l, c, corte }) {
+  /** por: 'colunas' realça as colunas em vez das filas. */
+  matriz({ l, c, corte, por }) {
     const extra = corte ? .6 : 0, q = Math.min(36, 300 / (c + extra), 236 / l), w = q * (c + extra) + 12, a = q * l + 12; let s = '';
-    for (let i = 0; i < l; i++) { s += R(2, 6 + i * q + 1, w - 4, q - 2, 8, 'var(--vf)'); for (let j = 0; j < c; j++) { const d = corte && j >= corte, x = 6 + j * q + (d ? q * extra : 0); s += R(x + q * .12, 6 + i * q + q * .12, q * .76, q * .76, q * .22, d ? K(1) : K(0)) + R(x + q * .22, 6 + i * q + q * .2, q * .3, q * .12, q * .06, '#fff', 'opacity=".45"'); } }
-    return svg(w, a, s, `${l} filas com ${c} em cada uma`, w * 1.25);
+    if (por === 'colunas') for (let j = 0; j < c; j++) s += R(6 + j * q + 1, 2, q - 2, a - 4, 8, 'var(--vf)');
+    for (let i = 0; i < l; i++) { if (por !== 'colunas') s += R(2, 6 + i * q + 1, w - 4, q - 2, 8, 'var(--vf)'); for (let j = 0; j < c; j++) { const d = corte && j >= corte, x = 6 + j * q + (d ? q * extra : 0); s += R(x + q * .12, 6 + i * q + q * .12, q * .76, q * .76, q * .22, d ? K(1) : K(0)) + R(x + q * .22, 6 + i * q + q * .2, q * .3, q * .12, q * .06, '#fff', 'opacity=".45"'); } }
+    return svg(w, a, s, por === 'colunas' ? `${c} colunas com ${l} em cada uma` : `${l} filas com ${c} em cada uma`, w * 1.25);
   },
   mab({ n }) {
     const m = Math.floor(n / 1000), c = Math.floor(n / 100) % 10, d = Math.floor(n / 10) % 10, u = n % 10; let x = 0, y = 4, s = '', mx = 0; const LIM = 356;
@@ -29,7 +32,9 @@ const D = {
     for (let i = 0; i < u; i++) { const col = Math.floor(i / 5), lin = i % 5; if (!lin && i) x += 11; if (x + 12 > LIM) { x = 0; y += 60; } s += R(x, y + 46 - lin * 8.6, 7.5, 7.5, 2, K(3)); mx = Math.max(mx, x + 9); }
     return svg(Math.max(mx, 60), y + 58, s, `Blocos: ${m} milhares, ${c} centenas, ${d} dezenas e ${u} unidades`, Math.max(mx, 60) * 1.45);
   },
-  fracao({ forma, partes, pintadas }) {
+  /** larguras: [2, 1, 1] desenha partes que não são iguais (só em barra). */
+  fracao({ forma, partes, pintadas, larguras }) {
+    if (larguras) { const S = larguras.reduce((t, v) => t + v, 0); let x = 6; return svg(312, 66, larguras.map((q, i) => { const w = q / S * 300, r = R(x + 1.2, 6, w - 2.4, 54, 7, i < pintadas ? K(1) : 'var(--vf)'); x += w; return r; }).join(''), `Barra com ${larguras.length} partes que não são todas iguais, ${pintadas} ${pintadas === 1 ? 'pintada' : 'pintadas'}`); }
     if (forma === 'barra') return svg(312, 66, Array.from({ length: partes }, (_, i) => R(6 + i * 300 / partes + 1.2, 6, 300 / partes - 2.4, 54, 7, i < pintadas ? K(1) : 'var(--vf)')).join(''), `Barra com ${partes} partes iguais, ${pintadas} pintadas`);
     return svg(200, 200, pizza(100, 100, 92, partes, pintadas), `Círculo com ${partes} partes iguais, ${pintadas} pintadas`, 230);
   },
@@ -61,15 +66,18 @@ const D = {
     return svg(W, 220, z(A, 0, graus, K(1), graus + '°') + (licao ? z(B, 0, graus, K(1), graus + '°') + z(A, graus, 180, K(2), 180 - graus + '°') + z(B, graus, 180, K(2), 180 - graus + '°') : z(B, 0, graus, K(3), '?')) + L(14, y1, W - 14, y1, K(0), 4) + L(14, y2, W - 14, y2, K(0), 4) + L(A[0] + u[0] * 58, A[1] + u[1] * 58, B[0] - u[0] * 58, B[1] - u[1] * 58, 'var(--vt)', 4) + T(22, y1 - 10, 'r', { s: 15, x: ' font-style="italic"' }) + T(22, y2 - 10, 's', { s: 15, x: ' font-style="italic"' }), `Duas retas paralelas cortadas por uma secante; um ângulo mede ${graus} graus`);
   },
   barra({ total, partes }) {
+    partes = partes.map(([n, v]) => [n, v === '?' ? null : v]); if (total === '?') total = null;
     const sab = partes.reduce((s, [, v]) => s + (v || 0), 0), nul = partes.filter(([, v]) => v == null).length, resto = nul ? (typeof total === 'number' && total > sab ? (total - sab) / nul : Math.max(sab / Math.max(1, partes.length - nul), 1)) : 0, tam = partes.map(([, v]) => v ?? resto), S = tam.reduce((a, b) => a + b, 0), W = 340, w = 328; let x = 6, s = '';
     const larg = tam.map(t => Math.max(t / S, .14)), F = larg.reduce((a, b) => a + b, 0);
     partes.forEach(([nome, v], i) => { const q = larg[i] / F * w, linhas = nome === '?' || nome === String(v) ? [] : quebra(nome, Math.max(7, Math.floor(q / 7.2))); linhas.slice(0, 2).forEach((t, k) => { s += T(x + q / 2, 30 - (Math.min(2, linhas.length) - 1 - k) * 15, t, { s: 13 }); }); s += R(x + 1, 38, q - 2, 46, 8, v == null ? 'var(--vf)' : K(i), v == null ? `stroke="${K(1)}" stroke-width="2.5" stroke-dasharray="6 5"` : '') + T(x + q / 2, 68, v == null ? '?' : num(v), { s: 19, w: 800, c: v == null ? 'var(--vt)' : '#fff' }); x += q; });
     s += P(`M7 92v6q0 6 6 6h${w / 2 - 13}q6 0 6 6q0 -6 6 -6h${w / 2 - 13}q6 0 6 -6v-6`, 'none', 'var(--vs)', 2) + T(W / 2, 130, total == null ? '?' : num(total), { s: 18, w: 800 });
     return svg(W, 138, s, `Esquema de barras: ${partes.map(([n, v]) => `${n === '?' ? 'uma parte' : n}: ${v ?? 'por descobrir'}`).join(', ')}. Total: ${total ?? 'por descobrir'}`);
   },
-  balanca({ esq, dir }) {
+  /** pende: 'esq' ou 'dir' é o lado mais pesado; sem ele está em equilíbrio. */
+  balanca({ esq, dir, pende }) {
+    const dy = pende === 'esq' ? 14 : pende === 'dir' ? -14 : 0;
     const tx = t => { const s = String(t), n = s.length; return { s, f: Math.min(20, Math.max(12, 210 / Math.max(n, 9))) }; }, a = tx(esq), b = tx(dir), prato = (x, t, c) => L(x - 58, 112, x, 40, 'var(--vs)', 1.6) + L(x + 58, 112, x, 40, 'var(--vs)', 1.6) + R(x - 64, 72, 128, 38, 9, c) + T(x, 72 + 19 + t.f * .35, t.s, { s: t.f, w: 800, c: '#fff' }) + P(`M${x - 70} 112h140q-8 18 -34 18h-72q-26 0 -34 -18z`, 'var(--vt)');
-    return svg(340, 196, L(86, 40, 254, 40, 'var(--k4)', 8) + P('M170 32l9 14v118h-18v-118z', 'var(--vt)') + P('M118 184q4 -20 52 -20t52 20z', 'var(--vt)') + C(170, 38, 9, 'var(--k4)') + prato(80, a, K(0)) + prato(260, b, K(4)), `Balança em equilíbrio: de um lado ${esq}, do outro ${dir}`);
+    return svg(340, 196, L(86, 40 + dy, 254, 40 - dy, 'var(--k4)', 8) + P('M170 32l9 14v118h-18v-118z', 'var(--vt)') + P('M118 184q4 -20 52 -20t52 20z', 'var(--vt)') + C(170, 38, 9, 'var(--k4)') + `<g transform="translate(0 ${dy})">${prato(80, a, K(0))}</g><g transform="translate(0 ${-dy})">${prato(260, b, K(4))}</g>`, `Balança ${dy ? `inclinada para ${dy > 0 ? 'a esquerda' : 'a direita'}` : 'em equilíbrio'}: à esquerda ${esq}, à direita ${dir}`);
   },
   dinheiro({ notas = [], moedas = [] }) {
     const N = { 5: '#8FA39A', 10: '#D9534A', 20: '#3E7CC9', 50: '#E08A2E', 100: '#3F9B57' }; let x = 4, y = 6, s = '', mx = 0; const nova = (w, a) => { if (x + w > 336) { x = 4; y += a; } };
@@ -91,14 +99,16 @@ const D = {
     const x0 = 40, H = 150, y0 = 54, y = n => y0 + H - n / mx * H, b = (W - x0 - 8) / dados.length, w = Math.min(38, b * .6);
     return svg(W, y0 + H + 26, T(W / 2, 16, titulo || '', { s: 14.5, w: 800 }) + T(6, 34, eixo || '', { a: 'start', s: 12, c: 'var(--v2)' }) + t.map(k => L(x0, y(k), W - 8, y(k), 'var(--vg)', 1) + T(x0 - 7, y(k) + 4.5, num(k), { a: 'end', s: 12 })).join('') + dados.map(([n, q], i) => { const X = x0 + i * b + (b - w) / 2, a = Math.max(0, y0 + H - y(q) - 5); return (q ? P(`M${f1(X)} ${y0 + H}v-${f1(a)}q0 -5 5 -5h${f1(w - 10)}q5 0 5 5v${f1(a)}z`, K(0)) : '') + T(X + w / 2, y0 + H + 18, n, { s: 13 }); }).join('') + L(x0, y0 + H, W - 8, y0 + H, 'var(--vs)', 1.5), `${titulo}. ${dados.map(d => d.join(': ')).join(', ')}`);
   },
-  picto({ valor, nome, dados }) {
-    const lw = 14 + Math.max(...dados.map(d => String(d[0]).length)) * 8, q = Math.min(26, (330 - lw) / Math.max(...dados.map(d => Math.ceil(d[1] / valor)))), a = 36, bola = (x, y, f) => f >= 1 ? C(x, y, q * .4, K(1)) : P(setor(f1(x), f1(y), f1(q * .4), 90, 90 + 360 * f), K(1)) + C(x, y, q * .4, 'none', `stroke="${K(1)}" stroke-width="1.5"`);
-    return svg(340, dados.length * a + 44, dados.map(([n, k], i) => (i ? L(4, i * a, 336, i * a, 'var(--vg)', 1) : '') + T(6, i * a + 23, n, { a: 'start', s: 14.5, w: 700 }) + Array.from({ length: Math.ceil(k / valor) }, (_, j) => bola(lw + j * q + q / 2, i * a + 18, Math.min(1, k / valor - j))).join('')).join('') + R(4, dados.length * a + 8, 332, 32, 10, 'var(--vf)') + C(24, dados.length * a + 24, 9, K(1)) + T(42, dados.length * a + 29, `= ${num(valor)} ${nome}`, { a: 'start', s: 14, w: 700 }), `Pictograma; cada símbolo vale ${num(valor)} ${nome}. ${dados.map(([n, k]) => { const i = Math.floor(k / valor), r = k / valor - i; return `${n}: ${i} ${i === 1 ? 'símbolo' : 'símbolos'}${r ? r === .5 ? ' e meio' : ' e uma parte' : ''}`; }).join(', ')}`);
+  /** obj: o símbolo (objeto 3D ou desenho de simbolos.js); true usa em cada linha o objeto com o nome dela. */
+  picto({ valor, nome, dados, obj }) {
+    const lw = 14 + Math.max(...dados.map(d => String(d[0]).length)) * 8, q = Math.min(obj ? 32 : 26, (330 - lw) / Math.max(...dados.map(d => Math.ceil(d[1] / valor)))), a = obj ? 40 : 36, m = a / 2, bola = (x, y, f, n) => obj ? simbolo(obj === true ? n : obj, x, y, q * .98, f) : f >= 1 ? C(x, y, q * .4, K(1)) : P(setor(f1(x), f1(y), f1(q * .4), 90, 90 + 360 * f), K(1)) + C(x, y, q * .4, 'none', `stroke="${K(1)}" stroke-width="1.5"`);
+    return svg(340, dados.length * a + 44, dados.map(([n, k], i) => (i ? L(4, i * a, 336, i * a, 'var(--vg)', 1) : '') + T(6, i * a + m + 5, n, { a: 'start', s: 14.5, w: 700 }) + Array.from({ length: Math.ceil(k / valor) }, (_, j) => bola(lw + j * q + q / 2, i * a + m, Math.min(1, k / valor - j), n)).join('')).join('') + R(4, dados.length * a + 8, 332, 32, 10, 'var(--vf)') + (obj === true ? C(24, dados.length * a + 24, 9, 'var(--vs)') : obj ? simbolo(obj, 24, dados.length * a + 24, 28) : C(24, dados.length * a + 24, 9, K(1))) + T(42, dados.length * a + 29, `= ${num(valor)} ${nome}`, { a: 'start', s: 14, w: 700 }), `Pictograma; cada símbolo vale ${num(valor)} ${nome}. ${dados.map(([n, k]) => { const i = Math.floor(k / valor), r = k / valor - i; return `${n}: ${i} ${i === 1 ? 'símbolo' : 'símbolos'}${r ? r === .5 ? ' e meio' : ' e uma parte' : ''}`; }).join(', ')}`);
   },
   circular({ titulo, dados }) {
     const S = dados.reduce((s, d) => s + d[1], 0); let a = 90, s = '';
     dados.forEach(([, v], i) => { const b = a - v / S * 360; s += P(setor(84, 118, 74, a, b), K(i), 'var(--fundo-vis,#fff)', 2.5); a = b; });
-    return svg(340, 204, T(170, 18, titulo || '', { s: 14.5, w: 800 }) + s + dados.map(([n, v], i) => { const y = 118 - dados.length * 13 + i * 27; return R(186, y, 16, 16, 5, K(i)) + T(209, y + 13, `${n}: ${num(v)}`, { a: 'start', s: 14 }); }).join(''), `${titulo}. ${dados.map(d => d.join(': ')).join(', ')}`);
+    const lg = dados.map(([n, v]) => quebra(`${n}: ${num(v)} %`, 17)), at = lg.reduce((t, l) => t + l.length * 17 + 9, -9); let y = 112 - at / 2;
+    return svg(340, 204, T(170, 18, titulo || '', { s: 14.5, w: 800 }) + s + lg.map((l, i) => { const o = R(186, y, 16, 16, 5, K(i)) + l.map((x, j) => T(209, y + 13 + j * 17, x, { a: 'start', s: 14 })).join(''); y += l.length * 17 + 9; return o; }).join(''), `${titulo}. ${dados.map(d => d.join(': ')).join(', ')}`);
   },
   linha({ titulo, x: nx, y: ny, pontos }) {
     const X = pontos.map(p => p[0]), Y = pontos.map(p => p[1]), tx = marcas(Math.min(0, ...X), Math.max(...X), X, 8), ty = marcas(Math.min(0, ...Y), Math.max(...Y), Y, 7), W = 340, x0 = 46, y0 = 54, w = W - x0 - 18, H = 160, x = v => x0 + (v - tx[0]) / (tx.at(-1) - tx[0]) * w, y = v => y0 + H - (v - ty[0]) / (ty.at(-1) - ty[0]) * H;
@@ -123,8 +133,8 @@ const D = {
   },
 };
 function pizza(cx, cy, r, partes, pintadas, cor = K(1)) { if (partes === 1) return C(cx, cy, r, pintadas ? cor : 'var(--vf)'); let s = C(cx, cy, r + 4, 'var(--vs)', 'opacity=".25"'); for (let i = 0; i < partes; i++) s += P(setor(f1(cx), f1(cy), r, 90 - i * 360 / partes, 90 - (i + 1) * 360 / partes), i < pintadas ? cor : 'var(--vf)', 'var(--fundo-vis,#fff)', 3); return s; }
-export function mostrador() { let s = C(100, 100, 96, K(0)) + C(100, 100, 86, '#fff'); for (let i = 0; i < 60; i++) { const a = 90 - i * 6, p = pol(100, 100, 83, a), q = pol(100, 100, i % 5 ? 79 : 75, a); s += L(...p, ...q, '#17324D', i % 5 ? 1 : 2.4); } for (let i = 1; i <= 12; i++) { const p = pol(100, 100, 65, 90 - i * 30); s += T(p[0], p[1] + 6, i, { s: 17, w: 800, c: '#17324D' }); } return s; }
-export const ponteiros = (hh, m) => { const a = pol(100, 100, 33, 90 - (hh % 12) * 30 - m / 2), b = pol(100, 100, 51, 90 - m * 6); return L(100, 100, ...a, '#17324D', 8, 'class="ph"') + L(100, 100, ...b, 'var(--k2)', 5, 'class="pm"') + C(100, 100, 7, '#17324D'); };
+export function mostrador() { let s = C(100, 100, 96, K(0)) + C(100, 100, 86, '#fff'); for (let i = 0; i < 60; i++) { const a = 90 - i * 6, p = pol(100, 100, 83.5, a), q = pol(100, 100, i % 5 ? 81 : 78, a); s += L(...p, ...q, '#17324D', i % 5 ? 1 : 2.8); } for (let i = 1; i <= 12; i++) { const p = pol(100, 100, i > 9 ? 63.5 : 66, 90 - i * 30); s += T(p[0], p[1] + 6, i, { s: 17, w: 800, c: '#17324D' }); } return s; }
+export const ponteiros = (hh, m) => { const a = pol(100, 100, 32, 90 - (hh % 12) * 30 - m / 2), b = pol(100, 100, 48.5, 90 - m * 6); return L(100, 100, ...a, '#17324D', 8, 'class="ph"') + L(100, 100, ...b, 'var(--k2)', 5, 'class="pm"') + C(100, 100, 7, '#17324D'); };
 
 /** Tabelas, frases, linhas do tempo… em HTML, para o texto crescer e a voz conseguir ler. */
 const H = {
@@ -132,7 +142,7 @@ const H = {
   caule: ({ titulo, dados }) => `<div class="bloco vis-tit">${md(titulo || '')}</div><table class="caule"><tbody>${dados.map(([c, f]) => `<tr><th>${c}</th><td>${f.join('<i></i>')}</td></tr>`).join('')}</tbody></table>`,
   tempo: ({ marcos }) => `<ol class="tempo">${marcos.map(([d, t], i) => `<li style="--cor:${K(i)}"><b>${md(d)}</b><span>${md(t)}</span></li>`).join('')}</ol>`,
   frase: ({ partes }) => `<div class="frase">${partes.map(([t, r], i) => `<span style="--cor:${K(i)}"><b>${md(t)}</b><small>${md(r)}</small></span>`).join('')}</div>`,
-  cadeia: ({ elos }) => `<div class="cadeia">${elos.map((e, i) => `${i ? '<svg viewBox="0 0 40 20" class="nao-ler" aria-hidden="true"><path d="M2 10h30M24 3l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<span style="--cor:${K([2, 3, 1, 4][i % 4])}">${md(e)}</span>`).join('')}</div>`,
+  cadeia: ({ elos }) => `<div class="cadeia${elos.join('').length + elos.length * 5 <= 34 ? ' numa' : ''}">${elos.map((e, i) => `${i ? '<svg viewBox="0 0 40 20" class="nao-ler" aria-hidden="true"><path d="M2 10h30M24 3l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<span style="--cor:${K([2, 3, 1, 4][i % 4])}">${md(e)}</span>`).join('')}</div>`,
   camadas: ({ nomes }) => `<ol class="camadas">${nomes.map((n, i) => `<li style="--f:${Math.round(i / Math.max(1, nomes.length - 1) * 100)}%">${md(n)}</li>`).join('')}</ol>`,
 };
 

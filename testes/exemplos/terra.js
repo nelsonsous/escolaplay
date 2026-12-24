@@ -5,6 +5,9 @@ export default [
   { v: 'mapa', continentes: true }, { v: 'mapa', oceanos: true }, { v: 'mapa', linhas: ['equador', 'cancer', 'capricornio', 'artico', 'antartico', 'greenwich'], grelha: 30 },
   { v: 'mapa', area: 'europa', destaque: ['PT', 'ES'], pontos: { A: [-9.1, 38.7, 'Lisboa'], B: [2.35, 48.85, 'Paris'], C: [12.5, 41.9, 'Roma'] } },
   { v: 'mapa', area: 'peninsula', destaque: ['PT'], pontos: { lisboa: [-9.14, 38.72, 'Lisboa'], porto: [-8.61, 41.15, 'Porto'], madrid: [-3.7, 40.4, 'Madrid'] } },
+  // regiões com partes prontas (saem só as por omissão; `partes: [...]` escolhe outras):
+  // grecia: atenas esparta olimpia corinto delfos maratona mileto troia mar-egeu mar-jonico creta asia-menor · atlantico-1755: epicentro lisboa lagos cadis marrocos
+  { v: 'mapa', area: 'grecia' }, { v: 'mapa', area: 'grecia', partes: ['olimpia', 'corinto', 'delfos', 'maratona', 'mar-jonico', 'asia-menor'] }, { v: 'mapa', area: 'atlantico-1755' },
   { v: 'mapa', area: 'mediterraneo', pontos: { roma: [12.5, 41.9, 'Roma'], atenas: [23.7, 38, 'Atenas'], cartago: [10.2, 36.85, 'Cartago'], alexandria: [29.9, 31.2, 'Alexandria'] } },
   // coordenadas: pontos {chave:[lat, lon, 'nome'?]}; passo em graus (20 no mundo); area 'europa'|'peninsula'|'mediterraneo'; limpo: só a quadrícula.
   { v: 'coordenadas', pontos: { A: [40, -100], B: [-20, 40], C: [60, 100] }, letras: ['A', 'B', 'C'] },

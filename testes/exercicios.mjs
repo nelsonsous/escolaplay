@@ -19,6 +19,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
         n++; conta[ex.tipo] = (conta[ex.tipo] || 0) + 1; let acabou = null; const tela = joga({ p: perfil(), titulo: '', disc: u.disc, lista: [ex], sair() {}, fim: r => { acabou = r; } }); app.replaceChildren(tela);
         const F = t => falhas.push([ex.id, ex.tipo + ': ' + t]), segue = async ms => { clica(tela.querySelector('.fb .btn')); await pausa(ms); };
         try {
+          if (tela.querySelector('.fg')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
           cabe(ex.id, 'pergunta'); const rol = tela.querySelector('.palco-ex'); if (!ex.textoLer && rol.scrollHeight > rol.clientHeight + 4) desliza.push(`${ex.id} ${ex.tipo} (${(rol.scrollHeight / rol.clientHeight).toFixed(2)})`); if (!tela.querySelector('.rodape .principal').disabled) F('dá para verificar sem responder');
           const a = responde(tela, false), uma = ex.tipo === 'vf'; if (a === 'ok') { F('aceitou uma resposta errada'); continue; } if (a !== (uma ? 'mal' : 'quase')) F('retorno errado na 1.ª tentativa: ' + a);
           await pausa(24); await segue(1); if (uma && !tela.querySelector('.selo')) F('não voltou a perguntar');

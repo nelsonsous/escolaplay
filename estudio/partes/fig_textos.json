@@ -1,10 +1,19 @@
 {
 "figuras": {
+  "cartaz-feira": {"w": 1040, "h": 680, "alt": "Um cartaz vazio num cavalete, com lugar para o título, a imagem, a data e o local.", "partes": [["titulo", "título", 0.5771, 0.138, "Diz, em poucas palavras, de que é o cartaz."], ["imagem", "imagem", 0.5686, 0.3916, "Desenho ou fotografia que chama a atenção."], ["data", "data", 0.437, 0.6216, "Quando acontece: o dia e a hora."], ["local", "local", 0.6426, 0.6216, "Onde acontece."]]},
+  "historia-barco": {"w": 1040, "h": 680, "alt": "Três quadros: duas crianças fazem um barco de papel, põem-no no lago e um sapo embarca.", "partes": [["inicio", "princípio", 0.1866, 0.8456, "Como a história começa."], ["meio", "meio", 0.5, 0.8456, "O que acontece a seguir."], ["fim", "fim", 0.8134, 0.8456, "Como a história acaba."]]},
+  "historia-neve": {"w": 1040, "h": 680, "alt": "Três quadros: duas crianças rolam bolas de neve, empilham-nas e festejam o boneco de neve.", "partes": [["inicio", "princípio", 0.1866, 0.8377, "Como a história começa."], ["meio", "meio", 0.5, 0.8377, "O que acontece a seguir."], ["fim", "fim", 0.8134, 0.8377, "Como a história acaba."]]},
+  "historia-piquenique": {"w": 1040, "h": 680, "alt": "Três quadros: duas crianças levam um cesto ao parque, fazem um piquenique e abrigam-se da chuva.", "partes": [["inicio", "princípio", 0.1866, 0.8377, "Como a história começa."], ["meio", "meio", 0.5, 0.8377, "O que acontece a seguir."], ["fim", "fim", 0.8134, 0.8377, "Como a história acaba."]]},
   "texto-bolo-3": {"w": 1040, "h": 680, "alt": "Um menino olha espantado para um bolo de laranja a que falta uma fatia.", "partes": []},
+  "texto-bolo-7": {"w": 1040, "h": 680, "alt": "Um palco com cortinas vermelhas, um foco de luz e um prato vazio com migalhas sobre uma mesa.", "partes": []},
   "texto-carta": {"w": 1040, "h": 680, "alt": "Numa manhã de geada, uma menina escreve uma carta à mesa, junto à janela.", "partes": []},
   "texto-chapeu": {"w": 1040, "h": 680, "alt": "Num dia de vento, uma menina corre atrás de um chapéu que foge pelo mercado.", "partes": []},
+  "texto-convite": {"w": 1040, "h": 680, "alt": "Pilhas de livros, um livro aberto, bandeirinhas e balões de festa.", "partes": []},
+  "texto-farol": {"w": 1040, "h": 680, "alt": "Uma chave grande e ferrugenta numa lata de bolachas; pela janela vê-se um farol no mar bravo.", "partes": []},
   "texto-garrafa": {"w": 1040, "h": 680, "alt": "Uma menina segura uma garrafa com um papel enrolado, na praia ao pôr do sol.", "partes": []},
+  "texto-mercado": {"w": 1040, "h": 680, "alt": "Uma banca de fruta e legumes no mercado, ao nascer do sol; um rapaz passa de cabeça baixa.", "partes": []},
   "texto-noticia": {"w": 1040, "h": 680, "alt": "Um parque junto a um ribeiro com árvores acabadas de plantar, uma pá e um regador.", "partes": []},
+  "texto-receita": {"w": 1040, "h": 680, "alt": "Uma bancada de cozinha com fruta, iogurte e espetadas de fruta.", "partes": []},
   "texto-sotao": {"w": 1040, "h": 680, "alt": "Num sótão à noite, entre caixas, um balde mexe-se sozinho.", "partes": []}
 }
 }

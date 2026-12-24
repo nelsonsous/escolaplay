@@ -78,6 +78,7 @@ export function junta(a, b) {
   }
   for (const [k, v] of Object.entries(b.ex || {})) { const o = (r.ex[k] ||= {}); for (const [i, x] of Object.entries(v)) if (!o[i] || x[1] > o[i][1] || (x[1] === o[i][1] && x[0] > o[i][0])) o[i] = x; }
   for (const [d, v] of Object.entries(b.dias || {})) { const o = (r.dias[d] ||= {}); for (const [c, x] of Object.entries(v)) if (c === 's') { const s = (o.s ||= {}); for (const [m, y] of Object.entries(x)) s[m] = [max(s[m]?.[0], y[0]), max(s[m]?.[1], y[1])]; } else o[c] = max(o[c], x); }
+  if (a.cartas || b.cartas) { r.cartas = structuredClone(a.cartas || {}); for (const [k, v] of Object.entries(b.cartas || {})) { const o = (r.cartas[k] ||= {}); for (const [w, x] of Object.entries(v)) if (!o[w] || x[1] > o[w][1] || (x[1] === o[w][1] && x[0] > o[w][0])) o[w] = x; } }
   for (const [k, v] of Object.entries(b.contas || {})) { const o = r.contas[k]; if (!o || v[0] + v[1] > o[0] + o[1]) r.contas[k] = v; }
   r.voltas = max(a.voltas, b.voltas); r.testes = [...new Map([...(a.testes || []), ...(b.testes || [])].map(t => [t.dia + t.d + t.n, t])).values()].slice(-40);
   if (a.jogos || b.jogos) { r.jogos = { ...a.jogos }; for (const [k, v] of Object.entries(b.jogos || {})) r.jogos[k] = v.map((x, i) => max(x, a.jogos?.[k]?.[i])); } // vitórias por nível

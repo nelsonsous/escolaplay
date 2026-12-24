@@ -473,7 +473,9 @@ W = 2.35  # largura de cada quadro das histórias
 def quadros(ceus, chaos):
     """Três quadros lado a lado; devolve os centros."""
     X = (-W - .12, 0, W + .12)
-    for x, c, ch in zip(X, ceus, chaos): caixa(x, .85, 0, W, .12, 3.3, c, r=.05, rug=.9, coat=0, sss=0); chao(W, 1.9, ch, x=x, y=.0)
+    for n, (x, c, ch) in enumerate(zip(X, ceus, chaos), 1):
+        caixa(x, .85, 0, W, .12, 3.3, c, r=.05, rug=.9, coat=0, sss=0); chao(W, 1.9, ch, x=x, y=.0)
+        cilindro(x, .25, 3.0, .3, .08, 'branco', rot=(90, 0, 0)); toro(x, .17, 3.0, .3, .035, 'tinta', rot=(90, 0, 0)); texto(str(n), .46, 'tinta', x, .13, 2.84, prof=.05, r=.012)
     for x, (ch, nome) in zip(X, (('inicio', 'princípio'), ('meio', 'meio'), ('fim', 'fim'))): parte(ch, nome, (x, -.95, -.11), {'inicio': 'Como a história começa.', 'meio': 'O que acontece a seguir.', 'fim': 'Como a história acaba.'}[ch])
     return X
 
@@ -502,7 +504,10 @@ def _():
     for i in range(34):
         x, z = C - 1.05 + (i * .61) % 2.1, .2 + (i * .77) % 2.4
         if abs(x - C) > .5 or z > 2.2: tubo([(x, -.75, z), (x - .05, -.75, z - .15)], .012, 'gelo', suave=False, emis=.8)
-    par(C, dx=.42, a=dict(bc='riso_grande', bra=(50, 20)), b=dict(bc='riso_grande', bra=(20, 50))); cesto(C, -.6, 0, .8)
+    par(C, dx=.42, a=dict(bc='riso_grande', bra=(150, 140)), b=dict(bc='riso_grande', bra=(140, 150))); cesto(C, -.65, 0, .85)
+    for i in range(5):
+        for j in range(3):
+            u = i - 2; caixa(C + u * .36, -.45 + j * .24, 1.55 - .045 * u * u, .37, .24, .06, 'coral' if (i + j) % 2 else 'branco', r=.012, rot=(0, u * 9, 0))
 
 
 def barco(x, y, z, s=1):
@@ -521,7 +526,7 @@ def _():
         for d, y in ((-.85, -.7), (.85, -.2)): cilindro(X + d, y, .05, .15, .02, 'verde')
     par(B, y=.28, dx=.6, a=dict(bra=(20, 20), fr=(20, 80), bc='riso_grande'), b=dict(bra=(20, 140), bc='riso_grande')); barco(B, -.45, .05, 1.05)
     par(C, y=.28, dx=.66, a=dict(bra=(130, 130), bc='aberta'), b=dict(bra=(130, 130), bc='riso_grande')); barco(C, -.5, .05, 1.15)
-    with grupo(C + .36, -.72, .33, (0, 0, -8), .9):
+    with grupo(C + .34, -.8, .3, (0, 0, -8), 1.35):
         esfera(0, 0, .14, .2, '#3FAE3F', esc=(1.15, .9, .85))
         for d in (1, -1): esfera(d * .11, -.05, .31, .09, '#3FAE3F'); esfera(d * .11, -.13, .32, .045, 'branco'); esfera(d * .11, -.17, .32, .024, 'preto')
         tubo([(-.09, -.19, .14), (0, -.2, .11), (.09, -.19, .14)], .012, 'preto')

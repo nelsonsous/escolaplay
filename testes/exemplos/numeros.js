@@ -37,4 +37,6 @@ export default [
   { v: 'planificacao', s: 'cubo' }, { v: 'planificacao', s: 'paralelepipedo' }, { v: 'planificacao', s: 'prisma' }, { v: 'planificacao', s: 'piramide' }, { v: 'planificacao', s: 'cilindro' }, { v: 'planificacao', s: 'cone', dobras: false },
   // angulos3: classificar ângulos. graus
   { v: 'angulos3' }, { v: 'angulos3', graus: [150, 45, 90] },
+  // padrao: sequências que se repetem. elos (objetos, formas «triangulo azul» ou cores; '?' é o que falta); grupo (quantos em cada repetição)
+  { v: 'padrao', elos: ['sol', 'lua', 'lua', 'sol', 'lua', 'lua', 'sol', '?'], grupo: 3 }, { v: 'padrao', elos: ['triangulo azul', 'circulo vermelho', 'triangulo azul', 'circulo vermelho', '?'] },
 ];

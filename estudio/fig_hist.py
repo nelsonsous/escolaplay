@@ -7,7 +7,7 @@ BARRO, VERNIZ = '#E0813A', '#201A18'
 
 
 def pedra(x, y, z, l, p, a, cor=PEDRA, r=.02, **k):
-    return caixa(x, y, z, l, p, a, cor, r=r, rug=.85, coat=0, sss=0, **k)
+    return caixa(x, y, z, l, p, a, cor, r=r, **{'rug': .85, 'coat': 0, 'sss': 0, **k})
 
 
 def parede(a, b, h, esp=.1, cor=MARMORE, z=0):
@@ -742,8 +742,8 @@ def _():
 @figura('aqueduto', 'Um aqueduto leva a água da montanha até à cidade, sobre pilares e arcos.', fundo='#BFE0FF', elev=13, azim=-14, margem=.07)
 def _():
     pedra(.1, 0, -.4, 8.0, 3.0, .4, '#A87C55'); pedra(.1, 0, -.06, 8.0, 3.0, .07, '#A9CE74')
-    rocha(-3.15, .35, .55, 1.25, '#A9BE86', 4, (.85, .9, 1.45), '#8C9C6C', ang=.22); rocha(-3.4, .2, 1.7, .55, '#C3BBAA', 2, (1, .9, 1), '#A39B8A')
-    rocha(-2.3, -.6, .1, .55, '#A9BE86', 7, (1, 1, .8), '#8C9C6C')
+    rocha(-3.15, .35, .55, 1.25, '#C6D9A2', 4, (.85, .9, 1.45), '#A9C084', ang=.22); rocha(-3.4, .2, 1.7, .55, '#C3BBAA', 2, (1, .9, 1), '#A39B8A')
+    rocha(-2.3, -.6, .1, .55, '#C6D9A2', 7, (1, 1, .8), '#A9C084')
     L, H = arcada(-2.3, 0, 0, 7, .5, 1.25, .42, '#E3CBA0', .18, larg=.17)
     fim = -2.3 + L
     for y in (-.19, .19): pedra((-2.75 + fim) / 2, y, H, fim + 2.75, .09, .2, '#D2B583', r=.015)
@@ -790,7 +790,7 @@ def _():
         for q, f in ((0, 1),): caixa(2.75 + d, -math.sqrt(1 - d * d) + .03, .16, .24, .1, .42, '#7A5A3C', r=.02); cilindro(2.75 + d, -math.sqrt(1 - d * d) + .08, .58, .12, .1, '#7A5A3C', rot=(90, 0, 0), bis=.005)
     parte('arco', 'arco de volta perfeita', (-3.3, -.3, 1.6), 'Arco em semicírculo, que reparte o peso pelos apoios.')
     parte('fecho', 'pedra de fecho', (-2.75, -.3, 2.1), 'Pedra do topo, que trava o arco.')
-    parte('abobada', 'abóbada de berço', (.45, -.88, 1.95), 'Teto curvo formado por um arco prolongado.')
+    parte('abobada', 'abóbada de berço', (-.3, -.88, 1.85), 'Teto curvo formado por um arco prolongado.')
     parte('cupula', 'cúpula', (2.45, -.8, 1.75), 'Cobertura em forma de meia esfera.')
 
 
@@ -841,32 +841,281 @@ def _():
     parte('sandalias', 'sandálias', (-.29, -.38, .12), 'Calçado de couro resistente, para longas marchas.')
 
 
-@figura('sociedade-romana', 'A sociedade romana em pirâmide: imperador, senadores, cavaleiros, plebe, libertos e escravos.', fundo='#FBE3C4', elev=12, azim=0, margem=.06)
+@figura('sociedade-romana', 'A sociedade romana em pirâmide: imperador, senadores, cavaleiros, plebe, libertos e escravos.', fundo='#FBE3C4', elev=21, azim=0, margem=.05)
 def _():
-    cores = ('#B9813A', '#8FA6C9', '#D9694A', '#C9B48E', '#7FAF7A', '#8A5CF6'); larg = (6.6, 5.55, 4.5, 3.45, 2.4, 1.2); H = .72
-    for i, l in enumerate(larg): pedra(0, i * .28, i * H, l, 2.2 - i * .3, H - .03, ('#E4C79A', '#EDD9B4')[i % 2], r=.04)
-    Y = lambda i: -(2.2 - i * .3) / 2 + i * .28 + .3
-    random.seed(2)
-    def fila(i, n, f):
-        l = larg[i]; la = larg[i + 1] if i < 5 else 0
-        for k in range(n): f(k, -l / 2 + .42 + k * (l - .84) / max(n - 1, 1), Y(i), (i + 1) * H - .03)
-    # só há um degrau livre em cada lado: os bonecos ficam à frente, em cima do degrau de baixo
-    P = random.choice
-    def em(i, x, f): f(x, -(2.2 - i * .3) / 2 + i * .28 - .02, i * H)
-    for i, l in enumerate(larg): pass
-    def grupo_social(i, xs, tun, **k):
-        for j, x in enumerate(xs): pessoa(x, -1.15 + i * .02, i * H + .0, .55, tun, P(('pele1', 'pele2', 'pele3')), P(('preto', 'madeirae', 'terra')), **{a: (b(j) if callable(b) else b) for a, b in k.items()})
-    for i in range(6): pedra(0, -1.15 + i * .02, i * H - .02, larg[i], .56, .05, cores[i])
-    grupo_social(0, (-1.9, -1.1, -.3, .5, 1.3, 2.1), '#B7A58C', mulher=lambda j: j % 2 == 1, maos=lambda j: ((-.2, -.3, .7), (.2, -.3, .7)))
-    for x in (-1.9, -.3, 1.3): saco(x, -1.45, .03, .45)
-    grupo_social(1, (-1.6, -.55, .55, 1.6), '#8EC48E', mulher=lambda j: j % 2 == 0)
-    for x in (-1.6, 1.6): torno([(0, 0), (.14, .01), (.15, .08), (.04, .2), (0, .2)], x + .3, -1.35, H + .02, 'coral')
-    grupo_social(2, (-1.25, -.42, .42, 1.25), '#C98B52', mulher=lambda j: j == 1)
-    anfora(-.84, -1.2, 2 * H + .02, .3); saco(.84, -1.2, 2 * H + .02, .4)
-    grupo_social(3, (-.85, 0, .85), 'branco', manto='ocre')
-    for x in (-.45, .45): cilindro(x, -1.3, 3 * H + .28, .13, .06, 'amarelo', rot=(90, 0, 0), metal=.7)
-    grupo_social(4, (-.45, .45), 'branco', manto='#7A1F6B')
-    pessoa(0, -1.05, 5 * H, .66, '#7A1F6B', 'pele2', 'madeirae', manto='amarelo')
-    for i in range(10): a = math.radians(-15 + i * 23); esfera(.19 * math.cos(a), -1.08 - .02, 5 * H + .8 + .09 * math.sin(a), .045, 'amarelo', esc=(1.4, .8, .8), rot=(0, -math.degrees(a) - 45, 0))
-    for i, (ch, n, d) in enumerate((('escravos', 'escravos', 'Sem liberdade, eram considerados propriedade.'), ('libertos', 'libertos', 'Antigos escravos a quem foi dada a liberdade.'), ('plebe', 'plebe', 'A maioria dos homens livres: artesãos e agricultores.'), ('cavaleiros', 'cavaleiros', 'Ricos, ligados aos negócios e à administração.'), ('senadores', 'senadores', 'Famílias mais ricas, com os altos cargos.'), ('imperador', 'imperador', 'Governava o império; estava no topo.'))):
-        x = (2.75, 2.35, 1.82, 1.4, .92, .42)[i]; parte(ch, n, (x, -1.45 + i * .02, i * H + .05), d)
+    cores = ('#8A5CF6', '#7FAF7A', '#D9694A', '#3D7BFF', '#B9813A'); larg = (6.5, 5.3, 4.1, 2.9, 1.5); H, D = .78, .5
+    for i, l in enumerate(larg):
+        pedra(0, (-1.1 + i * D + 1.7) / 2, i * H, l, 2.8 - i * D, H - .04, ('#E4C79A', '#EDD9B4')[i % 2], r=.04)
+        pedra(0, -1.1 + i * D + D / 2, (i + 1) * H - .06, l - .06, D, .05, mistura(cores[i], 'branco', .3))
+    random.seed(2); P = random.choice
+    def social(i, xs, tun, s=.6, **k):
+        for j, x in enumerate(xs): pessoa(x, -1.1 + (i - 1) * D + .24 if i else -1.4, i * H - .01, s, tun, P(('pele1', 'pele2', 'pele3')), P(('preto', 'madeirae', 'terra')), **{a: (b(j) if callable(b) else b) for a, b in k.items()})
+    social(0, (-2.35, -1.45, -.55, .35, 1.25, 2.15), '#A8977F', mulher=lambda j: j % 2 == 1, maos=((-.2, -.3, .65), (.2, -.3, .65)))
+    for x in (-2.35, -.55, 1.25): saco(x, -1.66, 0, .5)
+    social(1, (-2.0, -.7, .7, 2.0), '#5FA66A', mulher=lambda j: j % 2 == 0)
+    social(2, (-1.65, -.55, .55, 1.65), '#C98B52', mulher=lambda j: j == 1)
+    anfora(-1.1, -.55, 2 * H, .32); saco(1.1, -.55, 2 * H, .42)
+    social(3, (-1.15, 0, 1.15), 'branco', manto='ocre')
+    for x in (-.6, .6): cilindro(x, -.02, 3 * H + .28, .16, .07, 'amarelo', rot=(90, 0, 0), metal=.7)
+    social(4, (-.55, .55), 'branco', manto='#7A1F6B')
+    social(5, (0,), '#7A1F6B', .72, manto='amarelo')
+    y = -1.1 + 4 * D + .24
+    for i in range(10): a = math.radians(-15 + i * 23); esfera(.21 * math.cos(a), y - .02, 5 * H + .86 + .1 * math.sin(a), .05, 'amarelo', esc=(1.4, .8, .8), rot=(0, -math.degrees(a) - 45, 0))
+    for i, (ch, x, d) in enumerate((('escravos', 2.15, 'Sem liberdade, eram considerados propriedade.'), ('libertos', 2.0, 'Antigos escravos a quem foi dada a liberdade.'), ('plebe', 1.65, 'A maioria dos homens livres: artesãos e agricultores.'), ('cavaleiros', 1.15, 'Ricos, ligados aos negócios e à administração.'), ('senadores', .55, 'Famílias mais ricas, com os altos cargos.'), ('imperador', 0, 'Governava o império; estava no topo.'))):
+        parte(ch, ch, (x, (-1.1 + (i - 1) * D + .24 if i else -1.4) - .22, i * H + .25), d)
+
+
+@figura('vestigios-romanos', 'Vestígios romanos que se veem em Portugal: ponte, templo, mosaico, estrada, marco miliário e ânfora.', fundo='#CDE6FF', elev=36, margem=.06)
+def _():
+    pedra(0, 0, -.45, 6.8, 4.6, .45, '#A87C55'); pedra(0, 1.15, -.06, 6.8, 2.3, .07, '#A9CE74'); pedra(0, -1.45, -.06, 6.8, 1.7, .07, '#A9CE74')
+    pedra(0, -.3, -.05, 6.8, .6, .065, '#2EA8E6')
+    # ponte sobre o rio, com três arcos
+    with grupo(.15, .0, 0, (0, 0, 90)):
+        L, H = arcada(-1.0, 0, 0, 3, .5, .12, .62, '#C9B48E', .12, larg=.12)
+        for y in (-.29, .29): pedra((-1.0 - 1.0 + L) / 2, y, H, L + .3, .07, .13, '#B99C6C')
+    # templo de colunas coríntias sobre um pódio
+    with grupo(-2.0, 1.15, 0):
+        pedra(0, 0, 0, 1.9, 1.35, .5, '#C3B49A', r=.04)
+        for i in range(6): col(-.75 + i * .3, .45, .5, 1.15, .07, 'corintia', '#E9E2D0')
+        for y in (.15, -.15, -.45):
+            for x in (-.75, .75): col(x, y, .5, 1.15 if x < 0 else 1.15, .07, 'corintia', '#E9E2D0')
+        pedra(0, .45, 1.65, 1.8, .26, .15, '#E9E2D0')
+        for x in (-.75, .75): pedra(x, .05, 1.65, .26, 1.0, .15, '#E9E2D0')
+    # mosaico
+    with grupo(1.95, 1.15, 0):
+        pedra(0, 0, 0, 2.1, 1.7, .07, '#8C7454')
+        random.seed(7)
+        for i in range(17):
+            for j in range(13):
+                u, v = (i - 8) / 8, (j - 6) / 6; d = math.hypot(u * 1.15, v)
+                c = '#1F3A68' if max(abs(u), abs(v)) > .86 else '#F3E3BE' if d > .72 else '#B5432F' if d > .5 else '#E9A93A' if d > .25 or abs(u) < .07 or abs(v) < .1 else '#2E8B7A'
+                pedra((i - 8) * .115, (j - 6) * .12, .06, .102, .106, .05 + random.random() * .008, c, r=.008)
+    # estrada de lajes e marco miliário
+    random.seed(5)
+    for i in range(12):
+        for j in range(3): pedra(-3.0 + i * .34 + (j % 2) * .09, -1.72 + j * .28, 0, .31, .25, .08 + random.random() * .015, mistura('#8E98A8', '#8C8371', random.random()), r=.035)
+    marco(-1.1, -.9, 0, .95)
+    # ânforas
+    anfora(2.0, -1.35, 0, .85)
+    with grupo(2.55, -1.55, .26, (0, 82, 20)): anfora(0, 0, -.6, .8)
+    for x, y, s in ((-3.1, -.75, .5), (.95, 1.85, .65), (3.1, -.7, .55), (-.6, 1.9, .55), (1.1, -1.6, .42)): oliveira(x, y, 0, s)
+    parte('ponte', 'ponte', (.15, -.3, .62), 'Permitia atravessar rios, como a ponte de Trajano em Chaves.')
+    parte('templo', 'templo', (-2.0, .65, .3), 'Edifício religioso, como o templo romano de Évora.')
+    parte('mosaico', 'mosaico', (1.95, .7, .14), 'Desenho feito com pedrinhas, como em Conímbriga.')
+    parte('estrada', 'estrada', (-2.5, -1.45, .1), 'Via calcetada que ligava as cidades.')
+    parte('marco', 'marco miliário', (-1.1, -1.08, .7), 'Indicava as distâncias ao longo das estradas.')
+    parte('anfora', 'ânfora', (2.0, -1.64, .7), 'Vaso de barro para transportar azeite, vinho ou molhos de peixe.')
+
+
+def disco_terra(r0, r1, z, a, cor, sem, amp=.16, n=120):
+    """Anel de terra de contorno irregular (r0 e r1 são elipses: (rx, ry))."""
+    def pts(r, s, k): return [((r[0] + k * ruido(math.cos(t) * 2.2 + s, math.sin(t) * 2.2, s)) * math.cos(t), (r[1] + k * ruido(math.cos(t) * 2.2 + s, math.sin(t) * 2.2, s)) * math.sin(t)) for t in (2 * math.pi * i / n for i in range(n))]
+    forma(pts(r1, sem + 5, amp), a, cor, r=.03, z=z, furos=(pts(r0, sem, amp * 1.6)[::-1],), rug=.85, coat=0, sss=0)
+
+
+@figura('mare-nostrum', 'O mar Mediterrâneo rodeado de terras romanas, com navios de carga e cidades.', fundo='#FBE9C8', elev=52, margem=.06)
+def _():
+    cilindro(0, 0, -.3, 1, .28, '#1F95D8', bis=.01, n=128, rug=.25).scale = (3.0, 2.0, 1)
+    disco_terra((2.25, 1.3), (3.35, 2.3), -.3, .46, '#A9CE74', 2)
+    for x, y, r in ((-1.2, -.1, 0), (.3, .55, 25), (1.25, -.35, 200), (-.1, -.65, 170)):
+        barco(x, y, -.04, .42, r, 'creme', TELHA)
+    for x, y in ((-.55, .2), (.75, .05), (-.9, -.55), (.9, .7)): tubo([(x - .18, y, -.01), (x, y + .045, -.01), (x + .18, y, -.01)], .018, '#BFE9FF')
+    for cx, cy in ((-2.75, .25), (0, 1.75), (2.75, .2), (-.2, -1.72)):
+        with grupo(cx, cy, .16):
+            fachada(0, 0, 0, .25, 4, 4); casinha(-.45, -.05, 0, .25); casinha(.43, .05, 0, .25, rot=90); casinha(.15, -.3, 0, .2)
+    for x, y, s in ((-2.2, 1.5, .4), (-1.45, 1.8, .35), (1.5, 1.75, .4), (2.3, 1.45, .35), (-2.3, -1.3, .4), (1.6, -1.65, .4), (2.4, -1.15, .3), (-1.4, -1.75, .3)): oliveira(x, y, .14, s)
+    parte('mar', 'mare nostrum', (.2, -.05, 0), '«O nosso mar»: o nome romano do Mediterrâneo.')
+    parte('navio', 'navio de carga', (-1.2, -.25, .2), 'Levava cereais, azeite e vinho entre os portos.')
+    parte('cidade', 'cidade portuária', (2.75, .1, .45), 'Cidade junto ao mar, com porto e comércio.')
+    parte('terras', 'terras do império', (1.9, -1.25, .17), 'Todas as margens do mar eram dominadas por Roma.')
+
+
+# ===================== Cristianismo =====================
+@figura('simbolos-cristaos', 'Símbolos dos primeiros cristãos numa parede de catacumba: peixe, âncora, pomba e monograma de Cristo.', fundo='#4A3B33', elev=7, azim=0, margem=.07, luz=1.1)
+def _():
+    random.seed(9); pedra(0, .35, -.2, 6.4, .5, 4.3, '#8F7058', r=.05)
+    for i in range(46):
+        x, z = random.uniform(-3.1, 3.1), random.uniform(0, 3.95); rocha(x, .15, z, random.uniform(.12, .25), '#8F7058', i, (1.4, .5, 1), '#765A45')
+    for i, x in enumerate((-1.5, 1.5)):
+        for z in (.1, 2.05):
+            pedra(x, .02, z, 2.6, .3, 1.75, '#E9D6B0', r=.12)
+    y, c = -.24, '#8C3B2A'
+    def T(p, r=.085, raios=None, cor=c, suave=True): tubo([(a, y, b) for a, b in p], r, cor, raios=raios, suave=suave)
+    # peixe
+    cx, cz = -1.5, 2.95
+    T([(cx + .95, cz - .42), (cx + .35, cz + .02), (cx - .2, cz + .42), (cx - .85, cz + .02)]); T([(cx + .95, cz + .42), (cx + .35, cz - .02), (cx - .2, cz - .42), (cx - .85, cz - .02)]); esfera(cx - .48, y, cz + .06, .085, c)
+    # âncora
+    cx, cz = 1.5, 2.9
+    T([(cx, cz + .42), (cx, cz - .58)], suave=False); T([(cx - .38, cz + .26), (cx + .38, cz + .26)], suave=False); toro(cx, y, cz + .59, .15, .075, c, rot=(90, 0, 0))
+    T([(cx - .62, cz - .18), (cx - .45, cz - .48), (cx, cz - .62), (cx + .45, cz - .48), (cx + .62, cz - .18)])
+    for d in (1, -1): T([(cx + d * .44, cz - .22), (cx + d * .63, cz - .14), (cx + d * .68, cz - .36)], .07, suave=False)
+    # pomba com ramo de oliveira
+    cx, cz = -1.45, .98; p = '#FFFDF5'
+    with grupo(cx, y, cz):
+        forma([(-.9, .28), (-.42, .12), (-.2, .08), (.18, .14), (.3, .4), (.52, .48), (.68, .36), (.66, .24), (.55, .2), (.5, -.08), (.3, -.3), (-.1, -.38), (-.45, -.2), (-.95, -.14), (-.6, .02)], .16, p, r=.05, rot=(90, 0, 0), y=.08)
+        forma([(-.28, .02), (-.55, .66), (-.18, .5), (-.02, .66), (.18, .3), (.22, -.04), (0, -.14)], .16, '#E6DCC8', r=.04, rot=(90, 0, 0), y=-.02)
+        esfera(.5, -.12, .34, .045, 'preto'); cone(0, 0, 0, .06, .16, 'laranja', rot=(0, 100, 0)).location = (.66, -.02, .31)
+        tubo([(.72, -.08, .27), (.88, -.08, .1), (.94, -.08, -.2)], .022, '#4C7A3A')
+        for a, b, r in ((.83, .0, 40), (1.0, .07, -30), (.87, -.14, 40), (1.04, -.11, -35)): esfera(a, -.08, b, .09, '#5C9A45', esc=(1.4, .35, .55), rot=(0, r, 0))
+    # monograma de Cristo (chi-ró)
+    cx, cz = 1.5, .98
+    toro(cx, y + .02, cz, .72, .05, '#B9813A', rot=(90, 0, 0))
+    T([(cx, cz - .6), (cx, cz + .6)], suave=False); T([(cx - .42, cz - .42), (cx + .42, cz + .42)], suave=False); T([(cx - .42, cz + .42), (cx + .42, cz - .42)], suave=False)
+    T([(cx, cz + .6), (cx + .22, cz + .6), (cx + .32, cz + .45), (cx + .22, cz + .3), (cx, cz + .3)], .075)
+    parte('peixe', 'peixe', (-.55, -.33, 2.55), 'Sinal secreto para os cristãos se reconhecerem.')
+    parte('ancora', 'âncora', (1.5, -.33, 2.35), 'Símbolo da esperança e da firmeza na fé.')
+    parte('pomba', 'pomba', (-1.75, -.3, .75), 'Com um ramo de oliveira, representa a paz.')
+    parte('monograma', 'monograma de Cristo', (1.95, -.3, 1.43), 'Junta as duas primeiras letras gregas da palavra Cristo.')
+
+
+# ===================== Objetos soltos =====================
+@objeto('coluna-dorica', 'coluna dórica', 'Doric column', 'une colonne dorique')
+def _(): pedra(0, 0, -.12, .9, .9, .14, MARMORE); col(0, 0, 0, 2.1, .25, 'dorica', MARMORE, '#D09A45')
+@objeto('coluna-jonica', 'coluna jónica', 'Ionic column', 'une colonne ionique')
+def _(): col(0, 0, 0, 2.3, .23, 'jonica', MARMORE, '#D09A45')
+@objeto('coluna-corintia', 'coluna coríntia', 'Corinthian column', 'une colonne corinthienne')
+def _(): col(0, 0, 0, 2.4, .23, 'corintia', MARMORE, '#D09A45')
+
+
+@objeto('anfora', 'ânfora', 'amphora', 'une amphore')
+def _():
+    anfora(0, 0, 0, 1.2)
+    for z, r in ((.62, .385), (1.08, .395)): toro(0, 0, z, r, .022, VERNIZ)
+    for i in range(14): a = i * math.pi / 7; esfera(.405 * math.cos(a), .405 * math.sin(a), .85, .07, VERNIZ, esc=(.6, .6, 1.5))
+
+
+@objeto('elmo-grego', 'elmo grego', 'Greek helmet', 'un casque grec', azim=-32)
+def _():
+    k = dict(metal=.7, rug=.32)
+    torno([(.5, 0), (.47, .18), (.5, .55), (.47, .85), (.34, 1.06), (.14, 1.17), (0, 1.19)], cor='ocre', **k)
+    for d in (1, -1):
+        esfera(d * .19, -.455, .6, .15, VERNIZ, esc=(1.15, .5, .62), rot=(0, d * -14, 0))
+        tubo([(d * .02, -.505, .72), (d * .2, -.5, .76), (d * .4, -.36, .68)], .035, 'ocre', **k)
+    caixa(0, -.47, .08, .1, .06, .42, VERNIZ, r=.02); caixa(0, -.52, .38, .1, .07, .36, 'ocre', r=.03, **k)
+    toro(0, 0, .02, .5, .03, 'ocre', **k)
+    pts = [(0, .42 * math.cos(a) * 1.25, 1.1 + .42 * math.sin(a)) for a in (math.radians(i * 15) for i in range(13))]
+    tubo(pts, .07, 'ocre', **k)
+    for i in range(17):
+        a = math.radians(5 + i * 11); esfera(0, .62 * math.cos(a), 1.12 + .56 * math.sin(a), .13, '#C0392B', esc=(.6, 1, 1.1), rug=.8)
+    for i in range(5): esfera(0, .64 + i * .03, 1.05 - i * .14, .12 - i * .008, '#C0392B', esc=(.6, 1, 1.2), rug=.8)
+
+
+@objeto('coroa-louros', 'coroa de louros', 'laurel wreath', 'une couronne de laurier', elev=8, azim=0)
+def _():
+    for d in (1, -1):
+        A = [math.radians(-90 + d * i * 16) for i in range(10)]
+        tubo([(.85 * math.cos(a), 0, .9 + .85 * math.sin(a)) for a in A], .035, '#6B5A2A')
+        for i, a in enumerate(A[1:]):
+            for q, rr in ((1, 1.0), (-1, .71)):
+                r = .85 + q * .11; esfera(r * math.cos(a), -.02, .9 + r * math.sin(a), .17, ('#4C9A44', '#6FB54E')[(i + (q > 0)) % 2], esc=(1.45, .3, .55), rot=(0, -math.degrees(a) - d * 90 + q * d * 32, 0))
+    for d in (1, -1): tubo([(0, -.05, .05), (d * .14, -.08, -.16), (d * .3, -.06, -.3)], .05, '#C0392B', raios=[1, 1.2, .6])
+    esfera(0, -.06, .05, .09, '#C0392B')
+
+
+def mocho(x=0, y=0, z=0, s=1, c='#9C6B3F', claro='#E9CFA0', olho='amarelo'):
+    with grupo(x, y, z, esc=s):
+        torno([(0, .08), (.3, .12), (.44, .35), (.43, .66), (.38, .92), (.34, 1.15), (.22, 1.3), (0, 1.34)], cor=c)
+        esfera(0, -.27, .48, .3, claro, esc=(1, .6, 1.2))
+        for d in (1, -1):
+            esfera(d * .17, -.3, 1.0, .19, claro, esc=(1, .55, 1)); esfera(d * .17, -.39, 1.0, .12, olho, esc=(1, .55, 1)); esfera(d * .17, -.455, 1.0, .06, 'preto')
+            cone(d * .25, 0, 1.2, .11, .28, c, rot=(0, d * 22, 0))
+            esfera(d * .4, .02, .56, .2, mistura(c, 'preto', .2), esc=(.55, .9, 1.7), rot=(0, d * -12, 0))
+            for q in (-.07, 0, .07): esfera(d * .17 + q, -.2, .07, .055, 'laranja', esc=(.8, 1.8, .9))
+        cone(0, -.45, .91, .07, .16, 'laranja', rot=(180, 0, 0)).location = (0, -.43, .93)
+        for i, j in ((-1, 0), (1, 0), (0, 1), (-.5, -1), (.5, -1)): tubo([(i * .09 - .04, -.45, .5 + j * .12), (i * .09, -.47, .47 + j * .12), (i * .09 + .04, -.45, .5 + j * .12)], .013, c)
+
+
+@objeto('mocho', 'mocho', 'owl', 'un hibou', azim=-14)
+def _(): mocho()
+
+
+@objeto('moeda-atenas', 'moeda de Atenas', 'Athenian coin', 'une pièce athénienne', elev=6, azim=0)
+def _():
+    k = dict(metal=.75, rug=.34); p = '#D5DAE2'; s = '#AEB6C4'
+    cilindro(0, .1, 1, 1.0, .2, p, rot=(90, 0, 0), bis=.06, n=96, **k)
+    for i in range(44): a = i * math.pi / 22; esfera(.87 * math.cos(a), -.11, 1 + .87 * math.sin(a), .032, s, n=12, **k)
+    with grupo(0, -.1, .42, (0, 0, 0), (.82, .3, .82)): mocho(0, 0, 0, 1, s, p, s)
+    tubo([(-.72, -.13, .85), (-.55, -.13, 1.2), (-.52, -.13, 1.55)], .022, s, **k)
+    for a, b, r in ((-.72, 1.1, -40), (-.45, 1.2, 40), (-.66, 1.38, -40), (-.4, 1.5, 40)): esfera(a, -.13, b, .1, s, esc=(1.35, .3, .55), rot=(0, r, 0), **k)
+
+
+@objeto('papiro', 'papiro', 'papyrus', 'un papyrus', elev=38, azim=-12)
+def _():
+    caixa(0, 0, 0, 1.5, 1.3, .04, '#EBD49C', r=.01)
+    for x in (-.82, .82):
+        cilindro(x, .68, .13, .13, 1.36, '#D9BD7C', rot=(90, 0, 0), bis=.02)
+        for y in (.82, -.82): cilindro(x, y, .13, .06, .14, 'madeirae', rot=(90, 0, 0), bis=.02); esfera(x, y - (.15 if y < 0 else 0), .13, .09, 'madeirae')
+    random.seed(3)
+    for i in range(8):
+        x = -.55
+        while x < .5:
+            w = random.uniform(.08, .2); caixa(x + w / 2, .48 - i * .135, .04, w, .045, .012, '#5A3A28', r=.004); x += w + .05
+
+
+@objeto('gladio', 'gládio', 'gladius', 'un glaive', elev=8, azim=-8)
+def _():
+    with grupo(0, 0, 1.1, (0, 40, 0)):
+        k = dict(metal=.8, rug=.25)
+        forma([(-.17, 0), (.17, 0), (.15, .55), (.17, 1.15), (0, 1.55), (-.17, 1.15), (-.15, .55)], .08, '#C6CFDB', r=.025, rot=(90, 0, 0), y=.04, **k); caixa(0, -.045, .05, .025, .02, 1.15, '#8E98A8', r=.006, **k)
+        caixa(0, 0, -.12, .52, .2, .14, 'ocre', r=.05, **k); cilindro(0, 0, -.52, .085, .4, 'creme')
+        for i in range(4): toro(0, 0, -.45 + i * .09, .087, .018, '#C9B48E')
+        esfera(0, 0, -.62, .15, 'madeirae', esc=(1.1, 1, .9)); esfera(0, 0, -.77, .05, 'ocre', **k)
+
+
+@objeto('escudo-romano', 'escudo romano', 'Roman shield', 'un bouclier romain', azim=-18)
+def _():
+    k = dict(metal=.6, rug=.45)
+    arco([(.99, 0), (1.07, 0), (1.07, 1.95), (.99, 1.95)], -135, -45, 'ocre', n=32, **k)
+    arco([(1.01, .1), (1.085, .1), (1.085, 1.85), (1.01, 1.85)], -131, -49, '#B32B25', n=32, rug=.45)
+    esfera(0, -1.09, .975, .2, 'ocre', esc=(1, .7, 1), **k)
+    for d in (1, -1):
+        for e in (1, -1): tubo([(d * .17, -1.09, .975 + e * .11), (d * .42, -1.02, .975 + e * .4), (d * .55, -.95, .975 + e * .7)], .05, 'amarelo', raios=[1.2, 1, .3])
+        cone(0, -1.09, .975 + d * .22, .08, .5, 'amarelo', rot=(0 if d > 0 else 180, 0, 0))
+
+
+@objeto('mosaico', 'mosaico', 'mosaic', 'une mosaïque', elev=50, azim=-18)
+def _():
+    pedra(0, 0, 0, 1.95, 1.95, .14, '#8C7454'); random.seed(2)
+    for i in range(13):
+        for j in range(13):
+            u, v = (i - 6) / 6, (j - 6) / 6; d = math.hypot(u, v); a = math.atan2(v, u)
+            c = '#1F3A68' if max(abs(u), abs(v)) > .9 else '#F3E3BE' if d > .78 else '#B5432F' if d > .62 else '#E9A93A' if d < .18 else '#2E8B7A' if d < .34 + .24 * abs(math.cos(2 * a)) ** 3 else '#F3E3BE'
+            pedra((i - 6) * .141, (j - 6) * .141, .13, .126, .126, .07 + random.random() * .012, c, r=.012)
+
+
+@objeto('lucerna', 'lucerna', 'oil lamp', 'une lampe à huile', elev=22, azim=-25)
+def _():
+    c = '#C9713F'
+    torno([(0, 0), (.42, 0), (.5, .06), (.66, .24), (.6, .42), (.3, .48), (.22, .42), (0, .4)], cor=c)
+    tubo([(.4, 0, .25), (.8, 0, .28), (1.02, 0, .32)], .2, c, raios=[1.2, .85, .85])
+    cilindro(1.04, 0, .42, .07, .08, VERNIZ); cone(1.04, 0, .48, .11, .4, 'laranja', emis=3); cone(1.04, 0, .5, .055, .22, 'amarelo', emis=5)
+    tubo([(-.55, 0, .36), (-.88, 0, .5), (-.9, 0, .2), (-.6, 0, .16)], .075, c)
+    toro(0, 0, .47, .27, .035, mistura(c, 'preto', .2))
+    for i in range(12): a = i * math.pi / 6; esfera(.45 * math.cos(a), .45 * math.sin(a), .46, .045, mistura(c, 'preto', .2))
+
+
+@objeto('mascara-teatro', 'máscara de teatro', 'theatre mask', 'un masque de théâtre', elev=6, azim=-12)
+def _():
+    c = '#F1DDB6'
+    torno([(0, 0), (.3, .06), (.55, .35), (.66, .8), (.64, 1.2), (.5, 1.5), (.25, 1.66), (0, 1.7)], cor=c, esc=(1, .55, 1))
+    for d in (1, -1):
+        esfera(d * .25, -.33, 1.02, .15, VERNIZ, esc=(1.1, .5, .85))
+        tubo([(d * .08, -.4, 1.2), (d * .26, -.4, 1.34), (d * .46, -.33, 1.24)], .055, '#8A5A32')
+    forma([(-.38, .52), (-.2, .44), (0, .41), (.2, .44), (.38, .52), (.3, .26), (0, .14), (-.3, .26)], .14, VERNIZ, r=.04, y=-.3, rot=(90, 0, 0), suave=True)
+    tubo([(x, -.4, z) for x, z in ((-.38, .52), (0, .42), (.38, .52), (.29, .25), (0, .14), (-.29, .25))], .045, '#C0503A', fechado=True)
+    torno([(0, 0), (.06, .03), (.045, .25), (0, .36)], 0, -.37, .68, c)
+    for i in range(13): a = math.radians(-6 + i * 16); esfera(.66 * math.cos(a), -.05, 1.02 + .66 * math.sin(a), .15, '#8A5A32', rug=.7)
+    for d in (1, -1):
+        for k in range(3): esfera(d * (.66 + .02 * k), 0, .8 - k * .2, .12, '#8A5A32')
+
+
+@objeto('trirreme', 'trirreme', 'trireme', 'une trière', elev=12, azim=-12)
+def _():
+    with grupo(0, .25, 0, (90, 0, 0)): forma([(-1.6, 1.05), (-1.3, .5), (-1.0, .2), (1.2, .2), (1.45, .32), (2.0, .3), (1.45, .5), (1.35, .72), (1.2, .55), (-1.0, .55), (-1.25, .72), (-1.38, 1.0)], .5, 'madeira', r=.09)
+    cone(0, 0, 0, .1, .35, 'ocre', rot=(0, 90, 0), metal=.7).location = (1.92, 0, .32)
+    caixa(0, -.27, .46, 2.3, .06, .08, TELHA, r=.02)
+    esfera(1.25, -.28, .45, .09, 'branco'); esfera(1.26, -.35, .45, .045, 'preto')
+    for k, z in enumerate((.42, .33, .24)):
+        for i in range(8): x = -.95 + i * .27 + k * .09; tubo([(x, -.28, z), (x - .25 - k * .04, -.5 - k * .1, -.12)], .022, 'madeirae', suave=False); esfera(x - .25 - k * .04, -.5 - k * .1, -.12, .05, 'creme', esc=(.7, .5, 1.6), rot=(0, 30, 0))
+    cilindro(.05, 0, .55, .045, 1.35, 'madeirae'); cilindro(-.6, 0, 1.82, .035, 1.3, 'madeirae', rot=(0, 90, 0))
+    for i in range(6): caixa(-.45 + i * .2, -.07, .95, .2, .04, .86, ('creme', TELHA)[i % 2], r=.012)

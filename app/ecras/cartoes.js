@@ -2,7 +2,7 @@
 import { h, md, enche, plural, baralha, calmo } from '../nucleo/util.js';
 import { perfil } from '../nucleo/estado.js';
 import { foco } from '../nucleo/aprender.js';
-import { daUnidade, cartasDevidas, registaCarta, sabidas, fase, confereEscrita, letrasCertas } from '../nucleo/palavras.js';
+import { objetoDe, daUnidade, cartasDevidas, registaCarta, sabidas, fase, confereEscrita, letrasCertas } from '../nucleo/palavras.js';
 import { DISCIPLINAS, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, vai, topo, chip, barra, redondo, confetes } from '../ui/base.js';
 import { anel } from '../ui/jogador.js';
@@ -35,9 +35,9 @@ function baralho(p, L, { disc, volta }) {
 
   function poe() {
     if (!fila.length) return acaba(); cala(); x = fila[0]; virada = ajuda = false; tela.dataset.disc = x.disc; pilha.dataset.r = Math.min(2, fila.length - 1); bar.style.setProperty('--f', feitas.size / total); cont.textContent = `${feitas.size}/${total}`;
-    const inv = trocado && modo === 'virar', un = unidade(p.ano, x.disc, x.chave.split('/')[1]), campo = modo === 'escrever' ? h('input.escr', { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: false, enterkeyhint: 'done', lang: x.lg, 'aria-label': 'Escreve a palavra', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); corrige(campo); } }, oninput: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !campo.value.trim(); } }) : null;
-    const a = h('div.fc-l.fc-a', h('div.fc-im', img(capaDe(p.ano, x.chave), '', { loading: 'eager' }), h('span', un?.titulo)), h('div.fc-c', h('small.fc-q', inv ? 'O que quer dizer?' : campo && x.lg === 'pt' ? 'Escreve a palavra' : PERG[x.lg]), inv ? palavra() : pista('fc-t'), campo), inv || p.ano === 3 ? voz(() => inv ? diz() : fala(x.c, 'pt'), 'Ouvir') : null);
-    const b = h('div.fc-l.fc-b', h('div.fc-c', h('div.fc-res'), inv ? pista('fc-t') : palavra(), inv ? h('div.fc-d', { lang: x.lg }, x.w) : pista('fc-d')), voz(diz, 'Ouvir a palavra'));
+    const inv = trocado && modo === 'virar', ob = objetoDe(x), cena = capa => ob && !capa ? h('div.fc-im.fc-ob', img(`media/objetos/${ob}.webp`, '', { loading: 'eager' })) : h('div.fc-im', img(capaDe(p.ano, x.chave), '', { loading: 'eager' }), h('span', unidade(p.ano, x.disc, x.chave.split('/')[1])?.titulo)), campo = modo === 'escrever' ? h('input.escr', { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: false, enterkeyhint: 'done', lang: x.lg, 'aria-label': 'Escreve a palavra', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); corrige(campo); } }, oninput: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !campo.value.trim(); } }) : null;
+    const a = h('div.fc-l.fc-a', cena(inv), h('div.fc-c', h('small.fc-q', inv ? 'O que quer dizer?' : campo && x.lg === 'pt' ? 'Escreve a palavra' : PERG[x.lg]), inv ? palavra() : pista('fc-t'), campo), inv || p.ano === 3 ? voz(() => inv ? diz() : fala(x.c, 'pt'), 'Ouvir') : null);
+    const b = h('div.fc-l.fc-b', cena(), h('div.fc-c', h('div.fc-res'), inv ? pista('fc-t') : palavra(), inv ? h('div.fc-d', { lang: x.lg }, x.w) : pista('fc-d')), voz(diz, 'Ouvir a palavra'));
     const f = h('div.fc', a, b); cx = h('div.fc-x', h('span.fc-sim', 'Já sei'), h('span.fc-nao', 'Ainda não'), f); arrasta(cx); f.addEventListener('click', e => { if (moveu || e.target.closest('button,input') || (campo && !virada)) return; virada ? f.classList.toggle('fc-v') : vira(); }); enche(pilha, cx); if (!calmo()) cx.animate([{ transform: 'scale(.95) translateY(11px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
     if (inv && x.lg !== 'pt') diz();
     enche(pe, h('div.meio', campo ? [h('button.btn.claro.so-i', { type: 'button', 'aria-label': 'Ouvir a palavra e escrever', onclick: () => { ajuda = true; diz(); campo.focus(); } }, ic('ouvir')), Object.assign(btn('Confirmar', () => corrige(campo), { i: 'visto', cls: 'cresce principal' }), { disabled: true })] : btn(inv ? 'Ver o que quer dizer' : 'Ver a palavra', () => vira(), { i: 'rodar', cls: 'toda' })));

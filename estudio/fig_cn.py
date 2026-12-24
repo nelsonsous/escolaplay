@@ -1,6 +1,7 @@
 # Figuras de Ciências Naturais do 7.º ano: vulcões, placas, sismos, interior da Terra e rochas.
 from figuras import *
 from figuras import _obj_, _bm_
+import json
 
 SOLO = ('#6FBF5A', '#B98A5E', '#A5764C', '#8C6140', '#704B34')  # relva e camadas, de cima para baixo
 
@@ -338,7 +339,7 @@ def _():
 @figura('piroclastos', 'Três montes de materiais de um vulcão, do mais pequeno ao maior, com um lápis ao lado.', fundo='#FFE0B8', elev=37, azim=-4, tam=(1040, 560), margem=.025)
 def _():
     random.seed(7)
-    with grupo(-1.95, .2, 0, esc=1.25):
+    with grupo(-2.35, .2, 0, esc=1.25):
         torno([(.82, 0), (.6, .12), (.3, .34), (.08, .46), (0, .47)], 0, 0, 0, '#9A9690', rug=.95, coat=0, sss=0)
         for i in range(420):
             a, t = random.uniform(0, 6.283), random.random() ** .55; r = t * .98
@@ -349,21 +350,21 @@ def _():
         for k in range(n):
             a = k * 6.283 / n + z * 9; i += 1; rocha(R * math.cos(a), R * math.sin(a), z, random.uniform(.11, .15), ('#7A4A3A', '#94604A', '#5E4038')[i % 3], sem=i)
     for x, y, z, r, rz in ((1.8, -.05, .34, .4, 20), (2.9, .3, .34, .39, -35), (2.3, .25, .9, .36, 8)):
-        with grupo(2.15 + (x - 2.3) * 1.15, y, z * 1.3, (0, 0, rz), 1.3):
+        with grupo(2.5 + (x - 2.3) * 1.15, y, z * 1.3, (0, 0, rz), 1.3):
             rocha(0, 0, 0, r, '#8A5F52', sem=int(r * 100), esc=(1.35, .95, .9), ang=.18, cor2=mistura('#8A5F52', 'preto', .35))
             for d in (1, -1): cone(d * r * 1.05, 0, 0, r * .5, r * .65, '#77493F', bis=.08, rot=(0, d * 90, 0), **MATE)
     lapis(-1.45, -1.85, .16, c=2.3, rot=(0, 90, 0), r=.16)
-    parte('cinzas', 'cinzas', (-1.95, -.15, .48), 'Os piroclastos mais finos; o vento leva-os longe.')
+    parte('cinzas', 'cinzas', (-2.35, -.15, .48), 'Os piroclastos mais finos; o vento leva-os longe.')
     parte('lapilli', 'lapilli', (.05, -.3, .56), 'Fragmentos do tamanho de grãos e pedrinhas.')
-    parte('bombas', 'bombas vulcânicas', (2.15, -.2, 1.38), 'Os piroclastos maiores.')
+    parte('bombas', 'bombas vulcânicas', (2.5, -.2, 1.38), 'Os piroclastos maiores.')
 
 
-def amostra(x, y, z, l, p, a, mats, qual, sem=1, red=.25, rel=.07, n=110, rz=0):
+def amostra(x, y, z, l, p, a, mats, qual, sem=1, red=.25, rel=.07, n=110, rz=0, degrau=True):
     """Amostra de rocha talhada: bloco irregular; qual(x, y, z) diz que material tem cada face."""
     def f(bm):
         bmesh.ops.create_cube(bm, size=2); bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=n, use_grid_fill=True)
         for v in bm.verts:
-            c = v.co.copy(); c *= (1 - red) + red * 1.45 / max(c.length, .1); m = 1 + rel * ruido(c.x * 1.3 + sem * 5, c.y * 1.3, c.z * 1.3, 3) * (2.2 if c.y > -.8 else .7)
+            c = v.co.copy(); c *= (1 - red) + red * 1.45 / max(c.length, .1); m = 1 + rel * ruido(c.x * 1.3 + sem * 5, c.y * 1.3, c.z * 1.3, 3) * ((2.2 if c.y > -.8 else .7) if degrau else .7 + 1.5 * min(max((c.y + .8) / .7, 0), 1))
             v.co = (c.x * l / 2 * m, c.y * p / 2 * m, (c.z * m + 1) * a / 2)
         for fc in bm.faces: q = fc.calc_center_median(); fc.material_index = qual(q.x, q.y, q.z - a / 2)
     o = _obj_(_bm_(f), mats[0], (x, y, z), (0, 0, rz))
@@ -435,7 +436,7 @@ def lamina(S, pinta, rug=.6, coat=.15):
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / S,) * 3; mp.inputs['Location'].default_value = (.5,) * 3; nt.links.new(tc.outputs['Object'], mp.inputs[0])
     def imagem(dados, espaco):
         im = bpy.data.images.new('i', N_TEX, N_TEX, alpha=True); im.colorspace_settings.name = espaco; px = np.ones((N_TEX, N_TEX, 4), 'f4'); px[..., :3] = dados; im.pixels.foreach_set(px.ravel()); im.pack()
-        n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; n.projection = 'BOX'; n.projection_blend = .15; nt.links.new(mp.outputs[0], n.inputs[0]); return n
+        n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; n.projection = 'BOX'; n.projection_blend = .4; nt.links.new(mp.outputs[0], n.inputs[0]); return n
     nt.links.new(imagem(cor, 'sRGB').outputs[0], b.inputs['Base Color'])
     sp = nt.nodes.new('ShaderNodeSeparateColor'); orm = imagem(np.stack([np.broadcast_to(np.asarray(v, 'f4'), X.shape) for v in (r, met, 0)], -1), 'Non-Color')
     nt.links.new(orm.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs[0], b.inputs['Roughness']); nt.links.new(sp.outputs[1], b.inputs['Metallic'])
@@ -454,26 +455,26 @@ def granito_tex(S, d, sem, pesos=(36, 24, 25, 15), **k):  # feldspato claro e ro
     return lamina(S, mineral(('#EFE6DA', '#E5AC96', '#97A1AD', '#1B1A1F'), (.6, .6, .12, .2), (0, 0, 0, .55), d, pesos, sem, **k), coat=.3)
 
 
-def talhada(x, y, z, l, p, a, m, sem, rz=0, **k): return amostra(x, y, z, l, p, a, [m], lambda *q: 0, sem=sem, rz=rz, **k)
+def talhada(x, y, z, l, p, a, m, sem, rz=0, **k): return amostra(x, y, z, l, p, a, [m], lambda *q: 0, sem=sem, rz=rz, degrau=False, **k)
 
 
 def prateleira(z, l, x=0, p=1.5): caixa(x, .1, z - .16, l, p, .16, 'madeira', r=.04, rug=.6, coat=.1)
 
 
-@figura('granito-basalto', 'Duas rochas magmáticas lado a lado: uma clara com cristais à vista, outra escura sem eles.', fundo='#D8E6D2', elev=11, tam=(1040, 640), margem=.04)
+@figura('granito-basalto', 'Duas rochas magmáticas lado a lado: uma clara com cristais à vista, outra escura sem eles.', fundo='#D8E6D2', elev=11, tam=(1040, 640), margem=.055)
 def _():
     prateleira(0, 6.2)
-    talhada(-1.5, 0, 0, 2.7, 1.2, 3.1, granito_tex(3.6, .25, 3), 3, rz=-5)
-    talhada(1.5, 0, 0, 2.7, 1.2, 3.1, lamina(3.6, mineral(('#2E3138', '#3B4048', '#17181C'), (.55, .5, .4), (0, 0, 0), .045, (60, 32, 8), 4), coat=.1), 4, rz=6, rel=.09)
-    parte('granito', 'granito', (-1.5, -.8, 1.7), 'Clara, com cristais visíveis; o magma arrefeceu devagar, em profundidade.')
-    parte('basalto', 'basalto', (1.5, -.8, 1.7), 'Escura, de grão muito fino; a lava arrefeceu depressa.')
+    talhada(-1.5, 0, 0, 2.7, 1.2, 2.9, granito_tex(6.8, .23, 3), 3, rz=-5)
+    talhada(1.5, 0, 0, 2.7, 1.2, 2.9, lamina(6.8, mineral(('#2E3138', '#3B4048', '#17181C'), (.55, .5, .4), (0, 0, 0), .045, (60, 32, 8), 4), coat=.1), 4, rz=6, rel=.09)
+    parte('granito', 'granito', (-1.5, -.8, 1.6), 'Clara, com cristais visíveis; o magma arrefeceu devagar, em profundidade.')
+    parte('basalto', 'basalto', (1.5, -.8, 1.6), 'Escura, de grão muito fino; a lava arrefeceu depressa.')
 
 
-@figura('granito-minerais', 'Superfície de granito vista de perto, com três minerais diferentes.', fundo='#F4E3D3', elev=8, margem=.04)
+@figura('granito-minerais', 'Superfície de granito vista de perto, com três minerais diferentes.', fundo='#F4E3D3', elev=2, margem=.04)
 def _():
     l, a = 5.6, 3.9
     fix = [(-1.6, .53, 2), (.2, -.52, 1), (1.6, .58, 3)]
-    amostra(0, 0, 0, l, 1.1, a, [granito_tex(6.6, .5, 11, pesos=(30, 26, 28, 16), torto=.28, fixos=[(x, z + a / 2, m) for x, z, m in fix])], lambda *q: 0, sem=2, red=.14, rel=.035, n=220)
+    amostra(0, 0, 0, l, 1.1, a, [granito_tex(9, .5, 11, pesos=(30, 26, 28, 16), torto=.28, fixos=[(x, z + a / 2, m) for x, z, m in fix])], lambda *q: 0, sem=2, red=.14, rel=.035, n=220, degrau=False)
     parte('quartzo', 'quartzo', (-1.6, -.66, a / 2 + .53), 'Cinzento, translúcido, com aspeto de vidro.')
     parte('feldspato', 'feldspato', (.2, -.66, a / 2 - .52), 'Branco ou rosado, sem transparência.')
     parte('mica', 'mica', (1.6, -.66, a / 2 + .58), 'Palhetas pretas e brilhantes.')
@@ -488,13 +489,15 @@ def _():
     def gnaisse(X, Z):
         o = Z + .16 * np.sin(X * 3.2) + .05 * _ruido2(X, Z, 3, 8); i = np.array((0, 1, 2, 1, 0, 0, 1))[((o + 4) / .16 + .25 * _ruido2(X, Z, 9, 12, 2)).astype(int) % 7]
         return np.stack([_hex(c) for c in ('#E9DED0', '#3D3A40', '#C9A18C')])[i] * (1 + .07 * _ruido2(X, Z, 22, 13, 2))[..., None], .5, 0
+    S_M = 3.8
     def marmore(X, Z):
-        v = np.abs(_ruido2(X + .25 * _ruido2(X, Z, 2, 30), Z, 1.3, 5, 4)); cor = np.tile(_hex('#F7F6F2'), X.shape + (1,))
-        for lim, c in ((.11, '#D6D8DC'), (.04, '#9AA2AE')): t = np.clip((lim - v) / .02 + .5, 0, 1)[..., None]; cor = cor * (1 - t) + _hex(c) * t
+        u = (X * .62 + Z * .78) * 1.6 + .34 * _ruido2(X, Z, 1.6, 5, 3); v = np.abs(u - np.floor(u) - .5) + .025 * np.maximum(_ruido2(X, Z, 1.7, 31), -.4)  # veios em diagonal
+        cor = np.tile(_hex('#F7F6F2'), X.shape + (1,))
+        for lim, c in ((.085, '#DCDEE2'), (.028, '#8E97A5')): t = np.clip((lim - v) / .012 + .5, 0, 1)[..., None]; cor = cor * (1 - t) + _hex(c) * t
         return cor, .18, 0
-    talhada(1.45, 0, 2.05, l, p, a, lamina(2.8, gnaisse), 8)
-    talhada(-1.45, 0, 0, l, p, a, lamina(2.8, marmore, coat=.6), 5)
-    talhada(1.45, 0, 0, l, p, a, lamina(2.8, mineral(('#EBCFB4', '#F6E3CD', '#D4AE93'), (.2, .2, .2), (0, 0, 0), .11, (40, 40, 20), 21), coat=.6), 6)
+    talhada(1.45, 0, 2.05, l, p, a, lamina(3.8, gnaisse), 8)
+    talhada(-1.45, 0, 0, l, p, a, lamina(S_M, marmore, coat=.6), 5)
+    talhada(1.45, 0, 0, l, p, a, lamina(3.8, mineral(('#EBCFB4', '#F6E3CD', '#D4AE93'), (.2, .2, .2), (0, 0, 0), .11, (40, 40, 20), 21), coat=.6), 6)
     for ch, nome, x, z, d in (('xisto', 'xisto', -1.45, 2.05, 'Parte-se em folhas finas; vem de rochas argilosas.'), ('gnaisse', 'gnaisse', 1.45, 2.05, 'Tem bandas claras e escuras; pode vir do granito.'), ('marmore', 'mármore', -1.45, 0, 'Vem do calcário; não tem foliação.'), ('quartzito', 'quartzito', 1.45, 0, 'Vem do arenito; é muito duro e não tem foliação.')): parte(ch, nome, (x, -.68, z + .75), d)
 
 
@@ -703,3 +706,79 @@ def _():
     parte('transporte', 'transporte', (-.35, .42, s(-.35) + .18), 'A água leva os pedaços, cada vez mais pequenos.')
     parte('sedimentacao', 'sedimentação', (1.9, -.08, -.22), 'A água perde energia e os sedimentos depositam-se.')
     parte('diagenese', 'diagénese', (3.02, -.08, -1.45), 'Compactação e cimentação transformam os sedimentos em rocha.')
+
+
+@figura('fundo-oceanico', 'O fundo do oceano cortado, do continente até à fossa junto a ilhas vulcânicas.', fundo='#DFF1FF', elev=13, tam=(1040, 560), margem=.05)
+def _():
+    P, W = 2.4, .25  # W = nível do mar
+    s = curva([(-5, .85), (-4.3, .75), (-3.75, .25), (-3.45, -.2), (-2.35, -.45), (-1.55, -2.05), (-.65, -2.1), (.1, -1.75), (.75, -.9), (1.0, -1.45), (1.25, -.9), (1.9, -1.75), (2.55, -2.1), (2.75, -2.1),
+               (3.2, -3.15), (3.55, -1.9), (4.0, .7), (4.2, .75), (4.5, -.35), (4.8, .55), (4.95, .55), (5.3, -.7)])
+    base = -3.9
+    def faixa(a, b, cor, e=.22, **k): liso(a, b, s, lambda x: s(x) - e, cor, P, n=40, **k)
+    liso(-5, -1.55, lambda x: s(x) - .2, base, '#C99563', P, n=80)  # crosta continental
+    liso(-1.55, 5.3, lambda x: s(x) - .2, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), BAS, P, n=140)
+    liso(-1.55, 5.3, lambda x: min(s(x) - .2, -2.55) - .45 * (x > 2.9 and x < 3.5), base, RIG, P - .002, y=.002, n=140)
+    faixa(-5, -3.95, '#72BC5A'); faixa(-3.95, -3.3, '#FFD96A'); faixa(-3.3, -1.55, '#EBC98A'); faixa(-1.55, -.45, '#B9A88F'); faixa(-.45, 2.45, '#6D5E66'); faixa(2.45, 3.55, '#B9A88F'); faixa(3.55, 5.3, '#8A5A4A')
+    corte([(.82, -1.1), (1.0, -1.5), (1.18, -1.1), (1.06, -2.4), (1.3, -3.0), (.7, -3.0), (.94, -2.4)], .08, '#FF4A14', y=-.04, **MAGMA)
+    agua = dict(y=.03, alfa=.34, rug=.15, coat=0, sss=0)
+    for a, b in ((-3.75, 3.9), (4.34, 4.7), (5.07, 5.3)): liso(a, b, W, lambda x: min(s(x), W), '#1E8FE0', P, n=120, **agua)
+    for x, y, h in ((4.2, 1.5, 3.1), (4.85, 1.0, 2.6), (3.95, 2.0, 2.3)):  # arco de ilhas
+        torno([(h * .36, 0), (h * .17, h * .6), (.12, h), (0, h - .05)], x, y, -2.2, '#7A5548', suave=False, **MATE)
+    for x, z in ((4.1, .75), (4.88, .55)):
+        cilindro(x, .05, z - .06, .09, .08, 'lava', emis=2)
+        for i, (a, h, r) in enumerate(((0, .25, .1), (.08, .45, .14), (-.02, .7, .17))): esfera(x + a, .1, z + h, r, mistura('cinzae', 'branco', .55 + .1 * i), rug=.95, coat=0)
+    casa(-4.55, .8, s(-4.55) - .05, .42); arvore(-4.1, 1.5, .65, s(-4.1) - .05); arvore(-4.85, 1.7, .6, .8, 'pinheiro')
+    parte('plataforma', 'plataforma continental', (-3.05, -.08, s(-3.05) - .12), 'Parte submersa do continente, pouco inclinada.')
+    parte('talude', 'talude continental', (-1.95, -.08, s(-1.95) - .12), 'Descida acentuada até ao fundo do oceano.')
+    parte('planicie', 'planície abissal', (-1.1, -.08, -2.55), 'Fundo extenso e quase plano.')
+    parte('dorsal', 'dorsal oceânica', (.15, -.08, s(.15) - .25), 'Longa cadeia de montanhas submarinas.')
+    parte('rifte', 'rifte', (1.0, -.1, -1.5), 'Vale central da dorsal, onde sai magma.')
+    parte('fossa', 'fossa oceânica', (3.2, -.08, -3.12), 'Depressão estreita e muito profunda.')
+    parte('ilhas', 'ilhas vulcânicas', (4.1, -.08, .45), 'Arco de vulcões que se forma junto a uma fossa.')
+
+
+def contornos():
+    """América do Sul e África tiradas de terra.json; a América rodada para encaixar. Unidades: 14° = 1."""
+    J = json.load(open(os.environ['TERRA']))
+    def asia(a, b): return b > 29.9 - (a - 32.4) * 1.62 if a < 43.6 else b > 12.3
+    af = [(a, b) for a, b in J[90][0] if -20 < a < 52 and -36 < b < 37.4 and not (a < 0 and b > 35.93) and not (a > 11.8 and b > 33.3) and not (a > 32.3 and asia(a, b))]
+    am = [(a, b) for a, b in J[94][0] if a > -82 and b < 12.6 and (b - 8.8) - (a + 77.4) * 1.85 < 0]
+    c, sn = math.cos(math.radians(49.5)), math.sin(math.radians(49.5))
+    A = [((a - 8) / 14, (b - 4.3) / 14) for a, b in af]
+    B = [(((a + 35) * c - (b + 5.5) * sn) / 14 - .29, ((a + 35) * sn + (b + 5.5) * c) / 14 - .03) for a, b in am]
+    c, sn = math.cos(math.radians(-22)), math.sin(math.radians(-22))  # endireita o conjunto
+    return [[(x * c - y * sn, x * sn + y * c) for x, y in P] for P in (B, A)]
+
+
+def costa(P, y, lado):
+    """x onde o contorno cruza a altura y: o mais à direita (lado=1) ou à esquerda (lado=-1)."""
+    X = [a + (c - a) * (y - b) / (d - b) for (a, b), (c, d) in zip(P, P[1:] + P[:1]) if (b - y) * (d - y) < 0]
+    return max(X) if lado > 0 else min(X)
+
+
+def fossil(x, y, z, s=1, ang=0):
+    """Mesossauro numa laje clara."""
+    o = '#3B2A20'
+    with grupo(x, y, z, (0, 0, ang), s):
+        cilindro(0, 0, 0, .5, .07, '#F2E6CC', bis=.03, **MATE)
+        tubo([(-.42, -.09, .1), (-.27, .05, .1), (-.1, 0, .1), (.08, -.02, .1), (.18, .04, .1)], .025, o, raios=[.3, .8, 1.3, 1.2, .9])
+        esfera(.24, .075, .1, .06, o, esc=(1.2, .8, .5)); tubo([(.27, .09, .1), (.42, .17, .1)], .018, o)
+        for a, d in ((-.12, 1), (.1, 1), (-.12, -1), (.1, -1)): tubo([(a, 0, .1), (a + .04, d * .13, .1), (a - .05, d * .22, .1)], .018, o, suave=False)
+        for a in (-.07, -.01, .05): tubo([(a, -.09, .1), (a + .02, 0, .1), (a, .08, .1)], .011, o)
+
+
+@figura('encaixe-continentes', 'América do Sul e África lado a lado, como peças de um puzzle, com pistas iguais nas duas.', fundo='#CDE9FF', elev=68, tam=(1040, 780), margem=.03)
+def _():
+    B, A = contornos(); xs = [p[0] for p in A + B]; ys = [p[1] for p in A + B]; H = .34
+    caixa((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, -.2, max(xs) - min(xs) + .7, max(ys) - min(ys) + .6, .2, '#3FA9E8', r=.08, rug=.3, coat=.3, sss=0)
+    for P, cor in ((B, '#8CCB5A'), (A, '#F2C45A')): forma(P, H, cor, r=.02, rug=.7, coat=.05, sss=0)
+    for y0, cor in ((-.7, '#B5478F'), (-1.35, '#D9553B')):  # faixas de rochas que continuam
+        for P, lado, d in ((A, -1, 1), (B, 1, -1)):
+            Y = [y0 + .3 * i / 8 for i in range(9)]; X = [costa(P, y, lado) + d * .025 for y in Y]
+            forma([(x, y) for x, y in zip(X, Y)] + [(X[i] + d * 1.05, Y[i] + .03 * math.sin(i)) for i in range(8, -1, -1)], .04, cor, r=.006, z=H - .012, rug=.7, coat=0, sss=0)
+    y = -1.95; fa, fb = costa(A, y, -1) + .65, costa(B, y, 1) - .65
+    fossil(fa, y, H, 1, 12); fossil(fb, y, H, 1, 12)
+    parte('america-sul', 'América do Sul', (costa(B, -.65, 1) - 2.1, -.65, H + .02), 'Continente que já esteve unido a África.')
+    parte('africa', 'África', (1.5, .75, H + .02), 'A sua costa oeste encaixa na América do Sul.')
+    parte('rochas', 'rochas iguais', (costa(A, -.55, -1) + .6, -.55, H + .05), 'Rochas da mesma idade continuam de um continente para o outro.')
+    parte('fossil', 'fósseis iguais', (fa, y, H + .14), 'O mesossauro aparece fossilizado nos dois continentes.')

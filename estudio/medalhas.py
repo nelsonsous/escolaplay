@@ -1,4 +1,4 @@
-# As 16 medalhas (media/medalhas/) e o ícone da app (icons/icon-*.png).
+# As 17 medalhas (media/medalhas/) e o ícone da app (icons/icon-*.png).
 #   python -I estudio/medalhas.py [--rascunho] [ids… | icone]
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,6 +68,14 @@ def _():
 @medalha('escrita', 'amarelo', '#DDE7FF', 'turq')
 def _():
     tubo([(-.52, Y - .03, .62), (-.3, Y - .03, .72), (-.1, Y - .03, .56), (.12, Y - .03, .68), (.4, Y - .03, .58)], .028, 'azule'); lapis(-.3, Y - .13, .78, 1.05, 'amarelo', rot=(0, 48, 0), r=.115)
+@medalha('caderno', 'prata', '#FFE9CF', 'coral')
+def _():
+    with grupo(-.06, Y - .06, 1.0, (0, -8, 0)):
+        caixa(.02, .02, -.5, .8, .1, 1.0, '#D9543A', r=.05); caixa(.06, -.05, -.45, .7, .05, .9, 'branco', r=.02); caixa(-.23, -.08, -.45, .012, .02, .9, '#F08A7A', r=.004)
+        for i in range(6): caixa(.12, -.08, .3 - i * .13, .5, .012, .022, '#9DB6E8', r=.004)
+        for i in range(7): toro(-.36, -.03, .4 - i * .133, .062, .018, mat('#C6D0DF', rug=.28, metal=.4), rot=(0, 0, 0))
+        tubo([(-.08, -.11, .34), (.04, -.11, .39), (.12, -.11, .32), (.26, -.11, .38)], .022, 'azule'); tubo([(-.08, -.11, .08), (.0, -.11, .0), (.16, -.11, .2)], .035, 'verde', suave=False)
+    lapis(.36, Y - .2, .72, .92, 'amarelo', rot=(0, 24, 0), r=.09)
 @medalha('arcoiris', 'amarelo', '#DFF1FF', 'rosa')
 def _():
     for i, c in enumerate(('coral', 'laranja', 'amarelo', 'verde', 'azul', 'violeta')): arco(.6 - i * .082, 0, 180, .043, c, z=-.16)

@@ -6,11 +6,15 @@ import { ESPERA, progresso, proximosTestes, semana } from './aprender.js';
 import { hoje, dias, maisDias } from './util.js';
 import { guarda, ganha, dia } from './estado.js';
 import { lgDe } from './voz.js';
+import { OBJETOS } from '../../conteudo/figuras.js';
 
 const ART = /^(le |la |les |l’)/;
 export const LINGUA = { en: 'Em inglês', fr: 'Em francês' };
 /** Palavras de uma unidade, prontas a usar: { w: palavra, c: pista, art: artigo francês, nu: palavra sem artigo, lg, disc, chave }. */
 export const daUnidade = (ano, chave) => (W[`${ano}/${chave}`] || []).map(([w, c]) => { const disc = chave.split('/')[0], art = disc === 'fr' ? (w.match(ART) || [''])[0] : ''; return { w, c, art, nu: w.slice(art.length), lg: lgDe(disc), disc, chave }; });
+const LG = { pt: 0, en: 1, fr: 2 }, junto = s => s.toLowerCase().replace(/^(le |la |les |l’|un |une |des |a |an |the |o |os |as |um |uma |to )/, '').trim(); let IDX = null;
+/** Imagem 3D do que a palavra nomeia, se existir na biblioteca de objetos: devolve o id. */
+export function objetoDe(x) { if (!IDX) { IDX = { pt: {}, en: {}, fr: {} }; for (const [id, n] of Object.entries(OBJETOS)) for (const [l, i] of Object.entries(LG)) if (n[i]) IDX[l][junto(n[i])] ??= id; } return IDX[x.lg || 'pt'][junto(x.nu || x.w)] || null; }
 /** Todas as palavras que já fazem sentido para este perfil: unidades começadas e de testes; se forem poucas, junta as das semanas que já passaram. */
 export function paraJogar(p, disc) {
   const us = todasUnidades(p.ano).filter(u => !disc || u.disc === disc).map(u => ({ ...u, k: u.disc + '/' + u.id })), test = new Set(proximosTestes(p).flatMap(t => t.u.map(x => t.d + '/' + x))), vistas = us.filter(u => progresso(p, u.k).mexida || test.has(u.k)), s = Math.max(2, semana());

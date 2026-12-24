@@ -25,6 +25,9 @@ Função pura no `export default { … }` do módulo. Recebe o visual (`{v:'prov
 - `largo: 34` limita a largura dos nomes (em % da figura) quando as partes estão lado a lado. Quando há muitos nomes, o motor passa sozinho a letra mais pequena.
 - O motor afasta os nomes do texto já desenhado; o que não é texto pode ficar tapado, por isso deixa espaço.
 
+- `rotulada(v, op)` diz se vai haver nomes, letras ou pontos por cima: usa-o para não deixar espaço vazio (nem pontos soltos) quando a figura vai sem eles.
+- `simbolo(id, x, y, lado, parte)` de `app/ui/simbolos.js` desenha um objeto 3D, uma forma ou uma cor dentro do esquema.
+
 Ferramentas em `app/ui/traco.js`: `K(i)` cor de dados, `f1`, `T` texto, `TT` texto em linhas, `R` retângulo, `L` linha, `P` caminho, `C` círculo, `pol`, `arco`, `setor`, `seta`, `quebra`, `clara(i)`, `escura(i)`. Vê `ceu.js` e, nos desenhos mais antigos, `app/ui/visuais.js`.
 
 ## Aspeto
@@ -51,3 +54,5 @@ Cada módulo tem `testes/exemplos/<modulo>.js` com `export default [ {v:'…', �
     node testes/figuras.mjs --so nomes --fotos <pasta> proveta     # só um
 
 Tem de dar **0 falhas** e, sobretudo, tem de ficar bonito: vê as folhas.
+
+`mapa` tem duas regiões com partes prontas: `area: 'grecia'` e `area: 'atlantico-1755'`. Por omissão mostram 5 ou 6; `partes: [...]` escolhe outras (lista no catálogo `testes/exemplos/terra.js`).

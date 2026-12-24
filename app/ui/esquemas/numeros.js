@@ -1,6 +1,7 @@
 // Matemática do 3.º ano: números, operações, frações, medidas e tempo.
 import { num } from '../../nucleo/util.js';
-import { K, f1, T, R, L, P, C, pol, arco, seta, clara, escura, quebra, TT } from '../traco.js';
+import { K, f1, T, R, L, P, C, pol, arco, seta, clara, escura, quebra, TT, rotulada } from '../traco.js';
+import { simbolo, CORES } from '../simbolos.js';
 
 /** Relógio de ponteiros pequeno, centrado em (x, y). */
 function relogio(x, y, r, hora) {
@@ -33,14 +34,14 @@ const OBJ = {
 
 export default {
   /** Reta vazia com saltos. ini: onde se começa; saltos: [[quanto, texto]]; esconde: índices das paragens (0 = início) ou 's1'… para o valor de um salto. */
-  saltos(v) {
-    v.nomes ??= false; const { ini, saltos, esconde = [] } = v;
+  saltos(v, op) {
+    v.nomes ??= false; const { ini, saltos, esconde = [] } = v, rot = rotulada(v, op);
     const vals = [ini]; for (const [d] of saltos) vals.push(vals.at(-1) + d);
     const ord = [...new Set(vals)].sort((a, b) => a - b), n = ord.length - 1 || 1, W = 360, av = 292, base = Math.min(46, av / n), tot = ord.at(-1) - ord[0] || 1, X = new Map([[ord[0], 34]]);
     for (let i = 1; i < ord.length; i++) X.set(ord[i], X.get(ord[i - 1]) + base + (av - n * base) * (ord[i] - ord[i - 1]) / tot);
-    const y = 148; let s = L(10, y, W - 10, y, 'var(--vt)', 2.5) + P(`M${W - 17} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 2.5); const p = {};
+    const alto = i => Math.max(24, Math.min(68, Math.abs(X.get(vals[i + 1]) - X.get(vals[i])) * .5)), y = rot ? 148 : Math.max(...saltos.map((_, i) => alto(i))) + 40; let s = L(10, y, W - 10, y, 'var(--vt)', 2.5) + P(`M${W - 17} ${y - 6}l8 6l-8 6`, 'none', 'var(--vt)', 2.5); const p = {};
     saltos.forEach(([d, t], i) => {
-      const a = X.get(vals[i]), b = X.get(vals[i + 1]), m = (a + b) / 2, h = Math.max(24, Math.min(68, Math.abs(b - a) * .5)), cor = K(d < 0 ? 1 : 0), dir = b > a ? 1 : -1;
+      const a = X.get(vals[i]), b = X.get(vals[i + 1]), m = (a + b) / 2, h = alto(i), cor = K(d < 0 ? 1 : 0), dir = b > a ? 1 : -1;
       s += P(`M${f1(a)} ${y - 5}Q${f1(m)} ${f1(y - 5 - 2 * h)} ${f1(b)} ${y - 8}`, 'none', cor, 3.5) + P(`M${f1(b - dir * 11)} ${f1(y - 16)}L${f1(b)} ${y - 7}L${f1(b + dir * 1)} ${f1(y - 20)}`, 'none', cor, 3.5);
       const ty = y - 5 - h - 13; s += esconde.includes('s' + (i + 1)) ? vazio(m, ty) : T(m, ty + 6, t, { s: 17, w: 800 });
       p['s' + (i + 1)] = [m, ty - 11, `${ORD[i]} salto`, d < 0 ? 'Salto para trás: subtrai.' : 'Salto para a frente: soma.', 'c'];
@@ -51,7 +52,7 @@ export default {
       if (feito.has(v)) return; feito.add(v); const esc = vals.every((u, j) => u !== v || esconde.includes(j));
       s += C(x, y, 5.5, 'var(--vt)') + (esc ? vazio(x, y + 24) : T(x, y + 29, num(v), { s: 16, w: i ? 700 : 800 }));
     });
-    return { w: W, h: 264, max: 540, corpo: s, partes: p, alt: `Reta numérica que começa em ${esconde.includes(0) ? 'um número escondido' : num(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
+    return { w: W, h: rot ? 264 : y + 44, max: 540, corpo: s, partes: p, alt: `Reta numérica que começa em ${esconde.includes(0) ? 'um número escondido' : num(ini)}, com ${saltos.length} salto${saltos.length > 1 ? 's' : ''}.` };
   },
   /** n rodas com k objetos em cada (obj: 'bola', 'maca' ou 'estrela'); resto: objetos que ficam de fora. */
   grupos(v) {
@@ -190,7 +191,7 @@ export default {
   },
   /** Problema em barras; um valor «?» (ou em falta) é o que se procura.
    *  juntar {partes, total} · tirar {total, tirou, resta} · comparar {a, b, dif, quem} · grupos {n, cada, total} · dois-passos {partes, tirou, resta} */
-  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada }) {
+  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada, maior }) {
     const W = 360, con = v => typeof v === 'number', txt = v => con(v) ? num(v) : '?';
     const barra = (x, y, w, v, i) => con(v) ? R(x + 1, y, w - 2, 44, 8, escura(i, 90)) + T(x + w / 2, y + 29, num(v), { s: w < 48 ? 14 : 19, w: 800, c: '#fff' }) : R(x + 2, y + 1, w - 4, 42, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(x + w / 2, y + 30, '?', { s: 22, w: 800 });
     const larguras = (vs, tot, L_ = 328) => { const sab = vs.filter(con).reduce((s, v) => s + v, 0), k = vs.filter(v => !con(v)).length, r = k ? Math.max(con(tot) && tot > sab ? (tot - sab) / k : sab / Math.max(1, vs.length - k) * .8, 1) : 0, t = vs.map(v => con(v) ? v : r), S = t.reduce((s, v) => s + v, 0) || 1, m = t.map(v => Math.max(v / S, Math.min(.16, 1 / vs.length))), F = m.reduce((s, v) => s + v, 0); return m.map(v => v / F * L_); };
@@ -198,7 +199,7 @@ export default {
     const fila = (vs, ws, y, cor = 0) => { let x = 16; return vs.map((v, i) => { const o = barra(x, y, ws[i], v, cor + i); x += ws[i]; return o; }).join(''); };
     let s, h, alt;
     if (tipo === 'comparar') {
-      const max = Math.max(...[a, b].filter(con), 1), va = con(a) ? a : con(b) && con(dif) ? b + dif : max * 1.4, vb = con(b) ? b : con(a) && con(dif) ? a - dif : max * .6, m = Math.max(va, vb), wa = Math.max(60, va / m * 328), wb = Math.max(60, vb / m * 328), cur = Math.min(wa, wb), lon = Math.max(wa, wb), yc = wa < wb ? 30 : 112;
+      const max = Math.max(...[a, b].filter(con), 1), va = con(a) ? a : con(b) && con(dif) ? b + dif : max * 1.4, vb = con(b) ? b : con(a) && con(dif) ? (maior === 'b' ? a + dif : a - dif) : max * (maior === 'b' ? 1.4 : .6), m = Math.max(va, vb), wa = Math.max(60, va / m * 328), wb = Math.max(60, vb / m * 328), cur = Math.min(wa, wb), lon = Math.max(wa, wb), yc = wa < wb ? 30 : 112;
       s = T(16, 20, quem[0] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 30, wa, a, 0) + T(16, 102, quem[1] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 112, wb, b, 1);
       if (lon - cur > 8) { const x = 16 + cur, w = lon - cur; s += R(x + 2, yc + 2, w - 4, 40, 8, 'none', 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="5 5"') + (w >= 40 ? T(x + w / 2, yc + 29, txt(dif), { s: 19, w: 800 }) : chave(x, w, yc + 48, dif)); }
       h = 176; alt = 'Duas barras para comparar duas quantidades.';
@@ -241,7 +242,8 @@ export default {
     return { w: 360, h: Math.ceil(m / col) * ch + 4, max: 540, corpo: s, partes: {}, alt: `Sequência de figuras que cresce: ${termos.join(', ')}${m > termos.length ? ' e a seguinte por descobrir' : ''}.` };
   },
   /** Planificação: s = 'cubo', 'paralelepipedo', 'prisma', 'piramide', 'cilindro' ou 'cone'. dobras: false desenha só linhas cheias. */
-  planificacao({ s: nome = 'cubo', dobras = true }) {
+  planificacao(v, op) {
+    const { s: nome = 'cubo', dobras = true } = v;
     const cb = clara(0, 34), cl = clara(3, 28), tr = `stroke="var(--vt)" stroke-width="2.5" stroke-linejoin="round"`, poli = (pts, c) => P('M' + pts.map(v => v.map(f1).join(' ')).join('L') + 'Z', c, '', 0, tr), rt = (x, y, w, h, c) => poli([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c);
     const dob = (x1, y1, x2, y2) => dobras ? L(x1, y1, x2, y2, '#fff', 3.5) + L(x1, y1, x2, y2, 'var(--vt)', 2, 'stroke-dasharray="4 6"') : '', base = (x, y) => C(x, y, 5, K(0));
     let c = '', W = 340, H, b, l, nl = 'face lateral';
@@ -251,8 +253,19 @@ export default {
     else if (nome === 'piramide') { const q = 104, h = 100, m = 170, y = 14 + h, x = m - q / 2; c = poli([[x, y], [m, y - h], [x + q, y]], cl) + poli([[x + q, y], [x + q + h, y + q / 2], [x + q, y + q]], cl) + poli([[x + q, y + q], [m, y + q + h], [x, y + q]], cl) + poli([[x, y + q], [x - h, y + q / 2], [x, y]], cl) + rt(x, y, q, q, cb) + dob(x, y, x + q, y) + dob(x + q, y, x + q, y + q) + dob(x + q, y + q, x, y + q) + dob(x, y + q, x, y); H = y + q + h + 14; b = [m, y + q / 2]; l = [x + q + h * .38, y + q / 2]; }
     else if (nome === 'cilindro') { const r = 38, w = 2 * Math.PI * r, h = 100, x = 170 - w / 2, y = 14 + 2 * r; c = rt(x, y, w, h, cl) + C(x + w * .36, y - r, r, cb, tr) + C(x + w * .36, y + h + r, r, cb, tr); H = y + h + 2 * r + 14; b = [x + w * .36, y - r]; l = [x + w * .7, y + h / 2]; nl = 'superfície lateral'; }
     else { const g = 176, r = 58, ang = 360 * r / g, x = 170, y = 16, p1 = pol(x, y, g, 270 - ang / 2), p2 = pol(x, y, g, 270 + ang / 2); c = P(`M${x} ${y}L${p1.map(f1).join(' ')}A${g} ${g} 0 0 0 ${p2.map(f1).join(' ')}Z`, cl, '', 0, tr) + C(x, y + g + r, r, cb, tr); H = y + g + 2 * r + 14; b = [x, y + g + r]; l = [x + 30, y + g * .6]; nl = 'superfície lateral'; }
-    c += base(...b) + C(...l, 5, escura(3));
+    if (rotulada(v, op)) c += base(...b) + C(...l, 5, escura(3));
     return { w: W, h: H, max: 460, corpo: c, partes: { base: [...b, 'base', '', 'd'], lateral: [...l, nl, '', 'd'] }, alt: 'Planificação de um sólido geométrico.' };
+  },
+  /** Sequência que se repete. elos: ['lua', 'sol', 'sol', …, '?'] (objetos, formas «triangulo azul» ou cores); grupo: n realça cada repetição de n. */
+  padrao(v, op) {
+    v.nomes ??= false; const { elos, grupo } = v, n = elos.length, col = grupo ? Math.max(grupo, Math.floor(8 / grupo) * grupo) : Math.min(8, n > 8 ? Math.ceil(n / 2) : n), q = Math.min(62, 344 / Math.min(col, n)), cores = elos.every(e => CORES[e] || e === '?'), a = q + (cores ? 26 : 10) + (rotulada(v, op) ? 34 : 0), p = {}; let s = '', f = '';
+    elos.forEach((e, i) => {
+      const l = Math.floor(i / col), nl = Math.min(col, n - l * col), x = 180 + (i % col - (nl - 1) / 2) * q, y = 6 + l * a + q / 2;
+      if (grupo && i % grupo === 0) f += R(x - q / 2 + 2, y - q / 2, Math.min(grupo, n - i) * q - 4, q + (cores ? 20 : 0), 14, clara(Math.floor(i / grupo) % 2 ? 3 : 0, 20));
+      s += e === '?' ? R(x - q * .4, y - q * .4, q * .8, q * .8, 9, '#fff', 'stroke="var(--vs)" stroke-width="2.5" stroke-dasharray="5 5"') + T(x, y + 8, '?', { s: 24, w: 800 }) : simbolo(e, x, y, q * .82) + (cores ? T(x, y + q / 2 + 13, e, { s: Math.min(14, q / 4), w: 700 }) : '');
+      p['e' + (i + 1)] = [x, y + q * .4, e === '?' ? 'o que falta' : e, '', 'b'];
+    });
+    return { w: 360, h: Math.ceil(n / col) * a + 6, max: 520, corpo: f + s, partes: p, alt: `Sequência: ${elos.map(e => e === '?' ? 'ponto de interrogação' : e).join(', ')}.` };
   },
   /** Ângulos lado a lado, cada um com a sua letra (dois por fila). */
   angulos3({ graus = [35, 90, 120, 180], letras }) {

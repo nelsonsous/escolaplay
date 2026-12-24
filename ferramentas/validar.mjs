@@ -58,7 +58,7 @@ function valida(fich, u, meta) {
     if (DE_OBJETOS.includes(v.v)) { const ids = v.v === 'objeto' ? [v.id] : v.v === 'objetos' ? (v.lista || []).map(x => x[0]) : v.ids || []; if (!ids.length) E(o, `visual ${v.v} vazio`); return ids.forEach(i => obj(o, i)); }
     if (ehFigura(v)) {
       let b; try { b = base(v); } catch (e) { return E(o, `figura ${v.v} não desenha: ${e.message}`); } if (!b) return E(o, `figura «${v.id || v.v}» não existe`); if (/NaN|undefined/.test(b.corpo || '')) E(o, `figura ${v.v} com NaN ou undefined`);
-      const ks = [v.alvo || [], Array.isArray(v.letras) ? v.letras : v.letras && v.letras !== true ? Object.keys(v.letras) : [], Array.isArray(v.nomes) ? v.nomes : [], Object.keys(v.rot || {})].flat(); for (const k of ks) if (!b.partes[k]) E(o, `a figura ${v.id || v.v} não tem a parte «${k}» (tem: ${Object.keys(b.partes).join(', ')})`);
+      const ks = [v.alvo || [], Array.isArray(v.letras) ? v.letras : v.letras && v.letras !== true ? Object.keys(v.letras) : [], Array.isArray(v.nomes) ? v.nomes : [], Object.keys(v.rot || {}), v.so || []].flat(); for (const k of ks) if (!b.partes[k]) E(o, `a figura ${v.id || v.v} não tem a parte «${k}» (tem: ${Object.keys(b.partes).join(', ')})`);
       if (v.alvo && [v.nomes].flat().includes([v.alvo].flat()[0])) E(o, 'o nome pedido está escrito na figura'); if (!licao && v.nomes === true) A(o, 'figura com todos os nomes num exercício'); return b;
     }
     if (!VISUAIS[v.v]) return E(o, `visual desconhecido «${v.v}»`);

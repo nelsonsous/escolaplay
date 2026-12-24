@@ -21,5 +21,7 @@ export const seta = (x1, y1, x2, y2, c = 'var(--vt)', w = 3, curva = 0, o = '') 
 export function quebra(t, n) { const l = ['']; for (const p of String(t).split(' ')) { if ((l.at(-1) + ' ' + p).trim().length > n && l.at(-1)) l.push(p); else l[l.length - 1] = (l.at(-1) + ' ' + p).trim(); } return l; }
 /** Texto em várias linhas, centrado em altura. */
 export const TT = (x, y, t, n, o = {}) => { const l = quebra(t, n), e = (o.s || 14) * 1.2; return l.map((s, i) => T(x, y + (i - (l.length - 1) / 2) * e + (o.s || 14) * .35, s, o)).join(''); };
+/** Vai haver nomes, letras, «?» ou pontos por cima do desenho? (chama-se depois de v.nomes ??= …; sem op, conta que sim) */
+export const rotulada = (v, op) => !op || !!(op.toca || op.vagas || v.letras || [v.alvo ?? []].flat().length || (Array.isArray(v.nomes) ? v.nomes.length : v.nomes ?? op.licao));
 export const clara = (i, q = 18) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, white)`;
 export const escura = (i, q = 78) => `color-mix(in oklab, var(--k${(i % 6) + 1}) ${q}%, black)`;

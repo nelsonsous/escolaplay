@@ -6,7 +6,7 @@ import { totalEstrelas } from './aprender.js';
 
 export const MEDIDAS = {
   missoes: { um: 'missão do dia', varios: 'missões do dia', i: 'raio', pad: 10, v: p => Object.values(p.dias).filter(d => d.m).length },
-  dias: { um: 'dia de estudo', varios: 'dias de estudo', i: 'calendario', pad: 10, v: p => Object.values(p.dias).filter(d => (d.c || 0) + (d.e || 0) + (d.r || 0) > 0).length },
+  dias: { um: 'dia de estudo', varios: 'dias de estudo', i: 'calendario', pad: 10, v: p => Object.values(p.dias).filter(d => (d.c || 0) + (d.e || 0) + (d.r || 0) + (d.k || 0) > 0).length },
   estrelas: { um: 'estrela', varios: 'estrelas', i: 'estrela', pad: 12, v: totalEstrelas },
 };
 /** Quanto já se andou desde que o prémio foi combinado. */

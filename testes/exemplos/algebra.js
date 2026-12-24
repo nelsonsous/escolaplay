@@ -42,4 +42,6 @@ export default [
   { v: 'barraPercentagem' }, { v: 'barraPercentagem', total: 25, p: 48, parte: 12 }, { v: 'barraPercentagem', total: '?', p: 75, parte: 45 },
   // escalaMapa: escala (1 : escala); cm entre A e B
   { v: 'escalaMapa' }, { v: 'escalaMapa', escala: 2000000, cm: 7.5 },
+  // dados: probabilidades. faces (uma por dado)
+  { v: 'dados' }, { v: 'dados', faces: [6] }, { v: 'dados', faces: [1, 2, 3, 4, 5, 6] },
 ];

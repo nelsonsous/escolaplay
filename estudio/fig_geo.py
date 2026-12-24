@@ -399,7 +399,7 @@ def _():
 def _():
     R = 2.0
     def cor(la, t):
-        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else (('#7ED957', '#4FAE3A') if la > 0 else ('#FFD84A', '#E0B020')) if a < 62 else ('#F4FBFF', '#B9DDF7'); return k[t]
+        a = abs(la); k = ('#FF7A3D', '#E05A20') if a < 23.4 else (('#7ED957', '#4FAE3A') if la > 0 else ('#FFE66B', '#F0C430')) if a < 62 else ('#F4FBFF', '#B9DDF7'); return k[t]
     with grupo(0, 0, 2.3, (0, 0, -90 - 18)):
         mundo(R, cor)
         for la in (23.4, -23.4, 62, -62): paralelo(R, la, 'tinta', .022)
@@ -755,7 +755,7 @@ def _():
     parte('higrometro', 'higrómetro', (1.9, -1.18, .5), 'Mede a humidade relativa do ar, em %.')
 
 
-@figura('fatores-clima', 'Do mar à montanha e ao interior: altitude, proximidade do mar e relevo.', fundo='#BFE0FF', elev=19, azim=0, margem=.07)
+@figura('fatores-clima', 'Do mar à montanha e ao interior: altitude, proximidade do mar e relevo.', fundo='#BFE0FF', elev=26, azim=0, margem=.05)
 def _():
     L, P = 8.6, 2.8
     def f(x, y):
@@ -777,11 +777,11 @@ def _():
     for x, y in ((3.0, .7), (3.85, -.6)): arvore(x, y, .42, .14, cor='#8C9A3A')
     nuvem(-1.5, .1, 2.2, .8, '#C8D4E6')
     for i in range(8): x = -1.85 + i * .11; z = 1.85 - (i % 2) * .2; tubo([(x, -.1, z), (x - .05, -.1, z - .15)], .028, '#1E7FE0', suave=False)
-    esfera(3.6, .8, 2.7, .34, 'amarelo', emis=1.2)
+    esfera(2.7, .8, 2.6, .34, 'amarelo', emis=1.2)
     parte('altitude', 'altitude', (-.1, .05, f(-.1, .05) + .03), 'Ao subir, a temperatura desce: há neve no cimo.')
     parte('mar', 'proximidade do mar', (-2.45, -.95, .22), 'Junto ao mar, as temperaturas são mais suaves.')
-    parte('relevo', 'relevo (vertente virada ao mar)', (-1.35, -.85, f(-1.35, -.85) + .15), 'A vertente virada ao mar recebe mais chuva.')
-    parte('interior', 'interior, longe do mar', (2.9, -.95, f(2.9, -.95) + .03), 'Verões mais quentes, invernos mais frios e menos chuva.')
+    parte('relevo', 'relevo (vertente virada ao mar)', (-1.25, -.2, f(-1.25, -.2) + .12), 'A vertente virada ao mar recebe mais chuva.')
+    parte('interior', 'interior', (2.9, -.95, f(2.9, -.95) + .03), 'Longe do mar: verões quentes, invernos frios e menos chuva.')
 
 
 @figura('bairro', 'Um bairro visto de cima, com a escola ao centro e o norte para cima.', fundo='#FFE9C7', elev=56, azim=0, margem=.04, tam=(1040, 900))
@@ -851,7 +851,7 @@ def _():
     with grupo(-D, D, 0):
         caixa(0, 0, 0, 1.45, 1.1, .75, 'branco'); janelas(-.57, (-.48, -.2, .2, .48), (.36,)); caixa(0, -.57, 0, .3, .04, .28, 'azul')
         caixa(0, 0, .75, .72, .25, .08, '#E5322D', r=.03); caixa(0, 0, .755, .25, .72, .08, '#E5322D', r=.03)
-    for ch, n, i, j, z, dy, d in (('escola', 'escola', 0, 0, 1.0, -.35, 'Fica no centro do bairro.'), ('biblioteca', 'biblioteca', 0, 1, .8, -.15, 'Lugar onde se lêem e requisitam livros.'), ('piscina', 'piscina', 1, 1, .2, 0, 'Lugar onde se pode nadar.'), ('estacao', 'estação', 1, 0, .5, -.45, 'É onde param os comboios.'), ('parque', 'parque', 1, -1, .2, -.05, 'Jardim com árvores, lago e banco.'), ('mercado', 'mercado', 0, -1, .7, .3, 'Bancas onde se vendem alimentos.'), ('igreja', 'igreja', -1, -1, .95, -.4, 'Edifício com uma torre alta.'), ('castelo', 'castelo', -1, 0, .7, -.5, 'Fortaleza antiga com torres e muralhas.'), ('hospital', 'hospital', -1, 1, .86, 0, 'Lugar onde se tratam os doentes.')):
+    for ch, n, i, j, z, dy, d in (('escola', 'escola', 0, 0, 1.0, -.35, 'Fica no centro do bairro.'), ('biblioteca', 'biblioteca', 0, 1, .8, -.15, 'Lugar onde se leem e requisitam livros.'), ('piscina', 'piscina', 1, 1, .2, 0, 'Lugar onde se pode nadar.'), ('estacao', 'estação', 1, 0, .5, -.45, 'É onde param os comboios.'), ('parque', 'parque', 1, -1, .2, -.05, 'Jardim com árvores, lago e banco.'), ('mercado', 'mercado', 0, -1, .7, .3, 'Bancas onde se vendem alimentos.'), ('igreja', 'igreja', -1, -1, .95, -.4, 'Edifício com uma torre alta.'), ('castelo', 'castelo', -1, 0, .7, -.5, 'Fortaleza antiga com torres e muralhas.'), ('hospital', 'hospital', -1, 1, .86, 0, 'Lugar onde se tratam os doentes.')):
         parte(ch, n, (i * D - (.43 if ch == 'mercado' else .45 if ch == 'igreja' else 0), j * D + dy, z), d)
 
 

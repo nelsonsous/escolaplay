@@ -156,7 +156,7 @@ objeto('fruit', 'fruta', 'fruit', 'les fruits', elev=24, azim=-8)(frutas)
 # ===================== pão, laticínios e ovo =====================
 def pao():
     caixa(-.1, 0, 0, 1.7, .95, .6, '#D98B33', r=.3, **FOSCO); esfera(-.1, 0, .5, .5, '#D98B33', esc=(1.66, .95, .85), **FOSCO)
-    for x in (-.55, -.1, .35): tubo([(x - .14, -.36, .76), (x + .03, -.1, .9), (x + .16, .2, .86)], .06, '#FFE1A0', raios=[.3, 1.1, .3])
+    for x in (-.55, -.1, .35): tubo([(x - .14, -.36, .72), (x + .03, -.1, .86), (x + .16, .2, .83)], .06, '#FFE1A0', raios=[.3, 1.1, .3])
     pao_fatia(.95, -.65, 0, .85, (0, 0, -22))
 objeto('bread', 'pão', 'bread', 'le pain', elev=18)(pao)
 

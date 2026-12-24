@@ -22,7 +22,7 @@ export async function recebe(codigo) {
 /** Junta o que está na nuvem com o que está aqui e volta a enviar. */
 export async function sincroniza(p = perfil()) {
   if (!p?.codigo) return false; if (!navigator.onLine) throw new Error('sem internet'); const l = await recebe(p.codigo);
-  if (l) { const j = junta(p, l); for (const k of ['xp', 'seq', 'unid', 'ex', 'dias', 'contas', 'medalhas', 'voltas', 'testes', 'agenda', 'jogos']) p[k] = j[k]; }
+  if (l) { const j = junta(p, l); for (const k of ['xp', 'seq', 'unid', 'ex', 'dias', 'contas', 'medalhas', 'voltas', 'testes', 'agenda', 'jogos', 'cartas']) p[k] = j[k]; }
   await envia(p); avisa('sincronizado', p); return true;
 }
 /** Primeira cópia: só fica com código se a nuvem a aceitar. */
