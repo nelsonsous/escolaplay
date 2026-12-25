@@ -11,7 +11,7 @@ As imagens 3D, os vídeos, os sons, os esquemas e os textos foram feitos para es
 
 ## Vozes
 
-A voz que se ouve nos vídeos, nas lições e nos exercícios foi feita por computador com o modelo [Chatterbox Multilingual para português de Portugal](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt), da Resemble AI (licença MIT). O timbre vem de uma voz também artificial, a `bf_emma` do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0). O som leva a marca inaudível do Chatterbox, que diz que foi feito por computador. As palavras em inglês e em francês são lidas por vozes do próprio Kokoro-82M: `bf_emma`, `bm_george` e `ff_siwis`. O que não está gravado lê-o a voz do iOS.
+A voz que se ouve nos vídeos, nas lições e nos exercícios foi feita por computador com o modelo [Chatterbox Multilingual para português de Portugal](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt), da Resemble AI (licença MIT). O timbre vem de uma voz também artificial, a `bf_emma` do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0). O som leva a marca inaudível do Chatterbox, que diz que foi feito por computador. As palavras em inglês são lidas pelas vozes `af_heart` e `am_fenrir` do Kokoro-82M. As palavras em francês são lidas pela voz [SIWIS do Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium), treinada com a [base de voz francesa SIWIS](https://datashare.ed.ac.uk/handle/10283/2353), da Universidade de Edimburgo e do Idiap (licença CC BY 4.0). O que não está gravado lê-o a voz do iOS.
 
 ## Tipos de letra
 

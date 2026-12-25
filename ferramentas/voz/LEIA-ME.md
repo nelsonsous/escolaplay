@@ -8,9 +8,11 @@ A voz da app é gravada antes e vai com ela. O iPhone só toca o ficheiro: não 
 |---|---|---|
 | [Chatterbox Multilingual pt-PT](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt) | lê o texto com sotaque de Portugal | MIT |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voz `bf_emma` | dá o timbre | Apache 2.0 |
+| Kokoro-82M, vozes `af_heart` e `am_fenrir` | leem o inglês | Apache 2.0 |
+| [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium), voz `siwis` | lê o francês | CC BY 4.0 |
 | [Parakeet](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) e [Whisper turbo](https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2) | ouvem cada gravação, para saber se saiu bem | CC BY 4.0 e MIT |
 
-As duas vozes são feitas por computador: nenhuma imita uma pessoa. O som leva a marca inaudível do Chatterbox, que diz isso mesmo; não a tires.
+A voz portuguesa é feita por computador e não imita ninguém. O som leva a marca inaudível do Chatterbox, que diz isso mesmo; não a tires. A francesa foi treinada com gravações feitas de propósito para isso.
 
 `voz.safetensors` é a mistura das duas: a pronúncia vem da voz de origem do Chatterbox e o timbre da `bf_emma`. Se a pronúncia for tirada de uma gravação da `bf_emma`, perde-se o sotaque de Portugal.
 
@@ -51,4 +53,4 @@ Em `media/voz/` fica um `.mp3` por unidade e um índice por ano. O `app/nucleo/g
 
 **Se mudares um texto, a frase nova não está gravada.** Essa leitura passa toda para a voz do aparelho, até a gravares. O `recolhe.mjs` diz no fim quantas faltam. Para gravar só essas, tira de `lista/pt.json` as que já tens: o `pacotes.py` aceita várias pastas de gravações e escolhe a melhor de cada texto.
 
-As palavras em inglês e em francês têm vozes próprias do Kokoro. Numa frase com duas línguas, a voz portuguesa diz «pato» no lugar da palavra estrangeira, e o `pacotes.py` corta-o e põe lá a outra voz.
+As palavras em inglês e em francês têm vozes próprias. Não uses as britânicas do Kokoro, que dizem «meat» como «mate», nem a francesa dele, que troca «s» por «z»: foram ouvidas com as mesmas palavras e acertam muito menos. Numa frase com duas línguas, a voz portuguesa diz «pato» no lugar da palavra estrangeira, e o `pacotes.py` corta-o e põe lá a outra voz.

@@ -29,7 +29,7 @@ test('nas frases portuguesas marcam-se só as palavras estrangeiras', () => {
   assert.equal(m('Forma: am / is / are + verbo com -ing, com uma referência ao futuro.', 'en'), 'Forma: [am / is / are] + verbo com [-ing], com uma referência ao futuro.'); assert.equal(m('aux échecs (à + les)', 'fr'), '[aux échecs] (à + [les])');
 });
 test('textos curtos: opções, cabeçalhos e palavras em destaque', () => {
-  const pt = [['Responde', 'ing'], ['Transcreve', 'fr'], ['casaco', 'ing'], ['sujeito', 'fr'], ['Baixa, ruiva, olhos verdes', 'fr'], ['entre… e…', 'ing'], ['s', 'ing'], ['+ y', 'ing'], ['**15**', 'fr'], ['Rui', 'ing'], ['The cat', 'mat']], fora = [['cow', 'ing'], ['bed', 'ing'], ['table', 'ing'], ['black T-shirt', 'ing'], ['go straight on', 'ing'], ['Bike B', 'ing'], ['a', 'ing'], ['Tom se couche.', 'fr'], ['Tom joue ___.', 'fr'], ['la mère', 'fr'], ['j’', 'fr'], ['gentil', 'fr'], ['Ça va ?', 'fr'], ['y', 'fr'], ['de piano', 'fr']];
+  const pt = [['Responde', 'ing'], ['Transcreve', 'fr'], ['casaco', 'ing'], ['sujeito', 'fr'], ['Baixa, ruiva, olhos verdes', 'fr'], ['entre… e…', 'ing'], ['s', 'ing'], ['+ y', 'ing'], ['**15**', 'fr'], ['Rui', 'ing'], ['The cat', 'mat'], ['A fruteira', 'ing']], fora = [['cow', 'ing'], ['bed', 'ing'], ['table', 'ing'], ['black T-shirt', 'ing'], ['go straight on', 'ing'], ['Bike B', 'ing'], ['a', 'ing'], ['Tom se couche.', 'fr'], ['Tom joue ___.', 'fr'], ['la mère', 'fr'], ['j’', 'fr'], ['gentil', 'fr'], ['Ça va ?', 'fr'], ['y', 'fr'], ['de piano', 'fr']];
   for (const [t, d] of pt) assert.equal(lingua(t, d), 'pt', t); for (const [t, d] of fora) assert.equal(lingua(t, d), d === 'ing' ? 'en' : 'fr', t);
   assert.deepEqual(partesCel('la chambre (quarto)'), ['la chambre', 'quarto']);
 });
