@@ -8,7 +8,8 @@ if ! system_profiler SPAudioDataType | grep -q 'Output Channels'; then echo 'sem
 A=/tmp/Prova.app; mkdir -p $A
 # com as ferramentas do iOS 26 a janela fecha-se logo no iOS 18: faz-se com as mais novas do Xcode 16, que servem para os dois
 VELHO=$(ls -d /Applications/Xcode_16*.app | grep -vi beta | sort -V | tail -1); echo "janela feita com $VELHO"
-DEVELOPER_DIR=${VELHO:+$VELHO/Contents/Developer} xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios16.0-simulator" testes/ios/App.swift -o $A/Prova || exit 1
+DEVELOPER_DIR=${VELHO:+$VELHO/Contents/Developer} xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios16.0-simulator" testes/ios/App.swift -o $A/Prova -Xlinker -weak-lswiftWebKit || exit 1 # o iOS 18 não traz esta biblioteca
+xcrun otool -L $A/Prova | grep -i webkit
 cat > $A/Info.plist <<'X'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

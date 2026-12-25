@@ -30,5 +30,6 @@ export async function abre({ ano = 3, tam = [390, 844], gl = false, depressa = f
   await antes?.(c); const p = await c.newPage(); p.on('pageerror', e => erros.push('ERRO ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ').trim())); p.on('console', m => m.type() === 'error' && !/ERR_FAILED|404/.test(m.text()) && erros.push('CONSOLA ' + m.text())); p.on('response', r => r.status() === 404 && erros.push('404 ' + r.url().replace(s.url, '')));
   const [top, bottom, lado = 0] = area; await (await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left: lado, leftMax: lado, right: lado, rightMax: lado } });
   await p.goto(s.url); await p.waitForSelector('#app>.tela', { timeout: 20000 });
+  await p.evaluate(() => Promise.all([...document.fonts].map(f => f.load().catch(() => {})))); // mede-se sempre com as letras da app, e não com as do computador enquanto elas não chegam
   return { p, erros, url: s.url, teclado, async fecha() { await b.close(); s.fecha(); } };
 }
