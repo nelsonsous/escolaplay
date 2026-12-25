@@ -23,7 +23,7 @@ bash ferramentas/voz/instala.sh modelos                    # programas e modelos
 python ferramentas/voz/grava.py frases.json gravadas --modelos modelos
 ```
 
-`frases.json` é uma lista de `{ "k": chave, "t": texto por extenso, "max": segundos }` (`max` só nos vídeos). O texto por extenso sai de `ferramentas/extenso.mjs`, que passa «753» a «setecentos e cinquenta e três».
+`frases.json` é uma lista de `{ "k": chave, "t": texto por extenso, "max": segundos }` (`max` só nos vídeos). Se a voz tropeça numa frase, junta-se `"diz"`: o mesmo texto com mais pausas («xis, i, i» em vez de «xis i i»). O texto por extenso sai de `ferramentas/extenso.mjs`, que passa «753» a «setecentos e cinquenta e três».
 
 Em baixo está de onde vem cada `frases.json`. Cada frase grava-se até quatro vezes e fica a melhor. A nota soma as palavras que os reconhecedores ouviram mal, o sotaque, a duração e a velocidade; 0 é sem defeitos. Precisa de 11 GB de memória. Num processador com contas em bf16 (Intel com AMX, ARM Neoverse N2) grava 9 a 13 letras por segundo; nos outros, menos de metade.
 
@@ -52,5 +52,9 @@ node testes/gravada.mjs
 Em `media/voz/` fica um `.mp3` por unidade e um índice por ano. O `app/nucleo/gravada.js` vai buscar só as frases de que precisa, junta-as e toca-as; a chave de cada frase sai do que se diz (`app/nucleo/frases.js`).
 
 **Se mudares um texto, a frase nova não está gravada.** Essa leitura passa toda para a voz do aparelho, até a gravares. O `recolhe.mjs` diz no fim quantas faltam. Para gravar só essas, tira de `lista/pt.json` as que já tens: o `pacotes.py` aceita várias pastas de gravações e escolhe a melhor de cada texto.
+
+**O que a app inventa na hora também está gravado.** Com a voz ligada, as perguntas saem de uma lista certa: 8 de cada tipo no treino infinito, 60 de cada tema de contas (todas, nas tabuadas e nas divisões) e 4 de cada modelo de problema. São as `GRAVADAS` de `infinito.js`, `contas.js` e `problemas.js`; se as aumentares, grava as que faltam. Com a voz desligada são ao acaso, sem fim. O som fica em ficheiros à parte, que só se descarregam quando fazem falta: `<unidade>.inf.mp3`, `contas/<tema>.mp3`, `problemas/<modelo>.mp3` e, para as palavras tocadas num texto, `<unidade>.ler.mp3`.
+
+`pacotes.py --ja media/voz` não mexe nos ficheiros que já existem: junta os que faltam e põe no `geral2.mp3` (ou no número seguinte) as frases novas das unidades antigas e as que se repetem em muitos dos ficheiros novos. Assim, uma mudança pequena não obriga a descarregar tudo outra vez.
 
 As palavras em inglês e em francês têm vozes próprias. Não uses as britânicas do Kokoro, que dizem «meat» como «mate», nem a francesa dele, que troca «s» por «z»: foram ouvidas com as mesmas palavras e acertam muito menos. Numa frase com duas línguas, a voz portuguesa diz «pato» no lugar da palavra estrangeira, e o `pacotes.py` corta-o e põe lá a outra voz. Numa lista comprida, algum bocado português pode não sair limpo em nenhuma gravação: o `pacotes.py` escreve esses em `lista/bocados.json`. Grava-os à parte, como se fossem frases, e junta essa pasta ao `--pt`.

@@ -2,7 +2,7 @@
 //   node --test testes/infinito.test.mjs          UNID=7/mat/equacoes N=300 node --test testes/infinito.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { todasUnidades } from '../conteudo/plano.js'; import { GERADORES } from '../conteudo/geradores.js';
-import { tiposDe, temInfinito, infinito } from '../app/nucleo/infinito.js'; import { dado } from '../app/nucleo/dado.js';
+import { tiposDe, temInfinito, GRAVADAS, infinito } from '../app/nucleo/infinito.js'; import { dado } from '../app/nucleo/dado.js';
 import { corrige, certaEmTexto } from '../app/nucleo/corrigir.js'; import { num } from '../app/nucleo/util.js'; import { regras, palavras } from '../ferramentas/regras.mjs';
 
 const N = Number(process.env.N) || 60, SO = process.env.UNID, U = [3, 7].flatMap(ano => todasUnidades(ano, true).map(u => ({ ano, c: `${ano}/${u.disc}/${u.id}`, chave: `${u.disc}/${u.id}`, disc: u.disc }))).filter(u => !SO || u.c.startsWith(SO));
@@ -38,7 +38,23 @@ test('o treino sobe e desce de nível, e devolve o tipo que falhou', async () =>
   const m = I.proxima(); I.anota(m, false); assert.equal(I.serie, 0); const seg = []; for (let i = 0; i < 4; i++) { const e = I.proxima(); seg.push(e._t.id); I.anota(e, true); } assert.ok(seg.includes(m._t.id), 'o tipo que falhou devia voltar'); I.anota(I.proxima(), false); I.anota(I.proxima(), false); assert.equal(I.nivel('mat/equacoes'), 2);
 });
 
+test('com a voz ligada, saem sempre perguntas que têm a voz gravada, e cada treino começa noutras', async () => {
+  const cara = e => e.q + JSON.stringify([e.visual, e.ops, e.frase, e.itens, e.pares, e.certa]), T = tiposDe((await import('../conteudo/7/mat/equacoes.js')).default, 'mat/equacoes', 7, prontos['7-mat'].equacoes), de = new Set(T.flatMap(t => Array.from({ length: GRAVADAS }, (_, i) => t.id + cara(t.faz(dado(i + 1))))));
+  const p = { ano: 7, unid: {}, ex: {}, dias: {}, contas: {} }; for (let k = 0; k < GRAVADAS; k++) { const I = await infinito(p, ['mat/equacoes'], 40 + k); for (let i = 0; i < 40; i++) { const e = I.proxima(); assert.ok(de.has(e._t.id + cara(e)), `pergunta sem gravação no treino ${k + 1}: ${e.q}`); if (!i) assert.equal(cara(e), cara(e._t.faz(dado(1 + 3 * k % GRAVADAS)))); I.anota(e, i % 4 > 0); } }
+  const m = await infinito({ ...p, def: { voz: false } }, ['mat/equacoes'], 9); let fora = 0; for (let i = 0; i < 10; i++) { const e = m.proxima(); if (!de.has(e._t.id + cara(e))) fora++; m.anota(e, true); } assert.ok(fora > 5, 'sem voz, as perguntas deviam ser ao acaso');
+});
+
 test('quais as unidades sem treino infinito', async () => {
   const sem = []; for (const u of U) { const D = (await import(`../conteudo/${u.c}.js`)).default; if (!temInfinito(tiposDe(D, u.chave, u.ano, prontos[`${u.ano}-${u.disc}`]?.[u.chave.split('/')[1]] || []))) sem.push(u.c); }
   if (sem.length) console.log(`# ${sem.length} sem treino infinito: ${sem.join(' ')}`);
+});
+test('contas: com a voz ligada, saem sempre das que têm a voz gravada, sem repetir', async () => {
+  const { fazContas, gravadas, temas } = await import('../app/nucleo/contas.js');
+  for (const ano of [3, 7]) {
+    const T = temas(ano), G = new Set(T.flatMap(t => gravadas(t).map(x => x.q + '|' + x.porque)));
+    for (const id of [...T.map(t => t.id), 'misto']) for (let s = 1; s < 60; s++) {
+      const l = fazContas({ ano, contas: {}, def: { voz: true } }, id, 10, s); assert.equal(new Set(l.map(x => x.q)).size, 10, `${ano}.º ${id}`);
+      for (const e of l) assert.ok(G.has(e.q + '|' + e.porque), `${ano}.º ${id}: «${e.q}» não está gravada`);
+    }
+  }
 });

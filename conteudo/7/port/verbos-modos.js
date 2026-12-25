@@ -19,7 +19,7 @@ export default {
       ['Mais-que-perfeito', 'falara', 'antes de outra ação passada'], ['Futuro', 'falarei', 'depois']] },
     { t: 'texto', titulo: 'O passado antes do passado', visual: tp([['passado', 'o filme começara', 'mais-que-perfeito'], ['passado', 'eu cheguei', 'perfeito']]),
       corpo: '«Quando cheguei, o filme já **começara**.»\nPrimeiro começou o filme, só depois cheguei. A ação mais antiga vai para o **mais-que-perfeito**.\n- simples: começara\n- composto: **tinha começado**\nOs dois dizem o mesmo.' },
-    { t: 'exemplo', titulo: 'Os três tempos do conjuntivo', visual: { v: 'comoSeFaz', titulo: 'A palavra que ajuda', passos: ['**Que** eu … : presente (venha).', '**Se** eu … hoje : imperfeito (viesse).', '**Quando** eu … : futuro (vier).'] }, passos: [
+    { t: 'exemplo', titulo: 'Os três tempos do conjuntivo', visual: { v: 'comoSeFaz', titulo: 'A palavra que ajuda', passos: ['**Que** eu …: presente (venha).', '**Se** eu … hoje: imperfeito (viesse).', '**Quando** eu …: futuro (vier).'] }, passos: [
       '**Presente**, com «que»: «Quero que tu **venhas**.»',
       '**Imperfeito**, com «se» e hipótese: «Se tu **viesses**, eu ficava contente.»',
       '**Futuro**, com «quando» ou «se»: «Quando tu **vieres**, avisa.»',

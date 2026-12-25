@@ -17,10 +17,11 @@ def extenso(n):
 ROM = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100}
 romano = lambda t: sum(ROM[c] if ROM[c] >= ROM.get(t[i + 1:i + 2], 0) else -ROM[c] for i, c in enumerate(t))
 HORA = lambda m: re.sub('um$', 'uma', extenso(int(m[1]))).replace('dois', 'duas') + (' e ' + extenso(int(m[2])) if int(m[2]) else ' horas')
-ORD = 'primeiro segundo terceiro quarto quinto sexto sétimo oitavo nono décimo'.split()
+ORD = 'primeiro segundo terceiro quarto quinto sexto sétimo oitavo nono décimo'.split(); DEZENAS = '_ décimo vigésimo trigésimo quadragésimo quinquagésimo sexagésimo septuagésimo octogésimo nonagésimo centésimo'.split()
+ordinal = lambda n, fim: re.sub(r'o\b', fim, ' '.join([DEZENAS[n // 10]] * (n > 9) + [ORD[n % 10 - 1]] * (n % 10 > 0))) if 0 < n < 101 else str(n)
 # O ouvinte escreve números, siglas e unidades; aqui ficam por extenso dos dois lados.
 TROCAS = [(r'\bs[ée]culo\s+([ivxl]+)\b', lambda m: 'século ' + extenso(romano(m[1]))), (r'\b(\d{1,2})[h:](\d\d)\b', HORA), (r'%', ' por cento'), (r'°\s?c\b', ' graus celsius'), (r'°', ' graus'), (r'€', ' euros'), (r'(?<=\d)[\s.\u00a0](?=\d{3}\b)', ''), (r'(\d),(0*)(\d)', lambda m: m[1] + ' vírgula ' + 'zero ' * len(m[2]) + m[3]),
-          (r'(\d+)\.?([ºª])', lambda m: (ORD[int(m[1]) - 1][:-1] + ('o' if m[2] == 'º' else 'a')) if 0 < int(m[1]) < 11 else m[1]), (r'\bkm\b', 'quilómetros'), (r'\bcm\b', 'centímetros'), (r'\bkg\b', 'quilogramas'), (r'(?<=\d)\s?g\b', ' gramas'), (r'(?<=\d)\s?m\b', ' metros'), (r'\s\+\s', ' mais '), (r'\s=\s', ' igual a '), (r'\s[x×]\s', ' vezes '), (r'\be meia\b', 'e trinta'), (r'\be um quarto\b(?! d)', 'e quinze'), (r'\bem (baixo|cima)\b', r'em\1')]
+          (r'(\d+)\.?([ºª])', lambda m: ordinal(int(m[1]), 'oa'[m[2] == 'ª'])), (r'\bcmico\b', ' centímetro cúbico'), (r'\bkm\b', 'quilómetros'), (r'\bcm\b', 'centímetros'), (r'\bkg\b', 'quilogramas'), (r'(?<=\d)\s?g\b', ' gramas'), (r'(?<=\d)\s?m\b', ' metros'), (r'\s\+\s', ' mais '), (r'\s=\s', ' igual a '), (r'\s[x×]\s', ' vezes '), (r'\be meia\b', 'e trinta'), (r'\be um quarto\b(?! d)', 'e quinze'), (r'\bem (baixo|cima)\b', r'em\1')]
 IGUAIS = {'dezesseis': 'dezasseis', 'dezessete': 'dezassete', 'dezenove': 'dezanove', 'quatorze': 'catorze'}
 
 
@@ -43,7 +44,7 @@ def palavras(t):
 
 def soa(w):
     """Como a palavra soa, por alto: «húmido» e «úmido», «subducção» e «subdução», «hora» e «ora», «registo» e o «registro» do Brasil ficam iguais."""
-    w = lisa(w.replace('ç', 'ss')); w = {'ima': 'iman', 'riba': 'arriba', 'su': 'sul', 'play': 'plei', 'bahia': 'baia'}.get(w, w)
+    w = lisa(w.replace('ç', 'ss')); w = {'anus': 'anos', 'wegner': 'wegener', 'ima': 'iman', 'riba': 'arriba', 'su': 'sul', 'play': 'plei', 'bahia': 'baia'}.get(w, w)
     for a, b in (('^h|(?<=regist)r|(?<=[gk])h', ''), ('y', 'i'), ('(?<=[aeiou])s(?=[aeiou])', 'z'), ('c(?=[ei])', 'ss'), ('qu(?=[ei])|ck?(?!h)', 'k'), ('k(?=t|ss)|p(?=[tç])', ''), ('^ex(?=[tpk])', 'es'), ('z$', 's'), (r'(.)\1', r'\1')): w = re.sub(a, b, w)
     return w
 
@@ -58,29 +59,53 @@ def mesma(x, y):
     return min(len(x), len(y)) > 3 and re.sub('[aeo]$', '', x) == re.sub('[aeo]$', '', y)
 
 
-def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1, troca=lambda x, y: 1):
-    d = [0]
-    for y in b: d.append(d[-1] + custo(y))
-    for x in a:
-        p, d[0] = d[0], d[0] + custo(x)
-        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + custo(x), d[j - 1] + custo(y), p + (0 if igual(x, y) else troca(x, y)))
-    return d[-1]
+def coladas(P, w):
+    """Estas palavras seguidas, ditas sem parar, soam a esta? «vinte avos» e «vintavos», «ra-i-nha» e «rainha», «lê e» e «lei»."""
+    S = ['i' if x == 'e' else soa(x) for x in P]; T = [re.sub('[aeo]$', '', x) if y[:1] in 'aeiou' and len(x) > 2 else x for x, y in zip(S, S[1:] + ['_'])]; w = soa(w)
+    return any(re.sub(r'(.)\1', r'\1', x) == w for x in (''.join(S), ''.join(T), soa(''.join(P))))
+
+
+def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1, troca=lambda x, y: 1, cola=None):
+    d = [[0]]
+    for y in b: d[0].append(d[0][-1] + custo(y))
+    for i, x in enumerate(a, 1):
+        d.append([d[-1][0] + custo(x)])
+        for j, y in enumerate(b, 1):
+            v = min(d[i - 1][j] + custo(x), d[i][j - 1] + custo(y), d[i - 1][j - 1] + (0 if igual(x, y) else troca(x, y)))
+            if cola and v: v = min([v] + [d[i - k][j - 1] for k in (2, 3, 4) if i >= k and cola(a[i - k:i], y)] + [d[i - 1][j - k] for k in (2, 3, 4) if j >= k and cola(b[j - k:j], x)])
+            d[i].append(v)
+    return d[-1][-1]
+
+
+NUMERO = {extenso(n): str(n) for n in range(2000)}
+
+
+def numeros(t):
+    """Os números de um texto, por ordem: «seis, doze, vinte e quatro» são 6, 12 e 24."""
+    R = []
+    for p in re.split(r'[^\w ]+', re.sub(r'entas\b', 'entos', re.sub(r'\bduas\b', 'dois', re.sub(r'\buma\b', 'um', t.lower())))):
+        W = p.split(); i = 0
+        while i < len(W): k = next((k for k in range(min(8, len(W) - i), 0, -1) if ' '.join(W[i:i + k]) in NUMERO), 0); R += [NUMERO[' '.join(W[i:i + k])]] if k else []; i += k or 1
+    return R
 
 
 def erros(texto, ouvido):
     """Quantas palavras não se ouviram como estão escritas. Palavras coladas ou separadas não contam, nem as letras que o ouvinte junta: «C2» por «cê dois», «ABBA» por «á bê bê á»."""
     solto = re.sub(r'\b(?=[A-Z\d]*[A-Z])[A-Z\d]{2,}\b', lambda m: ' '.join(re.findall(r'[A-Z]|\d+', m[0])), ouvido); solto = re.sub(r'(?<=\d)(?=[a-z][2-9]?\b)', ' ', solto)
-    return min(conta(texto, o) for o in {ouvido, solto})
+    N = numeros(texto); parte = lambda m: next((' '.join(N[i:j]) for i in range(len(N)) for j in range(i + 2, len(N) + 1) if ''.join(N[i:j]) == m[0]), m[0])  # «6, 12, 18» que o ouvinte escreveu «61218»
+    return min(conta(texto, o) for o in {ouvido, solto, re.sub(r'\d+', parte, ouvido)})
 
 
 def conta(texto, ouvido):
     if re.search('dez (ao|elevado)', texto): ouvido = re.sub(r'\b10\^?([2-9])\b', lambda m: 'dez ' + {'2': 'ao quadrado', '3': 'ao cubo'}.get(m[1], 'elevado a ' + m[1]), ouvido)
     for q, c in ('antes', 'a'), ('depois', 'd'):  # «a C» só é «antes de Cristo» quando a frase o diz
         if q + ' de Cristo' in texto: ouvido = re.sub(rf'\b{c}\.?\s?c\.?(?=\W|$)', q + ' de Cristo', ouvido, flags=re.I)
+    if 'cêntimo' in texto: ouvido = re.sub(r'(\d+)[,.](\d\d)\s?(?:€|euros?\b|(?:e )?cêntimos)', lambda m: f'{m[1]} euro{"s" * (m[1] != "1")} e {int(m[2])} cêntimos', ouvido)
+    if re.search(r'[ée]sim[oa]\b|décim[oa]\b', texto): ouvido = re.sub(r'(\d+)\.?([oa])\b', lambda m: ordinal(int(m[1]), m[2]), ouvido)
     if 'ao quadrado' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?2\b', r'\1 ao quadrado', ouvido, flags=re.I)
     if 'menos' in texto: ouvido = re.sub(r'(?<=\w) ?[-−] ?(?=\d)', ' menos ', ouvido)
     if 'ao cubo' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?3\b', r'\1 ao cubo', ouvido, flags=re.I)
-    a, b = palavras(texto), palavras(ouvido); return 0 if any(f(''.join(a)) == f(''.join(b)) for f in (lisa, soa)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 2 if lisa(x) in NUMEROS else 1, lambda x, y: 1 + (lisa(x) in NUMEROS and lisa(y) in NUMEROS))
+    a, b = palavras(texto), palavras(ouvido); return 0 if any(f(''.join(a)) == f(''.join(b)) for f in (lisa, soa)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 2 if lisa(x) in NUMEROS else 1, lambda x, y: 1 + (lisa(x) in NUMEROS and lisa(y) in NUMEROS), coladas)
 
 
 # ——— o sotaque ———

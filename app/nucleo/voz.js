@@ -56,7 +56,10 @@ export function marca(el, disc) {
   // Frases inteiras na língua da disciplina, mesmo com um negrito pelo meio: «Regarde. Qui est-ce ?», «Hugo **habite** à Lille.» Uma frase só com nomes segue a vizinha.
   const v = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), blocos = new Map(); while (v.nextNode()) { const n = v.currentNode; let b = n.parentElement; if (b.closest('td, th, svg, [data-dito]')) continue; while (b !== el && /^(SPAN|EM|STRONG|B|I)$/.test(b.tagName) && !b.matches('.frase b')) b = b.parentElement; if (!blocos.has(b)) blocos.set(b, []); blocos.get(b).push(n); }
   for (const N of blocos.values()) {
-    const P = N.map(n => n.data).join('').match(/[^.!?:]+[.!?:]*\s*|[.!?:]+\s*/g) || [], J = P.map(x => juizo(x, lg)), R = []; J.forEach((j, i) => { if (!j && /\p{L}{2}/u.test(P[i]) && (J[i - 1] === 1 || J[i + 1] === 1)) J[i] = 1; });
+    // «**mirror**: espelho; **bath**: banheira»: numa lista de vocabulário, o que vem depois dos dois pontos é a tradução.
+    const tudo = N.map(n => n.data).join(''), P = tudo.match(/;[^;:]{1,30}:/.test(tudo) ? /[^.!?:;]+[.!?:;]*\s*|[.!?:;]+\s*/g : /[^.!?:]+[.!?:]*\s*|[.!?:]+\s*/g) || [], J = P.map(x => juizo(x, lg)), R = [];
+    const traducao = i => i > 0 && J[i - 1] >= 0 && /\p{L}\s*:\s*$/u.test(P[i - 1]) && palavras(P[i - 1]).length < 5;
+    J.forEach((j, i) => { if (!j && /\p{L}{2}/u.test(P[i]) && !traducao(i) && (J[i - 1] === 1 || J[i + 1] === 1)) J[i] = 1; });
     let k = 0; P.forEach((x, i) => { if (J[i] === 1) { const a = k + /^\s*/.exec(x)[0].length, z = k + x.trimEnd().length, u = R[R.length - 1]; if (J[i - 1] === 1 && u) u[1] = z; else R.push([a, z]); } else for (const [a, z] of soltas(x, lg)) R.push([k + a, k + z]); k += x.length; });
     k = 0; for (const n of N) { const de = k, x = n.data; k += x.length; const Q = R.map(([a, z]) => [Math.max(a, de) - de, Math.min(z, k) - de]).filter(([a, z]) => letras(x.slice(Math.max(0, a), Math.max(0, z)))); if (!Q.length || !semLg(n.parentElement)) continue; const f = document.createDocumentFragment(); let m = 0; for (const [a, z] of Q) { f.append(x.slice(m, a), est(x.slice(a, z))); m = z; } f.append(x.slice(m)); n.replaceWith(f); }
   }
@@ -117,11 +120,11 @@ function prepara(el) {
   for (const n of nos) { const f = document.createDocumentFragment(); let k = 0; for (const m of n.data.matchAll(/\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?[^\s]*|\S+/g)) { f.append(n.data.slice(k, m.index)); const s = document.createElement('span'); s.className = 'pal'; s.textContent = m[0]; f.append(s); k = m.index + m[0].length; } f.append(n.data.slice(k)); n.replaceWith(f); }
 }
 const corrido = e => /^inline/.test(getComputedStyle(e).display);
-/** O carácter que está mesmo antes desta palavra; '' no início de um bloco. Sem espaço, como em **Nota**: ou **re**ler, é tudo a mesma palavra. */
+/** O carácter que está mesmo antes desta palavra; '' no início de um bloco. Os números tocáveis dos problemas (.dado) são texto corrido. Sem espaço, como em **Nota**: ou **re**ler, é tudo a mesma palavra. */
 function antesDe(p) {
   for (let a = p; ;) {
     while (!a.previousSibling) { a = a.parentElement; if (!a || getComputedStyle(a).display !== 'inline') return ''; }
-    a = a.previousSibling; if (a.nodeType === 1 && a.matches('.vaga')) return '_'; if (a.nodeType === 1 && !a.matches('.frac') && (a.matches('br, img, svg, button, input') || getComputedStyle(a).display !== 'inline')) return ''; if (a.textContent) return a.textContent.slice(-1);
+    a = a.previousSibling; if (a.nodeType === 1 && a.matches('.vaga')) return '_'; if (a.nodeType === 1 && !a.matches('.frac, .dado') && (a.matches('br, img, svg, button, input') || getComputedStyle(a).display !== 'inline')) return ''; if (a.textContent) return a.textContent.slice(-1);
   }
 }
 /** Esta palavra continua a anterior? A pontuação junta-se sempre; o resto, só na mesma língua. Em francês há um espaço (inseparável) antes de ? ! : ; */

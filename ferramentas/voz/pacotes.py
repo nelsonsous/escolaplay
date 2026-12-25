@@ -9,7 +9,7 @@ import argparse, collections, json, multiprocessing, os, struct, subprocess
 import numpy as np, soundfile as sf
 from ouvido import calmo, pato, volume
 
-A = argparse.ArgumentParser(); A.add_argument('lista'); A.add_argument('--pt', nargs='+', required=True); A.add_argument('--est', nargs='+', required=True); A.add_argument('--saida', default='media/voz'); A.add_argument('--so', nargs='*'); A.add_argument('--nota', type=float, default=1e9); A.add_argument('--fios', type=int, default=os.cpu_count()); A = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('lista'); A.add_argument('--pt', nargs='+', required=True); A.add_argument('--est', nargs='+', required=True); A.add_argument('--saida', default='media/voz'); A.add_argument('--so', nargs='*'); A.add_argument('--ja', help='pasta com ficheiros que ficam como estão: os novos só levam as frases que não estão no «geral» nem na sua unidade'); A.add_argument('--nota', type=float, default=1e9); A.add_argument('--fios', type=int, default=os.cpu_count()); A = A.parse_args()
 SR = 24000; TR = 576; BYTES = 96; MUITAS = 3  # amostras e bytes de cada trama; uma frase em mais unidades do que isto vai para o ficheiro «geral»
 le = lambda n: json.load(open(os.path.join(A.lista, n)))
 
@@ -131,13 +131,21 @@ def unidade(u, X):
 
 
 if __name__ == '__main__':
-    ONDE = collections.defaultdict(list)
+    ONDE = collections.defaultdict(list); INDICE = collections.defaultdict(dict); TEM = {}
+    if A.ja:
+        for a in ('3', '7'): INDICE[a] = json.load(open(os.path.join(A.ja, a + '.json'))); TEM.update({f'{a}/{u}': {q.split(' ')[0] for q in l.split(',')} for u, l in INDICE[a].items()})
+        GERAL = {a: set().union(*(TEM[f'{a}/{u}'] for u in i if u.startswith('geral'))) for a, i in INDICE.items()}; NOVO = {a: f'{a}/geral' + str(next(n for n in range(2, 99) if f'geral{n}' not in i)) for a, i in INDICE.items()}
     for x in FRASES:
         anos = collections.defaultdict(set)
         for u in x['d']: a, r = u.split('/', 1); anos[a].add(r)
         for a, us in anos.items():
+            if A.ja:
+                if x['k'] not in GERAL[a]:  # as frases novas de um ficheiro que não se mexe vão para o «geral2», ou para o «geral3» se esse já existir
+                    N = {f'{a}/{u}' if f'{a}/{u}' not in TEM else NOVO[a] for u in us if x['k'] not in TEM.get(f'{a}/' + u.rsplit('.', 1)[0], ())}
+                    for u in ([NOVO[a]] if NOVO[a] in N or len(N) > MUITAS else sorted(N)): ONDE[u].append(x)
+                continue
             for u in (['geral'] if 'geral' in us or len(us) > MUITAS else sorted(us)): ONDE[f'{a}/{u}'].append(x)
-    INDICE = collections.defaultdict(dict); faltam = set(); bytes_ = seg = 0; us = [u for u in ONDE if not A.so or u in A.so]
+    faltam = set(); bytes_ = seg = 0; us = [u for u in ONDE if not A.so or u in A.so]
     with multiprocessing.get_context('fork').Pool(A.fios) as P:
         for u, (l, b, s, f) in zip(us, P.starmap(unidade, [(u, ONDE[u]) for u in us], 1)):
             faltam |= set(f); bytes_ += b; seg += s

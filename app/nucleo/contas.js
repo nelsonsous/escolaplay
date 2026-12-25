@@ -14,7 +14,7 @@ function truque(a, b) {
   if (p === 4) return `É o dobro do dobro: o dobro de ${g} é ${2 * g}; o dobro de ${2 * g} é ${t}.`; if (p === 3) return `É o dobro mais uma vez: ${2 * g} + ${g} = ${t}.`; if (p === 6) return `5 × ${g} = ${5 * g}. Junta mais um ${g}: ${5 * g} + ${g} = ${t}.`;
   if (g === 8) return `4 × ${p} = ${4 * p}. O dobro é ${t}.`; return `5 × ${g} = ${5 * g} e 2 × ${g} = ${2 * g}. Juntos: ${t}.`;
 }
-const TAB = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+const TAB = [2, 3, 4, 5, 6, 7, 8, 9, 10], tabuada = (a, b, visual) => NUM(`${a} × ${b}`, a * b, truque(a, b), { facto: `x${Math.min(a, b)}.${Math.max(a, b)}`, visual }), divisao = (a, b) => NUM(`${a * b} ÷ ${a}`, b, `Pensa ao contrário: que número vezes ${a} dá ${a * b}? ${b} × ${a} = ${a * b}.`);
 /** Escolhe a conta da tabuada que mais falta faz: as erradas e as nunca vistas saem mais. */
 function factoFraco(r, contas, quais = TAB) {
   const l = []; for (const a of quais) for (let b = 2; b <= 10; b++) { const c = contas[`x${Math.min(a, b)}.${Math.max(a, b)}`] || [0, 0], n = c[0] + c[1]; l.push([a, b, n ? .25 + 3 * c[1] / n + 1 / (1 + n) : 1.3]); }
@@ -22,10 +22,10 @@ function factoFraco(r, contas, quais = TAB) {
 }
 
 export const TEMAS = [
-  { id: 'tabuadas', ano: 3, nome: 'Tabuadas', sub: 'As que mais precisas de treinar', ico: 'grelha', gera(r, p) { const [a, b] = factoFraco(r, p?.contas || {}), f = `x${Math.min(a, b)}.${Math.max(a, b)}`; return NUM(`${a} × ${b}`, a * b, truque(a, b), { facto: f, visual: r() < .3 ? { v: 'matriz', l: Math.min(a, b), c: Math.max(a, b), corte: Math.max(a, b) > 5 ? 5 : undefined } : undefined }); } },
-  { id: 'divisoes', ano: 3, nome: 'Divisões', sub: 'A tabuada ao contrário', ico: 'dividir', gera(r) { const a = ent(r, 2, 9), b = ent(r, 2, 10); return NUM(`${a * b} ÷ ${a}`, b, `Pensa ao contrário: que número vezes ${a} dá ${a * b}? ${b} × ${a} = ${a * b}.`); } },
+  { id: 'tabuadas', ano: 3, nome: 'Tabuadas', sub: 'As que mais precisas de treinar', ico: 'grelha', todas: () => TAB.flatMap(a => TAB.map(b => tabuada(a, b))), gera(r, p) { const [a, b] = factoFraco(r, p?.contas || {}); return tabuada(a, b, r() < .3 ? { v: 'matriz', l: Math.min(a, b), c: Math.max(a, b), corte: Math.max(a, b) > 5 ? 5 : undefined } : undefined); } },
+  { id: 'divisoes', ano: 3, nome: 'Divisões', sub: 'A tabuada ao contrário', ico: 'dividir', todas: () => TAB.slice(0, -1).flatMap(a => TAB.map(b => divisao(a, b))), gera: r => divisao(ent(r, 2, 9), ent(r, 2, 10)) },
   { id: 'somas', ano: 3, nome: 'Somas', sub: 'Juntar centenas, dezenas e unidades', ico: 'mais', gera(r) { const a = ent(r, 115, 640), b = ent(r, 24, 340), ce = Math.floor(a / 100) * 100 + Math.floor(b / 100) * 100, de = Math.floor(a % 100 / 10) * 10 + Math.floor(b % 100 / 10) * 10, un = a % 10 + b % 10; return NUM(`${a} + ${b}`, a + b, `Junta por ordens: centenas ${ce}, dezenas ${de}, unidades ${un}. Tudo junto: ${ce} + ${de} + ${un} = ${a + b}.`, { visual: r() < .25 ? { v: 'mab', n: a } : undefined }); } },
-  { id: 'subtracoes', ano: 3, nome: 'Subtrações', sub: 'Tirar em pedaços fáceis', ico: 'menos', gera(r) { const a = ent(r, 220, 900), b = ent(r, 18, Math.min(a - 20, 380)), c = Math.floor(b / 100) * 100, d = Math.floor(b % 100 / 10) * 10, u = b % 10, p = []; let x = a; for (const k of [c, d, u]) if (k) { p.push(`${x} − ${k} = ${x - k}`); x -= k; } return NUM(`${a} − ${b}`, a - b, `Tira aos pedaços: ${p.join('; ')}.`); } },
+  { id: 'subtracoes', ano: 3, nome: 'Subtrações', sub: 'Tirar em pedaços fáceis', ico: 'menos', gera(r) { const a = ent(r, 220, 900), b = ent(r, 18, Math.min(a - 20, 380)), c = Math.floor(b / 100) * 100, d = Math.floor(b % 100 / 10) * 10, u = b % 10, p = []; let x = a; for (const k of [c, d, u]) if (k) { p.push(`${x} − ${k} = ${x - k}`); x -= k; } return NUM(`${a} − ${b}`, a - b, `Tira aos pedaços: ${p.map((x, i) => (!i ? '' : i === p.length - 1 ? 'Por fim, ' : 'Depois, ') + x).join('. ')}.`); } },
   { id: 'completar', ano: 3, nome: 'Completar', sub: 'Quanto falta para 100 ou 1000?', ico: 'alvo', gera(r) { const t = r() < .6 ? 100 : 1000, a = t === 100 ? ent(r, 11, 94) : ent(r, 12, 97) * 10, d = Math.ceil(a / (t / 10)) * (t / 10), p1 = d - a; return NUM(`${a} + ? = ${t}`, t - a, p1 ? `Salta até ${d}: faltam ${p1}. De ${d} até ${t} faltam ${t - d}. ${p1} + ${t - d} = ${t - a}.` : `De ${a} até ${t} faltam ${t - a}.`, { visual: { v: 'reta', min: 0, max: t, passo: t / 10, salto: [a, t] } }); } },
   { id: 'dobros', ano: 3, nome: 'Dobros e metades', sub: 'Duas contas que são primas', ico: 'copias', gera(r) { const n = ent(r, 12, 98); if (r() < .5) return NUM(`O dobro de ${n}`, 2 * n, `Dobra as dezenas e as unidades: ${2 * (n - n % 10)} + ${2 * (n % 10)} = ${2 * n}.`); const k = ent(r, 11, 60) * 2; return NUM(`Metade de ${k}`, k / 2, `Reparte por dois: ${k / 2} + ${k / 2} = ${k}.`); } },
   { id: 'vezes10', ano: 3, nome: 'Vezes 10, 100 e 1000', sub: 'Os algarismos andam uma casa', ico: 'foguete', gera(r) { const k = escolhe([10, 100], r), n = ent(r, 3, k === 10 ? 940 : 96); return r() < .6 ? NUM(`${n} × ${k}`, n * k, `Cada algarismo anda ${k === 10 ? 'uma casa' : 'duas casas'} para a esquerda: ${m(n * k)}.`) : NUM(`${m(n * k)} ÷ ${k}`, n, `Cada algarismo anda ${k === 10 ? 'uma casa' : 'duas casas'} para a direita: ${n}.`); } },
@@ -45,9 +45,11 @@ export const TEMAS = [
   { id: 'monomios', ano: 7, nome: 'Simplificar expressões', sub: 'Juntar o que é do mesmo tipo', ico: 'xis', gera(r) { const a = ent(r, 2, 9), b = ent(r, 1, 8), c = ent(r, 1, 9), s = r() < .5 ? 1 : -1, k = a + s * b, X = q => q === 0 ? '' : q === 1 ? 'x' : q === -1 ? '−x' : `${m(q)}x`, certa = `${X(k)}${k ? ' + ' : ''}${c}`; return MC(r, `Simplifica ${a}x + ${c} ${s < 0 ? '−' : '+'} ${b === 1 ? '' : b}x`, certa, [`${X(a + s * b + c)}`, `${X(a - s * b)} + ${c}`, `${X(k)} + ${c + 1}`, `${m(k + c)}`], `Só se juntam os termos em x: ${a}x ${s < 0 ? '−' : '+'} ${b === 1 ? '' : b}x = ${X(k) || '0'}. O ${c} fica à parte.`); } },
 ];
 export const temas = ano => TEMAS.filter(t => t.ano === ano);
+/** As contas de um tema que têm a voz gravada: nas tabuadas e nas divisões, todas; nos outros, as das sementes 1 a GRAVADAS. Com a voz ligada só saem dessas. */
+export const GRAVADAS = 60, gravadas = t => t.todas?.() || Array.from({ length: GRAVADAS }, (_, i) => t.gera(sorte(i + 1)));
 /** Lista de contas de um tema (ou misturadas), sem repetidas. */
 export function fazContas(p, id, n = 8, semente = Date.now()) {
-  const r = sorte(semente), T = temas(p.ano), t = T.find(x => x.id === id), l = [], vistas = new Set();
-  for (let k = 0; l.length < n && k < n * 20; k++) { const q = t || T[Math.floor(r() * T.length)], e = q.gera(r, p); if (vistas.has(e.q)) continue; vistas.add(e.q); l.push({ ...e, facto: e.facto || 't:' + q.id, tema: q.id, id: 'c' + k }); }
+  const r = sorte(semente), T = temas(p.ano), t = T.find(x => x.id === id), l = [], vistas = new Set(), voz = p.def?.voz !== false;
+  for (let k = 0; l.length < n && k < n * 20; k++) { const q = t || T[Math.floor(r() * T.length)], e = q.gera(voz && !q.todas ? sorte(1 + Math.floor(r() * GRAVADAS)) : r, p); if (vistas.has(e.q)) continue; vistas.add(e.q); l.push({ ...e, facto: e.facto || 't:' + q.id, tema: q.id, id: 'c' + k }); }
   return l;
 }

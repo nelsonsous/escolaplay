@@ -102,6 +102,26 @@ export function prova(P, { acao, x, y, r }) {
 }
 const passam = d => (d === 60 ? 'passa ' : 'passam ') + dura(d);
 
+// ——— o que o Pip diz ———
+const val = (P, k) => `**${escreve(P.v[k], P.t[k])}**`;
+/** As frases do balão que mudam com o problema. O ecrã diz uma de cada vez; para a voz gravada são precisas todas (falas). */
+export const FALA = {
+  marcada: n => `A pergunta já está marcada. Toca ${n > 1 ? 'nos **números** que faltam' : 'no **número** que falta'}.`,
+  destaca: (P, k) => `Este número diz-te: **${P.nomes[k]}**. Toca nele.`,
+  amais: P => `Esse número diz ${P.nomes.x}. A pergunta não precisa dele.`,
+  numero: (P, k, n) => `${val(P, k)} é: ${P.nomes[k]}. Falta ${n > 1 ? 'mais do que um número' : 'um número'}.`,
+  falta: P => `Para essa ainda te falta um número: ${P.nomes.s}. Descobre-o primeiro.`,
+  escondida: P => `Ainda não sabes isto: **${P.nomes.s}**. Que pergunta o descobre?`,
+  outraVez: x => `${PISTAS[x.acao]} Vê outra vez.`,
+  comeca: (P, k) => `Começa por ${val(P, k)}.`,
+  resultado: (P, x, mais) => `${val(P, x.r)}: ${P.nomes[mais ? 's' : 'r']}.${mais ? ' Este número novo ajuda-te na pergunta que falta.' : ''}`,
+  acoes: P => P.passos.map((y, i) => `${P.passos.length > 1 ? `${i + 1}.º ` : ''}**${ACOES[y.acao].n}**: ${P.nomes[y.r]}.`).join(' '),
+  contas: P => `Contas: **${P.passos.map(y => conta(P, y).join(' ')).join('**. Depois, **')}**.`,
+};
+/** Tudo o que o balão pode dizer num problema. */
+export const falas = P => [...P.dados.flatMap(k => [FALA.destaca(P, k), FALA.numero(P, k, 1), FALA.numero(P, k, 2)]), P.nomes.x && FALA.amais(P), P.nomes.s && FALA.falta(P), P.nomes.s && FALA.escondida(P), FALA.acoes(P), FALA.contas(P),
+  ...P.passos.flatMap((x, i) => [x.porque, PISTAS[x.acao], FALA.outraVez(x), FALA.comeca(P, x.x), FALA.comeca(P, x.y), FALA.resultado(P, x, i < P.passos.length - 1), ...partes(P, x).linhas.flatMap(l => [l.d, l.ja])])].filter(Boolean);
+
 // ——— nível, apoio e escolha ———
 export const nivelDe = (p, t) => Math.max(MIN[t] || 1, p.prob?.niv?.[t] || 1);
 /** O apoio de cada etapa: o nível do tema, menos um onde a ajuda foi precisa duas vezes nos últimos cinco. */
@@ -117,6 +137,9 @@ export function anota(p, P, ajudas) {
   if (n < 4 && so(e => !(e[1] & ~RESPONDER))) d = 1; else if (n > (MIN[P.tema] || 1) && so(e => (e[1] & PENSAR) && (e[1] & CALCULAR))) d = -1;
   if (d) { b.niv[P.tema] = n + d; b.hist[P.tema] = l.map(([i, a]) => [i, d > 0 ? 0 : a, 0]); } return d;
 }
+/** Quantas histórias de cada modelo e nível têm a voz gravada. Com a voz ligada, os números saem dessas, à vez. */
+export const GRAVADAS = 4;
+export const semente = (p, s) => p.def?.voz === false ? s.int(1, 1e9) : 1 + (p.prob?.n || 0) % GRAVADAS;
 /** Dois passos: só depois de ganhar mão nas contas de um passo. */
 export const podeDois = p => ['juntar', 'tirar', 'comparar'].some(t => nivelDe(p, t) > 2) || nivelDe(p, 'dois') > 2 || !!p.prob?.hist?.dois?.length;
 const aoAcaso = (s, l, peso) => { const w = l.map(peso), T = w.reduce((a, b) => a + b, 0); let x = s() * T; return l[w.findIndex(k => (x -= k) < 0)] || l.at(-1); };

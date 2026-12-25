@@ -3,9 +3,9 @@ import { juizo, soltas } from '../app/nucleo/lingua.js'; import { lingua, partes
 
 test('uma frase é da língua da disciplina, do português ou não se sabe', () => {
   for (const f of ['Qui est-ce ?', 'Quelle heure est-il ?', 'La boulangerie est entre la poste et l’école.', 'Regarde la semaine de Léa.', 'Où est le chat ?']) assert.equal(juizo(f, 'fr'), 1, f);
-  for (const f of ['How many chairs are there?', 'Inês can swim.', 'He went to Braga to visit his uncle.', 'Where is the cat?']) assert.equal(juizo(f, 'en'), 1, f);
-  for (const f of ['Escolhe a letra.', 'Ele não canta muito bem.', 'Observa a imagem.', 'à esquerda', 'Tira deux a trente.', 'veste-se, il s’habille', 'Cumprimenta']) assert.equal(juizo(f, 'fr'), -1, f);
-  for (const f of ['Sapatos brancos e meias verdes', 'O nome ganha s.', 'Escreve', 'fala aqui do futuro, não do agora.', 'O verbo to be passa para a frente.', 'posse']) assert.equal(juizo(f, 'en'), -1, f);
+  for (const f of ['How many chairs are there?', 'Inês can swim.', 'He went to Braga to visit his uncle.', 'Where is the cat?', 'I like milk, but I don’t like eggs.']) assert.equal(juizo(f, 'en'), 1, f);
+  for (const f of ['Escolhe a letra.', 'Ele não canta muito bem.', 'Observa a imagem.', 'à esquerda', 'Tira deux a trente.', 'veste-se, il s’habille', 'Cumprimenta', 'Ouviste une poire.', 'sujeito']) assert.equal(juizo(f, 'fr'), -1, f);
+  for (const f of ['Sapatos brancos e meias verdes', 'O nome ganha s.', 'Escreve', 'fala aqui do futuro, não do agora.', 'O verbo to be passa para a frente.', 'posse', 'Ouviste more expensive.', 'Barba']) assert.equal(juizo(f, 'en'), -1, f);
   for (const f of ['Hugo', 'Emma, Hugo']) assert.equal(juizo(f, 'fr'), 0, f); assert.equal(juizo('boulangerie', 'fr'), 1);
   for (const f of ['Play, go ou do?', 'some e any', 'opposite ou in front of?']) assert.equal(juizo(f, 'en'), -1, f); assert.equal(juizo('un ou une ?', 'fr'), 1); // o «ou» também é francês, inglês não é
 });

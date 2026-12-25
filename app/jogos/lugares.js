@@ -80,7 +80,7 @@ export const LUGARES = {
 export function escreve(lat, lon) { const a = Math.round(lat), o = Math.round(volta(lon)); return `${Math.abs(a)}°${a ? a > 0 ? ' N' : ' S' : ''}, ${Math.abs(o)}°${o && Math.abs(o) !== 180 ? o > 0 ? ' E' : ' O' : ''}`; }
 const junta = (it, m) => (m[it.a] ?? '') + it.n, EM = { a: 'na ', o: 'no ', as: 'nas ', os: 'nos ', '': 'em ' };
 export const pergunta = it => it.co ? `Espeta o pino em **${it.n}**.` : `Onde fica${it.a.length > 1 ? 'm' : ''} ${it.a ? it.a + ' ' : ''}**${it.n}**?`;
-const arred = d => d < 100 ? Math.max(10, Math.round(d / 10) * 10) : d < 1000 ? Math.round(d / 50) * 50 : Math.round(d / 100) * 100;
+const arred = (d, ano) => { const p = d < 100 ? 10 : d < 1000 ? 50 : ano === 3 ? 500 : 100; return Math.max(p, Math.round(d / p) * p); };
 /** Para onde devia ter ido: 4 direções no 3.º ano, 8 no 7.º. */
 export function rumo([lo, la], [LO, LA], ano) { const x = volta(LO - lo) * Math.cos((la + LA) / 2 * G), y = LA - la, a = Math.atan2(x, y) / G, n = ano === 3 ? 4 : 8; return (n === 4 ? ['norte', 'este', 'sul', 'oeste'] : ['norte', 'nordeste', 'este', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'])[(Math.round(a / (360 / n)) + n) % n]; }
 
@@ -92,8 +92,8 @@ export function comenta(it, lon, lat, d, ano, num = String) {
     const dy = it.p[1] - Math.round(lat), dx = volta(it.p[0] - Math.round(lon)), f = [[dy, 'norte', 'sul'], [dx, 'este', 'oeste']].filter(([v]) => Math.abs(v) >= 2).map(([v, a, b]) => `${Math.abs(v)}° para ${v > 0 ? a : b}`);
     return `Tocaste em **${escreve(lat, lon)}**. ${f.length ? `Faltava andar ${f.join(' e ')}.` : 'Não se podia pedir mais.'} O ponto certo fica ${it.dica[0].toLowerCase() + it.dica.slice(1)}`;
   }
-  const co = ano === 7 && !it.l && !it.r ? ` Coordenadas: ${escreve(it.p[1], it.p[0])}.` : ''; if (!d) return `Mesmo em cima! ${it.dica}${co}`; const n = Math.round(d / 300);
-  return `Ficaste a **${num(arred(d))} km**${ano === 3 && n > 1 ? `: são ${num(n)} viagens de Lisboa ao Porto` : ''}. ${d > 250 ? `Era mais para **${rumo(q, alvoDe(it, q), ano)}**. ` : ''}${it.dica}${co}`;
+  const co = ano === 7 && !it.l && !it.r ? ` Coordenadas: ${escreve(it.p[1], it.p[0])}.` : ''; if (!d) return `Mesmo em cima! ${it.dica}${co}`; const a = arred(d, ano), n = Math.round(a / 300);
+  return `Ficaste a **${num(a)} km**${ano === 3 && n > 1 ? `: são ${num(n)} viagens de Lisboa ao Porto` : ''}. ${d > 250 ? `Era mais para **${rumo(q, alvoDe(it, q), ano)}**. ` : ''}${it.dica}${co}`;
 }
 
 let vistos = [];
