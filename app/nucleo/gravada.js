@@ -31,14 +31,16 @@ async function bocado(f, a, z) {
   const b = new Uint8Array(await r.arrayBuffer()); if (r.status === 206) return b; guarda(f, b, ano); return b.subarray(a, z);
 }
 
+/** Onde está a frase de n palavras: de preferência num ficheiro que já esteja na memória. «m²» e «metros quadrados» dizem-se da mesma maneira, mas no ecrã são uma palavra ou duas: se não houver com o mesmo número, serve a outra. */
+const acha = (k, n) => { const t = indice.get(k) || [], l = t.filter(x => x[3] === n), q = l.length ? l : t; return q.find(x => inteiros.has(x[0])) || q[0]; };
 /** Junta as frases num só som. Dá { src, marcas: [[segundo, palavra], …] }, ou null se faltar alguma. */
 async function monta(W, segunda) {
-  const F = frases(W), K = F.map(f => chave(f, segunda)), S = K.map((k, i) => { const l = indice.get(k)?.filter(x => x[3] === F[i].length); return l?.find(x => inteiros.has(x[0])) || l?.[0]; }); if (!F.length || S.includes(undefined)) return null;
+  const F = frases(W), K = F.map(f => chave(f, segunda)), S = K.map((k, i) => acha(k, F[i].length)); if (!F.length || S.includes(undefined)) return null;
   const P = []; S.forEach(([f, a, t, n], i) => { const z = a + 4 + 2 * n + TRAMA * t, u = P[P.length - 1]; if (u && u.f === f && a >= u.a && a - u.z < FOLGA) { u.z = Math.max(u.z, z); u.i.push(i); } else P.push({ f, a, z, i: [i] }); });
   const B = []; await Promise.all(P.map(async p => { const b = await bocado(p.f, p.a, p.z); for (const i of p.i) { const [, a, t, n] = S[i]; B[i] = b.subarray(a - p.a, a - p.a + 4 + 2 * n + TRAMA * t); } }));
   const som = [MUDA], marcas = []; let t = 1; for (const [i, b] of B.entries()) {
     const [, , tramas, n] = S[i], v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b.length < 4 + 2 * n + TRAMA * tramas || v.getUint32(0, true) !== parseInt(K[i], 36) % 4294967296) return null; // o índice e o som são de versões diferentes
-    if (i) for (let q = F[i][0].novo ? BLOCO : PAUSA; q--; t++) som.push(MUDA); F[i].forEach((w, j) => marcas.push([t * DURA + v.getUint16(4 + 2 * j, true) / 100, w])); som.push(b.subarray(4 + 2 * n)); t += tramas;
+    if (i) for (let q = F[i][0].novo ? BLOCO : PAUSA; q--; t++) som.push(MUDA); F[i].forEach((w, j) => marcas.push([t * DURA + v.getUint16(4 + 2 * Math.floor(j * n / F[i].length), true) / 100, w])); som.push(b.subarray(4 + 2 * n)); t += tramas;
   }
   return { src: URL.createObjectURL(new Blob(som, { type: 'audio/mpeg' })), marcas };
 }

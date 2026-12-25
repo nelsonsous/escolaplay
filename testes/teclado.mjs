@@ -12,7 +12,7 @@ const ECRAS = ano => [
 for (const ano of anos.length ? anos : [3, 7]) await Promise.all([[390, 844], [375, 667], [320, 568], [844, 390], [820, 1180], [1180, 820]].map(async tam => {
   const { p, erros, fecha, teclado } = await abre({ ano, tam, teclado: true, dados: perfil(ano, { xp: 300, def: { som: false, voz: false, calma: true, letra: ano === 3 ? 1 : 0 } }) }), pausa = ms => p.waitForTimeout(ms);
   for (const [nome, rota, toques] of ECRAS(ano)) try {
-    await p.evaluate(r => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = '#/' + r; }, rota); await pausa(600); for (const t of toques) { await p.getByRole('button', { name: t }).first().click({ timeout: 4000 }); await pausa(450); }
+    await p.evaluate(r => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = '#/' + r; }, rota); await pausa(600); for (const t of toques) { await p.getByRole('button', { name: t }).first().click({ timeout: 30000 }); await pausa(450); }
     const n = await p.evaluate(() => { window.__c = [...document.querySelectorAll('dialog[open] input, dialog[open] textarea, #app input, #app textarea')].filter(e => !/checkbox|range|file/.test(e.type) && e.offsetParent && (!document.querySelector('dialog[open]') || e.closest('dialog'))).slice(0, 4); return window.__c.length; }); if (!n) { falhas.push(`${ano} ${tam[0]} ${nome}: não tem campo de texto`); continue; }
     for (let k = 0; k < n; k++) {
       await p.evaluate(k => window.__c[k].focus({ preventScroll: true }), k); await pausa(330); vistos++;

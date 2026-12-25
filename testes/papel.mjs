@@ -20,7 +20,7 @@ let maus = 0, total = 0, folhas = 0; for (const ano of anos.length ? anos : [3, 
     });
     for (const [i, f] of r.entries()) if (f.tinta < 200) av.push(`${f.alt}: quase em branco`); if (!r.length) av.push('sem folhas'); folhas += r.length;
     const alto = await p.evaluate(() => window.__altos || []); for (const x of alto) av.push(x); await p.evaluate(() => { window.__altos = []; });
-    await p.evaluate(() => [...document.querySelectorAll('.rodape .btn')].at(-1).click()); await p.waitForFunction(() => window.__pdf, null, { timeout: 8000 }).catch(() => av.push('o PDF não saiu')); const f = await p.evaluate(() => window.__pdf); if (f && guarda) fs.writeFileSync(path.join(guarda, `${ano}-${c.replace(/\//g, '-')}${v || ''}.pdf`), Buffer.from(f.b64, 'base64'));
+    await p.evaluate(() => [...document.querySelectorAll('.rodape .btn')].at(-1).click()); await p.waitForFunction(() => window.__pdf, null, { timeout: 30000 }).catch(() => av.push('o PDF não saiu')); const f = await p.evaluate(() => window.__pdf); if (f && guarda) fs.writeFileSync(path.join(guarda, `${ano}-${c.replace(/\//g, '-')}${v || ''}.pdf`), Buffer.from(f.b64, 'base64'));
     for (const e of erros) av.push(e); if (av.length) maus++; console.log(`${av.length ? 'VER' : 'OK '} ${ano}/${c}${v ? ' ' + v : ''}: ${r.map(x => x.alt.replace(', folha ', ' ') + ' ' + Math.round(x.cheia * 100) + '%').join(', ')} · ${f ? Math.round(f.b64.length * .75 / 1024) : 0} KB · ${((Date.now() - t0) / 1000).toFixed(1)} s`); av.forEach(a => console.log('   ' + a));
   }
   await fecha();

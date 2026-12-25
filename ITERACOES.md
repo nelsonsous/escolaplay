@@ -221,3 +221,8 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 184. Numa lista como «bed, cama; desk, secretária», cada palavra portuguesa que não saiu limpa vem de uma gravação só dela.
 185. «Fala» no ecrã mais pequeno: o cartão tem folga para uma dica de três linhas, e a imagem ficou maior.
 186. A regressão completa corre em partes, em várias máquinas ao mesmo tempo. Os robôs medem sempre com as letras da app já carregadas e esperam o que for preciso em computadores lentos.
+187. «m²» e «metros quadrados» dizem-se da mesma maneira: a gravação serve às duas formas de escrever.
+188. O botão «Abrir o laboratório» já não é lido com o cartão da lição.
+189. Nomes nos desenhos: se algum ficar por cima de um ponto ou de outro nome, a arrumação recomeça por outra ordem e fica a melhor. Experimentado com letras mais estreitas e mais largas.
+190. Régua dos séculos: mais espaço à direita para as respostas.
+191. Um espião nos robôs toca em todos os botões «Ouvir» e diz que frases ainda não têm gravação.

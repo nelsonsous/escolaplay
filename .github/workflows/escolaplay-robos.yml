@@ -20,6 +20,7 @@ jobs:
     name: Robôs
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     runs-on: ubuntu-latest
@@ -30,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
-      - run: node testes/tudo.mjs --parte ${{ matrix.parte }}/14 --junto 4 --pasta /tmp/rel | tee /tmp/rel.txt; exit ${PIPESTATUS[0]}
+      - run: node testes/tudo.mjs --parte ${{ matrix.parte }}/14 --junto 3 --pasta /tmp/rel | tee /tmp/rel.txt; exit ${PIPESTATUS[0]}
         shell: bash
       - if: failure()
         run: |
