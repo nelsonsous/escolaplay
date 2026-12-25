@@ -1,14 +1,17 @@
 """O motor da voz gravada: Chatterbox Multilingual para português de Portugal (Resemble AI, licença MIT), a ler muitas frases ao mesmo tempo no processador.
 
-O texto passa a «sons» (tokens de 40 ms) na classe Lote e os sons passam a onda na classe Onda. Numa máquina com AMX as contas fazem-se em bf16; nas outras, em float32.
+O texto passa a «sons» (tokens de 40 ms) na classe Lote e os sons passam a onda na classe Onda. Num processador que saiba contas em bf16 (Intel com AMX, ARM Neoverse N2) é duas vezes mais rápido; nos outros usa float32.
+Importa este ficheiro antes do torch.
 """
-import logging, os, unicodedata, warnings
+import logging, os, platform, unicodedata, warnings
+ARM = platform.machine() == 'aarch64' and ' bf16' in open('/proc/cpuinfo').read()
+if ARM: os.environ.setdefault('DNNL_DEFAULT_FPMATH_MODE', 'BF16'); os.environ.setdefault('THP_MEM_ALLOC_ENABLE', '1')
 warnings.filterwarnings('ignore'); logging.disable(logging.WARNING)
 import numpy as np, torch, torch.nn.functional as F
 from safetensors.torch import load_file
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 24000; SILENCIO = 4299; FIM = 6562; INICIO = 6561
-AMX = torch.backends.mkldnn.is_available() and getattr(torch.cpu, '_is_amx_tile_supported', lambda: False)(); TIPO = torch.bfloat16 if AMX else torch.float32
+BF16 = torch.backends.mkldnn.is_available() and (ARM or getattr(torch.cpu, '_is_amx_tile_supported', lambda: False)()); TIPO = torch.bfloat16 if BF16 else torch.float32
 FICHEIROS = {'ResembleAI/Chatterbox-Multilingual-pt-pt': ['t3_pt_pt.safetensors', 's3gen_v3.safetensors', 'grapheme_mtl_merged_expanded_v1.json']}
 
 
@@ -49,16 +52,16 @@ class Lote:
 
     def __init__(s, t3, cond, letras):
         s.t3, s.letras, s.cam = t3, letras, []; T = t3.tfmr
-        guarda = (lambda w: torch.ops.mkldnn._reorder_linear_weight(w.detach().to(torch.bfloat16).contiguous(), 32)) if AMX else (lambda w: w.detach().float().contiguous())
+        guarda = (lambda w: torch.ops.mkldnn._reorder_linear_weight(w.detach().to(torch.bfloat16).contiguous(), 32)) if BF16 else (lambda w: w.detach().float().contiguous())
         for l in T.layers:
             a, m = l.self_attn, l.mlp; s.cam.append([guarda(w.weight) for w in (a.q_proj, a.k_proj, a.v_proj, a.o_proj, m.gate_proj, m.up_proj, m.down_proj)] + [l.input_layernorm.weight.detach().float(), l.post_attention_layernorm.weight.detach().float()])
-            if AMX:
+            if BF16:
                 for w in (a.q_proj, a.k_proj, a.v_proj, a.o_proj, m.gate_proj, m.up_proj, m.down_proj): w.weight.data = torch.empty(0)
         s.norma, s.rot, s.cabeca = T.norm.weight.detach().float(), T.rotary_emb, t3.speech_head.weight.detach().float()
         with torch.inference_mode(): s.cond = t3.prepare_conditioning(cond).float()
 
     @staticmethod
-    def linear(x, w): return torch.ops.mkldnn._linear_pointwise(x, w, None, 'none', [], '') if AMX else F.linear(x, w)
+    def linear(x, w): return torch.ops.mkldnn._linear_pointwise(x, w, None, 'none', [], '') if BF16 else F.linear(x, w)
 
     @staticmethod
     def rms(x, w): y = x.float(); return (y * torch.rsqrt(y.pow(2).mean(-1, keepdim=True) + 1e-5) * w).to(TIPO)
@@ -125,7 +128,7 @@ class Onda:
         """estica(i, segundos) diz quanto a frase i se deve abrandar. Devolve [(onda, quanto se abrandou)]."""
         x, lim = [SILENCIO] * 3, []
         for t in sons: t = [k for k in t if k < 6561]; lim.append((len(x), len(x) + len(t))); x += t + [SILENCIO] * 8
-        with torch.autocast('cpu', dtype=torch.bfloat16, enabled=AMX): mel = s.s3.flow_inference(torch.tensor(x)[None], ref_dict=dict(s.voz), n_cfm_timesteps=s.passos, finalize=True).float()
+        with torch.autocast('cpu', dtype=torch.bfloat16, enabled=BF16): mel = s.s3.flow_inference(torch.tensor(x)[None], ref_dict=dict(s.voz), n_cfm_timesteps=s.passos, finalize=True).float()
         M, R, p = [], [], 0
         for i, (a, b) in enumerate(lim):
             z = mel[:, :, 2 * (a - 2):2 * (b + 4)]; f = estica(i, (b - a) * .04); k = round(z.shape[2] * f); M.append(F.interpolate(z, size=k, mode='linear', align_corners=False) if k != z.shape[2] else z); R.append((p, p + k, f)); p += k
