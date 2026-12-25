@@ -1,6 +1,7 @@
 // A voz gravada: ouve-se a gravação certa, cada palavra acende a tempo, e o que não está gravado lê-o a voz do aparelho. O som toca a sério.
 //   node testes/gravada.mjs [larguraxaltura] [--so palavra]
-import { readFileSync } from 'node:fs'; import { join } from 'node:path'; import { abre, perfil } from './navegador.mjs'; import { RAIZ } from '../ferramentas/servidor.mjs';
+//   INDICE=<pasta> usa os índices dessa pasta na cena «inventadas», para a experimentar antes de haver som
+import { readFileSync } from 'node:fs'; import { join } from 'node:path'; import { abre, espreita, perfil } from './navegador.mjs'; import { RAIZ } from '../ferramentas/servidor.mjs';
 const A = process.argv.slice(2), op = k => { const i = A.indexOf('--' + k); return i < 0 ? null : A.splice(i, 2)[1]; }, so = op('so'), tam = (A.find(a => /^\d+x\d+$/.test(a)) || '390x844').split('x').map(Number), falhas = [], T = (c, m) => { if (!c) falhas.push(m); return !!c; };
 const pausa = ms => new Promise(f => setTimeout(f, ms));
 /** Abre a app com a voz ligada. rede: recebe cada pedido de som e responde ou deixa passar. */
@@ -55,6 +56,22 @@ const CENAS = {
   },
   async desligada() { // com a voz desligada no perfil não se descarrega som nenhum
     const S = await liga({ def: { voz: false } }); await S.vai('u/em/seres-vivos/licao'); await pausa(2500); T(!S.pedidos.length, 'desligada: pediu ' + S.pedidos.map(x => x.f).join(', ')); await S.fecha();
+  },
+  async inventadas() { // treino infinito de todas as unidades e contas: com a voz ligada, tudo o que se lê está gravado
+    const L = await Promise.all([3, 7].map(async ano => {
+      const faltam = {}, S = await abre({ ano, tam, voz: 'ios', gravada: true, depressa: true, dados: perfil(ano, { nome: 'Zulmira', def: { som: false, voz: true, calma: true, letra: 0 } }), antes: c => espreita(c, (onde, t) => { (faltam[onde.split('?')[0]] ||= []).push(t); }) });
+      const r = await S.p.evaluate(async ano => {
+        const { responde, clica } = await import('/testes/resolve.js'), { todasUnidades } = await import('/conteudo/plano.js'), { temas } = await import('/app/nucleo/contas.js'), dorme = ms => new Promise(r => setTimeout(r, ms * 40)), tela = () => document.querySelector('#app>.tela.leitor'), R = { perguntas: 0, ecras: 0, presos: [] };
+        for (const rota of [...todasUnidades(ano, true).map(u => `u/${u.disc}/${u.id}/infinito`), ...temas(ano).map(t => 'contas/' + t.id)]) {
+          document.getElementById('app').replaceChildren(); location.hash = `#/${rota}?${R.perguntas}`; for (let k = 0; k < 100 && !tela()?.ex; k++) await dorme(20); if (!tela()?.ex) { R.presos.push(rota); continue; } R.ecras++;
+          for (let i = 0; i < 24 && tela(); i++) {
+            const t = tela(), antes = t.ex; if (t.querySelector('.paragem')) { clica(t.querySelector('.rodape .principal')); await dorme(15); continue; } // de dez em dez há uma paragem
+            responde(t, i % 4 !== 1 || !!t.querySelector('.op.mal, .op:disabled')); R.perguntas++; await dorme(25); const b = t.querySelector('.fb .btn'); if (b) clica(b); for (let k = 0; k < 60 && t.isConnected && t.ex === antes && !t.querySelector('.rodape:not([hidden]) .principal'); k++) await dorme(10); await dorme(5);
+          }
+        }
+        return { ...R, frases: window.__lidas };
+      }, ano); T(!r.presos.length, `inventadas ${ano}.º: não abriu ${r.presos.join(', ')}`); T(r.frases > r.perguntas, `inventadas ${ano}.º: só leu ${r.frases} frases em ${r.perguntas} perguntas`); for (const [c, l] of Object.entries(faltam)) T(false, `inventadas ${c}: ${l.length} por gravar: ${l.slice(0, 3).join(' | ').slice(0, 260)}`); T(!S.erros.length, 'inventadas: ' + S.erros[0]); await S.fecha(); return `${ano}.º: ${r.frases} frases em ${r.perguntas} perguntas de ${r.ecras} treinos`;
+    })); return 'inventadas, ' + L.join('; ');
   },
   async linguas() { // 7.º ano: Inglês, Francês e frases com duas línguas também estão gravados
     let n = 0; for (const u of ['ing/past-simple', 'fr/famille', 'mat/equacoes', 'hist/roma']) { const S = await liga({ ano: 7 }); await S.vai(`u/${u}/licao`); await S.ouve(); T(await S.comeca(), `${u}: não começou`); const e = await S.estado(); T(e.sons.length === 1 && !e.dito.length, `${u}: ` + JSON.stringify(e.dito).slice(0, 160)); n += !!e.sons.length; await S.fecha(); } return `línguas: ${n} unidades`;

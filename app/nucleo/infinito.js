@@ -70,10 +70,14 @@ export function tiposDe(U, chave, ano, proprios = []) {
 export const temInfinito = tipos => tipos.some(t => !['palavra', 'sentido'].includes(t.id));
 export const proprios = async (ano, chave) => { const [d, id] = chave.split('/'), f = GERADORES[`${ano}-${d}`]; return f ? (await f()).default[id] || [] : []; };
 
+/** Quantas perguntas de cada tipo têm a voz gravada: as das sementes 1 a GRAVADAS. Com a voz ligada saem essas, à vez, e em cada treino começa-se noutra (de 3 em 3, para passar por todas). Com a voz desligada são ao acaso, sem fim. */
+export const GRAVADAS = 8;
+
 /** Treino sem fim sobre uma ou mais unidades: { proxima(), anota(ex, boa), serie, melhor, fase, nivel(unidade) }. */
 export async function infinito(p, chaves, semente = Date.now()) {
-  const s = dado(semente), fontes = []; for (const c of chaves) { const t = tiposDe(await abre(p.ano, c), c, p.ano, await proprios(p.ano, c)); if (temInfinito(t)) fontes.push({ c, t }); } if (!fontes.length) return null;
-  const vistas = [], volta = [], estado = {}; let k = 0, antes = '', serie = 0, melhor = 0; for (const f of fontes) estado[f.c] = { v: Math.min(3, Math.max(1, unid(p, f.c).iv || 1)), bem: 0, mal: 0 };
+  const s = dado(semente), fontes = []; for (const c of chaves) { const t = tiposDe(await abre(p.ano, c), c, p.ano, await proprios(p.ano, c)); if (temInfinito(t)) fontes.push({ c, t, ja: (unid(p, c).iz || 0) * 3 }); } if (!fontes.length) return null;
+  const vistas = [], volta = [], estado = {}, usadas = {}; let k = 0, antes = '', serie = 0, melhor = 0; for (const f of fontes) estado[f.c] = { v: Math.min(3, Math.max(1, unid(p, f.c).iv || 1)), bem: 0, mal: 0 };
+  function faz(f, t) { if (p.def?.voz === false) return t.faz(s); const c = f.c + t.id, i = usadas[c] ||= 0; usadas[c]++; return t.faz(dado(1 + (f.ja + i) % GRAVADAS)); }
   function escolhe(f) { const v = estado[f.c].v, l = f.t.filter(t => t.n <= v), m = l.length > 1 ? l.filter(t => f.c + t.id !== antes) : l, C = (m.length ? m : f.t).map(t => [t, t.peso * (t.n === v ? 3 : t.n === v - 1 ? 1.5 : 1)]); let x = s() * C.reduce((a, c) => a + c[1], 0); for (const [t, w] of C) if ((x -= w) <= 0) return t; return C[0][0]; }
   return {
     get serie() { return serie; }, get melhor() { return melhor; }, nivel: c => estado[c].v,
@@ -81,12 +85,12 @@ export async function infinito(p, chaves, semente = Date.now()) {
     get fase() { const l = Object.values(estado); return Math.round(l.reduce((a, e) => a + e.v, 0) / l.length); },
     proxima() {
       k++; const i = volta.findIndex(x => x.em <= k), pend = i >= 0 ? volta.splice(i, 1)[0] : null; let ex, f, t;
-      for (let j = 0; j < 30; j++) { f = pend?.f || s.um(fontes); t = pend?.t || escolhe(f); ex = t.faz(s); const q = ex.q + JSON.stringify([ex.visual, ex.ops && [...ex.ops].sort(), ex.frase, ex.itens]); if (vistas.includes(q)) continue; vistas.push(q); if (vistas.length > 60) vistas.shift(); break; }
+      for (let j = 0; j < 30; j++) { f = pend?.f || s.um(fontes); t = pend?.t || escolhe(f); ex = faz(f, t); const q = ex.q + JSON.stringify([ex.visual, ex.ops && [...ex.ops].sort(), ex.frase, ex.itens]); if (vistas.includes(q)) continue; vistas.push(q); if (vistas.length > 60) vistas.shift(); break; }
       antes = f.c + t.id; return { ...ex, n: t.n, id: 'i' + k, inf: f.c, disc: f.c.split('/')[0], _f: f, _t: t };
     },
     /** Guarda a resposta. Devolve o nível novo se tiver subido. */
     anota(ex, boa) {
-      const x = unid(p, ex.inf), e = estado[ex.inf]; serie = boa ? serie + 1 : 0; melhor = Math.max(melhor, serie); x.in = (x.in || 0) + 1; if (boa) x.ic = (x.ic || 0) + 1; x.im = Math.max(x.im || 0, serie);
+      const x = unid(p, ex.inf), e = estado[ex.inf]; if (!e.conta) { e.conta = true; x.iz = (x.iz || 0) + 1; } serie = boa ? serie + 1 : 0; melhor = Math.max(melhor, serie); x.in = (x.in || 0) + 1; if (boa) x.ic = (x.ic || 0) + 1; x.im = Math.max(x.im || 0, serie);
       if (boa) { e.mal = 0; e.bem++; } else { e.bem = 0; e.mal++; volta.push({ em: k + 3, f: ex._f, t: ex._t }); } let sobe = 0; if (e.bem >= 2 + e.v && e.v < 3) { e.v++; e.bem = 0; sobe = e.v; } else if (e.mal >= 2 && e.v > 1) { e.v--; e.mal = 0; } x.iv = Math.max(x.iv || 1, e.v); guarda(); return sobe;
     },
   };

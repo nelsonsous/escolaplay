@@ -3,10 +3,10 @@ import { h, md, num, plural, enche, baralha, calmo } from '../nucleo/util.js';
 import { perfil, ganha, dia } from '../nucleo/estado.js';
 import { dado } from '../nucleo/dado.js';
 import { ACOES, TEMAS, escreve } from '../../conteudo/problemas.js';
-import { problema, conta, desenho, opcoes, partes, forma, prova, nivelDe, apoioDe, podeDois, anota, escolhe, PISTAS, LER, PENSAR, CALCULAR, RESPONDER } from '../nucleo/problemas.js';
+import { problema, conta, desenho, opcoes, partes, forma, prova, nivelDe, apoioDe, podeDois, anota, escolhe, semente, FALA, PISTAS, LER, PENSAR, CALCULAR, RESPONDER } from '../nucleo/problemas.js';
 import { btn, redondo, ic, img, vai, topo, pip, ouve, confirma, confetes } from '../ui/base.js';
 import { visual } from '../ui/visuais.js';
-import { cala } from '../nucleo/voz.js';
+import { cala } from '../nucleo/voz.js'; import { aquece } from '../nucleo/gravada.js';
 import { som } from '../nucleo/som.js';
 
 const ETAPAS = [['Ler', 'ler', 'O que sei e o que quero saber.'], ['Pensar', 'cerebro', 'Desenho a história em barras.'], ['Calcular', 'c_maismenos', 'Faço a conta, por partes.'], ['Responder', 'escrita', 'Escrevo a frase e confirmo.']];
@@ -85,12 +85,12 @@ function treina(p, T) {
       toca = i => { tela.dataset.mexeu = 1; if (i === 'q') { som('certo'); quer = true; desenhaSei('q'); numeros(); } else { som('solta'); if (++erros > 1) pede(LER); diz('Essa frase conta a história. Procura a que **pergunta**.'); } };
     }
     function numeros(ja) {
-      const falta = P.dados.length - sabe.length; diz(ja ? `A pergunta já está marcada. Toca ${falta > 1 ? 'nos **números** que faltam' : 'no **número** que falta'}.` : 'Essa é a pergunta. Toca nos **números** de que precisas.', 'aponta');
-      espera('Continuar', () => { pede(LER); const b = [...pistas()].find(b => b.dataset.k !== 'x'); b?.classList.add('brilho'); if (b) diz(`Este número diz-te: **${P.nomes[b.dataset.k]}**. Toca nele.`, 'aponta'); });
+      const falta = P.dados.length - sabe.length; diz(ja ? FALA.marcada(falta) : 'Essa é a pergunta. Toca nos **números** de que precisas.', 'aponta');
+      espera('Continuar', () => { pede(LER); const b = [...pistas()].find(b => b.dataset.k !== 'x'); b?.classList.add('brilho'); if (b) diz(FALA.destaca(P, b.dataset.k), 'aponta'); });
       toca = i => { if (i === 'q') diz('Essa é a pergunta. Já está marcada.'); }; toca.numero = (k, b) => {
         tela.dataset.mexeu = 1; if (sabe.includes(k)) return; b.classList.remove('brilho');
-        if (k === 'x') { som('solta'); pede(LER); b.classList.add('fora'); return diz(`Esse número diz ${P.nomes.x}. A pergunta não precisa dele.`); }
-        som('escolhe'); sabe = P.dados.filter(x => x === k || sabe.includes(x)); desenhaSei(k); if (sabe.length < P.dados.length) return diz(`**${escreve(P.v[k], P.t[k])}** é: ${P.nomes[k]}. Falta ${P.dados.length - sabe.length > 1 ? 'mais do que um número' : 'um número'}.`, 'feliz');
+        if (k === 'x') { som('solta'); pede(LER); b.classList.add('fora'); return diz(FALA.amais(P)); }
+        som('escolhe'); sabe = P.dados.filter(x => x === k || sabe.includes(x)); desenhaSei(k); if (sabe.length < P.dados.length) return diz(FALA.numero(P, k, P.dados.length - sabe.length), 'feliz');
         toca = null; som('certo'); diz('Já tens o que precisas: o que **sabes** e o que **queres saber**.', 'feliz'); rodape('Continuar', () => { ip = 0; pensar(); }, { i: 'seguir' });
       };
     }
@@ -100,14 +100,14 @@ function treina(p, T) {
   function pensar() {
     etapa(1); sobe(); const x = P.passos[ip], dois = P.passos.length > 1; toca = null; if (dois && !ip) { if (ap.pensar < 2) { enche(corpo, entra(subtitulo(x))); diz('Aqui há **duas** contas. Primeiro descobres isto:', 'aponta'); return rodape('Continuar', acao, { i: 'seguir' }); } return primeira(); } acao();
     function primeira() {
-      diz('Que pergunta consegues responder **primeiro**?'); const l = baralha([[x.q, true], [P.pergunta.txt, false]]), bs = l.map(([t, ok]) => h('button.op', { type: 'button', onclick: e => { const b = e.currentTarget; if (ok) { som('certo'); bs.forEach(o => { o.disabled = true; o.classList.add(o === b ? 'ok' : 'apagada'); }); diz('Boa escolha. Com esse resultado, já consegues responder à outra.', 'feliz'); rodape('Continuar', acao, { i: 'seguir' }); } else { som('errado'); pede(PENSAR); b.disabled = true; b.classList.add('apagada'); diz(`Para essa ainda te falta um número: ${P.nomes.s}. Descobre-o primeiro.`); } } }, h('span.tx', t)));
-      enche(corpo, entra(h('div.ops', bs))); espera('Continuar', () => { pede(PENSAR); diz(`Ainda não sabes isto: **${P.nomes.s}**. Que pergunta o descobre?`, 'aponta'); });
+      diz('Que pergunta consegues responder **primeiro**?'); const l = baralha([[x.q, true], [P.pergunta.txt, false]]), bs = l.map(([t, ok]) => h('button.op', { type: 'button', onclick: e => { const b = e.currentTarget; if (ok) { som('certo'); bs.forEach(o => { o.disabled = true; o.classList.add(o === b ? 'ok' : 'apagada'); }); diz('Boa escolha. Com esse resultado, já consegues responder à outra.', 'feliz'); rodape('Continuar', acao, { i: 'seguir' }); } else { som('errado'); pede(PENSAR); b.disabled = true; b.classList.add('apagada'); diz(FALA.falta(P)); } } }, h('span.tx', t)));
+      enche(corpo, entra(h('div.ops', bs))); espera('Continuar', () => { pede(PENSAR); diz(FALA.escondida(P), 'aponta'); });
     }
     function acao() {
       const n = ap.pensar, bs = opcoes(x, n).map(a => h('button.op.acao', { type: 'button', onclick: e => escolheA(a, e.currentTarget) }, h('span.sin', ACOES[a].s), h('span.tx', h('b', ACOES[a].n), n < 4 ? h('small', ACOES[a].d) : null))), ops = h('div.ops', bs);
       enche(corpo, entra(h('div', dois ? subtitulo(x) : null, ops))); diz(dois ? (ip ? 'Falta esta pergunta. O que fazes com os números?' : 'Começa por esta pergunta. O que fazes com os números?') : 'O que fazes com estes números?'); espera('Continuar', () => { pede(PENSAR); diz(PISTAS[x.acao], 'aponta'); });
       function escolheA(a, b) {
-        if (a !== x.acao) { som('errado'); pede(PENSAR); b.disabled = true; b.classList.add('apagada'); return diz(`${PISTAS[x.acao]} Vê outra vez.`); }
+        if (a !== x.acao) { som('errado'); pede(PENSAR); b.disabled = true; b.classList.add('apagada'); return diz(FALA.outraVez(x)); }
         som('certo'); diz(x.porque, 'feliz'); const f = h('div.prob-des', visual(desenho(P, x))); enche(corpo, entra(h('div', dois ? subtitulo(x) : null, h('div.prob-ac', h('span.sin', ACOES[a].s), h('b', ACOES[a].n)), f))); sobe(); rodape('Fazer a conta', calcular, { i: 'seguir' });
       }
     }
@@ -125,7 +125,7 @@ function treina(p, T) {
     function monta() {
       const ks = P.passos.length > 1 && ip ? [...sabe] : sabe.filter(k => k !== 's'), v = [null, null], cx = v.map((_, i) => h('button.cx.gr', { type: 'button', 'aria-label': `${i + 1}.º número`, onclick: () => { v[i] = null; pinta(); } })), fs = ks.map(k => h('button.ficha', { type: 'button', onclick: () => { const i = v.indexOf(null); if (i < 0 || v.includes(k)) return; v[i] = k; som('escolhe'); pinta(); if (!v.includes(null)) verifica(); } }, escreve(P.v[k], P.t[k])));
       const pinta = () => { cx.forEach((b, i) => { b.textContent = v[i] ? escreve(P.v[v[i]], P.t[v[i]]) : ''; b.classList.toggle('on', i === v.indexOf(null)); b.classList.remove('mal'); }); fs.forEach((f, i) => f.classList.toggle('usada', v.includes(ks[i]))); }, quero = x.acao === 'passar' ? [x.y, x.x] : [x.x, x.y];
-      diz('Monta a conta. Toca nos números pela ordem certa.'); enche(linha, cx[0], h('b', sinal), cx[1]); enche(zona, h('div.fichas', { style: 'justify-content:center' }, fs)); pinta(); espera('Continuar', () => { pede(CALCULAR); v[0] = quero[0]; v[1] = null; pinta(); diz(`Começa por **${escreve(P.v[quero[0]], P.t[quero[0]])}**.`, 'aponta'); });
+      diz('Monta a conta. Toca nos números pela ordem certa.'); enche(linha, cx[0], h('b', sinal), cx[1]); enche(zona, h('div.fichas', { style: 'justify-content:center' }, fs)); pinta(); espera('Continuar', () => { pede(CALCULAR); v[0] = quero[0]; v[1] = null; pinta(); diz(FALA.comeca(P, quero[0]), 'aponta'); });
       function verifica() {
         const troca = v[0] === quero[1] && v[1] === quero[0]; if ((v[0] === quero[0] && v[1] === quero[1]) || (troca && ['+', '×'].includes(sinal))) { som('certo'); return escreveR(); }
         som('errado'); if (++erros > 1) pede(CALCULAR); cx.forEach(b => b.classList.add('mal')); diz(troca ? { '−': x.acao === 'recuar' ? 'Primeiro vem a hora em que acaba.' : 'Na subtração, o número maior fica primeiro.', '÷': 'Na divisão, o total fica primeiro.', '→': 'Primeiro vem a hora mais cedo.' }[sinal] : 'Olha para o desenho: que números estão lá?'); setTimeout(() => { if (vivo && zona.isConnected) { v.fill(null); pinta(); } }, 900);
@@ -146,8 +146,8 @@ function treina(p, T) {
       function ve() { const l = o.linhas[i]; if (cs[i].valor() === l.r) { som('certo'); mostra(); pinta(); return segue(); } som('errado'); cs[i].limpa(); if (++erros < 2) return diz('Ainda não é. Tenta outra vez.'); pede(CALCULAR); mostra(); pinta(); segue('Este já está. '); }
     }
     function pronto() {
-      ativa(null); falta.replaceWith(res.el); des.after(linha); linha.classList.remove('miudo', 'some'); res.certo(P.v[x.r]); som('certo'); des.hidden = false; des.classList.remove('parado'); enche(des, visual(desenho(P, x, true))); enche(zona); const mais = ip < P.passos.length - 1, R = escreve(P.v[x.r], P.t[x.r]); sobe();
-      diz(mais ? `**${R}**: ${P.nomes.s}. Este número novo ajuda-te na pergunta que falta.` : `**${R}**: ${P.nomes.r}.`, 'feliz'); rodape('Continuar', () => { if (!mais) return responder(); sabe.push('s'); ip++; desenhaSei('s'); pensar(); }, { i: 'seguir' });
+      ativa(null); falta.replaceWith(res.el); des.after(linha); linha.classList.remove('miudo', 'some'); res.certo(P.v[x.r]); som('certo'); des.hidden = false; des.classList.remove('parado'); enche(des, visual(desenho(P, x, true))); enche(zona); const mais = ip < P.passos.length - 1; sobe();
+      diz(FALA.resultado(P, x, mais), 'feliz'); rodape('Continuar', () => { if (!mais) return responder(); sabe.push('s'); ip++; desenhaSei('s'); pensar(); }, { i: 'seguir' });
     }
   }
 
@@ -167,7 +167,7 @@ function treina(p, T) {
   function sozinho() {
     etapa(0); [...et.children].forEach(l => { l.className = ''; }); quer = false; sabe = []; toca = null; desenhaConto(); enche(sei); sei.hidden = true; const x = P.passos.at(-1), c = campo(forma(P, x), () => { const b = pe.querySelector('.principal'); if (b && ativo) b.disabled = !c.completo(); }); let d = 0, aberto = larga.matches;
     poeSei(); enche(corpo, entra(h('div', h('div.junto')))); diz('Como no teste: resolve no **caderno** e escreve só o resultado.', 'escreve');
-    const DICAS = [() => { pede(LER); sei.hidden = false; quer = true; sabe = [...P.dados]; desenhaSei(); return 'Estes são os números de que precisas.'; }, () => { pede(PENSAR); return P.passos.map((y, i) => `${P.passos.length > 1 ? `${i + 1}.º ` : ''}**${ACOES[y.acao].n}**: ${P.nomes[y.r]}.`).join(' '); }, () => { pede(CALCULAR); return `Contas: **${P.passos.map((y, i) => i ? conta(P, y).join(' ') : conta(P, y).join(' ')).join('** e **')}**.`; }];
+    const DICAS = [() => { pede(LER); sei.hidden = false; quer = true; sabe = [...P.dados]; desenhaSei(); return 'Estes são os números de que precisas.'; }, () => { pede(PENSAR); return FALA.acoes(P); }, () => { pede(CALCULAR); return FALA.contas(P); }];
     // No iPhone, primeiro lê-se a história inteira; o teclado abre-se quando já há resultado.
     const pinta = () => {
       corpo.hidden = !aberto; ativo = aberto ? c : null; c.viva(aberto); if (aberto) corpo.firstChild.lastChild.replaceChildren(teclado(h('div.prob-ct.grande', h('b', '='), c.el)));
@@ -178,7 +178,7 @@ function treina(p, T) {
   }
 
   function novo() {
-    aj = 0; ip = 0; sei.classList.remove('feito'); sei.hidden = false; const k = resolvidos.length, e = escolhe(p, s, { tema: T?.id, feitos, dois: !T && k === 1 && podeDois(p), leve: k === TOTAL - 1 && custou }); P = problema(e.id, e.nivel, s.int(1, 1e9)); ap = apoioDe(p, P.tema, e.nivel); cont.textContent = `${k + 1}/${TOTAL}`; tela.P = P; delete tela.dataset.mexeu; sobe(); Object.values(ap).every(n => n > 3) ? sozinho() : ler();
+    aj = 0; ip = 0; sei.classList.remove('feito'); sei.hidden = false; const k = resolvidos.length, e = escolhe(p, s, { tema: T?.id, feitos, dois: !T && k === 1 && podeDois(p), leve: k === TOTAL - 1 && custou }); P = problema(e.id, e.nivel, semente(p, s)); if (p.def?.voz !== false) aquece('problemas/' + P.id, 0); ap = apoioDe(p, P.tema, e.nivel); cont.textContent = `${k + 1}/${TOTAL}`; tela.P = P; delete tela.dataset.mexeu; sobe(); Object.values(ap).every(n => n > 3) ? sozinho() : ler();
   }
   function final() {
     fecha(); const n = resolvidos.length, subiu = [...new Set(resolvidos.filter(r => r.d > 0).map(r => TEMAS.find(t => t.id === r.P.tema).nome))], volta = T ? 'problemas/' + T.id : 'problemas', eu = h('section.tela', { dados: { disc: 'mat' } }, h('div.rola', { style: 'padding-top:calc(26px + var(--ct))' }, h('div.meio.pilha2', h('div', { style: 'text-align:center' }, img('media/personagens/pip-taca.webp', '', { loading: 'eager', style: 'width:180px;margin:0 auto 4px', class: 'flutua' }), h('h1', `${plural(n, 'problema resolvido', 'problemas resolvidos')}`), h('p.sec', { style: 'margin-top:6px' }, `Mais ${xp} pontos em ${plural(Math.max(1, Math.round((Date.now() - t0) / 6e4)), 'minuto', 'minutos')}.`)),

@@ -7,7 +7,7 @@ import { DISCIPLINAS, unidade, todasUnidades } from '../../conteudo/plano.js';
 import { listaUnidades } from './agenda.js';
 import { btn, ic, img, vai, topo, chip, pip, barra, ouve, toast } from '../ui/base.js';
 import { textoLongo } from '../ui/jogador.js';
-import { fala, cala } from '../nucleo/voz.js';
+import { fala, cala } from '../nucleo/voz.js'; import { aquece } from '../nucleo/gravada.js';
 import { som } from '../nucleo/som.js';
 import { fazTeste } from './estudo.js';
 import { nomeDisc, capaDe } from './mapa.js';
@@ -80,6 +80,8 @@ function emPartes(p) {
   if (l.length < 2 || l.some(x => (x.match(/<\w/g) || []).length !== (x.match(/<\//g) || []).length)) return [p];
   p.innerHTML = l.map(x => `<span class="parte">${x}</span>`).join(''); return $$('.parte', p);
 }
+/** Uma palavra tocada num texto diz-se como no meio de uma frase: «Era» e «era» têm a mesma gravação. */
+export const avulsa = w => w.length > 1 && w.slice(1) === w.slice(1).toLowerCase() ? w.toLowerCase() : w;
 /** Leitura: todos os textos das unidades, com a voz a acender as palavras ou a criança a ler sozinha com régua. */
 export async function ler(d, id, k) {
   const p = perfil();
@@ -87,7 +89,7 @@ export async function ler(d, id, k) {
     const U = await abre(p.ano, d + '/' + id), t = U.textos?.[k]; if (!t) return ler(); const e = textoLongo(t, d), ps = $$('.corpo p', e).flatMap(emPartes); let reg = -1; e.classList.add('leitura'); e.querySelector('.ouve').remove();
     const regua = n => { reg = Math.max(-1, Math.min(ps.length - 1, n)); ps.forEach((x, i) => x.classList.toggle('apagado', reg >= 0 && i !== reg)); if (reg >= 0) ps[reg].scrollIntoView({ block: 'center', behavior: 'smooth' }); enche(bs, ...rod()); };
     const le = ouve(() => reg >= 0 ? [ps[reg]] : [e.querySelector('h3'), ...ps], 'Ouvir'), rod = () => reg < 0 ? [le, btn('Ler por partes', () => { cala(); regua(0); }, { i: 'olho', cls: 'claro' })] : [le, btn('Atrás', () => { cala(); regua(reg - 1); }, { cls: 'claro' }), btn(reg === ps.length - 1 ? 'Fim' : 'Seguinte', () => { cala(); regua(reg === ps.length - 1 ? -1 : reg + 1); }, { i: 'seguir', depois: true })], bs = h('div.meio'); bs.append(...rod()); const lg = d === 'ing' ? 'en' : d === 'fr' ? 'fr' : null; if (lg) e.lang = lg;
-    e.addEventListener('click', v => { const r = document.caretRangeFromPoint?.(v.clientX, v.clientY); if (!r || r.startContainer.nodeType !== 3) return; const s = r.startContainer.data, a = s.slice(0, r.startOffset).match(/[\p{L}’'-]*$/u)[0], b = s.slice(r.startOffset).match(/^[\p{L}’'-]*/u)[0]; if (a + b) fala(a + b, lg || 'pt', .8); });
+    e.addEventListener('click', v => { const r = document.caretRangeFromPoint?.(v.clientX, v.clientY); if (!r || r.startContainer.nodeType !== 3) return; const s = r.startContainer.data, a = s.slice(0, r.startOffset).match(/[\p{L}’'-]*$/u)[0], b = s.slice(r.startOffset).match(/^[\p{L}’'-]*/u)[0]; if (a + b) fala(avulsa(a + b), lg || 'pt', .8); }); if (p.def?.voz !== false) aquece(`${d}/${id}.ler`);
     return Object.assign(h('section.tela', { dados: { disc: d } }, topo({ voltar: () => { cala(); vai('ler'); }, titulo: t.titulo }), h('div.rola', h('div.meio', e, h('p.sec.peq', { style: 'text-align:center;margin-top:12px' }, 'Toca numa palavra para a ouvires.'), h('div', { style: 'margin-top:14px' }, btn('Perguntas sobre esta unidade', () => vai(`u/${d}/${id}/treino`), { i: 'treinoc', cls: 'claro toda' })))), h('footer.rodape', bs)), { aba: null });
   }
   const L = (await Promise.all(todasUnidades(p.ano, true).map(async u => { const U = await abre(p.ano, u.disc + '/' + u.id); return Object.entries(U.textos || {}).map(([k, t]) => ({ u, k, t })); }))).flat();

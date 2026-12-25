@@ -226,3 +226,9 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 189. Nomes nos desenhos: se algum ficar por cima de um ponto ou de outro nome, a arrumação recomeça por outra ordem e fica a melhor. Experimentado com letras mais estreitas e mais largas.
 190. Régua dos séculos: mais espaço à direita para as respostas.
 191. Um espião nos robôs toca em todos os botões «Ouvir» e diz que frases ainda não têm gravação.
+192. Treino infinito com a voz gravada: com a voz ligada, as perguntas saem de oito versões de cada tipo, à vez, e cada treino começa noutra. Com a voz desligada são ao acaso, sem fim.
+193. Ginásio de contas: todas as tabuadas e divisões têm a voz gravada, e há 60 contas gravadas de cada um dos outros temas.
+194. Problemas passo a passo: quatro histórias gravadas de cada modelo e nível, com tudo o que o Pip pode dizer em cada uma.
+195. Globo do 3.º ano: as distâncias grandes arredondam-se de 500 em 500 km, para serem mais fáceis de imaginar e se ouvirem com a voz gravada.
+196. Uma palavra tocada num texto também se ouve com a voz gravada.
+197. Nas conversas de Inglês e de Francês, a voz cala-se no nome: é a criança que o diz.
