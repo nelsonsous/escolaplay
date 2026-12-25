@@ -28,6 +28,7 @@ K = carrega(); LETRAS = json.load(open(os.path.join(M, 'tokenizer.json')))['mode
 
 
 def fones(t, lg):
+    if lg == 'en': t = re.sub(r'(?<!\w)-est\b', '-esst', t)  # o espeak soletrava-o
     r = unicodedata.normalize('NFC', ' '.join(''.join(x) for x in ESPEAK.phonemize({'en': 'en-gb-x-rp', 'fr': 'fr'}[lg], t))).replace('ʲ', '')
     return ''.join(c for c in (r.replace('r', 'ɹ') if lg == 'en' else r) if c in LETRAS)
 

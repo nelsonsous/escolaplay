@@ -43,6 +43,24 @@ def calmo(w, a, b):
     e = np.convolve(w[a:b]**2, np.ones(q), 'valid'); return a + int(np.argmin(e)) + q // 2
 
 
+def pato(w, p, k):
+    """Onde começa e onde acaba um «pato» na voz, em amostras. p e k: os segundos, por alto, em que ele e a palavra seguinte começam.
+    Reconhece-se pelo som: um «pa» forte e aberto, o silêncio do «t» e um «to» fraco, que às vezes se cola à palavra seguinte."""
+    q = SR // 100; n = len(w) // q; e = 20 * np.log10(np.sqrt(np.mean(w[:n * q].reshape(-1, q)**2, 1) + 1e-12) / FORCA); R = []
+    for a, b in np.flatnonzero(np.diff(np.r_[False, e > -26, False].astype(int))).reshape(-1, 2).tolist():  # um corte de 10 ms no meio de um som não o parte
+        if R and a - R[-1][1] < 2: R[-1][1] = b
+        else: R.append([a, b])
+
+    def aberto(a, b):
+        z = w[a * q:b * q]; s = np.abs(np.fft.rfft(z * np.hanning(len(z)), 4096))**2; f = np.fft.rfftfreq(4096, 1 / SR); return s[(f > 600) & (f < 1300)].sum() > 5 * s[(f > 150) & (f < 450)].sum()
+
+    c = [i for i, (a, b) in enumerate(R[:-1]) if 9 <= b - a <= 25 and (e[a:b] > -10).sum() >= 6 and 4 <= R[i + 1][0] - b <= 18 and p * 100 - 15 <= a <= p * 100 + 40 and aberto(a, b)]
+    if not c: return calmo(w, p - .22, p + .04), calmo(w, k - .22, k + .04)
+    i = min(c, key=lambda i: abs(R[i][0] - p * 100 - 5)); a = R[i][0]; ini = calmo(w, max(0, a - 8) / 100, a / 100 + .01) if a > 4 else 0
+    a, b = R[i + 1]; s = R[i + 2][0] if i + 2 < len(R) else n
+    return ini, calmo(w, b / 100, min(s, b + 12) / 100) if b - a < 24 and s - b >= 3 else calmo(w, a / 100 + .03, a / 100 + .11)
+
+
 def aparada(w, lado, maximo):
     """Encurta o silêncio de uma ponta: fica no máximo com tantos segundos."""
     q = SR // 100; e = np.sqrt(np.convolve(w**2, np.ones(q) / q, 'same')[::q] + 1e-12) if len(w) else np.zeros(1); a = np.where(e > max(e.max() * .03, 2e-4))[0]
@@ -51,28 +69,31 @@ def aparada(w, lado, maximo):
     c = max(0, int(a[0] * q - maximo * SR)); return w[c:], c / SR
 
 
+def tempos(pal, n):
+    """Quando começa cada palavra do ecrã, que pode ter várias faladas: «£10» são duas."""
+    return [pal[min(i, len(pal) - 1)] for i in np.r_[0, np.cumsum(n)][:-1]]
+
+
 def faz(x):
     """O som de uma frase da app e o segundo em que começa cada palavra do ecrã; None se faltar uma gravação."""
     if 'e' in x:
         if x['e'] not in EST: return None
-        f, v = EST[x['e']]; i, T = 0, []
-        for n in x['n']: T.append(v['pal'][min(i, len(v['pal']) - 1)]); i += n
-        return volume(som(f)), T
+        f, v = EST[x['e']]; return volume(som(f)), tempos(v['pal'], x['n'])
     g = PT.get(TEXTO[x['g']])
     if not g or g[1]['nota'] > A.nota: return None
     w, v = som(g[0]), g[1]; w = volume(w); ini = np.r_[0, np.cumsum(x['n'])]; pal = v['pal'] + [len(w) / SR]
     if 'P' not in x: return w, [pal[min(i, len(pal) - 1)] for i in ini[:-1]]
     if any(isinstance(p, str) and p not in EST for p in x['P']): return None
     # duas línguas: tira cada «pato» e põe lá a voz estrangeira. s: palavra do ecrã na frase portuguesa, em que cada bocado estrangeiro vale uma
-    s, B, T, t, de = 0, [], [], 0., 0
+    s, B, T, t, de, Q = 0, [], [], 0., 0, iter(x['Q'])
     def mete(z, tempos): nonlocal t; B.append(z); T.extend(t + q for q in tempos); t += len(z) / SR
     for j, p in enumerate(x['P']):
         if not isinstance(p, str):
-            a = de; ult = j == len(x['P']) - 1; b = len(w) if ult else calmo(w, pal[ini[s + p]] - .22, pal[ini[s + p]] + .04); z = w[a:b]; corta = 0.
-            if j: z, corta = aparada(z, 'ini', .05)
+            a = de; ult = j == len(x['P']) - 1; i = ini[s + p]; b, de = (len(w), 0) if ult else pato(w, pal[i], pal[i + 1]); z = w[a:b]; corta = 0.
+            if j: z = z * np.minimum(1, np.arange(len(z)) / (SR * .03)); z, corta = aparada(z, 'ini', .05)  # começa devagar, para não se ouvir o que sobra do «to»
             if not ult: z, _ = aparada(z, 'fim', .13)
-            mete(z, [max(0, pal[i] - a / SR - corta) for i in ini[s:s + p]]); s += p; de = b; continue
-        f, e = EST[p]; z = volume(som(f)); z, corta = aparada(z, 'ini', .03); z, _ = aparada(z, 'fim', .12 if j < len(x['P']) - 1 else .2); k = pal[ini[s] + 1]; de = len(w) if j == len(x['P']) - 1 else calmo(w, k - .22, k + .04); s += 1; mete(z, [max(0, q - corta) for q in e['pal']])
+            mete(z, [max(0, pal[i] - a / SR - corta) for i in ini[s:s + p]]); s += p; continue
+        f, e = EST[p]; z = volume(som(f)); z, corta = aparada(z, 'ini', .03); z, _ = aparada(z, 'fim', .12 if j < len(x['P']) - 1 else .2); de = de if j else pato(w, pal[ini[s]], pal[ini[s] + 1])[1]; s += 1; mete(z, [max(0, q - corta) for q in tempos(e['pal'], next(Q))])
     return np.concatenate(B), T
 
 

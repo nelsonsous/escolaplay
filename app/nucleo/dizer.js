@@ -71,6 +71,18 @@ function sinal(t, a, d, n, primeiro) {
   if (/^[«»“”"()]+$/.test(t)) return n === 1 ? PONTO[t] || '' : ''; return n === 1 || /^[.,;!]$/.test(t) ? PONTO[t] ?? '' : '';
 }
 
+const MESES = /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/, soletra = x => [...x.toUpperCase()].join(' ');
+/** Inglês e francês: terminações, apóstrofos, datas e preços, que a voz não sabe dizer como estão escritos. a, d: as palavras ao lado; segue: a próxima é da mesma língua? */
+function fora(t, lg, a, d, segue) {
+  const [, c, f] = /^[«“"(]*(.*?)([»”").,;:!?…]*)$/.exec(t), p = f.replace(/[»”")]/g, ''); let r;
+  if (lg === 'en') {
+    if (/^(es|ied|swi)$/.test(c)) return soletra(c) + p; if (/^[’']s$/.test(c)) return 'apostrophe S' + p; if ((r = /^£(\d+)$/.exec(c))) return r[1] + (r[1] === '1' ? ' pound' : ' pounds') + p;
+    if ((r = /^(\d\d?):00$/.exec(c))) return +r[1] + (r[1] > 12 ? ' hundred' : ' o’clock') + p; if (!p && MESES.test(d || '') && (r = /^(\d\d?)(st|nd|rd|th)?$/.exec(c))) return `the ${r[1]}${r[2] || (/^1.$/.test(r[1]) ? 'th' : ['th', 'st', 'nd', 'rd'][r[1] % 10] || 'th')} of`; return '';
+  }
+  if (/^-(e[srz]?|ent|ons)$/.test(c)) return soletra(c.slice(1)) + p; if (/^([a-z]|qu)[’']$/i.test(c) && (p || !segue)) return soletra(c.slice(0, -1)) + ' apostrophe' + p;
+  if ((r = /^(\d+),\d\d$/.exec(c)) && /^(euros?|€)/.test(d || '')) return r[1] + (r[1] === '1' ? ' euro' : ' euros'); if (/^(euros?|€)$/.test(c) && (r = /^\d+,(\d\d)$/.exec(a || ''))) return r[1] + p; return '';
+}
+
 /** Como se diz cada palavra de um bloco. T: [{ t: como está escrito, lg, frac: [a, b] }]. Devolve os textos ('' não se diz). */
 export function ditos(T) {
   const n = T.length, R = T.map((w, i) => {
@@ -78,7 +90,7 @@ export function ditos(T) {
     if (/^[,;.]$/.test(t) && T[i - 1] && T[i - 1].lg !== 'pt') return ''; // depois de uma frase estrangeira já acabada: «*I can't sing.*, *…*»
     if (w.lg !== 'pt' && t !== w.t && t[0] === '?') return (w.lg === 'en' ? 'question mark' : 'point d’interrogation') + t.slice(1);
     if (w.lg === 'fr' && /^[?!]$/.test(t)) return t; // «appelles ?»: junta-se à palavra de trás
-    if (w.lg !== 'pt') { if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|–—]$/.test(t)) return ','; if (/^[€£][.,;:!?]*$/.test(t)) return (t[0] === '€' ? 'euro' : w.lg === 'en' ? 'pound' : 'livre') + (a === '1' ? '' : 's') + t.slice(1); if (t === '−') return w.lg === 'en' ? 'minus' : 'moins'; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
+    if (w.lg !== 'pt') { const x = fora(t, w.lg, a, d, T[i + 1]?.lg === w.lg); if (x) return x; if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|–—]$/.test(t)) return ','; if (/^[€£][.,;:!?]*$/.test(t)) return (t[0] === '€' ? 'euro' : w.lg === 'en' ? 'pound' : 'livre') + (a === '1' ? '' : 's') + t.slice(1); if (t === '−') return w.lg === 'en' ? 'minus' : 'moins'; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
     if (a && /^[—–-][.,;:!?]$/.test(t)) return t[1]; // o radical «all-:»
     if (!/[\p{L}\p{N}ρℕℤ∠⁰-⁹]/u.test(t)) return sinal(t, a, d, n, !i);
     let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)

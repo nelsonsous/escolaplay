@@ -24,23 +24,46 @@ TROCAS = [(r'\bs[ée]culo\s+([ivxl]+)\b', lambda m: 'século ' + extenso(romano(
 IGUAIS = {'dezesseis': 'dezasseis', 'dezessete': 'dezassete', 'dezenove': 'dezanove', 'quatorze': 'catorze'}
 
 
+# O que o ouvinte escreve de outra maneira sem se ouvir diferença: letras, algarismos, a grafia do Brasil.
+MESMAS = {p: g.split()[0] for g in ('a ha ah', 'b be', 'c ce', 'd de', 'f efe', 'g gue ge', 'h aga', 'i hi', 'j jota', 'k capa', 'l ele', 'm eme', 'n ene newton newtons', 'o oh', 'p pe', 'q que', 'r erre', 's esse', 't te', 'v ve veja', 'w dablio', 'x xis vezes', 'y ipsilon', 'z ze', 'um uma primeiro', 'dois duas segundo', 'tres terceiro', 'quatro quarto', 'cinco quinto', 'seis sexto cesto', 'sete setimo', 'oito oitavo', 'nove nono', 'dez decimo', 'sextos cestos', 'dinis diniz', 'rifte rift', 'abcissa abscissa', 'abcissas abscissas', 'percentagem porcentagem', 'le leia leu', 'cor cores') for p in g.split()}
+UNIDADES = [(r'(k|c|d|m)?m(?:²|2|\^2)(?!\d)', ' metros quadrados'), (r'(k|c|d|m)?m(?:³|3|\^3)(?!\d)', ' metros cúbicos')]; PREFIXO = {'k': 'quiló', 'c': 'centí', 'd': 'decí', 'm': 'milí', None: ''}
+CURTAS = {'a', 'o', 'e', 'os', 'as'}  # perder uma destas custa metade
+lisa = lambda t: ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c))
+
+
 def palavras(t):
     t = unicodedata.normalize('NFC', t.lower())
+    for a, b in UNIDADES: t = re.sub(r'(?<![^\W\d])' + a, lambda m: ' ' + PREFIXO[m[1]] + b[1:], t)
+    t = re.sub(r'²', ' ao quadrado', re.sub(r'³', ' ao cubo', t)).replace('<unk>', ' '); t = re.sub(r'(?<=\d)\s?ml\b', ' mililitros', t); t = re.sub(r'(?<=\d)\s?mm\b', ' milímetros', t); t = re.sub(r'(?<=\d)\s?l\b', ' litros', t)
     for a, b in TROCAS: t = re.sub(a, b, t)
+    t = re.sub(r'\biguala\b', 'igual a', re.sub(r'\bpor que\b', 'porque', re.sub(r'(?<=\d)(?=[a-z])', ' ', t.replace('dividido por', 'a dividir por').replace('÷', ' a dividir por '))))
     t = re.sub(r'\d+', lambda m: extenso(int(m[0])) if len(m[0]) < 10 else m[0], t); return [IGUAIS.get(w, w) for w in re.findall(r'\w+', t.replace('-', ' '))]
 
 
-def distancia(a, b):
-    d = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        p, d[0] = d[0], i
-        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))
+def mesma(x, y):
+    """Dita, é a mesma palavra? As vogais do fim quase não se ouvem, e o ouvinte põe os verbos à moda do Brasil: «observe» por «observa»."""
+    x, y = lisa(x), lisa(y)
+    if x == y or MESMAS.get(x, x) == MESMAS.get(y, y): return True
+    if re.fullmatch(r'\w*(entos|metros|litros|gramas|graus|cubicos|quadrados|minutos|horas|parenteses|duzentas)', x + 's' if not x.endswith('s') else x) and x.rstrip('s')[:-1] == y.rstrip('s')[:-1]: return True
+    r = lambda w: re.sub(r'(?:qu(?=e$)|c(?=[ao]$))', 'k', re.sub(r'gu(?=e$)', 'g', w)); x, y = r(x), r(y)
+    return min(len(x), len(y)) > 3 and re.sub('[aeo]$', '', x) == re.sub('[aeo]$', '', y)
+
+
+def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1):
+    d = [0]
+    for y in b: d.append(d[-1] + custo(y))
+    for x in a:
+        p, d[0] = d[0], d[0] + custo(x)
+        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + custo(x), d[j - 1] + custo(y), p + (not igual(x, y)))
     return d[-1]
 
 
 def erros(texto, ouvido):
     """Quantas palavras não se ouviram como estão escritas. Palavras coladas ou separadas não contam."""
-    a, b = palavras(texto), palavras(ouvido); return 0 if ''.join(a) == ''.join(b) else distancia(a, b)
+    if re.search('dez (ao|elevado)', texto): ouvido = re.sub(r'\b10\^?([2-9])\b', lambda m: 'dez ' + {'2': 'ao quadrado', '3': 'ao cubo'}.get(m[1], 'elevado a ' + m[1]), ouvido)
+    if 'ao quadrado' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?2\b', r'\1 ao quadrado', ouvido, flags=re.I)
+    if 'ao cubo' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?3\b', r'\1 ao cubo', ouvido, flags=re.I)
+    a, b = palavras(texto), palavras(ouvido); return 0 if lisa(''.join(a)) == lisa(''.join(b)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 1)
 
 
 # ——— o sotaque ———
