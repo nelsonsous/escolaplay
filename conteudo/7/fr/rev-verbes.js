@@ -26,7 +26,7 @@ export default {
       '**-e, -es, -ent** não se ouvem: *chante, chantes, chantent* soam igual.'] },
     { t: 'tabela', titulo: 'Verbos de todos os dias', visual: { v: 'vocab', lg: 'fr', ids: ['sing', 'dance', 'cook', 'draw'] }, cab: ['Verbe', 'Português'], linhas: [
       ['aimer · adorer', 'gostar · adorar'], ['habiter · arriver', 'morar · chegar'], ['parler · écouter', 'falar · ouvir'], ['regarder · jouer', 'ver · jogar'], ['chanter · danser', 'cantar · dançar'], ['travailler · étudier', 'trabalhar · estudar']] },
-    { t: 'compara', titulo: 'Dois verbos especiais com nous', visual: fr([['Nous', 'sujeito'], ['mangeons', 'com e'], ['à midi.', 'quando']], true),
+    { t: 'compara', titulo: 'Dois verbos especiais com *nous*', visual: fr([['Nous', 'sujeito'], ['mangeons', 'com e'], ['à midi.', 'quando']], true),
       a: { titulo: 'manger → nous mangeons', corpo: 'Mantém o **e** antes de *-ons*, para o **g** soar como em «já».' },
       b: { titulo: 'commencer → nous commençons', corpo: 'O **c** leva cedilha, **ç**, para continuar a soar «s».' } },
     { t: 'exemplo', titulo: 'Dizer que não: ne… pas', visual: fr([['Je', 'sujeito'], ['ne', 'antes'], ['danse', 'verbo'], ['pas.', 'depois']], true), passos: [

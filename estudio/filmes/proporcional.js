@@ -23,7 +23,7 @@ export default { ano: 7, disc: 'mat', poster: 3, async filme(P, V) {
   const tab = V.html('', 'v'); tab.style.cssText += 'left:0;top:0;width:1280px;height:720px';
   const cel = (txt, x, y, w = 190, cor = '#17324D', fundo = '#fff', tam = 56) => { const e = V.html(txt, 'v', tab); e.style.cssText += `left:${x - w / 2}px;top:${y}px;width:${w}px;height:74px;line-height:74px;border-radius:20px;background:${fundo};color:${cor};text-align:center;${F};font-size:${tam}px;box-shadow:0 14px 30px -18px rgba(10,20,60,.6)`; V.entra(e, 380); V.som('tic'); return e; };
   V.html('', 'v', tab); cel('copos (<i>x</i>)', 170, 466, 270, '#fff', '#2459E8', 38); cel('laranjas (<i>y</i>)', 170, 548, 270, '#fff', '#2459E8', 38);
-  const f1 = V.diz('Para cada copo de sumo, espremes três laranjas.', 3.6); await V.espera(.5); await coluna(0); cel('1', CX[0], 466); await V.espera(.5); cel('3', CX[0], 548); await f1;
+  const f1 = V.diz('Para cada copo de sumo, usas três laranjas.', 3.6); await V.espera(.5); await coluna(0); cel('1', CX[0], 466); await V.espera(.5); cel('3', CX[0], 548); await f1;
   const f2 = V.diz('Dois copos pedem seis laranjas. Três pedem nove. Quatro pedem doze.', 5.4);
   for (let n = 1; n < 4; n++) { await coluna(n); cel(String(n + 1), CX[n], 466); await V.espera(.25); cel(String(3 * n + 3), CX[n], 548); await V.espera(.75); } await f2;
 

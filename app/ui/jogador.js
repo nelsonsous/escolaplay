@@ -16,9 +16,9 @@ export const DIZ = {
 };
 /** Texto para ler: parágrafos separados por linha em branco. Num bloco com várias linhas, versos e fichas ficam juntos; prosa e falas dão um parágrafo cada. */
 export const paragrafos = t => t.split(/\n\s*\n/).flatMap(b => { const l = b.split('\n'); return l.length > 1 && l.reduce((s, x) => s + x.length, 0) / l.length > 40 ? l : [b]; });
-export function textoLongo(t, aberto = true) {
+export function textoLongo(t, disc) {
   const c = h('div.corpo', { html: paragrafos(t.corpo).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
-  const e = h('div.textao' + (aberto ? '' : '.fechado'), h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;
+  const e = h('div.textao', { lang: lgDe(disc) === 'pt' ? null : lgDe(disc) }, h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;
 }
 const pergunta = (ex, disc) => { const q = h('div.q', { html: md(ex.q) }); marca(q, disc); return q; };
 /** No 3.º ano, quando não há imagem, é o Pip que faz a pergunta. */
@@ -48,7 +48,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     const { ex, volta } = fila[i], d = ex.disc || (ex.unid ? ex.unid.split('/')[0] : disc); tent = 0; preso = false; tela.ex = ex; tela.dataset.disc = d; bar.style.setProperty('--f', infinito ? i % 10 / 10 : i / fila.length); infinito ? cont.replaceChildren(ic('chama'), String(infinito.serie)) : cont.textContent = `${i + 1}/${fila.length}`; tela.classList.toggle('com-texto', !!ex.textoLer);
     const figura = ex.visual && !COM_FIGURA.includes(ex.tipo) ? visual(ex.visual) : null; ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
     atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); }, pronto: () => atual.completo() && verifica() }); atual.figura = figura;
-    const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
+    const q = pergunta(ex, d), le = () => [q, atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer, d) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
     meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; rodape(ex); encolhe(rol, figura);
   }
   function rodape(ex) {

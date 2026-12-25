@@ -9,6 +9,10 @@
 
 As imagens 3D, os vídeos, os sons, os esquemas e os textos foram feitos para esta app. O zero da Atkinson foi redesenhado sem o traço (`estudio/zero_simples.py`), e na app essa letra chama-se `Atk`.
 
+## Vozes
+
+A voz que se ouve nos vídeos foi feita por computador com o modelo [Chatterbox Multilingual para português de Portugal](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt), da Resemble AI (licença MIT). O timbre vem de uma voz também artificial, a `bf_emma` do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0). O som leva a marca inaudível do Chatterbox, que diz que foi feito por computador. A voz do aparelho é a do iOS.
+
 ## Tipos de letra
 
 ```

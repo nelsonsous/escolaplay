@@ -12,7 +12,7 @@ const V = {
   /** Carrega qualquer coisa sem que o tempo do filme avance. */
   async carrega(p) { pend++; try { return await p; } finally { pend--; } },
   falando: 0,
-  /** Frase dita pela voz do aparelho. Devolve uma promessa que acaba quando a frase acaba. s: duração, se não servir a estimada. */
+  /** Frase da narração, que é também a legenda. Devolve uma promessa que acaba quando a frase acaba. s: duração, se não servir a estimada. */
   diz(texto, s) { const d = s || Math.max(2.2, .9 + texto.replace(/[*_]/g, '').length / 14); legendas.push([+t.toFixed(2), +(t + d).toFixed(2), texto]); V.falando = t + d - .25; return V.espera(d + .15); },
   som(n, atraso = 0, v = 1) { marcas.push([+(t + atraso).toFixed(3), n, v]); },
   /** Câmara: { para:[x,y,z], cabe:[larg,alt], az, el } em s segundos. Um pedido novo interrompe o anterior. */

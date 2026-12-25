@@ -20,7 +20,7 @@ export default {
     { t: 'tabela', titulo: 'Irregulares: têm de se decorar', visual: { v: 'vocab', ids: ['swim', 'ride-a-bike', 'read', 'write'], lg: 'en', nomes: true, rot: { swim: 'swim → swam', 'ride-a-bike': 'ride → rode', read: 'read → read', write: 'write → wrote' } }, cab: ['Base', 'Past', 'Base', 'Past'], linhas: [
       ['go', 'went', 'see', 'saw'], ['have', 'had', 'eat', 'ate'], ['take', 'took', 'buy', 'bought'], ['get', 'got', 'make', 'made'], ['come', 'came', 'write', 'wrote'],
       ['do', 'did', 'read', 'read'], ['meet', 'met', 'catch', 'caught'], ['wake', 'woke', 'feel', 'felt']] },
-    { t: 'compara', titulo: 'Was ou were', visual: { v: 'dialogo', lg: 'en', falas: [['Rui', 'Were you at home yesterday?'], ['Inês', "No, I wasn't. I was at the park."], ['Rui', 'Was it cold?'], ['Inês', "No, it wasn't."]] },
+    { t: 'compara', titulo: '*Was* ou *were*', visual: { v: 'dialogo', lg: 'en', falas: [['Rui', 'Were you at home yesterday?'], ['Inês', "No, I wasn't. I was at the park."], ['Rui', 'Was it cold?'], ['Inês', "No, it wasn't."]] },
       a: { titulo: 'was', corpo: 'I, he, she, it\n*She was tired.*\n*It wasn\'t cold.*' },
       b: { titulo: 'were', corpo: 'you, we, they\n*We were at home.*\n*Were you there?*' } },
     { t: 'exemplo', titulo: 'Negativa e pergunta com did', visual: { v: 'analise', partes: [['Tomás', 'sujeito'], ["didn't", 'auxiliar'], ['go', 'verbo base'], ['to school.', 'onde']], mostra: true }, passos: [
@@ -86,7 +86,7 @@ export default {
     { t: 'Mudar a frase', q: 'Parte sempre desta frase: **Rui played basketball yesterday.**', visual: { v: 'analise', partes: [['Rui', 'sujeito'], ['played', 'verbo'], ['basketball', 'o quê'], ['yesterday.', 'quando']], mostra: true }, itens: [
       { p: 6, q: '**Completa** a transformação: escreve a frase toda na negativa.', r: "Rui **didn't play** basketball yesterday.\nTambém certo: Rui **did not play** basketball yesterday.", c: [[6, 'Didn\'t (did not) + play, e a frase toda certa.'], [3, 'Usa didn\'t, mas mantém «played».']], l: 2 },
       { p: 8, q: '**Completa** a transformação: faz a pergunta e dá a resposta curta negativa.', r: "**Did Rui play** basketball yesterday?\n**No, he didn't.**", c: [[8, 'Pergunta e resposta curta certas.'], [4, 'Só uma das duas certa.']], l: 3 },
-      { p: 6, q: '**Completa** com was ou were: «Rui ___ very happy. His friends ___ at the match too.»', r: 'Rui **was** very happy. His friends **were** at the match too.', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
+      { p: 6, q: '**Completa** com *was* ou *were*: «Rui ___ very happy. His friends ___ at the match too.»', r: 'Rui **was** very happy. His friends **were** at the match too.', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
     ] },
     { t: "Sofia's Saturday", q: 'Este foi o sábado de Sofia.', visual: { v: 'horario', lg: 'en', titulo: 'Last Saturday', cab: ['Time', 'Activity'], linhas: [['09:00', 'get up'], ['11:00', 'go swimming'], ['15:00', 'see a film'], ['20:00', 'make pizza']] }, itens: [
       { p: 9, q: '**Representa** em três frases o que Sofia fez às 11:00, às 15:00 e às 20:00.', r: 'At eleven o\'clock she **went** swimming. At three o\'clock she **saw** a film. At eight o\'clock she **made** pizza.', c: [[9, 'Três frases com went, saw e made.'], [6, 'Duas frases certas.'], [3, 'Uma frase certa.']], l: 4 },

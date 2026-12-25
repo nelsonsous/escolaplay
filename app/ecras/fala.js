@@ -46,7 +46,7 @@ const SEM = { negado: 'O microfone não está autorizado. Podes treinar na mesma
 /** Avisa se a voz da app estiver desligada ou se faltar a da língua. */
 function avisoVoz(p, lg, refaz) {
   if (p.def.voz === false) return h('div.fl-av', h('p', 'A voz da app está desligada.'), btn('Ligar', () => { p.def.voz = true; ligaVoz(true, p.def.ritmo || .95); guarda(); refaz(); }, { cls: 'peq', i: 'ouvir' }));
-  return temVoz(lg) ? null : h('div.fl-av', h('p', { html: md(`Este aparelho não tem voz em ${lg === 'en' ? 'inglês' : 'francês'}. Vê como a descarregar em **Perfil**, **Como ter uma voz melhor**.`) }));
+  return temVoz(lg) ? null : h('div.fl-av', h('p', 'A voz deste aparelho não está a responder. Fecha a app e volta a abri-la.'));
 }
 const cabeca = (sair, bar, cont) => h('header.topo', redondo('fechar', 'Sair da fala', sair), bar, cont);
 const modos = (m, troca) => h('div.fl-modos', [['repetir', 'Repetir', 'ouvir'], ['memoria', 'De memória', 'cerebro'], ['conversa', 'Conversa', 'conversa']].map(([k, t, i]) => h('button' + (m === k ? '.on' : ''), { type: 'button', 'aria-pressed': String(m === k), onclick: () => { som('toque'); if (m !== k) troca(k); } }, ic(i), t)));
@@ -80,7 +80,8 @@ function frases(p, chave, memoria) {
     cartao = h('article.fl-c' + (memoria ? '.fl-tapa' : ''), h('div.fl-im', { dados: { n: Math.min(3, x.o.length) } }, x.o.map(o => h('span' + (o.nao ? '.nao' : ''), img(`media/objetos/${o.id}.webp`, '', { loading: 'eager' }), o.nao ? h('i', ic('fechar')) : null))),
       h('div.fl-t', memoria ? h('small.fl-q', `Como dizes isto em ${U.lg === 'en' ? 'inglês' : 'francês'}?`) : null, memoria ? [pt, letras, elF] : [elF, pt], memoria ? bPis : null, ouvir, dica, elO, elN));
     elF.addEventListener('click', e => { const w = e.target.closest('.pal'); if (!w) return; vez++; calaGravado(); leElementos([w], null, .7); });
-    enche(palco, avisoVoz(p, U.lg, () => poe()), cartao); if (!calmo()) cartao.animate([{ transform: 'translateX(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' }); prontos(); if (!memoria) diz(1);
+    enche(palco, avisoVoz(p, U.lg, () => poe()), cartao); if (!calmo()) cartao.animate([{ transform: 'translateX(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' }); prontos();
+    if (memoria) return; const meu = vez; setTimeout(() => meu === vez && diz(1)); // só depois de o ecrã estar no lugar: quem o monta cala o anterior
   }
   const diz = f => leElementos([elF], null, f);
   /** O modelo e, a seguir, a voz de quem estuda. */
@@ -137,8 +138,8 @@ function conversa(p, chave, trocados = false, escolhas = []) {
     atual = null; enche(op); mic.poe('inativo', ''); i++; const meu = vez; await espera(450); if (meu === vez) passo();
   }
   async function ouve(f) { const meu = ++vez; cala(); await uma(f); return meu === vez; }
-  async function uma(f) { f.b.classList.add('on'); f.b.scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); if (f.rec) await toca(f.rec, f.b.onda.anda); else await leElementos([f.b.el], null, 1, f.eu ? 1 : TOM); f.b.classList.remove('on'); }
-  async function tudo() { const meu = ++vez; cala(); calaGravado(); for (const f of falas) { if (meu !== vez) return; await uma(f); if (meu !== vez) return; await espera(220); } }
+  async function uma(f) { f.b.classList.add('on'); f.b.scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); const r = await (f.rec ? toca(f.rec, f.b.onda.anda) : leElementos([f.b.el], null, 1, f.eu ? 1 : TOM)); f.b.classList.remove('on'); return r; }
+  async function tudo() { const meu = ++vez; cala(); calaGravado(); for (const f of falas) { if (meu !== vez || await uma(f) === null || meu !== vez) return; await espera(220); } }
   function acaba() {
     bar.style.setProperty('--f', 1); const xp = registaConversa(p, chave); premeia(p); som('fim'); confetes(80); let bT; tela.classList.add('fl-fim');
     enche(op, h('div.fl-boa', h('h2', 'Conversa feita!'), h('p.sec', minhas ? (xp ? `Mais ${xp} pontos. Ouve-a agora do princípio ao fim.` : 'Ouve-a agora do princípio ao fim.') : 'Da próxima vez, experimenta dizer as tuas falas em voz alta.')));

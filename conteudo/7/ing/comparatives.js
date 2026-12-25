@@ -4,7 +4,7 @@ export default {
   objetivos: [
     'Sei formar comparativos e superlativos de adjetivos curtos e longos.',
     'Sei usar os irregulares good, bad e far.',
-    'Consigo comparar duas coisas com than, less… than e as…as.',
+    'Consigo comparar duas coisas com *than*, *less… than* e *as…as*.',
   ],
   licao: [
     { t: 'texto', titulo: 'Para que serve', visual: { v: 'foto', id: 'texto-towns', lg: 'en' },

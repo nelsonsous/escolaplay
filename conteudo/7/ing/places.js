@@ -27,7 +27,7 @@ export default {
       corpo: 'Começa com delicadeza:\n- **Excuse me**, where is the library?\n- Is there a chemist\'s **near here**?\n- **How do I get to** the station?' },
     { t: 'exemplo', titulo: 'Dar indicações', visual: { v: 'cadeia', elos: ['go straight on', 'turn left', 'cross the road', "it's on your right"] }, passos: [
       '**Go straight on** até ao cruzamento.', '**Turn left** (ou **right**) no semáforo (**at** the traffic lights).', '**Take the second turning on the right**: vira na segunda rua à direita.', 'Diz onde está: *It\'s **on your left**, opposite the park.*'] },
-    { t: 'texto', titulo: 'left e right', visual: rosa,
+    { t: 'texto', titulo: '*Left* e *right*', visual: rosa,
       corpo: '**left**: esquerda. **right**: direita.\nDepende para onde olhas. Virado para **N**, a tua esquerda é **W** e a direita é **E**.\nSe deres meia-volta, os lados trocam.' },
     { t: 'verifica', q: 'Que palavra completa: «The library is ___ the bank and the café»?', visual: planta, ops: ['opposite', 'between', 'behind'], certa: 1,
       porque: 'A biblioteca está no meio, com dois pontos de referência ligados por **and**: **between… and…**.' },

@@ -3,7 +3,7 @@ import { ligaTeclado } from './nucleo/aparelho.js';
 import { h, $, espera, quando, calmo } from './nucleo/util.js';
 import { E, perfil, contaTempo, arruma, guarda } from './nucleo/estado.js';
 import { acorda, som } from './nucleo/som.js';
-import { cala, fala } from './nucleo/voz.js';
+import { cala, fala, seCalar } from './nucleo/voz.js';
 import { vigia } from './nucleo/nuvem.js';
 import { ic, vai, toast, confetes, folha, btn, pip } from './ui/base.js';
 import { aplica } from './tema.js';
@@ -11,7 +11,8 @@ import { mapa, disciplina, ecraUnidade } from './ecras/mapa.js';
 import * as ES from './ecras/estudo.js';
 import { treino, contas, caderno, teste, infinitos, ler, escritas } from './ecras/treino.js';
 import { escrita, jogoFrases, novoTexto, verTexto, editaTexto } from './ecras/escrita.js';
-import { explorar, ecraLab, ecraVideo } from './ecras/explorar.js';
+import { explorar, ecraLab } from './ecras/explorar.js';
+import { ecraVideo } from './ecras/video.js';
 import { ecraProgresso, pais, mostraMedalha, imagemMedalha } from './ecras/progresso.js';
 import { inicio, ecraPerfil } from './ecras/perfil.js';
 import { rotaAgenda } from './ecras/agenda.js';
@@ -71,6 +72,7 @@ quando('medalha', l => festas(l.map(m => () => festaMedalha(m)))); quando('premi
 quando('sequencia', n => n > 1 && setTimeout(() => toast(`${n} dias seguidos!`, 'chama'), 900));
 quando('erro-guardar', () => toast('Não há espaço para guardar o progresso neste aparelho.', 'aviso', 6000));
 quando('perfil', p => { aplica(p); });
+seCalar(() => toast('A voz deste aparelho não respondeu. Fecha a app e volta a abri-la.', 'ouvir', 7000));
 for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, acorda, { passive: true, capture: true }); ligaTeclado(); // no iOS só o levantar do dedo conta como toque
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('click', e => { const x = e.target.closest('.est[lang]'); if (x && !x.closest('button')) fala(x.textContent, x.lang.slice(0, 2)); });

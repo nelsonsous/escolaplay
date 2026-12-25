@@ -104,7 +104,7 @@ export default {
     { t: 'Na padaria', q: 'Observa a imagem e lê a frase: «Na padaria, a padeira está contente.»', visual: { v: 'foto', id: 'cena-padaria' }, itens: [
       { p: 6, q: '**Identifica** o sujeito e o predicativo do sujeito.', r: 'Sujeito: «a padeira». Predicativo do sujeito: «contente».', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },
       { p: 4, q: '**Classifica** a função de «Na padaria».', r: 'É um **modificador** (indica o lugar): pode retirar-se e a frase continua completa.', c: [[4, 'Modificador.']], l: 2 },
-      { p: 8, q: '**Completa** com uma frase tua sobre a imagem que tenha complemento direto e sublinha-o.', r: 'Por exemplo: «O cesto tem <u>quatro baguetes</u>.»', c: [[8, 'Frase de acordo com a imagem e complemento direto bem sublinhado.'], [4, 'Só a frase ou só o complemento está certo.']], dica: 'Confirma trocando o complemento por o, a, os, as.', l: 3 },
+      { p: 8, q: '**Completa** com uma frase tua sobre a imagem que tenha complemento direto e sublinha-o.', r: 'Por exemplo: «O cesto tem **quatro baguetes**.» Sublinhas «quatro baguetes».', c: [[8, 'Frase de acordo com a imagem e complemento direto bem sublinhado.'], [4, 'Só a frase ou só o complemento está certo.']], dica: 'Confirma trocando o complemento por o, a, os, as.', l: 3 },
     ] },
   ],
 };

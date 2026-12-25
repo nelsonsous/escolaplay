@@ -25,7 +25,7 @@ export default {
       'Atenção: swim → swi**mm**ing; dance → danc**ing** (perde o e).'] },
     { t: 'tabela', titulo: 'To be e have got', visual: fr([['Has', 'auxiliar antes'], ['your dad', 'sujeito'], ['got', 'got depois'], ['a beard?', 'o que tem']], true), cab: ['', 'To be', 'Have got'], linhas: [
       ['Afirmativa', 'I’m, he’s, they’re', 'I’ve got, he’s got'], ['Negativa', 'I’m not, he isn’t', 'I haven’t got, he hasn’t got'], ['Pergunta', '**Is** she…?', '**Have** you **got**…?'], ['Resposta curta', 'Yes, she is.', 'Yes, I have.']] },
-    { t: 'compara', titulo: '’s: is, has ou posse?', visual: fr([['Tom’s', 'posse: do Tom'], ['dog', 'o que é dele'], ['’s', 'is'], ['funny', 'como é']], true),
+    { t: 'compara', titulo: '*’s*: *is*, *has* ou posse?', visual: fr([['Tom’s', 'posse: do Tom'], ['dog', 'o que é dele'], ['’s', 'is'], ['funny', 'como é']], true),
       a: { titulo: 'is ou has', corpo: '*She’s tall.* = She **is** tall.\n*She’s got a bike.* = She **has** got.\nSe vem **got**, é **has**.' },
       b: { titulo: 'posse', corpo: '*Nia’s bag*: a mala da Nia.\nPlural em -s: *my parents’ car*.\nPlural irregular: *the children’s toys*.' } },
     { t: 'tabela', titulo: 'Pronomes e possessivos', visual: { v: 'foto', id: 'familia', lg: 'en' }, cab: ['Pronome', 'Possessivo'], linhas: [
@@ -49,7 +49,7 @@ export default {
       porque: 'Na imagem, o rapaz toca guitarra: *He plays **the guitar***. Os instrumentos vão com **play**.' },
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga cada pergunta à resposta.', pares: [['What’s your name?', 'It’s Maya.'], ['How old are you?', 'I’m eleven.'], ['Where are you from?', 'I’m from Spain.'], ['When’s your birthday?', 'It’s in July.']],
       porque: 'A palavra de pergunta diz o que se quer: **what** nome, **how old** idade, **where** lugar, **when** data.' },
-    { tipo: 'grupos', n: 1, voz: 'en', q: 'play, go ou do? Junta cada atividade ao seu verbo.', grupos: ['play', 'go', 'do'], itens: [['img:play-football|football', 0], ['img:swim|swimming', 1], ['karate', 2], ['img:play-the-piano|the piano', 0], ['img:ride-a-bike|cycling', 1], ['gymnastics', 2]],
+    { tipo: 'grupos', n: 1, voz: 'en', q: '*Play*, *go* ou *do*? Junta cada atividade ao seu verbo.', grupos: ['play', 'go', 'do'], itens: [['img:play-football|football', 0], ['img:swim|swimming', 1], ['karate', 2], ['img:play-the-piano|the piano', 0], ['img:ride-a-bike|cycling', 1], ['gymnastics', 2]],
       porque: '**play** com jogos e instrumentos, **go** com -ing e **do** com artes marciais e ginástica.' },
     { tipo: 'escreve', n: 1, voz: 'en', q: 'Completa com um verbo: «On Tuesday, Priya ___ judo.»', visual: priya, certas: ['does', 'has', 'practises'],
       porque: 'O judo pede **do**. Com *she*, o verbo fica **does**.' },

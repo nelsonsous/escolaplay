@@ -1,10 +1,10 @@
-// Explorar: galeria de laboratórios 3D e vídeos, o contentor dos laboratórios e o leitor de vídeo.
-import { h, md, plural, espera, hoje, enche } from '../nucleo/util.js';
+// Explorar: galeria de laboratórios 3D e vídeos, e o contentor dos laboratórios.
+import { h, md, enche } from '../nucleo/util.js';
 import { perfil, unid, guarda, ganha } from '../nucleo/estado.js';
 import { todasUnidades, unidade, DISCIPLINAS } from '../../conteudo/plano.js';
-import { leElementos, cala } from '../nucleo/voz.js';
+import { cala, marca } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
-import { btn, ic, img, pip, vai, topo, redondo, chip, barra, ouve, confetes, toast } from '../ui/base.js';
+import { btn, ic, img, pip, vai, topo, redondo, chip, ouve, confetes } from '../ui/base.js';
 import { grafico } from '../ui/grafico.js';
 import { capaDe, nomeDisc } from './mapa.js';
 import { acabou } from './estudo.js';
@@ -39,10 +39,10 @@ export async function ecraLab(d, id) {
   let L = null, k = 0, fim = false, t = 0, morto = false, trava = false, P = null; const feitos = new Set(); enche(tela.querySelector('.encolhe'), ic('baixo'));
   function sai() { vai('u/' + c); }
   const mostra = () => {
-    const D = L.desafios, x = D[k]; if (!x) return; const q = h('p', { html: md(x.texto) }); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', `${k + 1}/${D.length}`), q, ouve(() => [q])), x.pergunta ? h('div.cmd-l', x.ops.map((o, i) => h('button.chip', { type: 'button', onclick: e => { if (i === x.certa) { e.currentTarget.classList.add('certa'); passa(x); } else { e.currentTarget.classList.add('errada', 'treme'); som('quase'); } } }, h('span', { html: md(o) })))) : null); q.style.flex = 1;
+    const D = L.desafios, x = D[k]; if (!x) return; const q = marca(h('p', { html: md(x.texto) }), d); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', `${k + 1}/${D.length}`), q, ouve(() => [q])), x.pergunta ? h('div.cmd-l', x.ops.map((o, i) => h('button.chip', { type: 'button', onclick: e => { if (i === x.certa) { e.currentTarget.classList.add('certa'); passa(x); } else { e.currentTarget.classList.add('errada', 'treme'); som('quase'); } } }, h('span', { html: md(o) })))) : null); q.style.flex = 1;
   };
   async function passa(x) {
-    if (trava) return; trava = true; feitos.add(k); som('certo'); x.aofim?.(); const q = h('p', { html: md(x.depois || 'Conseguiste!') }); q.style.flex = 1; const ult = k === L.desafios.length - 1; caixa.classList.add('feito'); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', ic('visto')), q, ouve(() => [q])), btn(ult ? 'Terminar' : 'Próximo desafio', () => { cala(); caixa.classList.remove('feito'); trava = false; k++; if (x.depois) { lista.append(h('li', { html: md(x.depois) })); achados.hidden = false; } if (k < L.desafios.length) { L.desafios[k].prepara?.(); mostra(); } else acaba(); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'peq' }));
+    if (trava) return; trava = true; feitos.add(k); som('certo'); x.aofim?.(); const q = marca(h('p', { html: md(x.depois || 'Conseguiste!') }), d); q.style.flex = 1; const ult = k === L.desafios.length - 1; caixa.classList.add('feito'); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', ic('visto')), q, ouve(() => [q])), btn(ult ? 'Terminar' : 'Próximo desafio', () => { cala(); caixa.classList.remove('feito'); trava = false; k++; if (x.depois) { lista.append(marca(h('li', { html: md(x.depois) }), d)); achados.hidden = false; } if (k < L.desafios.length) { L.desafios[k].prepara?.(); mostra(); } else acaba(); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'peq' }));
   }
   function acaba() {
     const G = unid(p, c), nova = !G.lab?.length; G.lab = [...new Set([...(G.lab || []), ...feitos])]; if (nova) ganha(p, 30); guarda(); confetes(90); som('fim'); fim = true; tela.classList.remove('curto'); tela.classList.add('lab-fim');
@@ -58,24 +58,4 @@ export async function ecraLab(d, id) {
     } catch (e) { console.error(e); enche(carr, p.ano === 3 ? pip('triste', 'pip-g') : ic('aviso'), h('b', 'Este laboratório não abriu.'), h('p.sec', 'O 3D pode estar desligado neste aparelho. Fecha a app, abre-a outra vez e tenta de novo.'), btn('Voltar', sai, { cls: 'claro' })); tela.dataset.erro = String(e.message || e); }
   })();
   return Object.assign(tela, { aba: null, palco: true });
-}
-
-// ——— vídeo com legendas lidas pela voz do aparelho ———
-export async function ecraVideo(d, id) {
-  const p = perfil(), u = unidade(p.ano, d, id), c = d + '/' + id; if (!u?.video) return explorar(); const base = `media/videos/${u.video}`;
-  const v = h('video', { src: base + '.mp4', poster: base + '.webp', playsinline: true, preload: 'auto', 'webkit-playsinline': true, disablepictureinpicture: true }), leg = h('p.leg', { 'aria-live': 'off' }), b = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Posição do vídeo' }), pl = redondo('play', 'Tocar', () => alterna(), 'cor'), tmp = h('span.tempo-v', '0:00'), centro = h('button.toca-g', { type: 'button', 'aria-label': 'Tocar', onclick: () => { som('toque'); alterna(); } }, ic('play'));
-  const quadro = h('div.quadro', v, centro), fimD = h('div.pilha'), tela = h('section.tela.cinema', { dados: { disc: d } }, topo({ voltar: () => vai('u/' + c), titulo: u.titulo }), h('div.sala', quadro, leg, h('div.linha.barra-v', pl, b, tmp, redondo('atras', 'Andar 10 segundos para trás', () => salta(-10), 'liso')), h('p.vira', ic('repetir'), 'Deita o iPhone para veres em grande.')), h('div.rola', { style: 'flex:none;max-height:44dvh' }, h('div.meio', fimD)));
-  let L = [], n = -1, falando = false, quer = false, morto = false, visto = false; const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  fetch(base + '.json').then(r => r.json()).then(x => { L = x.legendas; }).catch(() => {});
-  const pinta = () => { const a = !quer; enche(pl, ic(a ? 'play' : 'pausa')); pl.setAttribute('aria-label', a ? 'Tocar' : 'Pausa'); if (!a) tela.classList.remove('acabou'); centro.hidden = !a || tela.classList.contains('acabou'); tela.classList.toggle('a-tocar', !a); };
-  const alterna = () => { quer = !quer; if (quer) { if (v.ended) { v.currentTime = 0; n = -1; } v.play().catch(() => { quer = false; pinta(); }); } else { v.pause(); cala(); falando = false; } pinta(); }, salta = s => { cala(); falando = false; v.currentTime = Math.max(0, v.currentTime + s); n = L.findIndex(x => x[1] > v.currentTime) - 1; if (n < -1) n = L.length - 1; leg.textContent = ''; };
-  async function diz(i) { n = i; leg.textContent = L[i][2]; falando = true; const ok = await leElementos([leg]); if (morto) return; falando = false; if (ok !== false && quer && v.paused && !v.ended) v.play().catch(() => {}); }
-  v.addEventListener('timeupdate', () => {
-    b.value = v.currentTime / (v.duration || 1) * 1000; b.style.setProperty('--p', v.currentTime / (v.duration || 1)); tmp.textContent = mmss(v.currentTime); const i = L.findIndex(x => v.currentTime >= x[0] && v.currentTime < x[1]);
-    if (quer && i >= 0 && i > n) { if (falando) v.pause(); else diz(i); } if (quer && falando && L[n] && v.currentTime > L[n][1] - .12) v.pause();
-  });
-  b.addEventListener('input', () => { cala(); falando = false; v.currentTime = b.value / 1000 * (v.duration || 0); n = L.findIndex(x => x[1] > v.currentTime) - 1; leg.textContent = ''; });
-  v.addEventListener('ended', async () => { while (falando && !morto) await espera(150); if (morto) return; quer = false; tela.classList.add('acabou'); pinta(); if (visto) return; visto = true; const G = unid(p, c), nova = !G.vid; G.vid = 1; if (nova) ganha(p, 15); guarda(); som('estrela'); if (nova) toast('+15 pontos', 'raio'); enche(fimD, ...acabou('video', c).map(([t, f, o]) => btn(t, f, { ...o, cls: ('toda ' + (o?.cls || '')).trim() }))); });
-  quadro.addEventListener('click', e => { if (!e.target.closest('button')) alterna(); }); pinta(); fimD.append(btn('Saltar o vídeo', () => vai(`u/${c}/licao`), { cls: 'claro toda', i: 'livro' }));
-  return Object.assign(tela, { aba: null, destroi() { morto = true; v.pause(); v.removeAttribute('src'); v.load(); cala(); } });
 }

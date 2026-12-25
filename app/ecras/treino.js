@@ -84,7 +84,7 @@ function emPartes(p) {
 export async function ler(d, id, k) {
   const p = perfil();
   if (d) {
-    const U = await abre(p.ano, d + '/' + id), t = U.textos?.[k]; if (!t) return ler(); const e = textoLongo(t), ps = $$('.corpo p', e).flatMap(emPartes); let reg = -1; e.classList.add('leitura'); e.querySelector('.ouve').remove();
+    const U = await abre(p.ano, d + '/' + id), t = U.textos?.[k]; if (!t) return ler(); const e = textoLongo(t, d), ps = $$('.corpo p', e).flatMap(emPartes); let reg = -1; e.classList.add('leitura'); e.querySelector('.ouve').remove();
     const regua = n => { reg = Math.max(-1, Math.min(ps.length - 1, n)); ps.forEach((x, i) => x.classList.toggle('apagado', reg >= 0 && i !== reg)); if (reg >= 0) ps[reg].scrollIntoView({ block: 'center', behavior: 'smooth' }); enche(bs, ...rod()); };
     const le = ouve(() => reg >= 0 ? [ps[reg]] : [e.querySelector('h3'), ...ps], 'Ouvir'), rod = () => reg < 0 ? [le, btn('Ler por partes', () => { cala(); regua(0); }, { i: 'olho', cls: 'claro' })] : [le, btn('Atrás', () => { cala(); regua(reg - 1); }, { cls: 'claro' }), btn(reg === ps.length - 1 ? 'Fim' : 'Seguinte', () => { cala(); regua(reg === ps.length - 1 ? -1 : reg + 1); }, { i: 'seguir', depois: true })], bs = h('div.meio'); bs.append(...rod()); const lg = d === 'ing' ? 'en' : d === 'fr' ? 'fr' : null; if (lg) e.lang = lg;
     e.addEventListener('click', v => { const r = document.caretRangeFromPoint?.(v.clientX, v.clientY); if (!r || r.startContainer.nodeType !== 3) return; const s = r.startContainer.data, a = s.slice(0, r.startOffset).match(/[\p{L}’'-]*$/u)[0], b = s.slice(r.startOffset).match(/^[\p{L}’'-]*/u)[0]; if (a + b) fala(a + b, lg || 'pt', .8); });

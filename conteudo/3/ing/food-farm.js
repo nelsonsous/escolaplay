@@ -82,7 +82,7 @@ export default {
         c: [[10, 'Duas frases certas, uma de cada tipo.'], [8, 'Duas frases, com pequenos erros de escrita.'], [5, 'Só uma frase certa.']], l: 3 },
     ] },
     { t: 'A fruteira', q: 'Observa a fruta.', visual: { v: 'objetos', lista: [['apple', 4], ['banana', 2], ['pear', 3]] }, itens: [
-      { p: 6, q: 'How many apples are there? **Completa** com um número: «There are ___ apples.»', r: 'There are **4** apples.',
+      { p: 6, q: 'How many apples are there? **Completa** com um número: «There are ___ apples.»', r: 'There are **four** apples.\nTambém podes escrever só **4**.',
         c: [[6, 'Escrevi 4, ou «four».']], l: 1 },
       { p: 6, q: '**Completa** com o nome da fruta: «There are two ___.»', r: 'There are two **bananas**.',
         c: [[6, 'Escrevi «bananas», com s.'], [3, 'Escrevi «banana», sem s.']], dica: 'Conta cada fruta. De qual há duas?', l: 1 },

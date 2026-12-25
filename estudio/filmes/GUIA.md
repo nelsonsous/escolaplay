@@ -1,6 +1,6 @@
 # Filmes: como se fazem
 
-Um filme é um ficheiro `estudio/filmes/<id>.js`. Usa o mesmo palco 3D e as mesmas peças dos laboratórios (`app/tres/pecas3.js`, ver `app/labs/GUIA.md`), mas é desenhado imagem a imagem: sai sempre igual e sem saltos. Dá origem a `media/videos/<id>.mp4` (720p, 24 imagens por segundo), `.webp` (capa) e `.json` (legendas).
+Um filme é um ficheiro `estudio/filmes/<id>.js`. Usa o mesmo palco 3D e as mesmas peças dos laboratórios (`app/tres/pecas3.js`, ver `app/labs/GUIA.md`), mas é desenhado imagem a imagem: sai sempre igual e sem saltos. Dá origem a `media/videos/<id>.mp4` (720p, 24 imagens por segundo), `.webp` (capa) e `.json` (legendas). A narração junta-se no fim, com `ferramentas/narrar.mjs`: fica no som do vídeo, e as legendas ganham o tempo de cada palavra.
 
 ```
 node ferramentas/filmar.mjs <id> --folha 12 --saida <pasta de trabalho>   # 12 fotografias repartidas pelo filme (10 s)
@@ -28,7 +28,7 @@ Vê primeiro `multiplicar.js` (3.º ano, com o Pip) e `lua.js` (7.º ano): são 
 - `Math.random` é sempre igual de cada vez que se filma.
 
 ## `V`
-- `V.diz(texto, s?)`: legenda, dita pela voz do aparelho. Devolve uma promessa que acaba quando a frase acaba. Para animar ao mesmo tempo: `const f = V.diz('…'); await …animação…; await f;`. Duração estimada: 0,9 s + letras / 14. O leitor da app espera pela voz, por isso a duração não precisa de ser exata.
+- `V.diz(texto, s?)`: legenda, e o que a narração diz nesse momento. Devolve uma promessa que acaba quando a frase acaba. Para animar ao mesmo tempo: `const f = V.diz('…'); await …animação…; await f;`. Duração estimada: 0,9 s + letras / 14. A narração grava-se depois de filmar e tem de caber neste tempo; se não couber, dá mais segundos à frase.
 - `V.som(nome, atraso?, volume?)`: abre pop tic clique pergunta certo plim sino passa voa sobe desce mola pousa bolha agua vento fogo estrondo treme tambor trompa raspa moeda roda coracao, e `nota:0`…`nota:11` (escala, para contar). O fundo musical é automático.
 - `V.camara({ para:[x,y,z], cabe:[largura, altura], az, el }, s?, curva?)`: `cabe` é o que tem de se ver, em unidades. Sem `s`, muda logo. `V.deriva(graus por segundo)`: rotação lenta, para a imagem nunca ficar parada.
 - `V.sol(ponto, raio)`: zona com sombras, uma vez por cenário. Quanto menor o raio, mais nítidas.

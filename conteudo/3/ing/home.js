@@ -42,7 +42,7 @@ export default {
       porque: 'As palavras importantes são **next to**: o gato está ao lado da caixa.' },
     { tipo: 'mc', n: 2, voz: 'en', q: 'Where is the cat?', visual: { v: 'preposicoes', pos: 'under' }, ops: ["It's on the table.", "It's next to the table.", "It's under the table."], certa: 2,
       porque: 'O gato está debaixo da mesa. Debaixo diz-se **under**.' },
-    { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa com There is ou There are.', visual: { v: 'objetos', lista: [['lamp', 1], ['chair', 2]] }, frase: '___ a lamp. ___ two chairs.', certas: ['There is', 'There are'], banco: ['There is', 'There are', 'This are', 'They is'],
+    { tipo: 'lacunas', n: 2, voz: 'en', q: 'Completa com *There is* ou *There are*.', visual: { v: 'objetos', lista: [['lamp', 1], ['chair', 2]] }, frase: '___ a lamp. ___ two chairs.', certas: ['There is', 'There are'], banco: ['There is', 'There are', 'This are', 'They is'],
       porque: 'Um candeeiro pede **There is**. Duas cadeiras pedem **There are**.' },
     { tipo: 'legenda', n: 2, voz: 'en', q: 'Leva cada nome para o seu lugar.', visual: quarto, partes: ['bed', 'lamp', 'desk', 'window'], banco: ['door'],
       porque: '**Bed** é a cama, **lamp** o candeeiro, **desk** a secretária e **window** a janela.' },
@@ -83,7 +83,7 @@ export default {
         c: [[12, 'Duas coisas diferentes, que estão na figura, bem escritas.'], [9, 'Duas coisas certas, com pequenos erros de escrita.'], [6, 'Só uma coisa certa.']], dica: 'Olha para a figura: cama, secretária, cadeira…', l: 3 },
     ] },
     { t: 'A sala de estudo', q: 'Observa o que há nesta sala.', visual: { v: 'objetos', lista: [['table', 1], ['chair', 4], ['lamp', 2]] }, itens: [
-      { p: 8, q: '**Completa** com There is ou There are: «___ a table. ___ four chairs.»', r: '**There is** a table. **There are** four chairs.',
+      { p: 8, q: '**Completa** com *There is* ou *There are*: «___ a table. ___ four chairs.»', r: '**There is** a table. **There are** four chairs.',
         c: [[8, 'As duas certas.'], [4, 'Só uma certa.']], l: 2 },
       { p: 6, q: 'How many lamps are there? **Escreve** uma frase curta. Começa por «There are».', r: 'There are **two** lamps.',
         c: [[6, 'Frase completa, com «two» e «lamps».'], [3, 'Escrevi só o número, ou «two» sem a frase completa.']], l: 1 },

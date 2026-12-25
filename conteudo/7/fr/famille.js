@@ -18,7 +18,7 @@ export default {
       ['l’oncle', 'la tante', 'tio, tia'], ['le cousin', 'la cousine', 'primo, prima'], ['le fils', 'la fille', 'filho, filha']] },
     { t: 'texto', titulo: 'La famille d’Emma', visual: emma,
       corpo: 'Esta é a árvore da **Emma**. Toca nos nomes.\nEm francês, cada palavra leva artigo: **le** (masculino), **la** (feminino), **l’** (antes de vogal).\n*Louis est le grand-père. Lise est la mère.* (Louis é o avô. Lise é a mãe.)' },
-    { t: 'tabela', titulo: 'Être e avoir no presente', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Emma', 'quem'], ['a', 'verbo avoir'], ['douze ans', 'a idade']] }, cab: ['Pessoa', 'être (ser, estar)', 'avoir (ter)'], linhas: [
+    { t: 'tabela', titulo: '*Être* e *avoir* no presente', visual: { v: 'analise', lg: 'fr', mostra: true, partes: [['Emma', 'quem'], ['a', 'verbo avoir'], ['douze ans', 'a idade']] }, cab: ['Pessoa', 'être (ser, estar)', 'avoir (ter)'], linhas: [
       ['je / j’', 'suis', 'ai'], ['tu', 'es', 'as'], ['il, elle', 'est', 'a'], ['nous', 'sommes', 'avons'], ['vous', 'êtes', 'avez'], ['ils, elles', 'sont', 'ont']] },
     { t: 'tabela', titulo: 'Que idade tem?', visual: { v: 'cartao', lg: 'fr', titulo: 'Ma carte', campos: [['Prénom', 'Noé'], ['Âge', '12 ans']], avatar: 'coruja' }, cab: ['Número', 'Número', 'Número'], linhas: [
       ['3 trois', '6 six', '10 dix'], ['11 onze', '12 douze', '13 treize'], ['14 quatorze', '15 quinze', '16 seize'], ['20 vingt', '40 quarante', '70 soixante-dix']] },

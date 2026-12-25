@@ -1,0 +1,22 @@
+// Junta a narração gravada a um vídeo: a voz fica à frente, a música baixa enquanto ela fala, e as legendas ganham o tempo de cada palavra.
+//   node ferramentas/narrar.mjs <pasta dos vídeos só com música> <pasta das gravações> [--saida media/videos] [vídeo…]
+// As gravações são <vídeo>_<n>.wav (24 kHz, mono) e um indice.json com { "<vídeo>/<n>": { dur, pal: [segundo em que começa cada palavra dita] } } (ver ferramentas/voz/).
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, readdirSync } from 'node:fs'; import { execFileSync, spawnSync } from 'node:child_process'; import { join, dirname } from 'node:path'; import { tmpdir } from 'node:os'; import { fileURLToPath } from 'node:url'; import { extenso } from './extenso.mjs';
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), A = process.argv.slice(2), k = A.indexOf('--saida'), SAIDA = k < 0 ? join(RAIZ, 'media/videos') : A.splice(k, 2)[1], [MUSICA, VOZ, ...quais] = A, SR = 24000, I = JSON.parse(readFileSync(join(VOZ, 'indice.json'))), ff = a => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
+const lePcm = f => { const b = readFileSync(f); let o = 12; while (b.toString('latin1', o, o + 4) !== 'data') o += 8 + b.readUInt32LE(o + 4); return new Int16Array(b.buffer.slice(b.byteOffset + o + 8, b.byteOffset + o + 8 + b.readUInt32LE(o + 4))); };
+const wav = (f, x) => { const c = Buffer.alloc(44); c.write('RIFF'); c.writeUInt32LE(36 + x.length * 2, 4); c.write('WAVEfmt ', 8); c.writeUInt32LE(16, 16); c.writeUInt16LE(1, 20); c.writeUInt16LE(1, 22); c.writeUInt32LE(SR, 24); c.writeUInt32LE(SR * 2, 28); c.writeUInt16LE(2, 32); c.writeUInt16LE(16, 34); c.write('data', 36); c.writeUInt32LE(x.length * 2, 40); writeFileSync(f, Buffer.concat([c, Buffer.from(x.buffer)])); };
+/** O começo de cada palavra escrita: uma palavra como «29» diz-se em várias, e conta a primeira. */
+function porPalavra(texto, ditas) { let j = 0; const T = extenso(texto.split(' ')).map(x => { const t = ditas[j]; j += x.split(' ').length; return t; }); if (j !== ditas.length) throw new Error(`«${texto}»: ${j} palavras a dizer e ${ditas.length} gravadas`); return T; }
+/** Volume médio de um som, em LUFS. */
+const lufs = f => +/Integrated loudness:\s+I:\s+(-?[\d.]+)/.exec(spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-map', '0:a', '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], { encoding: 'utf8' }).stderr)[1];
+
+for (const v of (quais.length ? quais : readdirSync(MUSICA).filter(f => f.endsWith('.mp4')).map(f => f.slice(0, -4)))) {
+  const L = JSON.parse(readFileSync(join(MUSICA, v + '.json'))).legendas, dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(MUSICA, v + '.mp4')]), voz = new Int16Array(Math.ceil(dur * SR)), tmp = mkdtempSync(join(tmpdir(), 'narra-'));
+  let acabou = -1; // uma frase que não cabe na sua cena começa um pouco antes, já depois de a anterior acabar
+  const novas = L.map(([a, , t], i) => { const g = I[`${v}/${i}`], x = lePcm(join(VOZ, `${v}_${i}.wav`)), prox = L[i + 1]?.[0] ?? dur, ini = Math.min(a + .08, Math.max(prox - .04 - g.dur, acabou + .25, a - .4)); if (ini + g.dur > prox - .02) throw new Error(`${v}/${i}: a gravação não cabe na cena`); voz.set(x, Math.round(ini * SR)); acabou = ini + g.dur; return [+(ini - .08).toFixed(2), +(ini + g.dur).toFixed(2), t, porPalavra(t, g.pal).map(s => +(ini + s).toFixed(2))]; });
+  wav(join(tmp, 'voz.wav'), voz);
+  // A voz fica a −16 LUFS, como os programas de rádio no telemóvel. A música toca a −25 e baixa mais uns 12 dB enquanto a voz fala.
+  const M = join(MUSICA, v + '.mp4'), W = join(tmp, 'voz.wav'), S = join(SAIDA, v + '.mp4'), db = x => `volume=${x.toFixed(2)}dB`;
+  ff(['-i', M, '-i', W, '-filter_complex', `[1:a]aresample=44100,${db(-16 - lufs(W))},alimiter=limit=0.8:level=disabled,asplit[v1][v2];[0:a]aresample=44100,aformat=channel_layouts=stereo,${db(-25 - lufs(M))}[m];[v2]apad,aformat=channel_layouts=stereo[ch];[m][ch]sidechaincompress=threshold=0.012:ratio=6:attack=60:release=650:makeup=1[mb];[v1]aformat=channel_layouts=stereo[vs];[mb][vs]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=disabled[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-t', String(dur), '-movflags', '+faststart', S]);
+  writeFileSync(join(SAIDA, v + '.json'), JSON.stringify({ legendas: novas })); rmSync(tmp, { recursive: true }); console.log(v, novas.length, 'frases,', lufs(S), 'LUFS');
+}

@@ -40,7 +40,7 @@ export default {
       porque: 'Lucy tem os mesmos pais que o Ben. É a irmã: **sister**.' },
     { tipo: 'mc', n: 1, voz: 'en', q: 'Mia é filha dos tios do Ben. Quem é Mia para o Ben?', visual: { ...arvore, alvo: 'prima' }, ops: ['sister', 'baby', 'cousin'], certa: 2,
       porque: 'A filha dos tios é a prima: **cousin**. **Sister** é irmã.' },
-    { tipo: 'grupos', n: 1, voz: 'en', q: 'Falas com He ou com She?', grupos: ['He', 'She'], itens: [['father', 0], ['mother', 1], ['brother', 0], ['sister', 1], ['grandfather', 0], ['grandmother', 1]],
+    { tipo: 'grupos', n: 1, voz: 'en', q: 'Falas com *He* ou com *She*?', grupos: ['He', 'She'], itens: [['father', 0], ['mother', 1], ['brother', 0], ['sister', 1], ['grandfather', 0], ['grandmother', 1]],
       porque: '**He** é para homens e rapazes. **She** é para mulheres e raparigas.' },
     { tipo: 'vf', n: 1, voz: 'en', q: '«Mia is tall.»', visual: alturas([['Ben', 170], ['Mia', 120]]), certa: false,
       porque: 'Mia é baixa: **short**. Quem é **tall**, alto, é o Ben.' },
@@ -75,7 +75,7 @@ export default {
         c: [[10, 'As quatro certas e bem escritas.'], [8, 'Três certas, ou as quatro com pequenos erros de escrita.'], [5, 'Duas certas.'], [2, 'Uma certa.']], l: 4 },
       { p: 6, q: 'Apresenta a pessoa B. **Completa**: «This is my ___.»', r: 'This is my **brother**.',
         c: [[6, 'Escrevi «brother».'], [3, 'Escrevi «brother» com um pequeno erro.']], l: 1 },
-      { p: 8, q: '**Completa** com He ou She: «A: ___ is old. C: ___ is my father.»', r: 'A: **She** is old. C: **He** is my father.',
+      { p: 8, q: '**Completa** com *He* ou *She*: «A: ___ is old. C: ___ is my father.»', r: 'A: **She** is old. C: **He** is my father.',
         c: [[8, 'As duas certas.'], [4, 'Só uma certa.']], dica: 'É um homem ou uma mulher?', l: 2 },
     ] },
     { t: 'Sam e Lia', q: 'Observa a altura do Sam e da Lia.', visual: alturas([['Sam', 175], ['Lia', 125]]), itens: [

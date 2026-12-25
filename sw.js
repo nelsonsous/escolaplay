@@ -1,7 +1,7 @@
 // Service worker do EscolaPlay: guarda a app no aparelho para funcionar sem internet.
 // Só trata dos ficheiros desta app; as outras apps do mesmo site (damas, compras, meteo…) passam ao lado.
-const V = '326546f0cf'; // versão: escrita por ferramentas/ficheiros.mjs
-const C = 'escolaplay-3', B = new URL('./', self.location).pathname, LISTA = B + 'ficheiros.json?v=' + V; let M = null, aLer = null;
+const V = 'c6e32f5336'; // versão: escrita por ferramentas/ficheiros.mjs
+const aVir = new Map(), C = 'escolaplay-3', B = new URL('./', self.location).pathname, LISTA = B + 'ficheiros.json?v=' + V; let M = null, aLer = null;
 const chave = (f, h) => encodeURI(B + f) + '?h=' + h, dig = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
 
 /** Lista dos ficheiros desta versão: { app: { caminho: [resumo, bytes] }, media: {…} }. */
@@ -10,7 +10,10 @@ const lista = () => M ? Promise.resolve(M) : aLer ||= (async () => { const c = a
 /** Dá o ficheiro guardado; se faltar, vai buscá-lo, confirma que é o certo e guarda-o. null se não for da app. */
 async function busca(f) {
   const x = (await lista()).todos[f]; if (!x) return null; const c = await caches.open(C), k = chave(f, x[0]), a = await c.match(k); if (a) return a;
-  const r = await fetch(k, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(); if (await dig(b) !== x[0]) throw new Error(f + ' é de outra versão');
+  if (!aVir.has(k)) aVir.set(k, traz(f, c, k, x[0]).finally(() => aVir.delete(k))); return (await aVir.get(k)).clone(); // vários pedidos ao mesmo tempo, uma só descarga
+}
+async function traz(f, c, k, h) {
+  const r = await fetch(k, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(); if (await dig(b) !== h) throw new Error(f + ' é de outra versão');
   const n = new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream', 'Content-Length': String(b.byteLength) } }); await c.put(k, n.clone()).catch(() => {}); return n;
 }
 /** O iPhone pede os vídeos aos bocados: responde só com o bocado pedido. */
@@ -22,7 +25,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   const c = await caches.open(C), bons = new Set([LISTA, ...Object.entries((await lista()).todos).map(([f, x]) => chave(f, x[0]))]); for (const r of await c.keys()) { const u = new URL(r.url); if (!bons.has(u.pathname + u.search)) await c.delete(r); } await self.clients.claim();
 })()));
 self.addEventListener('fetch', e => {
-  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(B)) return;
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(B) || u.search === '?direto') return; // ?direto: um vídeo que ainda não está guardado toca logo da rede
   const f = decodeURI(u.pathname.slice(B.length)) || 'index.html'; if (!/^(index\.html|manifest\.json|(app|conteudo|lib|media|icons)\/)/.test(f)) return;
   e.respondWith((async () => { try { const r = await busca(f); if (r) return q.headers.has('range') ? bocado(r, q.headers.get('range')) : r; } catch { /* sem rede ou versão a mudar: tenta diretamente */ } return fetch(q).catch(() => new Response('', { status: 504, statusText: 'Sem internet' })); })());
 });

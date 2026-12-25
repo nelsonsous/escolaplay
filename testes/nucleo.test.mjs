@@ -100,3 +100,14 @@ test('a app só usa o que o iOS 15.4 já conhece, ou tem alternativa', async () 
     else for (const [r, a] of [[/color-mix\(/, '@supports not (color:color-mix('], [/\dcqw/, '@supports not (width:1cqw)'], [/@container/, '@supports not (container-type:']]) if (r.test(t) && !t.includes(a)) maus.push(`${f}: falta ${a}…)`); } };
   for (const d of ['app', 'conteudo', 'lib']) ver(d); assert.deepEqual(maus, []);
 });
+
+test('o leitor de vídeo procura os vídeos na memória em que o sw.js os guarda', async () => {
+  const fs = await import('node:fs'), ler = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), nome = /\bC = '([^']+)'/.exec(ler('sw.js'))[1];
+  assert.ok(ler('app/ecras/video.js').includes(`caches.open('${nome}')`), nome);
+  const { app, media } = JSON.parse(ler('ficheiros.json')), filmes = Object.keys(media).filter(f => /videos\/.*\.mp4$/.test(f)); assert.ok(filmes.length > 10); assert.deepEqual(filmes.filter(f => !app[f.replace('.mp4', '.json')]), [], 'as legendas guardam-se logo no arranque');
+});
+
+test('vídeos: cada palavra da legenda tem o seu instante, por ordem e dentro da frase', async () => {
+  const fs = await import('node:fs'), P = new URL('../media/videos/', import.meta.url), V = fs.readdirSync(P).filter(f => f.endsWith('.json')); assert.ok(V.length > 10);
+  for (const f of V) { let antes = 0; for (const [a, b, t, T] of JSON.parse(fs.readFileSync(new URL(f, P), 'utf8')).legendas) { assert.ok(a >= antes - .01 && b > a, `${f}: ${t}`); antes = b; assert.equal(T?.length, t.split(' ').length, `${f}: ${t}`); T.forEach((x, i) => assert.ok(x >= (i ? T[i - 1] : a) && x < b, `${f}: ${t} (${i + 1}.ª palavra aos ${x} s)`)); } }
+});

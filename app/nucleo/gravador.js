@@ -64,12 +64,12 @@ let som = null, livre = false, vezT = 0;
 /** O Safari só deixa tocar sozinho um som que já tocou num toque: prepara-se no primeiro toque do ecrã. */
 export function prepara() { if (livre || !som?.paused && som) return; som ||= new Audio(); som.src = vazio(); som.play()?.then(() => { livre = true; }, () => {}); }
 export function calaGravado() { vezT++; if (som && !som.paused) som.pause(); }
-/** Toca uma gravação, do sítio onde a voz começa até onde acaba. aoTempo(f) recebe de 0 a 1. Devolve true se chegou ao fim. */
+/** Toca uma gravação, do sítio onde a voz começa até onde acaba. aoTempo(f) recebe de 0 a 1. Devolve true se chegou ao fim e null se foi o sistema a parar o som. */
 export function toca(g, aoTempo) {
   calaGravado(); const meu = ++vezT; som ||= new Audio(); const a = som;
   return new Promise(fim => {
     let q, pos = 0, feito = false; const acaba = ok => { if (feito) return; feito = true; cancelAnimationFrame(q); clearTimeout(guarda); a.onended = a.onerror = a.onloadedmetadata = null; if (meu === vezT) a.pause(); aoTempo?.(ok ? 1 : 0); fim(ok); }, dur = Math.max(300, g.ate - g.de), guarda = setTimeout(() => acaba(meu === vezT), g.ate + 4000);
-    const passo = () => { if (meu !== vezT) return acaba(false); const t = a.currentTime * 1000; if (t >= g.ate) return acaba(true); pos = Math.max(pos, (t - g.de) / dur); aoTempo?.(Math.max(0, Math.min(1, pos))); q = requestAnimationFrame(passo); };
+    const passo = () => { if (meu !== vezT) return acaba(false); if (a.paused && !a.ended) return acaba(null); const t = a.currentTime * 1000; if (t >= g.ate) return acaba(true); pos = Math.max(pos, (t - g.de) / dur); aoTempo?.(Math.max(0, Math.min(1, pos))); q = requestAnimationFrame(passo); };
     a.onended = () => acaba(meu === vezT); a.onerror = () => acaba(false); a.onloadedmetadata = () => { if (g.de > 60) try { a.currentTime = g.de / 1000; } catch { /* sem índice: toca do início */ } };
     a.src = g.url; a.play().then(() => { livre = true; passo(); }, () => acaba(false));
   });

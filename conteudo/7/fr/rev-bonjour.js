@@ -16,7 +16,7 @@ export default {
   licao: [
     { t: 'tabela', titulo: 'Cumprimentar', visual: { v: 'foto', id: 'pip-dialogo', nomes: true, rot: { 'balao-pip': 'Salut ! Ça va ?', 'balao-coelho': 'Ça va, merci !' } }, cab: ['Francês', 'Quando se usa'], linhas: [
       ['Bonjour', 'bom dia, boa tarde'], ['Salut', 'olá, entre amigos'], ['Bonsoir', 'boa noite, ao chegar'], ['Bonne nuit', 'boa noite, ao ir dormir'], ['Au revoir · À bientôt', 'adeus · até breve'], ['Ça va ?', 'tudo bem?']] },
-    { t: 'compara', titulo: 'tu ou vous?', visual: { v: 'foto', id: 'familia', nomes: false },
+    { t: 'compara', titulo: '*Tu* ou *vous*?', visual: { v: 'foto', id: 'familia', nomes: false },
       a: { titulo: 'tu', corpo: 'Uma pessoa próxima: um amigo, alguém da família, uma criança.\n*Tu as quel âge ?*' },
       b: { titulo: 'vous', corpo: 'Um adulto que não conheces, a professora. Ou **várias** pessoas, mesmo amigas.\n*Vous avez quel âge ?*' } },
     { t: 'texto', titulo: 'Apresentar-se e dizer a idade', visual: fr([['J’ai', 'tenho (avoir)'], ['douze', '12'], ['ans.', 'anos']], true),

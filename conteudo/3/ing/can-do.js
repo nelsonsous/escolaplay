@@ -21,7 +21,7 @@ export default {
       corpo: '**yes** quer dizer sim. **no** quer dizer não.\n*Can Ben jump? Yes, **he** can.*\n*Can Ben swim? No, **he** can\'t.*\nPara uma rapariga: **she**.' },
     { t: 'exemplo', titulo: 'Juntar duas ideias', visual: voc(['jump', 'swim']),
       passos: ['Diz o que sabes: *I can jump.*', 'Diz o que não sabes: *I can\'t swim.*', 'Junta com **but**, que quer dizer mas.', 'Fica: *I can jump, but I can\'t swim.*'] },
-    { t: 'erro', titulo: 'Can não muda', visual: voc(['run']), corpo: '*I can run. She can run. He can run.*\nErrado: *She can **to** run.*\nErrado: *She can**s** run.*' },
+    { t: 'erro', titulo: '*Can* não muda', visual: voc(['run']), corpo: '*I can run. She can run. He can run.*\nErrado: *She can **to** run.*\nErrado: *She can**s** run.*' },
     { t: 'verifica', q: '«Can you sing?» Não sabes. O que respondes?', visual: voc(['sing']), ops: ["No, I don't.", "No, I can't.", "No, I'm not."], certa: 1,
       porque: 'A pergunta começa por **Can**, por isso a resposta usa **can\'t**.' },
   ],

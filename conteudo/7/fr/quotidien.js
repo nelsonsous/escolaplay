@@ -16,7 +16,7 @@ export default {
     { t: 'tabela', titulo: 'As horas', visual: { v: 'relogio', h: 8, m: 15 }, cab: ['Relógio', 'Em francês'], linhas: [
       ['8:00', 'Il est huit heures.'], ['8:15', 'Il est huit heures et quart.'], ['8:30', 'Il est huit heures et demie.'],
       ['8:45', 'Il est neuf heures moins le quart.'], ['12:00', 'Il est midi.'], ['00:00', 'Il est minuit.']] },
-    { t: 'truque', titulo: 'Moins le quart olha para a frente', visual: { v: 'relogio', h: 3, m: 45 },
+    { t: 'truque', titulo: '*Moins le quart* olha para a frente', visual: { v: 'relogio', h: 3, m: 45 },
       corpo: '**Quelle heure est-il ?** Que horas são?\nAté à meia hora, **somas**: *trois heures dix*, *trois heures et quart*.\nDepois da meia hora, **tiras** à hora seguinte: 3:45 são *quatre heures moins le quart*; 3:50 são *quatre heures moins dix*.\nUsa-se sempre **heure** ou **heures**: *il est une heure*.' },
     { t: 'texto', titulo: 'As ações do dia', visual: { v: 'vocab', lg: 'fr', pt: true, ids: ['wake-up', 'wash', 'get-dressed', 'brush-teeth', 'go-to-bed', 'go-to-school'] },
       corpo: 'Toca em cada imagem e repete.\nVerbos com **se** ou **s’** são **pronominais**: o pronome muda com a pessoa.\n*Je me réveille. Je me brosse les dents.*' },
