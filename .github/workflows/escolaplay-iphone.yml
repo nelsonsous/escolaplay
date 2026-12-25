@@ -41,12 +41,14 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b | tail -2
+          open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$UDID"; sleep 30 # sem o Simulador aberto, o safaridriver não encontra o aparelho
       - name: Com o safaridriver
         id: direto
         continue-on-error: true
         timeout-minutes: 12
         run: |
           sudo safaridriver --enable
+          open -Ra Simulator && echo 'o Simulador está registado'
           xcrun simctl spawn "$UDID" defaults write com.apple.mobilesafari AllowRemoteAutomation -bool true
           CX=$(xcrun simctl get_app_container "$UDID" com.apple.mobilesafari data) && xcrun simctl spawn "$UDID" defaults write "$CX/Library/Preferences/com.apple.mobilesafari" AllowRemoteAutomation -bool true
           xcrun simctl launch "$UDID" com.apple.mobilesafari; sleep 60 # a primeira abertura do Safari é lenta: sem isto, a sessão desiste antes de ele aparecer

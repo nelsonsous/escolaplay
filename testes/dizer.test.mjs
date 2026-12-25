@@ -61,5 +61,6 @@ test('nas línguas: elisões, pontuação solta e alíneas', () => {
   assert.equal(l('F — He bought a present.', 'en'), 'F, He bought a present.');
   assert.ok(cola('l’', 'athlétisme')); assert.ok(cola('qu’', 'il')); assert.ok(!cola('l’', '(x'));
   assert.deepEqual(ditos([{ t: 'I', lg: 'en' }, { t: 'sing.', lg: 'en' }, { t: ',', lg: 'pt' }, { t: 'You', lg: 'en' }]), ['I', 'sing.', '', 'You']);
+  assert.deepEqual(ditos([{ t: 'radical', lg: 'pt' }, { t: 'all', lg: 'fr' }, { t: '-:', lg: 'pt' }, { t: 'nous', lg: 'fr' }]), ['radical', 'all:', '', 'nous']);
   assert.equal(ditos([{ t: 'eleven.»', lg: 'en' }, { t: 'b)', lg: 'pt' }, { t: '«I’m', lg: 'en' }])[1], 'B,');
 });

@@ -76,6 +76,7 @@ export function ditos(T) {
     if (/^[,;.]$/.test(t) && T[i - 1] && T[i - 1].lg !== 'pt') return ''; // depois de uma frase estrangeira já acabada: «*I can't sing.*, *…*»
     if (w.lg === 'fr' && /^[?!]$/.test(t)) return t; // «appelles ?»: junta-se à palavra de trás
     if (w.lg !== 'pt') { if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|–—]$/.test(t)) return ','; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
+    if (a && /^[—–-][.,;:!?]$/.test(t)) return t[1]; // o radical «all-:»
     if (!/[\p{L}\p{N}ρℕℤ∠⁰-⁹]/u.test(t)) return sinal(t, a, d, n, !i);
     let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)
     let p = cauda.replace(/[»”"\])}]/g, ''); if (p.length > 1 && !/^…/.test(p)) p = /[?!]/.exec(p)?.[0] || p[0]; nu = nu.replace(/[«»“”"{}[\]]/g, '');
@@ -83,7 +84,7 @@ export function ditos(T) {
     if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return (palavra(nu, a, d, p) + p).trim();
   });
   parenteses(T, R); // uma pausa sozinha junta-se à palavra de trás
-  for (let i = 0; i < n; i++) if (R[i] === ',' || T[i].lg === 'fr' && /^[?!]$/.test(R[i])) { const p = R[i]; R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += p; }
+  for (let i = 0; i < n; i++) if (/^[,:;]$/.test(R[i]) || T[i].lg === 'fr' && /^[?!]$/.test(R[i])) { const p = R[i]; R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += p; }
   return R;
 }
 /** Nas contas, os parênteses dizem-se: 2 × (3 + 4). No texto corrido são só uma pausa. */
