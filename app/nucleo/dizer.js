@@ -68,7 +68,7 @@ function sinal(t, a, d, n, primeiro) {
   if (/^_{2,}$/.test(t)) return 'espaço'; if (/^[×÷−+=<>≤≥≠≈∥⇔]+$/.test(t)) return [...t].map(c => SINAL[c]).join(' ');
   if (/^\?/.test(t)) return (opera(a) || opera(d) ? 'quanto' : PONTO['?']) + t.slice(1); // «3 + ? = 5», mas «a letra com ?»
   if (t === '/') return a && d && !VIVAS.test(a) && conta(a) && (conta(d) || /^\(/.test(d)) ? 'a dividir por' : ',';
-  if (t === '…' || t === '...') return n === 1 ? PONTO['…'] : /\d,?$/.test(a || '') ? 'e assim por diante' : primeiro || !a || /[,:]$/.test(a) ? '' : 'espaço'; if (t === '…,') return ','; if (t === '….') return (r => r && r + '.')(sinal('…', a, d, n, primeiro)); if (/^:[,.]$/.test(t)) return 'a dividir' + t[1];
+  if (t === '…' || t === '...') return n === 1 ? PONTO['…'] : /\d,?$/.test(a || '') ? 'e assim por diante' : primeiro || !a || /[,:]$/.test(a) ? '' : 'espaço'; if (t === '…,') return ','; if (t === '….' || t === '…:') return (r => r && r + t[1])(sinal('…', a, d, n, primeiro)); if (/^:[,.]$/.test(t)) return 'a dividir' + t[1];
   if (/^[—–-]$/.test(t)) return n === 1 ? PONTO[t] : t === '-' && conta(a) && conta(d) ? 'menos' : primeiro || !a || /[.,;:!?…]$/.test(a) ? '' : ',';
   if (/^[→·•]$/.test(t)) return n === 1 ? '' : ','; if (t === '%') return !a || /^[^\d_…]*\p{L}{2}[\p{L},.:;]*$/u.test(a) ? 'percentagem' : 'por cento'; if (t === '€') return n === 1 ? 'euros' : '€'; if (t === '£') return 'libras'; if (t === '°C') return 'graus Celsius';
   if (/^[«»“”"()]+$/.test(t)) return n === 1 ? PONTO[t] || '' : ''; return n === 1 || /^[.,;!]$/.test(t) ? PONTO[t] ?? '' : '';
@@ -87,6 +87,7 @@ const MESES = /^(January|February|March|April|May|June|July|August|September|Oct
 function fora(t, lg, a, d, segue) {
   const [, c, f] = /^[«“"(]*(.*?)([»”").,;:!?…]*)$/.exec(t), p = f.replace(/[»”")]/g, ''); let r;
   if (lg === 'en') {
+    if ((r = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/.exec(c)) && !d) return { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }[c] + p; // os dias numa agenda
     if (/^(es|ied|swi)$/.test(c)) return soletra(c) + p; if (/^[’']s$/.test(c)) return 'apostrophe S' + p; if ((r = /^£(\d+)$/.exec(c))) return r[1] + (r[1] === '1' ? ' pound' : ' pounds') + p;
     if ((r = /^(\d\d?):00$/.exec(c))) return +r[1] + (r[1] > 12 ? ' hundred' : ' o’clock') + p; if (!p && MESES.test(d || '') && (r = /^(\d\d?)(st|nd|rd|th)?$/.exec(c))) return `the ${r[1]}${r[2] || (/^1.$/.test(r[1]) ? 'th' : ['th', 'st', 'nd', 'rd'][r[1] % 10] || 'th')} of`; return '';
   }
@@ -127,6 +128,7 @@ export function ditos(T) {
   });
   // «Parte o 23 em 20 e 3»: sem uma pausa, ouvia-se outra vez vinte e três
   for (let i = 0; i + 2 < n; i++) if (R[i + 1] === 'e' && T[i].lg === 'pt' && /^[1-9]\d*0$/.test(R[i]) && +R[i] !== 100 && /^[1-9]\d*\D?$/.test(R[i + 2]) && parseInt(R[i + 2]) < 10 ** /0+$/.exec(R[i])[0].length) R[i] += ',';
+  for (let i = 1; i + 1 < n; i++) if (T[i - 1].t === 'h' && /^\d\d?$/.test(T[i].t) && /^min\b/.test(T[i + 1].t) && T[i].lg === 'pt') R[i] = 'e ' + R[i]; // «1 h 30 min»: uma hora e trinta minutos
   parenteses(T, R); // uma pausa sozinha junta-se à palavra de trás
   for (let i = 1; i < n; i++) { const r = /^\(\p{L}{1,3}\)/u.test(T[i].t) && /^(\p{L}{3,})([.,;:!?]*)$/u.exec(R[i]); if (r && R[i - 1].replace(/s?,?$/, '').toLowerCase() === r[1].replace(/s$/, '')) { R[i] = ''; R[i - 1] = R[i - 1].replace(/,$/, '') + r[2]; } } // «quilogramas (kg)»: diz-se uma vez
   for (let i = 0; i < n; i++) if (/^[,:;]$/.test(R[i]) || T[i].lg === 'fr' && /^[?!]$/.test(R[i])) { const p = R[i]; R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += p; }
