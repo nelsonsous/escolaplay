@@ -121,7 +121,9 @@ export function ditos(T) {
     let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)
     let p = cauda.replace(/[»”"\])}]/g, ''); if (p.length > 1 && !/^…/.test(p)) p = /[?!]/.exec(p)?.[0] || p[0]; nu = nu.replace(/[«»“”"{}[\]]/g, '');
     if (cauda[0] === '.' && (/^(a\.\s?C|d\.\s?C|M\.a|a\.l|sing|pl|masc|fem|séc|aprox|Ex)$/.test(nu) || nu === 'R' && cauda[1] === ':')) { nu += '.'; p = cauda.slice(1).replace(/[»”"\])}]/g, '')[0] || (n > 1 && (!d || /^[«“"(]*\p{Lu}/u.test(d) && nu !== 'séc.') ? '.' : ''); }
-    if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return ((rom[i] ?? palavra(nu, a, d, p)) + p).trim();
+    if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, '');
+    if (/(\p{Lu})\1\1/u.test(nu) && /\p{Ll}-|-\p{Ll}/u.test(nu)) nu = nu.replace(/(\p{Lu})\1\1+/gu, '$1').replace(/-/g, '').toLowerCase(); // «ca-DEEEI-ra»: quem lê estica a sílaba; a voz tropeçava
+    return ((rom[i] ?? palavra(nu, a, d, p)) + p).trim();
   });
   // «Parte o 23 em 20 e 3»: sem uma pausa, ouvia-se outra vez vinte e três
   for (let i = 0; i + 2 < n; i++) if (R[i + 1] === 'e' && T[i].lg === 'pt' && /^[1-9]\d*0$/.test(R[i]) && +R[i] !== 100 && /^[1-9]\d*\D?$/.test(R[i + 2]) && parseInt(R[i + 2]) < 10 ** /0+$/.exec(R[i])[0].length) R[i] += ',';
