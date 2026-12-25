@@ -1,7 +1,7 @@
 // Regressão completa: o validador, os testes e todos os robôs, vários ao mesmo tempo. Uma linha por tarefa; o relatório de cada uma fica numa pasta.
-//   node testes/tudo.mjs [filtro…] [--junto n] [--pasta p] [--lista]     (ex.: node testes/tudo.mjs lab caderno)
+//   node testes/tudo.mjs [filtro…] [--junto n] [--pasta p] [--parte 1/4] [--lista]     (ex.: node testes/tudo.mjs lab caderno)
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { RAIZ } from '../ferramentas/servidor.mjs';
-const A = process.argv.slice(2), op = k => { const i = A.indexOf('--' + k); return i < 0 ? null : A.splice(i, 2)[1]; }, lista = A.includes('--lista') && A.splice(A.indexOf('--lista'), 1), junto = +op('junto') || Math.max(2, os.cpus().length), pasta = op('pasta') || fs.mkdtempSync(path.join(os.tmpdir(), 'regressao-'));
+const A = process.argv.slice(2), op = k => { const i = A.indexOf('--' + k); return i < 0 ? null : A.splice(i, 2)[1]; }, lista = A.includes('--lista') && A.splice(A.indexOf('--lista'), 1), junto = +op('junto') || Math.max(2, os.cpus().length), pasta = op('pasta') || fs.mkdtempSync(path.join(os.tmpdir(), 'regressao-')), [parte, partes] = (op('parte') || '1/1').split('/').map(Number);
 const testes = fs.readdirSync(path.join(RAIZ, 'testes')).filter(f => f.endsWith('.test.mjs')).map(f => 'testes/' + f), D = [[3, 'mat/'], [3, 'port/ em/ ing/'], [7, 'mat/'], [7, 'cn/ fq/'], [7, 'geo/ hist/'], [7, 'port/'], [7, 'ing/ fr/']];
 // [nome, ficheiro, argumentos]: as mais demoradas primeiro, para acabarem todas mais ou menos ao mesmo tempo
 const T = [
@@ -19,7 +19,7 @@ const T = [
   ...[['3', 1], ['7', 1], ['7', 2]].map(([a, i]) => [`papel ${a}.º ${i}`, 'testes/papel.mjs', a === '3' ? '3' : `7 --parte ${i}/2`]), ['papel testes modelo', 'testes/papel.mjs', '--modelo'], ['papel problemas', 'testes/papel.mjs', '3 --problemas'],
   ['figuras nas unidades 3', 'testes/figuras.mjs', '--conteudo 3/'], ['figuras nas unidades 7', 'testes/figuras.mjs', '--conteudo 7/'], ['figuras catálogo', 'testes/figuras.mjs', ''],
   ['teclado do aparelho 3.º', 'testes/teclado.mjs', '3'], ['teclado do aparelho 7.º', 'testes/teclado.mjs', '7'], ['sem internet', 'testes/offline.mjs', ''], ['leitura por escrito 3.º', 'testes/ditos.mjs', '3'], ['leitura por escrito 7.º', 'testes/ditos.mjs', '7'], ['testes de unidade', '--test', testes.join(' ')], ['validador', 'ferramentas/validar.mjs', ''], ['português', 'ferramentas/linguas.mjs', ''],
-].filter(([n, f, a]) => !A.length || A.some(x => `${n} ${f} ${a}`.includes(x)));
+].filter(([n, f, a]) => !A.length || A.some(x => `${n} ${f} ${a}`.includes(x))).filter((_, i) => i % partes === parte - 1);
 if (lista) { console.log(T.map(([n, f, a]) => `${n.padEnd(34)} node ${f} ${a}`).join('\n')); process.exit(); }
 fs.mkdirSync(pasta, { recursive: true }); const t0 = Date.now(), maus = []; let i = 0, feitas = 0; console.log(`${T.length} tarefas, ${junto} ao mesmo tempo; relatórios em ${pasta}`);
 const corre = ([n, f, a]) => new Promise(ok => { const t = Date.now(), p = spawn(process.execPath, [f, ...a.split(' ').filter(Boolean)], { cwd: RAIZ }); let tx = ''; p.stdout.on('data', d => { tx += d; }); p.stderr.on('data', d => { tx += d; }); const lim = setTimeout(() => p.kill(), 25 * 60e3);
