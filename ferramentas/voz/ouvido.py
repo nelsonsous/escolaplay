@@ -27,8 +27,9 @@ IGUAIS = {'dezesseis': 'dezasseis', 'dezessete': 'dezassete', 'dezenove': 'dezan
 # O que o ouvinte escreve de outra maneira sem se ouvir diferença: letras, algarismos, a grafia do Brasil.
 MESMAS = {p: g.split()[0] for g in ('a ha ah', 'b be', 'c ce', 'd de', 'f efe', 'g gue ge', 'h aga', 'i hi', 'j jota', 'k capa', 'l ele', 'm eme', 'n ene newton newtons', 'o oh', 'p pe', 'q que', 'r erre', 's esse', 't te', 'v ve veja', 'w dablio', 'x xis vezes', 'y ipsilon', 'z ze', 'um uma primeiro', 'dois duas segundo', 'tres terceiro', 'quatro quarto', 'cinco quinto', 'seis sexto cesto', 'sete setimo', 'oito oitavo', 'nove nono', 'dez decimo', 'sextos cestos', 'dinis diniz', 'rifte rift', 'abcissa abscissa', 'abcissas abscissas', 'percentagem porcentagem', 'le leia leu', 'cor cores') for p in g.split()}
 UNIDADES = [(r'(k|c|d|m)?m(?:²|2|\^2)(?!\d)', ' metros quadrados'), (r'(k|c|d|m)?m(?:³|3|\^3)(?!\d)', ' metros cúbicos')]; PREFIXO = {'k': 'quiló', 'c': 'centí', 'd': 'decí', 'm': 'milí', None: ''}
-CURTAS = {'a', 'o', 'e', 'os', 'as'}  # perder uma destas custa metade
+CURTAS = {'a', 'o', 'e', 'os', 'as'}  # perder uma destas custa metade; trocar um número custa a dobrar
 lisa = lambda t: ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c))
+NUMEROS = {lisa(w) for w in U[2:] + D[2:] + C[1:] + ['cem', 'mil']}
 
 
 def palavras(t):
@@ -40,8 +41,16 @@ def palavras(t):
     t = re.sub(r'\d+', lambda m: extenso(int(m[0])) if len(m[0]) < 10 else m[0], t); return [IGUAIS.get(w, w) for w in re.findall(r'\w+', t.replace('-', ' '))]
 
 
+def soa(w):
+    """Como a palavra soa, por alto: «húmido» e «úmido», «subducção» e «subdução», «hora» e «ora», «registo» e o «registro» do Brasil ficam iguais."""
+    w = lisa(w.replace('ç', 'ss')); w = {'ima': 'iman', 'riba': 'arriba', 'su': 'sul', 'play': 'plei', 'bahia': 'baia'}.get(w, w)
+    for a, b in (('^h|(?<=regist)r|(?<=[gk])h', ''), ('y', 'i'), ('(?<=[aeiou])s(?=[aeiou])', 'z'), ('c(?=[ei])', 'ss'), ('qu(?=[ei])|ck?(?!h)', 'k'), ('k(?=t|ss)|p(?=[tç])', ''), ('^ex(?=[tpk])', 'es'), ('z$', 's'), (r'(.)\1', r'\1')): w = re.sub(a, b, w)
+    return w
+
+
 def mesma(x, y):
     """Dita, é a mesma palavra? As vogais do fim quase não se ouvem, e o ouvinte põe os verbos à moda do Brasil: «observe» por «observa»."""
+    if (len(x) > 2 < len(y) or {x, y} == {'su', 'sul'}) and soa(x) == soa(y): return True
     x, y = lisa(x), lisa(y)
     if x == y or MESMAS.get(x, x) == MESMAS.get(y, y): return True
     if re.fullmatch(r'\w*(entos|metros|litros|gramas|graus|cubicos|quadrados|minutos|horas|parenteses|duzentas)', x + 's' if not x.endswith('s') else x) and x.rstrip('s')[:-1] == y.rstrip('s')[:-1]: return True
@@ -49,12 +58,12 @@ def mesma(x, y):
     return min(len(x), len(y)) > 3 and re.sub('[aeo]$', '', x) == re.sub('[aeo]$', '', y)
 
 
-def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1):
+def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1, troca=lambda x, y: 1):
     d = [0]
     for y in b: d.append(d[-1] + custo(y))
     for x in a:
         p, d[0] = d[0], d[0] + custo(x)
-        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + custo(x), d[j - 1] + custo(y), p + (not igual(x, y)))
+        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + custo(x), d[j - 1] + custo(y), p + (0 if igual(x, y) else troca(x, y)))
     return d[-1]
 
 
@@ -69,8 +78,9 @@ def conta(texto, ouvido):
     for q, c in ('antes', 'a'), ('depois', 'd'):  # «a C» só é «antes de Cristo» quando a frase o diz
         if q + ' de Cristo' in texto: ouvido = re.sub(rf'\b{c}\.?\s?c\.?(?=\W|$)', q + ' de Cristo', ouvido, flags=re.I)
     if 'ao quadrado' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?2\b', r'\1 ao quadrado', ouvido, flags=re.I)
+    if 'menos' in texto: ouvido = re.sub(r'(?<=\w) ?[-−] ?(?=\d)', ' menos ', ouvido)
     if 'ao cubo' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?3\b', r'\1 ao cubo', ouvido, flags=re.I)
-    a, b = palavras(texto), palavras(ouvido); return 0 if lisa(''.join(a)) == lisa(''.join(b)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 1)
+    a, b = palavras(texto), palavras(ouvido); return 0 if lisa(''.join(a)) == lisa(''.join(b)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 2 if lisa(x) in NUMEROS else 1, lambda x, y: 1 + (lisa(x) in NUMEROS and lisa(y) in NUMEROS))
 
 
 # ——— o sotaque ———

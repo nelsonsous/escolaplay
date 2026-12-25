@@ -6,7 +6,9 @@ sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | s
 system_profiler SPAudioDataType | grep -v '^$' | head -20
 if ! system_profiler SPAudioDataType | grep -q 'Output Channels'; then echo 'sem saída de som: instala uma a fingir'; brew install --cask blackhole-2ch > /tmp/bh.txt 2>&1 || tail -5 /tmp/bh.txt; sudo killall coreaudiod; sleep 5; system_profiler SPAudioDataType | grep -v '^$' | head -20; fi
 A=/tmp/Prova.app; mkdir -p $A
-xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios16.0-simulator" testes/ios/App.swift -o $A/Prova || exit 1
+# com as ferramentas do iOS 26 a janela fecha-se logo no iOS 18: faz-se com as mais novas do Xcode 16, que servem para os dois
+VELHO=$(ls -d /Applications/Xcode_16*.app | grep -vi beta | sort -V | tail -1); echo "janela feita com $VELHO"
+DEVELOPER_DIR=${VELHO:+$VELHO/Contents/Developer} xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios16.0-simulator" testes/ios/App.swift -o $A/Prova || exit 1
 cat > $A/Info.plist <<'X'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -29,6 +31,7 @@ for U in $QUAIS; do
   echo "=== $(xcrun simctl list devices | grep "$U")"; date -u
   xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1; date -u
   xcrun simctl install "$U" $A; node testes/ios/comando.mjs "$U" & N=$!; sleep 3; for n in 1 2 3 4 5 6 7 8 9 10; do xcrun simctl launch "$U" pt.escolaplay.prova && break; sleep 20; done; wait $N || mal=1 # logo depois de ligar, às vezes recusa abrir apps
+  for f in $(ls -t ~/Library/Logs/DiagnosticReports/Prova*.ips 2>/dev/null | head -1); do echo "a janela caiu: $f"; head -c 2500 "$f"; echo; grep -nE "termination|Symbol|Library|reason" "$f" | head -20; done; rm -f ~/Library/Logs/DiagnosticReports/Prova*.ips
   xcrun simctl shutdown "$U"
 done
 exit $mal
