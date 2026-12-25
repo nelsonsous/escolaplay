@@ -1,0 +1,46 @@
+name: EscolaPlay, prova do gravador de voz
+
+on:
+  push:
+    branches: ['claude/happy-galileo-65u51k']
+    paths:
+      - 'ferramentas/voz/prova.json'
+      - '.github/workflows/escolaplay-voz.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: escolaplay-voz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prova:
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ferramentas/voz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Programas e modelos
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-2000 | grep -oE "Model name.*|CPU\(s\).*|amx[a-z0-9_]*|avx512[a-z0-9_]*|avx2|bf16|i8mm|sve2?" | sort -u | tr '\n' ' '; free -g | sed -n 2p
+          time bash ferramentas/voz/instala.sh "$RUNNER_TEMP/modelos"
+      - name: Gravar
+        run: |
+          python ferramentas/voz/grava.py ferramentas/voz/prova.json "$RUNNER_TEMP/gravado" --modelos "$RUNNER_TEMP/modelos" --tomadas 2
+          python -c "
+          import json, sys
+          for k, v in json.load(open(sys.argv[1])).items(): print(k, v['nota'], v['sot'], v['dur'], v['f'], v['n'], v['ouvi'][:80], sep=' | ')" "$RUNNER_TEMP/gravado/indice.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voz-${{ matrix.maquina }}
+          path: ${{ runner.temp }}/gravado
+          retention-days: 3
