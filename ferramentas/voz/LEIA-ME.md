@@ -23,7 +23,7 @@ bash ferramentas/voz/instala.sh modelos                    # programas e modelos
 python ferramentas/voz/grava.py frases.json gravadas --modelos modelos
 ```
 
-`frases.json` é uma lista de `{ "k": chave, "t": texto por extenso, "max": segundos }` (`max` só nos vídeos). O texto por extenso sai de `ferramentas/extenso.mjs`, que passa «753» a «setecentos e cinquenta e três».
+`frases.json` é uma lista de `{ "k": chave, "t": texto por extenso, "max": segundos }` (`max` só nos vídeos). Se a voz tropeça numa frase, junta-se `"diz"`: o mesmo texto com mais pausas («xis, i, i» em vez de «xis i i»). O texto por extenso sai de `ferramentas/extenso.mjs`, que passa «753» a «setecentos e cinquenta e três».
 
 Em baixo está de onde vem cada `frases.json`. Cada frase grava-se até quatro vezes e fica a melhor. A nota soma as palavras que os reconhecedores ouviram mal, o sotaque, a duração e a velocidade; 0 é sem defeitos. Precisa de 11 GB de memória. Num processador com contas em bf16 (Intel com AMX, ARM Neoverse N2) grava 9 a 13 letras por segundo; nos outros, menos de metade.
 

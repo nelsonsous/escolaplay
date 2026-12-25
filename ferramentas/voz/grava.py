@@ -2,7 +2,7 @@
 
     python ferramentas/voz/grava.py <frases.json> <pasta> [--modelos pasta] [--tomadas 4] [--parte 1/12] [--minutos 300] [--semente 0] [--wav]
 
-frases.json é uma lista de { "k": chave, "t": o texto já por extenso, "p": ordem (as de número mais baixo gravam-se primeiro), "max": segundos que pode durar (só nos vídeos) }. Na pasta ficam <chave>.flac (ou .wav, 24 kHz) e indice.json com a nota de cada uma
+frases.json é uma lista de { "k": chave, "t": o texto já por extenso, "p": ordem (as de número mais baixo gravam-se primeiro), "max": segundos que pode durar (só nos vídeos), "diz": o mesmo texto com mais pausas, para as frases em que a voz tropeça }. Na pasta ficam <chave>.flac (ou .wav, 24 kHz) e indice.json com a nota de cada uma
 (0 é sem defeitos), o que se ouviu e o segundo em que começa cada palavra. Se parar a meio, continua onde ia; o ficheiro «falta» diz quantas ficaram por fazer. Os modelos e as versões estão no LEIA-ME.md.
 """
 import argparse, ctypes, gc, json, os, re, time, traceback
@@ -57,7 +57,7 @@ def acaba(v):
 
 def julga(x, w, f, on, como, tom):
     """Ouve uma gravação, dá-lhe uma nota e guarda-a se for melhor do que a que havia."""
-    t, k, velha = x['t'], x['k'], I.get(x['k']); nomes = L.letras.nomes(t); y = librosa.resample(w, orig_sr=SR, target_sr=16000); e, o = ouvinte.ouve(y, t, tom > 0 or len(t) < 14)
+    t, k, velha = x['t'], x['k'], I.get(x['k']); nomes = L.letras.nomes(x.get('diz', t)); y = librosa.resample(w, orig_sr=SR, target_sr=16000); e, o = ouvinte.ouve(y, t, tom > 0 or len(t) < 14)
     s = ouvido.sotaque(librosa.effects.time_stretch(y, rate=f) if f != 1 else y, on, nomes); a, b = voz(w); d = (b - a) / SR; pal = tempos(nomes, on, f, a / SR)
     nota = e + .7 * ouvido.colados(w[a:b], t, pal) + 1.5 * (s is not None and s > .55) + 2 * bool(x.get('max') and d > x['max']) + 3 * (como != 'fim') + (len(t) / d < 8 and d > 1.5) + (len(t) > 12) * (.6 * (len(t) / d > 17) + .6 * (len(t) / d > 18.5)); vez = (velha['n'] if velha else 0) + 1
     if velha and nota >= velha['nota']: velha['n'] = vez; return
@@ -74,7 +74,7 @@ for tom in range(A.tomadas):
     fila = [x for x in FRASES if x['k'] not in I or I[x['k']]['nota'] and I[x['k']]['n'] <= tom]; print(f'tomada {tom + 1}: {len(fila)} frases ({time.time() - t0:.0f} s)', flush=True)
     for q in range(0, len(fila), LOTE):
         if time.time() - t0 > A.minutos * 60: falta(len(fila) - q); print(f'acabou o tempo; faltam {len(fila) - q}', flush=True); raise SystemExit
-        X = fila[q:q + LOTE]; R = L.gera([x['t'] for x in X], semente=A.semente + 1000 * tom + q + 7, cfg=(.5, .35)[tom % 2])  # nas repetições muda também o peso do texto: o que falhou com um passa muitas vezes com o outro
+        X = fila[q:q + LOTE]; R = L.gera([x.get('diz', x['t']) for x in X], semente=A.semente + 1000 * tom + q + 7, cfg=(.5, .35)[tom % 2])  # nas repetições muda também o peso do texto: o que falhou com um passa muitas vezes com o outro
         for h in range(0, len(X), 8):
             P = X[h:h + 8]
             def estica(j, d): f = min(1.25, max(1., len(P[j]['t']) / max(.3, d) / RITMO)); return max(.93, min(f, (P[j]['max'] - .02) / max(.3, d))) if P[j].get('max') else f

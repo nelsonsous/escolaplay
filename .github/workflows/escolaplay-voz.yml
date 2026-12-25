@@ -1,0 +1,60 @@
+name: EscolaPlay, gravar a voz
+
+# Grava as frases de ferramentas/voz/frases.json em 12 máquinas ao mesmo tempo. As gravações ficam num rascunho de versão, que não é público.
+on:
+  push:
+    branches: ['claude/happy-galileo-65u51k']
+    paths: ['ferramentas/voz/frases.json']
+
+permissions:
+  contents: write
+
+jobs:
+  rascunho:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.r.outputs.id }}
+    steps:
+      - id: r
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="voz-$GITHUB_RUN_ID" -f name='Voz gravada (rascunho, para apagar)' -F draft=true --jq .id)" >> "$GITHUB_OUTPUT"
+
+  grava:
+    needs: rascunho
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ferramentas/voz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Programas e modelos
+        run: bash ferramentas/voz/instala.sh "$RUNNER_TEMP/modelos"
+      - name: Grava, ouve e repete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARTE: ${{ matrix.parte }}
+          RASCUNHO: ${{ needs.rascunho.outputs.id }}
+          MALLOC_ARENA_MAX: '2'
+        run: |
+          V="$GITHUB_WORKSPACE/ferramentas/voz"; cd "$RUNNER_TEMP"; FIM=$(( $(date +%s) + 70 * 60 ))
+          grava() { python "$V/grava.py" "$@" --modelos modelos 2>&1 | grep -vE 'Warning|warn|loaded Perth'; }
+          # envia <pasta> <nome>: só o que mudou desde a última vez
+          envia() {
+            touch nova; [ -e "$1.marca" ] || touch -d 2000-01-01 "$1.marca"
+            (cd "$1" && { echo ./indice.json; find . -name '*.flac' -newer "../$1.marca"; } | tar -cf ../envio.tar -T -); mv nova "$1.marca"; ls -l envio.tar
+            for n in 1 2 3 4; do curl -fsS -o resposta.txt -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/x-tar' --data-binary @envio.tar "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RASCUNHO/assets?name=$2-$GITHUB_RUN_ATTEMPT$n.tar" && return; sleep $((n * 20)); done
+          }
+          for t in 1 2 3 4 5 6 7 8; do
+            for v in 1 2 3 4 5 6 7 8 9; do # de quarto em quarto de hora entrega o que já tem
+              [ "$(date +%s)" -lt "$FIM" ] || exit 0
+              grava "$V/frases.json" saida --parte "$PARTE/12" --tomadas $t --minutos 15 --semente 130000; envia saida "p$PARTE-t$t-$v"; [ "$(cat saida/falta)" = 0 ] && break
+            done
+          done
