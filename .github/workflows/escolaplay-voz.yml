@@ -1,6 +1,6 @@
 name: EscolaPlay, gravar a voz
 
-# Grava as frases de ferramentas/voz/frases.json em 15 máquinas ao mesmo tempo. As gravações ficam num rascunho de versão, que não é público.
+# Grava as frases de ferramentas/voz/frases.json em 6 máquinas ao mesmo tempo. As gravações ficam num rascunho de versão, que não é público.
 on:
   push:
     branches: ['claude/happy-galileo-65u51k']
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        parte: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     steps:
@@ -55,6 +55,6 @@ jobs:
           for t in 1 2 3 4; do
             for v in 1 2 3 4 5 6 7 8 9; do # de meia em meia hora entrega o que já tem
               [ "$(date +%s)" -lt "$FIM" ] || exit 0
-              grava "$V/frases.json" saida --parte "$PARTE/15" --tomadas $t --minutos 30 --semente 90000; envia saida "p$PARTE-t$t-$v"; [ "$(cat saida/falta)" = 0 ] && break
+              grava "$V/frases.json" saida --parte "$PARTE/6" --tomadas $t --minutos 30 --semente 90000; envia saida "p$PARTE-t$t-$v"; [ "$(cat saida/falta)" = 0 ] && break
             done
           done
