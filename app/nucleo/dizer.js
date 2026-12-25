@@ -112,6 +112,8 @@ export function ditos(T) {
     if (cauda[0] === '.' && (/^(a\.\s?C|d\.\s?C|M\.a|a\.l|sing|pl|masc|fem|séc|aprox|Ex)$/.test(nu) || nu === 'R' && cauda[1] === ':')) { nu += '.'; p = cauda.slice(1).replace(/[»”"\])}]/g, '')[0] || (n > 1 && (!d || /^[«“"(]*\p{Lu}/u.test(d) && nu !== 'séc.') ? '.' : ''); }
     if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return ((rom[i] ?? palavra(nu, a, d, p)) + p).trim();
   });
+  // «Parte o 23 em 20 e 3»: sem uma pausa, ouvia-se outra vez vinte e três
+  for (let i = 0; i + 2 < n; i++) if (R[i + 1] === 'e' && T[i].lg === 'pt' && /^[1-9]\d*0$/.test(R[i]) && +R[i] !== 100 && /^[1-9]\d*\D?$/.test(R[i + 2]) && parseInt(R[i + 2]) < 10 ** /0+$/.exec(R[i])[0].length) R[i] += ',';
   parenteses(T, R); // uma pausa sozinha junta-se à palavra de trás
   for (let i = 0; i < n; i++) if (/^[,:;]$/.test(R[i]) || T[i].lg === 'fr' && /^[?!]$/.test(R[i])) { const p = R[i]; R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += p; }
   return R;

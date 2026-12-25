@@ -55,6 +55,9 @@ test('letras juntas, sílabas e ordens', () => casos([
 test('«um» ou «uma», «dois» ou «duas»', () => casos([
   ['2 laranjas e 1 ananás', 'duas laranjas e 1 ananás'], ['O 2 está nas centenas; o 2 ocupa uma casa.', 'O 2 está nas centenas; o 2 ocupa uma casa.'], ['São 2 das 7 bolas.', 'São duas das 7 bolas.'], ['4 grupos de 2 são 8', '4 grupos de 2 são 8'], ['4 partes iguais e 1 está pintada', '4 partes iguais e uma está pintada'],
 ]));
+test('«20 e 3» não é 23', () => casos([
+  ['Parte o 23 em 20 e 3.', 'Parte o 23 em 20, e 3.'], ['300 e 45', '300, e 45'], ['20 e 30', '20 e 30'], ['100 e 5', '100 e 5'], ['Entre 10 e 20', 'Entre 10 e 20'], ['23 e 4', '23 e 4'],
+]));
 test('numeração romana: um número quando conta alguma coisa, letras quando se está a aprender', () => casos([
   ['Intensidade VIII em Vila da Praia e IV em Vila da Serra.', 'Intensidade 8 em Vila da Praia e 4 em Vila da Serra.'], ['No III nota-se pouco; no XII tudo ruiu.', 'No 3 nota-se pouco; no 12 tudo ruiu.'], ['de I a XII.', 'de 1 a 12.'], ['grau V', 'grau 5'],
   ['O III milénio a.C.', 'O terceiro milénio antes de Cristo.'], ['(século II)', 'século segundo'], ['séculos V e VI', 'séculos quinto e sexto'], ['no século XIX e no XX', 'no século 19 e no 20'],
