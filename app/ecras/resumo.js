@@ -31,7 +31,7 @@ function palavras(p, chaves, d) {
   marca(e, d); return e;
 }
 /** Como se responde nesta disciplina: os cuidados que dão pontos no teste. */
-export function comoSe(p, d) { const c = cuidadosDe(p.ano, d), e = c && h('article.res.truque', h('div.cab', h('h3', 'No teste'), ouve(() => [e.querySelector('ul')])), h('span.rot', ic('dica'), 'Como se responde'), c); return e || null; }
+export function comoSe(p, d) { const c = cuidadosDe(p.ano, d), e = c && h('article.res.truque', h('div.cab', h('h3', 'No teste'), ouve(() => [e.querySelector('ul')])), h('span.rot', ic('dica'), 'Como se responde'), marca(c, d)); return e || null; }
 
 export async function resumo(d, ids = '') {
   const p = perfil(), us = ids.split('+').map(id => unidade(p.ano, d, id)).filter(Boolean); if (!us.length) { vai('d/' + d); return null; }

@@ -25,9 +25,10 @@ const troca = (velho, novo) => velho.dispatchEvent(new CustomEvent('troca', { de
 /** A resolução: o que se esperava ler. Nas de escolha e de V/F, a chave escreve-se sozinha. */
 export function resolucao(x) {
   const e = h('div.corpo');
-  if (x.vf) e.append(h('ul.cad-vf', x.vf.map(([, ok, cor], i) => h('li', h('b', LETRA[i] + '. ' + (ok ? 'V' : 'F')), cor ? h('span', { html: md(cor) }) : null))));
+  if (x.vf) e.append(h('ul.cad-vf', x.vf.map(([, ok, cor], i) => h('li', h('b', h('span', { dados: { dito: LETRA[i] + ':' } }, LETRA[i] + '.'), ' ', h('span', { dados: { dito: ok ? 'verdadeiro.' : 'falso.' } }, ok ? 'V' : 'F')), ' ', cor ? h('span', { html: md(cor) }) : null))));
   if (x.ops) e.append(h('p', h('strong', LETRA[x.certa]), ' ', h('span', { html: '— ' + md(x.ops[x.certa]) })));
-  if (x.r) e.insertAdjacentHTML('beforeend', mdBlocos(x.r)); if (x.rv) e.append(visual(x.rv, { licao: true })); return e;
+  if (x.r && !(x.vf && /^[VF](?=[ ;.])/.test(x.r))) e.insertAdjacentHTML('beforeend', mdBlocos(x.r)); // «V; F; V» já está na lista
+  if (x.rv) e.append(visual(x.rv, { licao: true })); return e;
 }
 
 /** Uma pergunta. fase: 'livre' (vê a resolução quando quiser), 'fazer' (teste: sem ajudas) ou 'corrigir'. */
@@ -53,7 +54,7 @@ export function cuidadosDe(ano, d) { const C = CUIDADOS[ano]?.[d]; return C ? h(
 
 /** Uma folha: enunciado, texto e figura de um lado, perguntas do outro. */
 function folhaDe(F, op) {
-  const vis = F.visual ? visual(F.visual) : null, enun = F.q ? h('p.cad-e', { html: md(F.q) }) : null, lado = h('div.cad-l', h('div.linha', { style: 'align-items:flex-start' }, h('h2.cresce', F.t), enun ? ouve(() => [lado.querySelector('h2'), enun], 'Ouvir o enunciado') : null), enun, F.textoLer ? textoLongo(F.textoLer) : null, vis); marcaLg(lado, F.itens[0].disc);
+  const vis = F.visual ? visual(F.visual) : null, enun = F.q ? h('p.cad-e', { html: md(F.q) }) : null, lado = h('div.cad-l', h('div.linha', { style: 'align-items:flex-start' }, h('h2.cresce', F.t), enun ? ouve(() => [lado.querySelector('h2'), enun], 'Ouvir o enunciado') : null), enun, F.textoLer ? textoLongo(F.textoLer, F.itens[0].disc) : null, vis); marcaLg(lado, F.itens[0].disc);
   const ps = F.itens.map(x => pergunta(x, { ...op, nota: op.notaDe(x), aoMarcar: (y, n, antes) => { op.aoMarcar(y, n, antes); if (F.itens.every(z => op.notaDe(z) != null)) vis?.fig?.revela(); } }));
   if (op.fase !== 'fazer' && F.itens.every(z => op.notaDe(z) != null)) vis?.fig?.revela();
   return h('div.meio.cad' + (vis || F.textoLer ? '.lado' : ''), lado, h('div.cad-ps', ps));

@@ -3,7 +3,7 @@ import { h, md, esc, enche, plural, espera, baralha, calmo } from '../nucleo/uti
 import { perfil, guarda } from '../nucleo/estado.js';
 import { falaDe, temFala, regista, registaConversa, ditas, conversas } from '../nucleo/fala.js';
 import { temMicro, grava, toca, prepara, calaGravado, larga } from '../nucleo/gravador.js';
-import { cala, leElementos, aquece, temVoz, ligaVoz } from '../nucleo/voz.js';
+import { cala, leElementos, temVoz, ligaVoz } from '../nucleo/voz.js';
 import { DISCIPLINAS, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, vai, topo, chip, barra, redondo, confetes, avatar } from '../ui/base.js';
 import { som } from '../nucleo/som.js';
@@ -46,7 +46,7 @@ const SEM = { negado: 'O microfone não está autorizado. Podes treinar na mesma
 /** Avisa se a voz da app estiver desligada ou se faltar a da língua. */
 function avisoVoz(p, lg, refaz) {
   if (p.def.voz === false) return h('div.fl-av', h('p', 'A voz da app está desligada.'), btn('Ligar', () => { p.def.voz = true; ligaVoz(true, p.def.ritmo || .95); guarda(); refaz(); }, { cls: 'peq', i: 'ouvir' }));
-  return temVoz(lg) ? null : h('div.fl-av', h('p', `Agora não há voz em ${lg === 'en' ? 'inglês' : 'francês'}. Liga a internet e volta a entrar.`));
+  return temVoz(lg) ? null : h('div.fl-av', h('p', 'A voz deste aparelho não está a responder. Fecha a app e volta a abri-la.'));
 }
 const cabeca = (sair, bar, cont) => h('header.topo', redondo('fechar', 'Sair da fala', sair), bar, cont);
 const modos = (m, troca) => h('div.fl-modos', [['repetir', 'Repetir', 'ouvir'], ['memoria', 'De memória', 'cerebro'], ['conversa', 'Conversa', 'conversa']].map(([k, t, i]) => h('button' + (m === k ? '.on' : ''), { type: 'button', 'aria-pressed': String(m === k), onclick: () => { som('toque'); if (m !== k) troca(k); } }, ic(i), t)));
@@ -81,7 +81,7 @@ function frases(p, chave, memoria) {
       h('div.fl-t', memoria ? h('small.fl-q', `Como dizes isto em ${U.lg === 'en' ? 'inglês' : 'francês'}?`) : null, memoria ? [pt, letras, elF] : [elF, pt], memoria ? bPis : null, ouvir, dica, elO, elN));
     elF.addEventListener('click', e => { const w = e.target.closest('.pal'); if (!w) return; vez++; calaGravado(); leElementos([w], null, .7); });
     enche(palco, avisoVoz(p, U.lg, () => poe()), cartao); if (!calmo()) cartao.animate([{ transform: 'translateX(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' }); prontos();
-    aquece(memoria ? x.w : L[k + 1]?.w, U.lg); if (memoria) return; const meu = vez; setTimeout(() => meu === vez && diz(1)); // só depois de o ecrã estar no lugar: quem o monta cala o anterior
+    if (memoria) return; const meu = vez; setTimeout(() => meu === vez && diz(1)); // só depois de o ecrã estar no lugar: quem o monta cala o anterior
   }
   const diz = f => leElementos([elF], null, f);
   /** O modelo e, a seguir, a voz de quem estuda. */
@@ -125,7 +125,6 @@ function conversa(p, chave, trocados = false, escolhas = []) {
     if (!eu) {
       mic.poe('inativo', 'Ouve'); bOuve.disabled = bSalta.disabled = true; const o = l.o[escolhas[i] || 0], b = balao(false, o), meu = ++vez; falas.push({ b, eu }); b.classList.add('on'); const t = Date.now(); await leElementos([b.el], null, 1, TOM); if (meu !== vez) return; await espera(Math.max(250, 900 - (Date.now() - t))); b.classList.remove('on'); if (meu !== vez) return; i++; return passo();
     }
-    for (const o of l.o) aquece(texto(o[0]), U.lg); const seg = C.l[i + 1]; if (seg && seg.eu === trocados) aquece(texto(seg.o[escolhas[i + 1] || 0][0]), U.lg, TOM);
     const um = l.o.length === 1; enche(op, h('small.fl-q', um ? 'É a tua vez. Diz:' : 'É a tua vez. Escolhe e diz:'), h('div.fl-os', l.o.map((o, n) => { const el = frase(o), b = h('button.fl-o', { type: 'button', 'aria-pressed': 'false', onclick: () => { som('escolhe'); escolhe(n); } }, el, h('small', texto(o[1]))); return Object.assign(b, { el, o }); })));
     prontos(); requestAnimationFrame(desce); if (um) escolhe(0);
   }

@@ -49,7 +49,9 @@ const js = S => JSON.stringify([...S].sort());
 fs.writeFileSync(new URL('conteudo/pt-nas-linguas.js', RAIZ), `// Gerado por ferramentas/linguas.mjs: o que está em português dentro das unidades de Inglês e Francês.
 export const TEXTOS = { ${LG.map(lg => `${lg}: new Set(${js(textosPt[lg])})`).join(', ')} };
 export const SEMPRE = { ${LG.map(lg => `${lg}: new Set('${[...sempre[lg]].join(' ')}'.split(' '))`).join(', ')} };
+// DUAS: palavras que existem nas duas línguas; SO: as que só existem na estrangeira
 export const DUAS = { ${LG.map(lg => `${lg}: new Set('${[...fora[lg].keys()].filter(w => w.length > 1 && vocab.has(w) && !listas[lg].has(w) && !AMB.has(w)).sort().join(' ')}'.split(' '))`).join(', ')} };
+export const SO = { ${LG.map(lg => `${lg}: new Set('${[...fora[lg].keys()].filter(w => w.length > 1 && !vocab.has(w) && !daPt.has(w) && !sempre[lg].has(w) && !PT.has(w) && !AMB.has(w) && !soPt(w, lg) && !(nomes.has(w) && !comuns.has(w)) && !/'/.test(w)).sort().join(' ')}'.split(' '))`).join(', ')} };
 export const FORA = { ${LG.map(lg => `${lg}: new Set(${js([...estr[lg]].filter(s => temPt(s, lg)))})`).join(', ')} };
 `);
 if (process.argv.includes('--mostra')) console.log([...new Set(rever)].join('\n'));

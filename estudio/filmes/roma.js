@@ -70,7 +70,7 @@ export default { ano: 7, disc: 'hist', poster: 3.2, async filme(P, V) {
   const poeData = (a, b) => { data.innerHTML = `${a}<div style="font:700 32px/1.2 Atk;color:#8C5A0A">${b}</div>`; V.som('plim'); };
   const rr = rot('Roma', no(12.5, 39.6, .3));
   const pinta = async (feito, novo, s) => { V.som('sobe'); await P.anima(s * 1000, k => M.pinta({ feito, novo, k }), 'linear'); };
-  V.entra(data, 420); poeData('753 a.C.', 'fundação lendária'); await V.diz('Diz a lenda que nasceu em 753 antes de Cristo.', 3.4);
+  V.entra(data, 420); poeData('753 a.C.', 'fundação lendária'); await V.diz('Diz a lenda que nasceu em 753 antes de Cristo.', 4.3);
   const f2 = V.diz('Com a República, a partir de 509, foi conquistando tudo em redor.', 4.8); poeData('509 a.C.', 'início da República'); rr.tira(); ro.visible = false; await V.espera(1); poeData('República', 'conquistas em redor'); await pinta([], ITALIA, 1.1); await pinta([ITALIA], AUGUSTO, 2.5); await f2;
   const f3 = V.diz('Em 27 antes de Cristo, Augusto tornou-se imperador.', 4); poeData('27 a.C.', 'Augusto, imperador'); ro.visible = true; P.nasce(ro, 520); V.som('pop', .1); await f3; ro.visible = false;
   const f4 = V.diz('Com Trajano, em 117, o império atingiu a maior extensão.', 4.4); poeData('117', 'com Trajano'); await pinta([AUGUSTO], TRAJANO, 2.2); await f4;

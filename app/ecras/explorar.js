@@ -2,7 +2,7 @@
 import { h, md, enche } from '../nucleo/util.js';
 import { perfil, unid, guarda, ganha } from '../nucleo/estado.js';
 import { todasUnidades, unidade, DISCIPLINAS } from '../../conteudo/plano.js';
-import { cala } from '../nucleo/voz.js';
+import { cala, marca } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, vai, topo, redondo, chip, ouve, confetes } from '../ui/base.js';
 import { grafico } from '../ui/grafico.js';
@@ -39,10 +39,10 @@ export async function ecraLab(d, id) {
   let L = null, k = 0, fim = false, t = 0, morto = false, trava = false, P = null; const feitos = new Set(); enche(tela.querySelector('.encolhe'), ic('baixo'));
   function sai() { vai('u/' + c); }
   const mostra = () => {
-    const D = L.desafios, x = D[k]; if (!x) return; const q = h('p', { html: md(x.texto) }); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', `${k + 1}/${D.length}`), q, ouve(() => [q])), x.pergunta ? h('div.cmd-l', x.ops.map((o, i) => h('button.chip', { type: 'button', onclick: e => { if (i === x.certa) { e.currentTarget.classList.add('certa'); passa(x); } else { e.currentTarget.classList.add('errada', 'treme'); som('quase'); } } }, h('span', { html: md(o) })))) : null); q.style.flex = 1;
+    const D = L.desafios, x = D[k]; if (!x) return; const q = marca(h('p', { html: md(x.texto) }), d); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', `${k + 1}/${D.length}`), q, ouve(() => [q])), x.pergunta ? h('div.cmd-l', x.ops.map((o, i) => h('button.chip', { type: 'button', onclick: e => { if (i === x.certa) { e.currentTarget.classList.add('certa'); passa(x); } else { e.currentTarget.classList.add('errada', 'treme'); som('quase'); } } }, h('span', { html: md(o) })))) : null); q.style.flex = 1;
   };
   async function passa(x) {
-    if (trava) return; trava = true; feitos.add(k); som('certo'); x.aofim?.(); const q = h('p', { html: md(x.depois || 'Conseguiste!') }); q.style.flex = 1; const ult = k === L.desafios.length - 1; caixa.classList.add('feito'); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', ic('visto')), q, ouve(() => [q])), btn(ult ? 'Terminar' : 'Próximo desafio', () => { cala(); caixa.classList.remove('feito'); trava = false; k++; if (x.depois) { lista.append(h('li', { html: md(x.depois) })); achados.hidden = false; } if (k < L.desafios.length) { L.desafios[k].prepara?.(); mostra(); } else acaba(); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'peq' }));
+    if (trava) return; trava = true; feitos.add(k); som('certo'); x.aofim?.(); const q = marca(h('p', { html: md(x.depois || 'Conseguiste!') }), d); q.style.flex = 1; const ult = k === L.desafios.length - 1; caixa.classList.add('feito'); enche(caixa, h('div.linha', { style: 'align-items:flex-start;gap:10px' }, h('span.num-d', ic('visto')), q, ouve(() => [q])), btn(ult ? 'Terminar' : 'Próximo desafio', () => { cala(); caixa.classList.remove('feito'); trava = false; k++; if (x.depois) { lista.append(marca(h('li', { html: md(x.depois) }), d)); achados.hidden = false; } if (k < L.desafios.length) { L.desafios[k].prepara?.(); mostra(); } else acaba(); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'peq' }));
   }
   function acaba() {
     const G = unid(p, c), nova = !G.lab?.length; G.lab = [...new Set([...(G.lab || []), ...feitos])]; if (nova) ganha(p, 30); guarda(); confetes(90); som('fim'); fim = true; tela.classList.remove('curto'); tela.classList.add('lab-fim');

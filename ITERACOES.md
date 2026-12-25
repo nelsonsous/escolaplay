@@ -166,29 +166,25 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 
 ## 10. Uma voz mais fluente
 
-136. Voz neuronal em português de Portugal (Raquel ou Duarte), a correr num servidor. O iPhone só toca o som.
-137. Um servidor próprio (`tts-proxy`) que guarda cada frase: a segunda vez não gasta nada, e no mesmo aparelho ouve-se sem internet.
-138. A palavra que se ouve acende na altura certa, com os tempos medidos pelo servidor.
-139. Se o servidor faltar, demorar ou chegar ao limite, a voz do aparelho continua a leitura no sítio certo.
-140. O nome e os textos escritos nunca saem do aparelho: são lidos sempre pela voz de lá. Um robô confirma-o em cada pedido.
-141. Inglês e Francês com a voz de cada língua, também a meio de uma frase portuguesa e num pedido só.
-142. Perguntas, tabelas e títulos de Inglês e Francês deixaram de ser lidos com sotaque português, e as palavras portuguesas dessas unidades com sotaque estrangeiro.
-143. Contas, unidades, potências, frações, horas e pontuação ditas por extenso: «Nota:» já não é «Nota a dividir por».
-144. Robô «leitura por escrito»: escreve o que a voz diria em mais de 11 000 textos e recusa sinais por ler e línguas trocadas.
-145. «Fala» e os cartões de palavras já leem a primeira palavra ao abrir, e a palavra tocada ouve-se.
-146. «Fazer crescer»: a frase-modelo «Outra maneira» aparecia vazia. Já aparece.
-147. No perfil escolhe-se quem lê, com uma amostra de cada voz.
-148. Revisão independente do código da voz: um nome de perfil com emoji ou parênteses escapava à proteção. Já não escapa, e o robô passou a usar um nome desses.
-149. Tirar os auscultadores, a Siri ou uma chamada param a leitura toda, em vez de ela continuar no altifalante. O vídeo fica em pausa, pronto a retomar.
-150. Vídeos: um salto com a rede lenta já não faz a frase seguinte cortar a anterior, e a imagem segue mesmo que o iOS não deixe tocar vídeo e voz ao mesmo tempo.
-151. Trocar da voz do aparelho para a Raquel ou o Duarte ouve-se logo nesse toque.
-152. Vídeos no iPhone: a voz do aparelho parava o vídeo em cada frase, por um erro conhecido do Safari, e a imagem ficava parada quase metade do tempo. No leitor novo o vídeo toca sem som por baixo da narração, e a imagem abranda se a frase for mais comprida do que a cena.
-153. Da primeira vez, um vídeo toca logo da internet, em vez de esperar pelo ficheiro todo, e fica guardado para as seguintes.
-154. Quem pára um vídeo a meio de uma frase ouve-a outra vez do princípio quando continua. Andar para trás e arrastar a barra também começam numa frase inteira.
-155. O vídeo e o perfil avisam que a voz do aparelho não se ouve com o iPhone em modo silencioso.
-156. Robô novo: vê os 18 vídeos do princípio ao fim com as regras de som do iPhone a fingir, também com a voz lenta, com uma voz que não arranca, com as legendas atrasadas e com a página escondida.
-157. Enquanto não houver servidor de voz, a app não espera por ele nem mostra as vozes dele. Quando houver, a Raquel e o Duarte aparecem sozinhos no perfil, sem publicar a app outra vez.
-158. A voz do aparelho já não fica na primeira letra: a app deixou de a mandar calar sem ser preciso e espera um instante antes da frase seguinte. Se o iPhone a cortar a meio, ela continua na palavra em que ia.
-159. Se o iPhone não disser que vozes tem, a app pede-lhe uma voz de português na mesma, em vez de acender as palavras em silêncio. Se nenhuma responder, avisa.
-160. Vídeos: se as legendas falharem, tocar outra vez vai buscá-las; sem elas, andar para trás anda mesmo 10 segundos; arrastar a barra até ao fim só conta como visto quando se larga e se ouve a última frase.
-161. Da primeira vez, o vídeo só se guarda no aparelho quando já há 20 segundos de folga, para não tirar rede ao que se está a ver. As legendas de todos os vídeos já vêm com a app.
+136. Vídeos com narração gravada, em português de Portugal, dentro do próprio som. O iPhone só toca o ficheiro: já não há frases que o façam parar, nem vídeos mudos.
+137. Escolha da voz: oito candidatas leram as mesmas frases da app, e um programa de reconhecimento escreveu o que ouviu. Ganhou a que se percebe melhor e tem o «s» e as vogais de cá.
+138. Cada gravação é ouvida por dois programas de reconhecimento e repete-se quando sai mal. Também se mede a pronúncia, a pausa e a velocidade.
+139. A música baixa enquanto a voz fala, e todos os vídeos têm o mesmo volume.
+140. A palavra que se ouve acende na legenda, com os tempos tirados da própria gravação.
+141. Leitor de vídeo novo e mais simples. Quem pára a meio continua no mesmo sítio; andar para trás e arrastar a barra começam numa frase inteira. A velocidade escolhida no perfil também vale para os vídeos.
+142. «Roma»: a cena da fundação era curta para a frase. Foi filmada outra vez, com mais um segundo.
+143. Da primeira vez, um vídeo toca logo da internet, em vez de esperar pelo ficheiro todo. Só se guarda no aparelho quando já há 20 segundos de folga. As legendas de todos os vídeos já vêm com a app.
+144. Se as legendas ou o vídeo falharem, tocar outra vez vai buscá-los. Arrastar a barra até ao fim só conta como visto quando se ouve a última frase.
+145. Uma chamada ou os auscultadores tirados deixam o vídeo em pausa, pronto a retomar.
+146. Se o primeiro toque na app for no «play» de um vídeo, a voz do aparelho já não o pára.
+147. A voz do aparelho já não fica na primeira letra: a app deixou de a mandar calar sem ser preciso e espera um instante antes da frase seguinte. Se o iPhone a cortar a meio, ela continua na palavra em que ia.
+148. Se o iPhone não disser que vozes tem, a app pede-lhe uma voz de português na mesma, em vez de acender as palavras em silêncio. Se nenhuma responder, avisa.
+149. O perfil avisa que a voz do aparelho não se ouve com o iPhone em modo silencioso.
+150. Contas, unidades, potências, frações, horas e pontuação ditas por extenso: «Nota:» já não é «Nota a dividir por».
+151. Inglês e Francês lidos com a voz de cada língua, também nas perguntas, tabelas, títulos, legendas de imagens e listas de palavras, e a meio de uma frase portuguesa. As frases com uma palavra estrangeira lida à portuguesa desceram de 348 para 22, e quase todas essas são palavras que as duas línguas têm, como «menu».
+152. «Fala» e os cartões de palavras já leem a primeira palavra ao abrir, e a palavra tocada ouve-se.
+153. Caderno: as respostas de verdadeiro ou falso dizem-se «verdadeiro» e «falso», e a lista já não aparece repetida.
+154. «Fazer crescer»: a frase-modelo «Outra maneira» aparecia vazia. Já aparece.
+155. Robô «leitura por escrito»: escreve o que a voz diria em mais de 11 000 textos e recusa sinais por ler e línguas trocadas.
+156. Robô novo para os 18 vídeos: vê-os do princípio ao fim com as regras de som do iPhone a fingir, e mais nove situações, como saltar, sair da app a meio ou ficar sem rede.
+157. A primeira ideia, uma voz pedida a um servidor, ficou de fora: dependia da internet e de uma chave. Gravada, a voz ouve-se sempre, e nenhum texto sai do aparelho.

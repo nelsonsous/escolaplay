@@ -7,7 +7,7 @@ import { DISCIPLINAS, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, vai, topo, chip, barra, redondo, confetes } from '../ui/base.js';
 import { anel } from '../ui/jogador.js';
 import { som } from '../nucleo/som.js';
-import { fala, cala } from '../nucleo/voz.js';
+import { fala, cala, leElementos, marca } from '../nucleo/voz.js';
 import { premeia } from '../nucleo/medalhas.js';
 import { capaDe, nomeDisc } from './mapa.js';
 
@@ -31,12 +31,12 @@ function baralho(p, L, { disc, volta }) {
   let fila = baralha(L), total = L.length, x, cx, virada, ajuda, moveu, xp = 0, ocupado = false; const t0 = Date.now(), falhou = new Set(), vistas = new Set(), feitas = new Set(), linguas = L.some(y => y.lg !== 'pt');
   const bar = barra(0), cont = h('span.cont'), pilha = h('div.fc-p'), pe = h('footer.rodape'), modos = h('div.linha.fc-modos'), tela = h('section.tela.leitor.fc-e', { dados: { disc: disc || L[0].disc } }, h('header.topo', redondo('fechar', 'Sair dos cartões', () => { cala(); vai(volta); }), bar, cont), modos, h('div.fc-m', pilha), pe);
   const pintaModos = () => enche(modos, chip('Virar', modo === 'virar', () => { modo = 'virar'; pintaModos(); poe(); }, 'cartas'), chip('Escrever', modo === 'escrever', () => { modo = 'escrever'; pintaModos(); poe(); }, 'lapis'), modo === 'virar' ? redondo('repetir', trocado ? 'Começar pela pista' : 'Começar pela palavra', () => { trocado = !trocado; poe(); }, trocado ? 'cor' : '') : null);
-  const diz = () => fala(x.w, x.lg), palavra = () => h('div.fc-w', { lang: x.lg === 'pt' ? null : x.lg, style: { '--l': Math.max(6, ...x.w.split(' ').map(s => s.length)) } }, x.w), pista = cls => h('div.' + cls, { html: md(x.c) }), voz = (f, r) => h('button.ouve', { type: 'button', 'aria-label': r, onclick: e => { e.stopPropagation(); f(); } }, ic('ouvir'));
+  const diz = () => fala(x.w, x.lg), palavra = () => h('div.fc-w', { lang: x.lg === 'pt' ? null : x.lg, style: { '--l': Math.max(6, ...x.w.split(' ').map(s => s.length)) } }, x.w), pista = cls => marca(h('div.' + cls, { html: md(x.c) }), x.disc), voz = (f, r) => h('button.ouve', { type: 'button', 'aria-label': r, onclick: e => { e.stopPropagation(); f(); } }, ic('ouvir'));
 
   function poe() {
     if (!fila.length) return acaba(); cala(); x = fila[0]; virada = ajuda = false; tela.dataset.disc = x.disc; pilha.dataset.r = Math.min(2, fila.length - 1); bar.style.setProperty('--f', feitas.size / total); cont.textContent = `${feitas.size}/${total}`;
     const inv = trocado && modo === 'virar', ob = objetoDe(x), cena = capa => ob && !capa ? h('div.fc-im.fc-ob', img(`media/objetos/${ob}.webp`, '', { loading: 'eager' })) : h('div.fc-im', img(capaDe(p.ano, x.chave), '', { loading: 'eager' }), h('span', unidade(p.ano, x.disc, x.chave.split('/')[1])?.titulo)), campo = modo === 'escrever' ? h('input.escr', { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: false, enterkeyhint: 'done', lang: x.lg, 'aria-label': 'Escreve a palavra', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); corrige(campo); } }, oninput: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !campo.value.trim(); } }) : null;
-    const a = h('div.fc-l.fc-a', cena(inv), h('div.fc-c', h('small.fc-q', inv ? 'O que quer dizer?' : campo && x.lg === 'pt' ? 'Escreve a palavra' : PERG[x.lg]), inv ? palavra() : pista('fc-t'), campo), inv || p.ano === 3 ? voz(() => inv ? diz() : fala(x.c, 'pt'), 'Ouvir') : null);
+    const a = h('div.fc-l.fc-a', cena(inv), h('div.fc-c', h('small.fc-q', inv ? 'O que quer dizer?' : campo && x.lg === 'pt' ? 'Escreve a palavra' : PERG[x.lg]), inv ? palavra() : pista('fc-t'), campo), inv || p.ano === 3 ? voz(() => inv ? diz() : leElementos([a.querySelector('.fc-t')]), 'Ouvir') : null);
     const b = h('div.fc-l.fc-b', cena(), h('div.fc-c', h('div.fc-res'), inv ? pista('fc-t') : palavra(), inv ? h('div.fc-d', { lang: x.lg }, x.w) : pista('fc-d')), voz(diz, 'Ouvir a palavra'));
     const f = h('div.fc', a, b); cx = h('div.fc-x', h('span.fc-sim', 'Já sei'), h('span.fc-nao', 'Ainda não'), f); arrasta(cx); f.addEventListener('click', e => { if (moveu || e.target.closest('button,input') || (campo && !virada)) return; virada ? f.classList.toggle('fc-v') : vira(); }); enche(pilha, cx); if (!calmo()) cx.animate([{ transform: 'scale(.95) translateY(11px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
     if (inv && x.lg !== 'pt') { const esta = x; setTimeout(() => esta === x && tela.isConnected && diz()); }

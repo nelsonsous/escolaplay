@@ -4,7 +4,7 @@ import { em, grupo, caixa, esfera, cilindro, cone, torno, toro, forma, arvore, m
 import { fala } from '../nucleo/voz.js';
 
 const Y0 = .12, Y1 = 1.97, FUNDO = -1.5;
-const SALAS = { living: { en: 'living room', pt: 'sala', x: -1.68, y: Y0, c: '#FFD8B8' }, kitchen: { en: 'kitchen', pt: 'cozinha', x: 1.68, y: Y0, c: '#CDEBFF' }, bedroom: { en: 'bedroom', pt: 'quarto', x: -1.68, y: Y1, c: '#E6DBFF' }, bathroom: { en: 'bathroom', pt: 'casa de banho', x: 1.68, y: Y1, c: '#C9F1E6' }, hall: { en: 'hall', pt: 'entrada', x: 0, y: Y0, c: '#FFF1D6' }, garden: { en: 'garden', pt: 'jardim', x: 0, y: 0, c: '#7CCB5A' } };
+export const SALAS = { living: { en: 'living room', pt: 'sala', x: -1.68, y: Y0, c: '#FFD8B8' }, kitchen: { en: 'kitchen', pt: 'cozinha', x: 1.68, y: Y0, c: '#CDEBFF' }, bedroom: { en: 'bedroom', pt: 'quarto', x: -1.68, y: Y1, c: '#E6DBFF' }, bathroom: { en: 'bathroom', pt: 'casa de banho', x: 1.68, y: Y1, c: '#C9F1E6' }, hall: { en: 'hall', pt: 'entrada', x: 0, y: Y0, c: '#FFF1D6' }, garden: { en: 'garden', pt: 'jardim', x: 0, y: 0, c: '#7CCB5A' } };
 const MOVEIS = { bed: 'cama', sofa: 'sofá', table: 'mesa', lamp: 'candeeiro', cupboard: 'armário', chair: 'cadeira', fridge: 'frigorífico', bath: 'banheira', toilet: 'sanita', sink: 'lavatório', box: 'caixa', cat: 'gato', door: 'porta', tree: 'árvore' };
 
 // ——— mobília (a base de cada peça está em y=0) ———

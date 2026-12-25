@@ -12,7 +12,7 @@ import { ehImagem, partesImagem, nomeParte } from './figura-base.js';
 
 const soNumeros = l => l.every(x => Number.isFinite(numero(String(x).replace(/[€%°]|[a-zç²³]+$/gi, '')))), LET = 'ABCDEF';
 /** Texto (ou imagem, «img:id») de uma opção: marca a língua certa para a voz. */
-export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return h('span.' + cls + '.im', imagem(id), leg ? h('span', { html: md(leg) }) : null); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
+export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return h('span.' + cls + '.im', imagem(id), leg ? texto(leg, disc, 'lg') : null); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
 /** Opções que são letras de uma figura: ficam por ordem e sem outra letra ao lado. */
 export const soLetras = l => l.every(x => /^[A-L]$/.test(x));
 const dizer = (t, disc) => { if (ehImagem(t)) return; const l = lingua(t, disc); if (l !== 'pt') fala(String(t).replace(/\*/g, ''), l); };
@@ -70,8 +70,8 @@ const T = {
     return { el: h('div', i, bar), completo: () => i.value.trim().length > 0, resposta: () => i.value, mostra(r, f) { i.classList.add(r.ok ? 'ok' : 'mal'); if (f) { i.disabled = true; bar.hidden = true; } i.blur(); } };
   },
   lacunas(ex, o) {
-    const B = baralha(ex.banco), vagas = [], el = h('div'), fr = h('p.lacuna'), pool = h('div.fichas'), usa = new Map(); let ativa = null;
-    ex.frase.split('___').forEach((t, i, l) => { const s = h('span', { html: md(t) }); if (lingua(t, o.disc) !== 'pt') s.lang = lingua(t, o.disc); fr.append(s); if (i < l.length - 1) { const v = h('button.vaga', { type: 'button', 'aria-label': `Espaço ${i + 1}`, onclick: () => { if (el.dataset.fim || v.classList.contains('ok')) return; if (usa.has(v)) { tira(v); o.mudou(); } marcaVaga(v); } }); vagas.push(v); fr.append(v); } });
+    const B = baralha(ex.banco), vagas = [], el = h('div'), fr = h('p.lacuna'), pool = h('div.fichas'), usa = new Map(), lg = lingua(ex.frase.replace(/___/g, ' '), o.disc); let ativa = null;
+    ex.frase.split('___').forEach((t, i, l) => { const s = h('span', { html: md(t) }); if (lingua(t, o.disc) !== 'pt') s.lang = lingua(t, o.disc); fr.append(s); if (i < l.length - 1) { const v = h('button.vaga', { type: 'button', 'aria-label': `Espaço ${i + 1}`, onclick: () => { if (el.dataset.fim || v.classList.contains('ok')) return; if (usa.has(v)) { tira(v); o.mudou(); } marcaVaga(v); } }); if (lg !== 'pt') v.lang = lg; vagas.push(v); fr.append(v); } });
     const fs = B.map((t, i) => ficha(t, o.disc, i)), marcaVaga = v => { ativa = v; vagas.forEach(x => x.classList.toggle('alvo', x === v)); }, livre = () => vagas.find(v => !usa.has(v)) || null;
     const tira = v => { const f = usa.get(v); if (!f) return; f.classList.remove('usada'); f.disabled = false; usa.delete(v); v.textContent = ''; v.classList.remove('cheia', 'mal'); };
     const poe = (f, v) => { if (!v || v.classList.contains('ok')) return; tira(v); usa.set(v, f); f.classList.add('usada'); v.replaceChildren(...[...f.querySelector('.tx').cloneNode(true).childNodes]); v.classList.add('cheia'); som('solta'); dizer(f.valor, o.disc); marcaVaga(vagas.length > 1 ? livre() : null); o.mudou(); };

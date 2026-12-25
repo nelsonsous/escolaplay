@@ -5,6 +5,7 @@ import { missao, foco, passo, progresso, MAXE, porDisciplina, totalEstrelas, sem
 import { DISCIPLINAS, todasUnidades, revisoes, unidade } from '../../conteudo/plano.js';
 import { btn, ic, img, pip, avatar, vai, topo, redondo, estrelas, barra, ouve, folha } from '../ui/base.js';
 import { som } from '../nucleo/som.js';
+import { marca } from '../nucleo/voz.js';
 import { testesNoMapa } from './agenda.js';
 import { daUnidade, sabidas } from '../nucleo/palavras.js';
 import { tiposDe, temInfinito, proprios } from '../nucleo/infinito.js';
@@ -69,7 +70,7 @@ export async function ecraUnidade(d, id) {
     U.caderno && ['resolve', 'Resolve', x.res ? `${Math.round(g.res * 100)} % do caderno feito` : 'No caderno, com resolução e pontos', 'escrita', g.res >= 1, 'u/' + c + '/resolve', null, g.res],
     ['prova', 'Prova-te', g.prova ? `Melhor resultado: ${num(g.prova)} %` : '10 perguntas, sem ajudas', 'trofeu', g.prova >= 80, 'u/' + c + '/prova'],
   ].filter(Boolean);
-  const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === MAXE ? 'certo' : 'alvo'), h('span', { html: md(o) })))));
+  const obj = h('div.cart', h('div.linha', h('h3.cresce', 'No fim, consegues dizer:'), ouve(() => [obj.querySelector('ul')])), h('ul.objs', U.objetivos.map(o => h('li', ic(g.estrelas === MAXE ? 'certo' : 'alvo'), h('span', { html: md(o) }))))); marca(obj, d);
   const atalho = (i, t, s, r) => h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai(r); } }, h('span.bola2', ic(i)), h('span.cresce', h('b', t), h('small.sec', s)), ic('dir'));
   const res = atalho('resumo', 'Resumo', 'O essencial numa página, com palavras para tapar', 'resumo/' + c), fol = U.caderno ? atalho('impressora', 'Folhas em papel', 'Teoria, exercícios e soluções para imprimir', 'papel/' + c) : null, inf = temInfinito(tiposDe(U, c, p.ano, await proprios(p.ano, c))) ? atalho('infinito', 'Treino infinito', x.in ? `${plural(x.in, 'pergunta feita', 'perguntas feitas')}, ${num(x.im)} seguidas no máximo` : 'Perguntas sempre novas, até quereres parar', `u/${c}/infinito`) : null, prob = p.ano === 3 && ['mat/problemas', 'mat/rev-contas'].includes(c) ? atalho('cerebro', 'Problemas passo a passo', 'Ler, pensar, calcular e responder', 'problemas') : null, tw = daUnidade(p.ano, c).length, sw = sabidas(p, c), nf = ditas(p, c), cf = conversas(p, c), voz = temFala(p.ano, c) ? atalho('falar', 'Fala', nf ? `${plural(nf, 'frase dita', 'frases ditas')} de 8${cf ? ' e a conversa' : ''}` : 'Diz 8 frases, compara a voz e conversa', 'fala/' + c) : null;
   const pal = tw ? h('button.cart.linha.toque', { type: 'button', onclick: () => { som('toque'); vai('cartoes/' + c); } }, h('span.bola2', ic('cartas')), h('span.cresce', h('b', 'Palavras'), h('small.sec', sw ? `Já sabes ${sw} de ${tw}` : `${tw} cartões para virar`), sw ? barra(sw / tw) : null), sw === tw ? h('span', { style: 'color:var(--bom)' }, ic('certo')) : ic('dir')) : null;

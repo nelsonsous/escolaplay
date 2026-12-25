@@ -1,4 +1,4 @@
-// Filma um filme de estudio/filmes/ para media/videos/<id>.mp4 + .webp (capa) + .json (legendas).
+// Filma um filme de estudio/filmes/ para media/videos/<id>.mp4 + .webp (capa) + .json (legendas). A narração junta-se depois, com ferramentas/narrar.mjs.
 //   node ferramentas/filmar.mjs <id> [--fotos 1,5.5,12 | --folha 12] [--capa] [--n 3] [--fps 24] [--saida pasta]
 // --fotos: só imagens soltas nesses segundos; --folha n: n imagens repartidas pelo filme (para rever sem filmar); --capa: só a capa.
 import { createServer } from 'node:http'; import { createReadStream, existsSync, mkdirSync, writeFileSync, statSync, rmSync } from 'node:fs'; import { spawn, execFileSync } from 'node:child_process'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { tmpdir } from 'node:os';

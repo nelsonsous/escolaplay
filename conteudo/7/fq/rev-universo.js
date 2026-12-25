@@ -27,7 +27,7 @@ export default {
       'Uma sonda está a 2,25 × 10⁹ km do Sol. De km para UA, **divide** por 1,5 × 10⁸.\n> d = 1,5 × 10 = 15 UA | subtrai os expoentes',
       'E a luz do Sol, quanto demora até à sonda?\n> t = distância ÷ velocidade\n> t = (2,25 × 10⁹) ÷ (3 × 10⁵) = 7500 s'] },
     { t: 'explora', titulo: 'Afasta-te da Terra', visual: { v: 'foto', id: 'via-lactea' }, corpo: 'No laboratório, começas na Lua e recuas até veres milhares de galáxias. Em cada paragem, solta a luz e conta o tempo que ela demora. Em que momento deixam de servir os quilómetros?' },
-    { t: 'erro', titulo: 'Erros que tiram pontos', corpo: '- Dizer que o ano-luz mede tempo.\n- Trocar UA (Terra–**Sol**) pela distância Terra–Lua.\n- Confundir galáxia, constelação e Sistema Solar.\n- Chamar estrela a uma «estrela cadente»: é o rasto de luz de um **meteoro**.\n- Esquecer a unidade no resultado.' },
+    { t: 'erro', titulo: 'Erros que tiram pontos', corpo: '- Dizer que o ano-luz mede tempo.\n- Trocar UA (**Terra–Sol**) pela distância Terra–Lua.\n- Confundir galáxia, constelação e Sistema Solar.\n- Chamar estrela a uma «estrela cadente»: é o rasto de luz de um **meteoro**.\n- Esquecer a unidade no resultado.' },
     { t: 'verifica', q: 'A luz de uma estrela demora 30 anos a chegar cá. A que distância está?', visual: { v: 'cadeia', elos: ['estrela', '30 anos de viagem', 'Terra'] }, ops: ['30 UA', '30 anos-luz', '30 km'], certa: 1,
       porque: 'Um ano-luz é a distância que a luz percorre num ano. Em 30 anos de viagem, percorre 30 anos-luz.' },
   ],

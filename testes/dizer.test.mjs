@@ -42,7 +42,7 @@ test('nas outras línguas', () => {
 });
 test('fracDita e dito', () => { assert.equal(fracDita('3', '4'), 'três quartos'); assert.equal(fracDita('7', '12'), 'sete 12 avos'); assert.equal(ditos([{ t: '.', frac: ['3', '4'], lg: 'pt' }])[0], 'três quartos.'); assert.equal(dito('×'), 'vezes'); });
 test('cola: só junta a pontuação e as partes da mesma palavra', () => {
-  for (const [a, b] of [['Nota', ':'], ['isto', '?'], ['re', 'ler.'], ['cant', 'ava'], ['disse', '-lhe'], ['guarda', '-'], ['guarda-', 'chuva'], ['3', '.º'], ['5', '%'], ['12', ';'], ['Pip', '),'], ['x', '²'], ['?', '?']]) assert.ok(cola(a, b), `${a}|${b}`);
+  for (const [a, b] of [['Nota', ':'], ['isto', '?'], ['re', 'ler.'], ['cant', 'ava'], ['disse', '-lhe'], ['guarda', '-'], ['guarda-', 'chuva'], ['3', '.º'], ['5', '%'], ['12', ';'], ['Pip', '),'], ['x', '²'], ['?', '?'], ['a.C.', ',']]) assert.ok(cola(a, b), `${a}|${b}`);
   for (const [a, b] of [['3', '+'], ['=', '?'], ['(', 'Pip'], ['a', '-'], ['12', '-'], ['x', '='], ['+', '4'], ['÷', '3'], ['3', 'x']]) assert.ok(!cola(a, b), `${a}|${b}`);
 });
 test('laboratórios, jogos, figuras, problemas e cartões não deixam sinais por ler', () => {
@@ -53,4 +53,13 @@ test('laboratórios, jogos, figuras, problemas e cartões não deixam sinais por
     for (const bl of t.split('\n')) { const T = bl.replace(/\*+/g, '').replace(/^(- |> )/, '').split(/[ \u00a0]+/).filter(Boolean).map(x => { const k = /^([(«]*)\{(\d+|\?)\/(\d+|\?)\}(.*)$/.exec(x); return { t: k ? k[4] : x, lg: 'pt', frac: k ? [k[2], k[3]] : null }; }), d = ditos(T).filter(Boolean).join(' '); n++; if (SOBRA.test(d)) maus.push(`${f}: ${bl.slice(0, 80)} → ${d.slice(0, 80)}`); }
   }
   assert.ok(n > 15000, String(n)); assert.deepEqual(maus, []);
+});
+test('abreviaturas por inteiro', () => { for (const [a, b] of [['R.: A biblioteca tem 30 livros.', 'Resposta: A biblioteca tem 30 livros.'], ['a regra dos três R.', 'a regra dos três R.'], ['Data (aprox.)', 'Data, aproximadamente'], ['Ex.: o vale do Rift', 'Exemplo: o vale do Rift'], ['séc. IV', 'século quarto'], ['Foi no séc. V.', 'Foi no século quinto.'], ['Caule 2, folha 0', 'Caule 2, folha 0'], ['Comi 2 folhas, 1 folha.', 'Comi duas folhas, uma folha.'], ['Volume de ρA', 'Volume de ró A'], ['1013 hPa', '1013 hectopascais'], ['Completa: a) O gato mia. b) O cão ladra.', 'Completa: A, O gato mia. B, O cão ladra.'], ['2 × (a + b)', '2 vezes abre parênteses a mais b fecha parênteses']]) assert.equal(diz(a), b); });
+test('nas línguas: elisões, pontuação solta e alíneas', () => {
+  const l = (s, lg) => ditos(s.split(' ').map(t => ({ t, lg }))).filter(Boolean).join(' ');
+  assert.equal(l('Comment tu t’appelles ? Quel âge as-tu ?', 'fr'), 'Comment tu t’appelles? Quel âge as-tu?');
+  assert.equal(l('F — He bought a present.', 'en'), 'F, He bought a present.');
+  assert.ok(cola('l’', 'athlétisme')); assert.ok(cola('qu’', 'il')); assert.ok(!cola('l’', '(x'));
+  assert.deepEqual(ditos([{ t: 'I', lg: 'en' }, { t: 'sing.', lg: 'en' }, { t: ',', lg: 'pt' }, { t: 'You', lg: 'en' }]), ['I', 'sing.', '', 'You']);
+  assert.equal(ditos([{ t: 'eleven.»', lg: 'en' }, { t: 'b)', lg: 'pt' }, { t: '«I’m', lg: 'en' }])[1], 'B,');
 });

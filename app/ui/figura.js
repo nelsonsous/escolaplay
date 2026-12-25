@@ -1,7 +1,7 @@
 // Figuras com partes marcadas. Na teoria levam os nomes (toca-se para ouvir e saber mais); nos exercícios, letras, «?», pontos ou espaços por preencher.
 //   letras: ['cratera', 'cone'] (A, B…) ou {cratera: 'B'} · alvo: 'cratera' · nomes: ['cone'] ou false · tudo o resto em figura-base.js
 import { h, calmo } from '../nucleo/util.js';
-import { fala } from '../nucleo/voz.js';
+import { fala, lingua } from '../nucleo/voz.js'; import { juizo } from '../nucleo/lingua.js';
 import { som } from '../nucleo/som.js';
 import { base, ehFigura, nomeObjeto, DE_OBJETOS } from './figura-base.js';
 import { ic } from './base.js';
@@ -47,7 +47,7 @@ export function figura(v, op = {}) {
       raiz.append(leg);
     }
   }
-  let W = 0; const conta = async p => { if (await fala(p.n, lg || 'pt') && p.d && op.licao) fala(p.d); };
+  let W = 0; const diz = (t, l) => fala(t, l || lingua(t, raiz.closest('[data-disc]')?.dataset.disc)), conta = async p => { if (await diz(p.n, lg) && p.d && op.licao) { const l = lingua(p.d, raiz.closest('[data-disc]')?.dataset.disc); fala(p.d, l !== 'pt' && juizo(p.d, l) === 1 ? l : 'pt'); } };
   // um rótulo de duas linhas fica só com a largura do texto
   const justo = r => { if (!'nv'.includes(r.tipo)) return; const e = r.el; e.style.width = ''; if (e.offsetHeight < 32) return; const g = document.createRange(); g.selectNodeContents(e); const w = Math.ceil(g.getBoundingClientRect().width), f = e.offsetWidth - e.clientWidth + 2 * parseFloat(getComputedStyle(e).paddingLeft); if (w && w + f + 2 < e.offsetWidth) e.style.width = w + f + 2 + 'px'; };
   function arruma() { const r = quadro.getBoundingClientRect(); if (r.width < 40) return; W = r.width; const escrito = [...quadro.querySelectorAll('svg.fg-i text')].map(t => { const q = t.getBoundingClientRect(); return { x: q.left - r.left, y: q.top - r.top + q.height * .16, w: q.width, h: q.height * .68 }; }); const poe = peq => { quadro.classList.toggle('peq', peq); rots.forEach(justo); return coloca(rots, r.width, r.height, linhas, escrito); }, a = poe(false); if (a > 60 && poe(true) > a * .7) poe(false); }
