@@ -80,7 +80,7 @@ def conta(texto, ouvido):
     if 'ao quadrado' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?2\b', r'\1 ao quadrado', ouvido, flags=re.I)
     if 'menos' in texto: ouvido = re.sub(r'(?<=\w) ?[-−] ?(?=\d)', ' menos ', ouvido)
     if 'ao cubo' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?3\b', r'\1 ao cubo', ouvido, flags=re.I)
-    a, b = palavras(texto), palavras(ouvido); return 0 if lisa(''.join(a)) == lisa(''.join(b)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 2 if lisa(x) in NUMEROS else 1, lambda x, y: 1 + (lisa(x) in NUMEROS and lisa(y) in NUMEROS))
+    a, b = palavras(texto), palavras(ouvido); return 0 if any(f(''.join(a)) == f(''.join(b)) for f in (lisa, soa)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 2 if lisa(x) in NUMEROS else 1, lambda x, y: 1 + (lisa(x) in NUMEROS and lisa(y) in NUMEROS))
 
 
 # ——— o sotaque ———

@@ -32,6 +32,8 @@ const REIS = /^(Afonso|Sancho|Dinis|Pedro|Fernando|João|Duarte|Manuel|Sebastiã
 const nomeada = (t, a, d, p) => t === 'a' && a === 'o' || t === 'o' && (/^o$/i.test(a) || /^soa/.test(d)) || t === 'e' && (/^o$/i.test(a) && (/^(perdem?|guarda|mantém|[Ss]em)$/.test(p) || /^(de|em|antes|mantém)$/.test(d)) || a === 'um' && d === 'antes');
 const FIM = /[.,;:!?…]+$/, comeca = (W, i) => { for (let k = i - 1; k >= 0; k--) if (W[k]) return /[.:!?…]["»)]?$/.test(W[k]); return true; };
 
+/** Sílabas separadas: em «ca-sa» o «s» fica entre vogais e soa a «z». «Chama-se» e «Terra-Sol» ficam como estão. */
+const silabas = t => t.replace(/(?<![-\p{L}])\p{L}{1,4}(?:-\p{L}{1,4})+(?![-\p{L}])/gu, p => /-se$/i.test(p) ? p : p.replace(/(?<=[aeiouáéíóúâêôãõ]-)s(?=[aeiouáéíóúâêôãõ])/gi, s => s === 'S' ? 'Z' : 'z'));
 /** W: as palavras ditas de uma frase portuguesa. fem(palavra): é um nome feminino? Devolve o que a voz diz em cada uma. */
 export function extenso(W, fem = () => false) {
   const so = w => (w || '').replace(FIM, ''), R = W.map((w, i) => {
@@ -52,7 +54,7 @@ export function extenso(W, fem = () => false) {
     const conta = t === 'a' && (so(d) === 'vezes' || so(d) === 'igual a' && lista(W[i + 2]) && !/^[aoà]$/i.test(so(W[i + 2])) || /^(maior|menor)$/.test(d || '') && W[i + 2] === 'ou' && /^igual/.test(W[i + 3] || '') || a === 'de' && /^valor$/i.test(W[i - 2] || '') && (!!cauda || /^(quando|para|é|e)$/.test(d || '')));
     if (letra || conta || nomeada(t, W[i - 1] || '', d || '', W[i - 2] || '')) return poe(LETRA[t.toLowerCase()] + (/^[aeors]$/i.test(t) && /^(dois|três)$/i.test(a || '') ? 's' : '')); if ((r = /^-(\p{L}+)$/u.exec(t))) return poe(/^[b-df-hj-np-tv-z]$/.test(r[1]) ? LETRA[r[1]] : r[1]); const grito = /^\p{Lu}{3,}$/u.test(so(d)) && !SIGLA[so(d)]; if (SIGLA[t] && !/^(NO|SO)$/.test(t) && !grito && (t !== 'SE' || cauda || !d)) return poe(so(a).toLowerCase() === SIGLA[t] ? soletra(t) : SIGLA[t]);
     if (/^[A-Z]{2,5}$/.test(t) && !grito && (!/[AEIOU]/.test(t) || /^(AB|BC|CD|AC|AD|BD|DE|EF|FG|DF|FD|CA|BA|ABC|ABCD|DEF|AABB|ABAB|ABBA|AA|BB)$/.test(t)) && !/^(PLOF|CRAC|CHAP|TOC|SPLASH)$/.test(t)) return poe(soletra(t));
-    return poe(t.replace(/\d+(?:,\d+)?/g, x => numero(x)).replace(/(?<=^| )[b-df-hj-np-tv-z](?= |$)/gi, x => LETRA[x.toLowerCase()]));
+    return poe(silabas(t).replace(/\d+(?:,\d+)?/g, x => numero(x)).replace(/(?<=^| )[b-df-hj-np-tv-z](?= |$)/gi, x => LETRA[x.toLowerCase()]));
   });
   return R;
 }
