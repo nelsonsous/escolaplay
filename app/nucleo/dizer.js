@@ -20,6 +20,7 @@ function unidade(t, n) {
 const ORD = ['', 'primeir', 'segund', 'terceir', 'quart', 'quint', 'sext', 'sétim', 'oitav', 'non'], DEZ = ['', 'décim', 'vigésim', 'trigésim', 'quadragésim', 'quinquagésim', 'sexagésim', 'septuagésim', 'octogésim', 'nonagésim'];
 const ordinal = (n, v) => n < 1 || n > 100 ? null : n === 100 ? 'centésim' + v : [DEZ[Math.floor(n / 10)], ORD[n % 10]].filter(Boolean).map(x => x + v).join(' ');
 const ROM = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }, romano = t => [...t].reduce((n, c, i, l) => n + (ROM[c] < (ROM[l[i + 1]] || 0) ? -ROM[c] : ROM[c]), 0);
+const ORDEM = { UM: ['unidades de milhar', 'unidade de milhar'], C: ['centenas', 'centena'], D: ['dezenas', 'dezena'], U: ['unidades', 'unidade'] };
 const HORA = { 1: 'uma', 2: 'duas', 21: 'vinte e uma', 22: 'vinte e duas' };
 // «2 caixas» diz-se «duas caixas», mas «2 dias» e «2 mapas» são masculinos.
 const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flores?|cores?|mulheres|luzes|raízes|vozes|classes|frases|bases|faces|estantes)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos)$/i;
@@ -44,16 +45,18 @@ function palavra(t, a, d, fim = '') {
   if ((r = /^([−+]?)([\d,]+)(°C|°|′)$/.exec(t))) return (r[1] ? SINAL[r[1]] + ' ' : '') + r[2] + ' ' + (r[3] === '′' ? (r[2] === '1' ? 'minuto' : 'minutos') : unidade(r[3], r[2] === '1' ? 0 : 1));
   if ((r = /^([−+]?)(\d+)\/(\d+)$/.exec(t))) return (r[1] ? SINAL[r[1]] + ' ' : '') + (+r[2] >= 100 && +r[3] > 100 && +r[3] !== 1000 ? `${r[2]} ou ${r[3]}` : fracDita(r[2], r[3]));
   // letras e números
-  if (/^[IVXLCDM]{2,}$/.test(t)) { if (!/^s[ée]culos?$|^séc\.$|^e$/i.test(a || '')) return [...t].join(' '); } if (/^[IVX]+$/.test(t) && /^s[ée]culos?$|^séc\.$/i.test(a || '')) { const n = romano(t); return n <= 10 ? ordinal(n, 'o') : String(n); }
+  if (/^[IVXLCDM]{2,}$|^(LAL|ALA)$/.test(t)) return [...t].join(' '); if (/^(lh|nh|ch|qu|gu|ct|it|kx)$/i.test(t)) return [...t.toLowerCase()].join(' '); // «escreve-se com lh», «y = kx»
+  if (/^\p{L}{1,4}(-\p{L}{1,4})+$/u.test(t) && !/^[^-]+-se$/.test(t)) return t.replace(/([rs])-([rs])/gi, (m, x, y) => x.toLowerCase() === y.toLowerCase() ? '-' + y + y : m); // pás-sa-ro: «pás» diria «pách»
+  if (ORDEM[t] && (t === 'UM' && !a && !d || numero(a))) return ORDEM[t][+um];
   if ((r = /^([a-zA-Z])\(([−+]?)([\w,]+)\)$/.exec(t))) return `${r[1]} de ${r[2] ? SINAL[r[2]] + ' ' : ''}${r[3]}`;
   if ((r = /^\|([^|]+)\|$/.exec(t))) return 'módulo de ' + palavra(r[1]);
   if ((r = /^(−*)\(([^()]+)\)([⁰-⁹²³¹ⁿ⁻]+)$/.exec(t))) return `${'menos, '.repeat(r[1].length)}${palavra(r[2])} entre parênteses, ${potencia(r[3])}`;
   if ((r = /^([−+(]*[−+])(.+)$/.exec(t))) return [...r[1]].filter(c => SINAL[c]).map(c => SINAL[c]).join(', ') + ' ' + palavra(r[2].replace(/[()]/g, ''));
   if ((r = /^([\d,\p{L}ρ]+)([⁰-⁹²³¹ⁿ⁻]+)$/u.exec(t))) return palavra(r[1]) + ' ' + potencia(r[2]); if (/^[⁰-⁹²³¹ⁿ⁻]+$/.test(t)) return potencia(t);
   if ((r = /^∠(.+)$/.exec(t))) return 'ângulo ' + r[1]; if ((r = /^(\d+)([a-z])$/.exec(t))) return `${r[1]} ${r[2]}`; if (/[₀-₉]/.test(t)) return [...t].map(c => c >= '₀' && c <= '₉' ? c.charCodeAt(0) - 8320 : c).join(' ');
-  if (/^[12]$/.test(t) && !fim && d && feminina(d = d.replace(FIM, ''))) return t === '1' ? 'uma' : 'duas';
+  if (/^[12]$/.test(t) && !fim && d && (ORDEM[d] || feminina(d = d.replace(FIM, '')))) return t === '1' ? 'uma' : 'duas';
   if ((r = /^([^/]+)\/([^/]+)$/.exec(t))) return conta(r[1]) && conta(r[2]) && !(VIVAS.test(r[1]) && VIVAS.test(r[2])) ? `${palavra(r[1])} a dividir por ${palavra(r[2])}` : `${r[1]}, ${r[2]}`;
-  return t.replace(/(\d)[\u00a0\u202f ](?=\d{3})/g, '$1').replace(/_{2,}/g, 'espaço').replace(/_/g, ' ').replace(/-?\|-?/g, ', ').replace(/‿/g, ' ').replace(/(\d)–(\d)/g, '$1 a $2').replace(/(\p{L})–(\p{L})/gu, '$1-$2').replace(/ρ(?=\p{L})/gu, 'ró ').replace(/ρ/g, 'ró').replace(/Δ/g, 'delta ').replace(/ℕ/g, 'N').replace(/ℤ/g, 'Z').replace(/π/g, 'pi').replace(/∩/g, '').replace(/[«»“”"()[\]{}]/g, '').trim();
+  return t.replace(/(\d)[\u00a0\u202f ](?=\d{3})/g, '$1').replace(/_{2,}|(^|\p{Ll})_(?=\p{Ll})/gu, (m, x) => (x || '') + ' espaço ').replace(/_/g, ' ').replace(/-?\|-?/g, ', ').replace(/‿/g, ' ').replace(/(\d)–(\d)/g, '$1 a $2').replace(/(\p{L})–(\p{L})/gu, '$1-$2').replace(/ρ(?=\p{L})/gu, 'ró ').replace(/ρ/g, 'ró').replace(/Δ/g, 'delta ').replace(/ℕ/g, 'N').replace(/ℤ/g, 'Z').replace(/π/g, 'pi').replace(/∩/g, '').replace(/[«»“”"()[\]{}]/g, '').trim();
 }
 
 /** Um sinal que está sozinho entre espaços. n: quantas palavras tem o bloco. */
@@ -83,9 +86,20 @@ function fora(t, lg, a, d, segue) {
   if ((r = /^(\d+),\d\d$/.exec(c)) && /^(euros?|€)/.test(d || '')) return r[1] + (r[1] === '1' ? ' euro' : ' euros'); if (/^(euros?|€)$/.test(c) && (r = /^\d+,(\d\d)$/.exec(a || ''))) return r[1] + p; return '';
 }
 
+/** A numeração romana diz-se como um número quando conta alguma coisa: «grau VIII», «séculos V e VI», «no XII», «III milénio». Senão soletra-se. */
+function romanos(T) {
+  const so = i => (T[i]?.t || '').replace(NU, '').replace(FIM, '').replace(/^[«“"([]+/, ''), eR = i => T[i]?.lg === 'pt' && /^[IVX]+$/.test(so(i)), R = []; let modo = '';
+  T.forEach((w, i) => {
+    if (!eR(i)) return; const a = so(i - 1), n = romano(so(i)); let m = '';
+    if (/^s[ée]c(ulos?|\.)?$/i.test(a) || /^mil[ée]nio$/i.test(so(i + 1))) m = 'o'; else if (/^(graus?|intensidades?)$/i.test(a) || a === 'de' && so(i + 1) === 'a' && eR(i + 2)) m = 'n';
+    else if (/^(no|ao)$/i.test(a) && so(i).length > 1) m = modo || 'n'; else if (/^(e|ou)$/.test(a) || (a === 'a' ? R[i - 2] : /,$/.test(T[i - 1]?.t || '') && R[i - 1])) m = modo;
+    if (m) R[i] = (modo = m) === 'o' && n <= 10 ? ordinal(n, 'o') : String(n);
+  }); return R;
+}
+
 /** Como se diz cada palavra de um bloco. T: [{ t: como está escrito, lg, frac: [a, b] }]. Devolve os textos ('' não se diz). */
 export function ditos(T) {
-  const n = T.length, R = T.map((w, i) => {
+  const n = T.length, rom = romanos(T), R = T.map((w, i) => {
     const t = w.t.replace(/^[«“]\?[»”]/, '?'), a = T[i - 1]?.t, d = T[i + 1]?.t; /* «O «?» marca o 4527» */ if (/^[a-h]\)$/.test(t) && (!i || /[.:;,!?…)][»”"]*$/.test(a))) return t[0].toUpperCase() + ','; /* a alínea «a)» */ if (w.frac) return fracDita(...w.frac) + t.replace(/^[⁰-⁹²³¹ⁿ⁻]+/, e => ' ' + potencia(e)).replace(/[»”")\]}]/g, '');
     if (/^[,;.]$/.test(t) && T[i - 1] && T[i - 1].lg !== 'pt') return ''; // depois de uma frase estrangeira já acabada: «*I can't sing.*, *…*»
     if (w.lg !== 'pt' && t !== w.t && t[0] === '?') return (w.lg === 'en' ? 'question mark' : 'point d’interrogation') + t.slice(1);
@@ -96,7 +110,7 @@ export function ditos(T) {
     let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)
     let p = cauda.replace(/[»”"\])}]/g, ''); if (p.length > 1 && !/^…/.test(p)) p = /[?!]/.exec(p)?.[0] || p[0]; nu = nu.replace(/[«»“”"{}[\]]/g, '');
     if (cauda[0] === '.' && (/^(a\.\s?C|d\.\s?C|M\.a|a\.l|sing|pl|masc|fem|séc|aprox|Ex)$/.test(nu) || nu === 'R' && cauda[1] === ':')) { nu += '.'; p = cauda.slice(1).replace(/[»”"\])}]/g, '')[0] || (n > 1 && (!d || /^[«“"(]*\p{Lu}/u.test(d) && nu !== 'séc.') ? '.' : ''); }
-    if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return (palavra(nu, a, d, p) + p).trim();
+    if (!/^\p{L}\([^()]+\)$|^[−+]*\([^()]+\)[⁰-⁹²³¹ⁿ⁻]+$/u.test(nu)) nu = nu.replace(/[()]/g, ''); return ((rom[i] ?? palavra(nu, a, d, p)) + p).trim();
   });
   parenteses(T, R); // uma pausa sozinha junta-se à palavra de trás
   for (let i = 0; i < n; i++) if (/^[,:;]$/.test(R[i]) || T[i].lg === 'fr' && /^[?!]$/.test(R[i])) { const p = R[i]; R[i] = ''; let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b])) R[b] += p; }

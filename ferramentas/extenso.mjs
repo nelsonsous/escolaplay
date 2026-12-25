@@ -25,13 +25,16 @@ const PALAVRA = { Mohorovičić: 'Mohorovitchitch', EscolaPlay: 'Escola Plei', s
 const VERBO = /^(são|está|ainda|noutra|arredonda|mostra|dela|nela|dessa|dessas|destas|essas|estas|pela|pelas|numa|então|vão|dão|igual a)$/;
 /** Um A, um O ou um E maiúsculos no meio da frase são o nome de uma coisa («a barra A tem») quando a seguir vem uma destas palavras; senão são o começo de um título ou de uma resposta («Lê outra vez «O chapéu»»). */
 const DEPOIS = /^(é|e|ou|está|estão|tem|têm|há|não|d[aeo]s?|até|com|medem?|assinala|marca|mostra|representa|resulta|corresponde|levam?|parece|por|as?|os?|à|em|menos|mais|igual|ficam?|era|eram|chove|subiu|saiu|chegam|dá|são|teria|passas|para|pela|uma?|arrefeceu)$/;
+const REIS = /^(Afonso|Sancho|Dinis|Pedro|Fernando|João|Duarte|Manuel|Sebastião|Henrique|Filipe|Luís|Carlos|Miguel|José|António|Nuno|Francisco)\b/, RAINHAS = /^(Maria|Teresa|Isabel|Inês|Amélia|Urraca|Beatriz|Leonor|Catarina|Mafalda|Filipa)/;
+/** «o a leva acento», «perde o e», «o o final»: aqui são os nomes das letras. «O e depois de mil» e «antes do e» são a palavra «e». */
+const nomeada = (t, a, d, p) => t === 'a' && a === 'o' || t === 'o' && (/^o$/i.test(a) || /^soa/.test(d)) || t === 'e' && (/^o$/i.test(a) && (/^(perdem?|guarda|mantém|[Ss]em)$/.test(p) || /^(de|em|antes|mantém)$/.test(d)) || a === 'um' && d === 'antes');
 const FIM = /[.,;:!?…]+$/, comeca = (W, i) => { for (let k = i - 1; k >= 0; k--) if (W[k]) return /[.:!?…]["»)]?$/.test(W[k]); return true; };
 
 /** W: as palavras ditas de uma frase portuguesa. fem(palavra): é um nome feminino? Devolve o que a voz diz em cada uma. */
 export function extenso(W, fem = () => false) {
   const so = w => (w || '').replace(FIM, ''), R = W.map((w, i) => {
     if (!w) return ''; const cauda = FIM.exec(w)?.[0] || '', t = w.slice(0, w.length - cauda.length), d = W[i + 1], a = W[i - 1]; let r; const poe = x => x + (/…/.test(cauda) ? ',' : cauda);
-    if (w === 'D.') return /^\p{Lu}\p{Ll}{2}/u.test(d || '') ? 'Dom' : 'dê.'; if (PALAVRA[w]) return PALAVRA[w]; if (PALAVRA[t]) return poe(PALAVRA[t]);
+    if (w === 'D.') return REIS.test(d || '') ? 'Dom' : RAINHAS.test(d || '') ? 'Dona' : 'dê.'; if (/^\p{L}( \p{L})+$/u.test(t)) return poe(soletra(t).replace(/ +/g, ' ')); if (PALAVRA[w]) return PALAVRA[w]; if (PALAVRA[t]) return poe(PALAVRA[t]);
     // dinheiro: «3,50 €» são «três euros e cinquenta cêntimos»
     if (t === '€') { const n = /(\d+)(?:,(\d+))?$/.exec(so(a)); return poe(!n ? 'euros' : n[2] && +n[2] ? (+n[2] === 1 ? 'cêntimo' : 'cêntimos') : +n[1] === 1 ? 'euro' : 'euros'); }
     if ((r = /^(\d+),(\d{1,2})$/.exec(t)) && !cauda && so(d) === '€') { const c = +r[2].padEnd(2, '0'), e = +r[1]; return !c ? inteiro(e) : (e ? `${inteiro(e)} euro${e === 1 ? '' : 's'} e ` : '') + inteiro(c); }
@@ -41,7 +44,7 @@ export function extenso(W, fem = () => false) {
     if ((r = /^([\d,]+)%$/.exec(t))) return poe(numero(r[1]) + ' por cento'); if ((r = /^(\d+(?:,\d+)?)([A-Za-z])$/.exec(t))) return poe(numero(r[1]) + ' ' + soletra(r[2])); if ((r = /^([A-Za-z])(\d+)$/.exec(t))) return poe(soletra(r[1]) + ' ' + inteiro(r[2]));
     // letras: uma maiúscula no meio da frase, uma consoante sozinha, ou uma vogal que venha em lista ou a seguir a «letra»
     const artigos = /^[ao]$/i.test(t) && W.slice(i, i + 4).some(x => /^[ao]s$/i.test(so(x))), lista = x => /^[a-zà-ú]$/i.test(so(x)), letra = !artigos && /^[A-Za-z]$/.test(t) && (/^[b-df-hj-np-tv-z]$/i.test(t) || (/[A-Z]/.test(t) ? !!cauda || !comeca(W, i) && (!d || !/^[AEO]$/.test(t) || DEPOIS.test(so(d).split(' ')[0]) || lista(d) || t === 'A' && /^(se|que)$/.test(d)) : /^(letras?|vog(?:al|ais))$/i.test(a || '') || (!!cauda && lista(d)) || (lista(a) && /,$/.test(a) && (!!cauda || !d))));
-    if (letra) return poe(LETRA[t.toLowerCase()]); if ((r = /^-(\p{L}+)$/u.exec(t))) return poe(/^[b-df-hj-np-tv-z]$/.test(r[1]) ? LETRA[r[1]] : r[1]); const grito = /^\p{Lu}{3,}$/u.test(so(d)) && !SIGLA[so(d)]; if (SIGLA[t] && !/^(NO|SO)$/.test(t) && !grito && (t !== 'SE' || cauda || !d)) return poe(so(a).toLowerCase() === SIGLA[t] ? soletra(t) : SIGLA[t]);
+    if (letra || nomeada(t, W[i - 1] || '', d || '', W[i - 2] || '')) return poe(LETRA[t.toLowerCase()] + (/^[rs]$/.test(t) && /^(dois|três)$/i.test(a || '') ? 's' : '')); if ((r = /^-(\p{L}+)$/u.exec(t))) return poe(/^[b-df-hj-np-tv-z]$/.test(r[1]) ? LETRA[r[1]] : r[1]); const grito = /^\p{Lu}{3,}$/u.test(so(d)) && !SIGLA[so(d)]; if (SIGLA[t] && !/^(NO|SO)$/.test(t) && !grito && (t !== 'SE' || cauda || !d)) return poe(so(a).toLowerCase() === SIGLA[t] ? soletra(t) : SIGLA[t]);
     if (/^[A-Z]{2,5}$/.test(t) && !grito && (!/[AEIOU]/.test(t) || /^(AB|BC|CD|AC|AD|BD|DE|EF|FG|DF|FD|CA|BA|ABC|ABCD|DEF|AABB|ABAB|ABBA|AA|BB)$/.test(t)) && !/^(PLOF|CRAC|CHAP|TOC|SPLASH)$/.test(t)) return poe(soletra(t));
     return poe(t.replace(/\d+(?:,\d+)?/g, x => numero(x)).replace(/(?<=^| )[b-df-hj-np-tv-z](?= |$)/gi, x => LETRA[x.toLowerCase()]));
   });

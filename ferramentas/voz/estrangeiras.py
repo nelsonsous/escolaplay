@@ -28,9 +28,12 @@ K = carrega(); LETRAS = json.load(open(os.path.join(M, 'tokenizer.json')))['mode
 
 
 def fones(t, lg):
-    if lg == 'en': t = re.sub(r'(?<!\w)-est\b', '-esst', t)  # o espeak soletrava-o
+    if lg == 'en':  # o que o espeak soletra ou diz à inglesa
+        for a, b in (('(?<!\\w)-est\\b', '-esst'), ('\\bInês\\b', 'Inesh'), ('\\bDinis\\b', 'Dineesh'), ('\\bTomás\\b', 'Toomash'), ('\\bGonçalo\\b', 'Gonsahloo')): t = re.sub(a, b, t)
     r = unicodedata.normalize('NFC', ' '.join(''.join(x) for x in ESPEAK.phonemize({'en': 'en-gb-x-rp', 'fr': 'fr'}[lg], t))).replace('ʲ', '')
-    return ''.join(c for c in (r.replace('r', 'ɹ') if lg == 'en' else r) if c in LETRAS)
+    if lg == 'en':
+        for a, b in (('r', 'ɹ'), ('dˈɪniːʃ', 'dɪnˈiːʃ'), ('tˈuːmæʃ', 'tuːmˈæʃ'), ('ɡˈɒnsɑːlˌuː', 'ɡɒnsˈɑːluː')): r = r.replace(a, b)
+    return ''.join(c for c in r if c in LETRAS)
 
 
 def limpa(s): return re.sub(r'[^\w̃ɑ-ʯ]|[ˈˌː]', '', s)

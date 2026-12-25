@@ -45,8 +45,17 @@ test('horas, ordinais, séculos, números romanos e género', () => casos([
   ['2 caixas', 'duas caixas'], ['1 maçã.', 'uma maçã.'], ['2 dias', '2 dias'], ['2 mapas', '2 mapas'], ['2 vezes.', 'duas vezes.'], ['2 gramas', '2 gramas'], ['2 corações', '2 corações'], ['2 para cada', '2 para cada'], ['2 × 3', '2 vezes 3'], ['5\u00a0000\u00a0000', '5000000'],
 ]));
 test('texto corrido: parênteses são pausas e as marcas de sílabas não se leem', () => casos([
-  ['O gato (cat) dorme.', 'O gato, cat, dorme.'], ['três (dezasseis), que', 'três, dezasseis, que'], ['sapa-|to.', 'sapa, to.'], ['sa‿es', 'sa es'], ['_irafa', 'irafa'], ['ho_e', 'ho e'], ['∠a e ∠1', 'ângulo a e ângulo 1'], ['distância Terra–Sol.', 'distância Terra-Sol.'], ['CO₂', 'C O 2'], ['«Olá», disse.', 'Olá, disse.'],
+  ['O gato (cat) dorme.', 'O gato, cat, dorme.'], ['três (dezasseis), que', 'três, dezasseis, que'], ['sapa-|to.', 'sapa, to.'], ['sa‿es', 'sa es'], ['_irafa', 'espaço irafa'], ['ho_e', 'ho espaço e'], ['∠a e ∠1', 'ângulo a e ângulo 1'], ['distância Terra–Sol.', 'distância Terra-Sol.'], ['CO₂', 'C O 2'], ['«Olá», disse.', 'Olá, disse.'],
   ['4, 7, 10, … soma-se', '4, 7, 10, e assim por diante soma-se'], ['O João é … alto', 'O João é espaço alto'], ['___ leão', 'espaço leão'], ['a → b · c', 'a, b, c'], ['O 6.º A', 'O sexto A'],
+]));
+test('letras juntas, sílabas e ordens', () => casos([
+  ['Folha escreve-se com lh, e chave com ch.', 'Folha escreve-se com l h, e chave com c h.'], ['y = kx', 'y igual a k x'], ['LAL', 'L A L'], ['pás-sa-ro e car-ro', 'pá-ssa-ro e ca-rro'], ['PÊS-se-go', 'PÊ-sse-go'], ['pôs-se a cantar', 'pôs-se a cantar'], ['és-sudeste', 'és-sudeste'],
+  ['1 UM = 10 C = 100 D = 1000 U.', 'uma unidade de milhar igual a 10 centenas igual a 100 dezenas igual a 1000 unidades.'], ['UM', 'unidades de milhar'], ['a barra C', 'a barra C'],
+]));
+test('numeração romana: um número quando conta alguma coisa, letras quando se está a aprender', () => casos([
+  ['Intensidade VIII em Vila da Praia e IV em Vila da Serra.', 'Intensidade 8 em Vila da Praia e 4 em Vila da Serra.'], ['No III nota-se pouco; no XII tudo ruiu.', 'No 3 nota-se pouco; no 12 tudo ruiu.'], ['de I a XII.', 'de 1 a 12.'], ['grau V', 'grau 5'],
+  ['O III milénio a.C.', 'O terceiro milénio antes de Cristo.'], ['(século II)', 'século segundo'], ['séculos V e VI', 'séculos quinto e sexto'], ['no século XIX e no XX', 'no século 19 e no 20'],
+  ['VI = 6, LX = 60.', 'V I igual a 6, L X igual a 60.'], ['O curto está no X, que é 10.', 'O curto está no X, que é 10.'], ['XXVII?', 'X X V I I?'], ['Vale em V ou em U?', 'Vale em V ou em U?'],
 ]));
 test('nas outras línguas', () => {
   casos([['am / is / are', 'am, is, are'], ["She didn't (did not) play.", "She didn't, did not, play."], ['I ___ happy.', 'I blank happy.'], ['less… than', 'less… than'], ['«shy»', 'shy']], 'en'); casos([['il/elle', 'il, elle'], ['Nous … de l’eau.', 'Nous trou de l’eau.']], 'fr');
