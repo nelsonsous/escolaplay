@@ -19,7 +19,7 @@ romano = lambda t: sum(ROM[c] if ROM[c] >= ROM.get(t[i + 1:i + 2], 0) else -ROM[
 HORA = lambda m: re.sub('um$', 'uma', extenso(int(m[1]))).replace('dois', 'duas') + (' e ' + extenso(int(m[2])) if int(m[2]) else ' horas')
 ORD = 'primeiro segundo terceiro quarto quinto sexto sétimo oitavo nono décimo'.split()
 # O ouvinte escreve números, siglas e unidades; aqui ficam por extenso dos dois lados.
-TROCAS = [(r'\bs[ée]culo\s+([ivxl]+)\b', lambda m: 'século ' + extenso(romano(m[1]))), (r'\ba\.?\s?c\.?(?=\W|$)', 'antes de cristo'), (r'\bd\.?\s?c\.(?=\W|$)', 'depois de cristo'), (r'\b(\d{1,2})[h:](\d\d)\b', HORA), (r'%', ' por cento'), (r'°\s?c\b', ' graus celsius'), (r'°', ' graus'), (r'€', ' euros'), (r'(?<=\d)[\s.\u00a0](?=\d{3}\b)', ''), (r'(\d),(\d)', r'\1 vírgula \2'),
+TROCAS = [(r'\bs[ée]culo\s+([ivxl]+)\b', lambda m: 'século ' + extenso(romano(m[1]))), (r'\b(\d{1,2})[h:](\d\d)\b', HORA), (r'%', ' por cento'), (r'°\s?c\b', ' graus celsius'), (r'°', ' graus'), (r'€', ' euros'), (r'(?<=\d)[\s.\u00a0](?=\d{3}\b)', ''), (r'(\d),(0*)(\d)', lambda m: m[1] + ' vírgula ' + 'zero ' * len(m[2]) + m[3]),
           (r'(\d+)\.?([ºª])', lambda m: (ORD[int(m[1]) - 1][:-1] + ('o' if m[2] == 'º' else 'a')) if 0 < int(m[1]) < 11 else m[1]), (r'\bkm\b', 'quilómetros'), (r'\bcm\b', 'centímetros'), (r'\bkg\b', 'quilogramas'), (r'(?<=\d)\s?g\b', ' gramas'), (r'(?<=\d)\s?m\b', ' metros'), (r'\s\+\s', ' mais '), (r'\s=\s', ' igual a '), (r'\s[x×]\s', ' vezes '), (r'\be meia\b', 'e trinta'), (r'\be um quarto\b(?! d)', 'e quinze'), (r'\bem (baixo|cima)\b', r'em\1')]
 IGUAIS = {'dezesseis': 'dezasseis', 'dezessete': 'dezassete', 'dezenove': 'dezanove', 'quatorze': 'catorze'}
 
@@ -59,8 +59,15 @@ def distancia(a, b, igual=lambda x, y: x == y, custo=lambda x: 1):
 
 
 def erros(texto, ouvido):
-    """Quantas palavras não se ouviram como estão escritas. Palavras coladas ou separadas não contam."""
+    """Quantas palavras não se ouviram como estão escritas. Palavras coladas ou separadas não contam, nem as letras que o ouvinte junta: «C2» por «cê dois», «ABBA» por «á bê bê á»."""
+    solto = re.sub(r'\b(?=[A-Z\d]*[A-Z])[A-Z\d]{2,}\b', lambda m: ' '.join(re.findall(r'[A-Z]|\d+', m[0])), ouvido); solto = re.sub(r'(?<=\d)(?=[a-z][2-9]?\b)', ' ', solto)
+    return min(conta(texto, o) for o in {ouvido, solto})
+
+
+def conta(texto, ouvido):
     if re.search('dez (ao|elevado)', texto): ouvido = re.sub(r'\b10\^?([2-9])\b', lambda m: 'dez ' + {'2': 'ao quadrado', '3': 'ao cubo'}.get(m[1], 'elevado a ' + m[1]), ouvido)
+    for q, c in ('antes', 'a'), ('depois', 'd'):  # «a C» só é «antes de Cristo» quando a frase o diz
+        if q + ' de Cristo' in texto: ouvido = re.sub(rf'\b{c}\.?\s?c\.?(?=\W|$)', q + ' de Cristo', ouvido, flags=re.I)
     if 'ao quadrado' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?2\b', r'\1 ao quadrado', ouvido, flags=re.I)
     if 'ao cubo' in texto: ouvido = re.sub(r'\b([a-zà-ú])\^?3\b', r'\1 ao cubo', ouvido, flags=re.I)
     a, b = palavras(texto), palavras(ouvido); return 0 if lisa(''.join(a)) == lisa(''.join(b)) else distancia(a, b, mesma, lambda x: .5 if lisa(x) in CURTAS else 1)
