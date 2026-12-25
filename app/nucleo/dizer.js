@@ -1,6 +1,6 @@
 // Como se diz em voz alta o que está escrito: sinais, unidades, potências, horas, ordinais… (sem DOM, para se poder testar)
 const U = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'], D = { 2: 'meio', 3: 'terço', 4: 'quarto', 5: 'quinto', 6: 'sexto', 7: 'sétimo', 8: 'oitavo', 9: 'nono', 10: 'décimo', 100: 'centésimo', 1000: 'milésimo' };
-export const fracDita = (a, b) => D[b] ? `${U[a] || a} ${D[b]}${+a === 1 ? '' : 's'}` : `${U[a] || a} ${b} avos`;
+export const fracDita = (a, b) => D[b] ? `${U[a] || a} ${D[b]}${+a === 1 ? '' : 's'}` : `${U[a] || a} ${+b === 1 ? 'sobre 1' : b + ' avos'}`;
 
 const SINAL = { '×': 'vezes', '÷': 'a dividir por', '−': 'menos', '+': 'mais', '=': 'igual a', '<': 'menor que', '>': 'maior que', '≤': 'menor ou igual a', '≥': 'maior ou igual a', '≠': 'diferente de', '≈': 'mais ou menos', '∥': 'paralela a', '⇔': 'o mesmo que' };
 const PONTO = { '.': 'ponto final', ',': 'vírgula', ';': 'ponto e vírgula', ':': 'dois pontos', '?': 'ponto de interrogação', '!': 'ponto de exclamação', '…': 'reticências', '—': 'travessão', '–': 'travessão', '-': 'hífen', '«»': 'aspas', '“”': 'aspas', '"': 'aspas', '()': 'parênteses' };
@@ -23,7 +23,7 @@ const ROM = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }, romano = t =>
 const ORDEM = { UM: ['unidades de milhar', 'unidade de milhar'], C: ['centenas', 'centena'], D: ['dezenas', 'dezena'], U: ['unidades', 'unidade'] };
 const HORA = { 1: 'uma', 2: 'duas', 21: 'vinte e uma', 22: 'vinte e duas' };
 // «2 caixas» diz-se «duas caixas», mas «2 dias» e «2 mapas» são masculinos.
-const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flores?|cores?|mulheres|luzes|raízes|vozes|classes|frases|bases|faces|estantes)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos|ananás|gás|sofás?|chás?|atrás|estão|são|vão|dão|ainda|então|mostra|ocupa|multiplica|custa|segura|continua|salta)$/i;
+const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flor(?:es)?|cor(?:es)?|mulher(?:es)?|luz(?:es)?|raiz|raízes|voz(?:es)?|classes?|frases?|bases?|faces?|fases?|estantes?)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos|ananás|gás|sofás?|chás?|atrás|estão|são|vão|dão|ainda|então|mostra|ocupa|multiplica|custa|segura|continua|salta)$/i;
 /** Será um nome feminino? Serve para dizer «duas folhas», «uma vez» e «duas das sete bolas». antes: a palavra que vem antes do número; em «o 2 ocupa» ele é um nome, e masculino. */
 export const feminina = (p, antes = '') => /^\p{Ll}{3,}$/u.test(p) && (p === 'das' || FEM.test(p) && !MASC.test(p)) && !/^(o|ao|do|no|pelo|um|a dividir por)$/i.test(antes);
 

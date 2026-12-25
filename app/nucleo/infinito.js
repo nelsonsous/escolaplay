@@ -27,7 +27,7 @@ export function figurasDe(U) {
   return [...r.values()];
 }
 /** O que se diz depois de responder: a parte pedida e, se for pouco, outra para comparar. */
-const conta = ({ p, so }, k) => { const diz = x => `**${p[x].n}**: ${p[x].d.replace(/([^.!?»])$/, '$1.')}`, o = so.find(x => x !== k && p[x].d); if (!p[k].d) return `**${p[k].n}**: vê onde fica na figura.`; return diz(k) + (o && p[k].d.split(' ').length < 6 ? ' Já ' + diz(o) : ''); };
+const conta = ({ p, so }, k) => { const diz = x => `**${p[x].n}**: ${p[x].d.replace(/([^.!?»]»?)$/, '$1.')}`, o = so.find(x => x !== k && p[x].d); if (!p[k].d) return `**${p[k].n}**: vê onde fica na figura.`; return diz(k) + (o && p[k].d.split(' ').length < 6 ? ' Já ' + diz(o) : ''); };
 const pista = ({ p, so }, max = 110) => so.filter(k => p[k].d && p[k].d.length <= max && !denuncia(p[k].n, p[k].d));
 /** Perguntas que se fazem sobre qualquer figura com partes. */
 const DE_FIGURA = [

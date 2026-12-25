@@ -236,3 +236,4 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 199. Problemas passo a passo: o ponto a seguir a um número deixou de ser lido em voz alta («às dez horas ponto final»).
 200. As durações leem-se como se dizem: «1 h 30 min» é «uma hora e trinta minutos».
 201. Inglês e Francês: nas listas de vocabulário, a tradução ouve-se com a voz portuguesa («mirror: espelho») e os dias abreviados leem-se inteiros («Fri» é «Friday»).
+202. Contas em vários passos: uma frase por passo («Tira aos pedaços: … Depois, … Por fim, …»), mais fácil de ler e de ouvir; «2 000 000 cm» lê-se «dois milhões de centímetros» e «5,2 unidades» é «cinco vírgula duas unidades».

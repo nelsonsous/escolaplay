@@ -15,7 +15,7 @@ export function inteiro(t, f = false) {
 /** Um número como está escrito, com ou sem vírgula: «3,05» é «três vírgula zero cinco». */
 export function numero(t, f = false) {
   const [a, b] = t.split(','); if (b == null) return inteiro(a, f); const z = /^0*/.exec(b)[0].length, r = b.slice(z);
-  return `${inteiro(a, f)} vírgula ${[...Array(z).fill('zero'), r && (r.length > 3 ? [...r].map(d => U[d]).join(' ') : inteiro(r))].filter(Boolean).join(' ')}`;
+  return `${inteiro(a, f)} vírgula ${[...Array(z).fill('zero'), r && (r.length > 3 ? [...r].map(d => U[d]).join(' ') : inteiro(r, f))].filter(Boolean).join(' ')}`;
 }
 const LETRA = { a: 'á', b: 'bê', c: 'cê', d: 'dê', e: 'é', f: 'éfe', g: 'guê', h: 'agá', i: 'i', j: 'jota', k: 'capa', l: 'éle', m: 'éme', n: 'éne', o: 'ó', p: 'pê', q: 'quê', r: 'érre', s: 'ésse', t: 'tê', u: 'u', v: 'vê', w: 'dáblio', x: 'xis', y: 'ípsilon', z: 'zê' };
 export const soletra = t => [...t.toLowerCase()].map(c => LETRA[c] || c).join(' ');
@@ -45,14 +45,15 @@ export function extenso(W, fem = () => false) {
     if ((r = /^£(\d+)$/.exec(t))) return poe(inteiro(r[1], true) + ' libras');
     // 2 × 5 são «duas vezes cinco», mas 2 × 2 × 2 são «dois vezes dois vezes dois»
     const v = t === 'vezes' ? i : i + 1, seguidas = W[v] === 'vezes' && (W[v - 2] === 'vezes' || W[v + 2] === 'vezes');
+    if (/^[1-9]\d*0{6}$/.test(t) && !cauda && /^(?!mais|menos|vezes)\p{L}{3,}s\b/u.test(so(d))) return inteiro(t) + ' de'; // dois milhões de centímetros
     if (/^\d+$/.test(t)) return poe(inteiro(t, !cauda && !!d && !seguidas && !VERBO.test(so(d)) && fem(so(d).split(' ')[0], a))); if (t === 'vezes' && a === '1' && !seguidas) return poe('vez');
-    if (/^\d+,\d+$/.test(t)) return poe(/…/.test(cauda) ? `${inteiro(t.split(',')[0])} vírgula ${[...t.split(',')[1]].map(x => U[x]).join(' ')}` : numero(t));
+    if (/^\d+,\d+$/.test(t)) return poe(/…/.test(cauda) ? `${inteiro(t.split(',')[0])} vírgula ${[...t.split(',')[1]].map(x => U[x]).join(' ')}` : numero(t, !cauda && /^(?!vezes$|mais$).+[ae]s$/.test(so(d).split(' ')[0]) && fem(so(d).split(' ')[0])));
     if ((r = /^([\d,]+)%$/.exec(t))) return poe(numero(r[1]) + ' por cento'); if ((r = /^(\d+(?:,\d+)?)([A-Za-z])$/.exec(t))) return poe(numero(r[1]) + ' ' + soletra(r[2])); if ((r = /^([A-Za-z])(\d+)$/.exec(t))) return poe(soletra(r[1]) + ' ' + inteiro(r[2]));
     // letras: uma maiúscula no meio da frase, uma consoante sozinha, ou uma vogal que venha em lista ou a seguir a «letra»
     const artigos = /^[ao]$/i.test(t) && (!!cauda || /,$/.test(a || '')) && W.slice(i, i + 4).some(x => /^[ao]s$/i.test(so(x))), lista = x => /^[a-zà-ú]$/i.test(so(x)), sozinha = t === 'A' && (FIGURA.test(so(d)) || /^(e|ou|mais|menos)$/.test(d) && lista(W[i + 2])), letra = !artigos && /^[A-Za-z]$/.test(t) && (/^[b-df-hj-np-tv-z]$/i.test(t) || (/[A-Z]/.test(t) ? !!cauda || sozinha || /^(dois|três)$/i.test(a || '') || !comeca(W, i) && (!d || !/^[AEO]$/.test(t) || DEPOIS.test(so(d).split(' ')[0]) || lista(d) || t === 'A' && /^(se|que)$/.test(d)) : /^(letras?|vog(?:al|ais))$/i.test(a || '') || (!!cauda && lista(d)) || (lista(a) && /,$/.test(a) && (!!cauda || !d))));
     // «a × 10ⁿ», «a = c», «com a maior ou igual a 1»: numa conta, o «a» é uma letra
     const conta = t === 'a' && (so(d) === 'vezes' || so(d) === 'igual a' && lista(W[i + 2]) && !/^[aoà]$/i.test(so(W[i + 2])) || /^(maior|menor)$/.test(d || '') && W[i + 2] === 'ou' && /^igual/.test(W[i + 3] || '') || a === 'de' && /^valor$/i.test(W[i - 2] || '') && (!!cauda || /^(quando|para|é|e)$/.test(d || '')));
-    if (letra || conta || nomeada(t, W[i - 1] || '', d || '', W[i - 2] || '')) return poe(LETRA[t.toLowerCase()] + (/^[aeors]$/i.test(t) && /^(dois|três)$/i.test(a || '') ? 's' : '')); if ((r = /^-(\p{L}+)$/u.exec(t))) return poe(/^[b-df-hj-np-tv-z]$/.test(r[1]) ? LETRA[r[1]] : r[1]); const grito = /^\p{Lu}{3,}$/u.test(so(d)) && !SIGLA[so(d)]; if (SIGLA[t] && !/^(NO|SO)$/.test(t) && !grito && (t !== 'SE' || cauda || !d)) return poe(so(a).toLowerCase() === SIGLA[t] ? soletra(t) : SIGLA[t]);
+    if (letra || conta || nomeada(t, W[i - 1] || '', d || '', W[i - 2] || '')) return poe(LETRA[t.toLowerCase()] + (/^[aeors]$/i.test(t) && /^(dois|três)$/i.test(a || '') ? 's' : '')); if ((r = /^-(\p{L}+)$/u.exec(t))) return poe(/^[b-df-hj-np-tv-z]$/.test(r[1]) ? LETRA[r[1]] : r[1]); const grito = /^\p{Lu}{3,}$/u.test(so(d)) && !SIGLA[so(d)]; if (SIGLA[t] && !/^(NO|SO)$/.test(t) && !grito && (t !== 'SE' || cauda || !d)) return poe(so(a).toLowerCase() === SIGLA[t] || a === 'abrevia' ? soletra(t) : SIGLA[t]);
     if (/^[A-Z]{2,5}$/.test(t) && !grito && (!/[AEIOU]/.test(t) || /^(AB|BC|CD|AC|AD|BD|DE|EF|FG|DF|FD|CA|BA|ABC|ABCD|DEF|AABB|ABAB|ABBA|AA|BB)$/.test(t)) && !/^(PLOF|CRAC|CHAP|TOC|SPLASH)$/.test(t)) return poe(soletra(t));
     return poe(silabas(t).replace(/\d+(?:,\d+)?/g, x => numero(x)).replace(/(?<=^| )[b-df-hj-np-tv-z](?= |$)/gi, x => LETRA[x.toLowerCase()]));
   });

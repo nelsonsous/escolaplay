@@ -116,7 +116,7 @@ export const FALA = {
   comeca: (P, k) => `Começa por ${val(P, k)}.`,
   resultado: (P, x, mais) => `${val(P, x.r)}: ${P.nomes[mais ? 's' : 'r']}.${mais ? ' Este número novo ajuda-te na pergunta que falta.' : ''}`,
   acoes: P => P.passos.map((y, i) => `${P.passos.length > 1 ? `${i + 1}.º ` : ''}**${ACOES[y.acao].n}**: ${P.nomes[y.r]}.`).join(' '),
-  contas: P => `Contas: **${P.passos.map(y => conta(P, y).join(' ')).join('** e **')}**.`,
+  contas: P => `Contas: **${P.passos.map(y => conta(P, y).join(' ')).join('**. Depois, **')}**.`,
 };
 /** Tudo o que o balão pode dizer num problema. */
 export const falas = P => [...P.dados.flatMap(k => [FALA.destaca(P, k), FALA.numero(P, k, 1), FALA.numero(P, k, 2)]), P.nomes.x && FALA.amais(P), P.nomes.s && FALA.falta(P), P.nomes.s && FALA.escondida(P), FALA.acoes(P), FALA.contas(P),
