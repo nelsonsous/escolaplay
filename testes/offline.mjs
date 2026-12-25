@@ -1,19 +1,20 @@
 // Sem internet e versões novas, num browser a sério e numa cópia da app.
 //   node testes/offline.mjs [--antiga pasta]   (--antiga: uma versão anterior já instalada, para ver a passagem para esta)
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { serve, RAIZ } from '../ferramentas/servidor.mjs'; import { browser } from './navegador.mjs';
-const antiga = process.argv.includes('--antiga') ? process.argv[process.argv.indexOf('--antiga') + 1] : null, T = fs.mkdtempSync(path.join(os.tmpdir(), 'escolaplay-')), D = path.join(T, 'escolaplay'), IMG = 'media/capas/7-cn-sismos.webp'; let maus = 0, pedidos = 0;
+const antiga = process.argv.includes('--antiga') ? process.argv[process.argv.indexOf('--antiga') + 1] : null, T = fs.mkdtempSync(path.join(os.tmpdir(), 'escolaplay-')), D = path.join(T, 'escolaplay'), IMG = 'media/capas/7-cn-sismos.webp', VOZ = 'media/voz/7/cn/sismos.mp3'; let maus = 0, pedidos = 0;
 const diz = (n, v) => { if (!v) maus++; console.log((v ? 'OK     ' : 'FALHOU ') + n); }, espera = ms => new Promise(r => setTimeout(r, ms));
-/** Põe na pasta servida a versão deste projeto: tudo menos as imagens e os vídeos, dos quais bastam alguns. */
+/** Põe na pasta servida a versão deste projeto: tudo menos as imagens, os vídeos e a voz, dos quais bastam alguns. */
 function poe() {
   fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true });
   for (const f of ['index.html', 'manifest.json', 'sw.js', 'ficheiros.json', 'app', 'conteudo', 'lib', 'icons', 'ferramentas']) fs.cpSync(path.join(RAIZ, f), path.join(D, f), { recursive: true });
-  for (const f of [...Object.keys(JSON.parse(fs.readFileSync(path.join(RAIZ, 'ficheiros.json'))).app).filter(f => f.startsWith('media/')), IMG]) fs.cpSync(path.join(RAIZ, f), path.join(D, f));
+  for (const f of [...Object.keys(JSON.parse(fs.readFileSync(path.join(RAIZ, 'ficheiros.json'))).app).filter(f => f.startsWith('media/')), IMG, VOZ]) fs.cpSync(path.join(RAIZ, f), path.join(D, f));
   fs.mkdirSync(path.join(D, 'media/videos'), { recursive: true }); for (const [n, x] of [['teste', 7], ['outro', 9]]) fs.writeFileSync(path.join(D, `media/videos/${n}.mp4`), Buffer.alloc(300000, x)); fs.cpSync(path.join(RAIZ, 'media/videos/sismos.mp4'), path.join(D, 'media/videos/sismos.mp4')); lista();
 }
 const lista = () => execFileSync(process.execPath, ['ferramentas/ficheiros.mjs'], { cwd: D });
 
 const b = await browser(), c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), erros = new Set(); if (antiga) fs.cpSync(antiga, D, { recursive: true }); else poe();
 const s = await serve(0, T, () => pedidos++), U = s.url + 'escolaplay/'; await c.route(u => !u.href.startsWith(s.url), r => r.abort());
+await c.addInitScript(() => { const toca = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.src.startsWith('blob:')) window.__voz = 1; return toca.call(this); }; });
 const pagina = async () => { const p = await c.newPage(); p.on('pageerror', e => erros.add(e.message)); return p; }, mandado = p => p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 40000 }), texto = p => p.evaluate(() => (document.querySelector('.tela')?.innerText || '').slice(0, 60).replace(/\n/g, ' '));
 const estado = p => p.evaluate(() => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = e => r(e.data); navigator.serviceWorker.controller?.postMessage({ t: 'estado' }, [c.port2]); setTimeout(() => r(null), 4000); })), ate = async (f, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await espera(200)) { const v = await f().catch(() => null); if (v) return v; } return null; };
 try {
@@ -24,7 +25,9 @@ try {
   diz(`arranque guardado (${((e?.tem || 0) / 1e6).toFixed(1)} MB)`, e); if (antiga) diz('memória da versão antiga limpa', await ate(async () => (await p.evaluate(() => caches.keys())).join() === 'escolaplay-3'));
   await c.setOffline(true); await p.reload(); await p.waitForSelector('#app>.tela', { timeout: 15000 }).catch(() => {}); diz('abre sem internet: ' + await texto(p), await p.$('#app>.tela'));
   await p.evaluate(() => { location.hash = '#/u/cn/sismos/licao'; }); diz('lição sem internet', await ate(() => p.evaluate(() => /placas/i.test(document.querySelector('.leitor')?.innerText || ''))));
+  const le = async () => { await p.evaluate(() => { window.__voz = 0; document.querySelector('.ouve').click(); }); return ate(() => p.evaluate(() => window.__voz), 6000); }, semVoz = async () => (await estado(p)).faltam.some(f => f[0] === VOZ);
   diz('imagem por guardar não parte a página (504)', await p.evaluate(async f => (await fetch(f)).status, IMG) === 504); await c.setOffline(false);
+  const falta1 = await semVoz(); await p.evaluate(() => { location.hash = '#/mapa'; }); await espera(400); await p.evaluate(() => { location.hash = '#/u/cn/sismos/licao'; }); const fica = await ate(async () => !await semVoz()); await c.setOffline(true); await p.reload(); await p.waitForSelector('.ouve', { timeout: 15000 }).catch(() => {}); diz('voz gravada: ao abrir a unidade fica guardada, e lê sem internet', falta1 && fica && await le()); await c.setOffline(false);
   const v = await p.evaluate(async () => { const v = async h => { const r = await fetch('media/videos/teste.mp4', { headers: { Range: h } }); return [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength].join(); }; return [await v('bytes=0-1'), await v('bytes=100-'), await v('bytes=-50'), await v('bytes=99999999-')]; });
   diz('vídeo aos bocados, como o iPhone pede', v[0] === '206,bytes 0-1/300000,2' && v[1].endsWith(',299900') && v[2].endsWith(',50') && v[3].startsWith('416'));
   pedidos = 0; await p.evaluate(() => Promise.all(['bytes=0-1', 'bytes=100-', 'bytes=-50'].map(async h => (await fetch('media/videos/outro.mp4', { headers: { Range: h } })).arrayBuffer()))); diz(`três pedidos ao mesmo tempo, uma descarga (${pedidos})`, pedidos === 1);

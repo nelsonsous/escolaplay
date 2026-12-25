@@ -7,13 +7,13 @@ export const perfil = (ano, mais = {}) => ({ v: 1, ativo: 'p1', perfis: [{ id: '
  * abre({ ano, tam:[l,a], gl, depressa, dados, voz, micro, area }) → { p (página), erros, url, fecha() }
  * gl: liga o 3D por software. depressa: divide por 40 todas as esperas da app. ano 0: sem perfil, como na primeira vez. voz: finge as vozes do iOS ('ios': também a regra de só falar depois de um toque). micro: caminho de um WAV que faz de microfone (sem ele, o microfone é recusado).
  * teclado: altura do teclado do iOS (true: a do aparelho), que tapa a página quando se toca num campo de texto. Com IOS15=1 no ambiente, a app perde o que o iOS 15 não tem.
- * antes: recebe o contexto do navegador antes de a página abrir, para lhe juntar guiões.
+ * antes: recebe o contexto do navegador antes de a página abrir, para lhe juntar guiões. gravada: deixa ouvir a voz gravada; sem isto, lê tudo a voz do aparelho, que os robôs sabem escutar.
  * area: [cima, baixo, lados], o que o entalhe e a barra de baixo tiram ao ecrã com a app instalada (se não se disser, os valores do iPhone, de pé ou deitado, ou do iPad).
  */
-export async function abre({ ano = 3, tam = [390, 844], gl = false, depressa = false, dados, escala = 1, voz = false, micro = null, teclado = 0, antes, area = tam[1] < 500 ? [0, 21, 47] : tam[0] > 500 ? [24, 20] : tam[1] > 700 ? [47, 34] : [20, 0] } = {}) {
+export async function abre({ ano = 3, tam = [390, 844], gl = false, depressa = false, dados, escala = 1, voz = false, micro = null, teclado = 0, antes, gravada = false, area = tam[1] < 500 ? [0, 21, 47] : tam[0] > 500 ? [24, 20] : tam[1] > 700 ? [47, 34] : [20, 0] } = {}) {
   const s = await serve(0), b = await chromium.launch({ args: [...gl ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], ...micro ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${micro}%noloop`] : []] });
   const c = await b.newContext({ viewport: { width: tam[0], height: tam[1] }, deviceScaleFactor: escala, hasTouch: true, isMobile: tam[0] < 1000, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), erros = [];
-  await c.route(u => u.hostname !== 'localhost', r => r.abort());
+  await c.route(u => u.hostname !== 'localhost' || !gravada && u.pathname.startsWith('/media/voz/'), r => r.abort());
   if (process.env.IOS15) await c.route(u => u.hostname === 'localhost' && /\.(js|css)$/.test(u.pathname), async r => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace(/color-mix\(/g, 'color-mixx(').replace(/@container|container-type/g, m => m + 'x').replace(/(\d)cqw/g, '$1cqx') }); });
   if (teclado === true) teclado = tam[1] < 500 ? 209 : tam[0] > 1000 ? 430 : tam[0] > 700 ? 380 : tam[1] > 700 ? 381 : tam[1] > 600 ? 304 : 297;
   await c.addInitScript(({ d, depressa, voz, teclado, ios15 }) => {

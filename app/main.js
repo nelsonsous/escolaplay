@@ -3,7 +3,7 @@ import { ligaTeclado } from './nucleo/aparelho.js';
 import { h, $, espera, quando, calmo } from './nucleo/util.js';
 import { E, perfil, contaTempo, arruma, guarda } from './nucleo/estado.js';
 import { acorda, som } from './nucleo/som.js';
-import { cala, fala, seCalar } from './nucleo/voz.js';
+import { cala, fala, seCalar } from './nucleo/voz.js'; import { aquece } from './nucleo/gravada.js';
 import { vigia } from './nucleo/nuvem.js';
 import { ic, vai, toast, confetes, folha, btn, pip } from './ui/base.js';
 import { aplica } from './tema.js';
@@ -51,6 +51,7 @@ app.addEventListener('troca', e => e.detail && monta(e.detail));
 async function rota() {
   const n = ++pedido, r = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('?')[0]), [a, ...b] = r.split('/'); document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (!perfil()) { ultima = 'inicio'; return monta(inicio(() => { aplica(perfil()); location.hash = '#/mapa'; rota(); })); }
+  if (b[1] && perfil().def?.voz !== false) aquece(b[0] + '/' + b[1]); // o som da unidade que se abre
   const f = ROTAS[a] || ROTAS.mapa; try { const e = await f(...b); if (n !== pedido) return e?.destroi?.(); if (e) { ultima = r; monta(e, true); } else if (!['missao'].includes(a)) location.replace('#/' + (['erros', 'rever', 'modelo', 'problemas'].includes(a) ? 'treino' : 'mapa')); }
   catch (x) { console.error(x); if (n === pedido) monta(h('section.tela', h('div.rola.centro', h('div.meio.pilha', { style: 'text-align:center' }, pip('triste', 'pip-g'), h('h1', 'Isto não abriu'), h('p.sec', navigator.onLine ? 'Algo correu mal. Tenta outra vez.' : 'Estás sem internet e isto ainda não estava guardado neste aparelho.'), btn('Voltar ao mapa', () => { location.hash = '#/mapa'; rota(); }))))); }
 }

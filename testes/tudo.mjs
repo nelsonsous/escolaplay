@@ -14,7 +14,7 @@ const T = [
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '844x390'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`jogos ${a}.º ${t}`, 'testes/jogos.mjs', `${a} ${t}`]),
   ...['390x844', '320x568', '1180x820'].map(t => [`problemas ${t}`, 'testes/problemas.mjs', t]),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`fala ${a}.º ${t}`, 'testes/fala.mjs', `${a} ${t}`]),
-  ...['390x844', '320x568', '1180x820'].map(t => [`voz ${t}`, 'testes/voz.mjs', t]),
+  ...['390x844', '320x568', '1180x820'].map(t => [`voz ${t}`, 'testes/voz.mjs', t]), ...['390x844', '1180x820'].map(t => [`voz gravada ${t}`, 'testes/gravada.mjs', t]),
   ['vídeos', 'testes/videos.mjs', ''], ['vídeos deitado', 'testes/videos.mjs', '844x390 lua pausa saltos'], ['vídeos no iPad', 'testes/videos.mjs', '1180x820 roma pausa saltos'],
   ...[['3', 1], ['7', 1], ['7', 2]].map(([a, i]) => [`papel ${a}.º ${i}`, 'testes/papel.mjs', a === '3' ? '3' : `7 --parte ${i}/2`]), ['papel testes modelo', 'testes/papel.mjs', '--modelo'], ['papel problemas', 'testes/papel.mjs', '3 --problemas'],
   ['figuras nas unidades 3', 'testes/figuras.mjs', '--conteudo 3/'], ['figuras nas unidades 7', 'testes/figuras.mjs', '--conteudo 7/'], ['figuras catálogo', 'testes/figuras.mjs', ''],

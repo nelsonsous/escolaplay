@@ -11,7 +11,7 @@ As imagens 3D, os vídeos, os sons, os esquemas e os textos foram feitos para es
 
 ## Vozes
 
-A voz que se ouve nos vídeos foi feita por computador com o modelo [Chatterbox Multilingual para português de Portugal](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt), da Resemble AI (licença MIT). O timbre vem de uma voz também artificial, a `bf_emma` do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0). O som leva a marca inaudível do Chatterbox, que diz que foi feito por computador. A voz do aparelho é a do iOS.
+A voz que se ouve nos vídeos, nas lições e nos exercícios foi feita por computador com o modelo [Chatterbox Multilingual para português de Portugal](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-pt), da Resemble AI (licença MIT). O timbre vem de uma voz também artificial, a `bf_emma` do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0). O som leva a marca inaudível do Chatterbox, que diz que foi feito por computador. As palavras em inglês e em francês são lidas por vozes do próprio Kokoro-82M: `bf_emma`, `bm_george` e `ff_siwis`. O que não está gravado lê-o a voz do iOS.
 
 ## Tipos de letra
 

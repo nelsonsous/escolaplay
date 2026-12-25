@@ -23,7 +23,7 @@ python ferramentas/voz/grava.py frases.json gravadas --modelos modelos
 
 `frases.json` é uma lista de `{ "k": chave, "t": texto por extenso, "max": segundos }` (`max` só nos vídeos). O texto por extenso sai de `ferramentas/extenso.mjs`, que passa «753» a «setecentos e cinquenta e três».
 
-Cada frase grava-se até quatro vezes e fica a melhor. A nota soma as palavras que os reconhecedores ouviram mal, o sotaque, a duração e a velocidade; 0 é sem defeitos. Precisa de 11 GB de memória. Num processador com contas em bf16 (Intel com AMX, ARM Neoverse N2) grava 9 a 13 letras por segundo; nos outros, menos de metade.
+Em baixo está de onde vem cada `frases.json`. Cada frase grava-se até quatro vezes e fica a melhor. A nota soma as palavras que os reconhecedores ouviram mal, o sotaque, a duração e a velocidade; 0 é sem defeitos. Precisa de 11 GB de memória. Num processador com contas em bf16 (Intel com AMX, ARM Neoverse N2) grava 9 a 13 letras por segundo; nos outros, menos de metade.
 
 ## Juntar a um vídeo
 
@@ -33,3 +33,21 @@ node ferramentas/narrar.mjs <vídeos só com música> gravadas
 ```
 
 O `narrar.mjs` baixa a música enquanto a voz fala, acerta o volume e escreve nas legendas o segundo em que começa cada palavra.
+
+## Lições e exercícios
+
+```bash
+node ferramentas/voz/recolhe.mjs tudo.json                 # abre a app e apanha tudo o que ela lê
+node ferramentas/voz/lista.mjs tudo.json lista             # o que há para gravar: lista/pt.json e lista/est.json
+python ferramentas/voz/grava.py lista/pt.json pt --modelos modelos
+python ferramentas/voz/estrangeiras.py lista/est.json est --modelos modelos
+python ferramentas/voz/pacotes.py lista --pt pt --est est  # media/voz/
+node ferramentas/ficheiros.mjs
+node testes/gravada.mjs
+```
+
+Em `media/voz/` fica um `.mp3` por unidade e um índice por ano. O `app/nucleo/gravada.js` vai buscar só as frases de que precisa, junta-as e toca-as; a chave de cada frase sai do que se diz (`app/nucleo/frases.js`).
+
+**Se mudares um texto, a frase nova não está gravada.** Essa leitura passa toda para a voz do aparelho, até a gravares. O `recolhe.mjs` diz no fim quantas faltam. Para gravar só essas, tira de `lista/pt.json` as que já tens: o `pacotes.py` aceita várias pastas de gravações e escolhe a melhor de cada texto.
+
+As palavras em inglês e em francês têm vozes próprias do Kokoro. Numa frase com duas línguas, a voz portuguesa diz «pato» no lugar da palavra estrangeira, e o `pacotes.py` corta-o e põe lá a outra voz.
