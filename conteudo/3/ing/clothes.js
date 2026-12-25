@@ -83,7 +83,7 @@ export default {
         c: [[6, 'Escrevi «purple».'], [3, 'Escrevi «purple» com um pequeno erro.']], l: 1 },
       { p: 6, q: "**Completa** com a cor: «He's got ___ shoes.»", r: "He's got **brown** shoes.",
         c: [[6, 'Escrevi «brown».'], [3, 'Escrevi «brown» com um pequeno erro.']], l: 1 },
-      { p: 10, q: "**Escreve** duas frases sobre ti. Começa: «I'm wearing…»", r: "Por exemplo: I'm wearing a blue T-shirt. I'm wearing white socks.",
+      { p: 10, eu: true, q: "**Escreve** duas frases sobre ti. Começa: «I'm wearing…»", r: "Por exemplo: I'm wearing a blue T-shirt. I'm wearing white socks.",
         c: [[10, 'Duas frases certas, com a cor antes da roupa.'], [8, 'Duas frases, com pequenos erros de escrita.'], [5, 'Só uma frase certa, ou a cor depois da roupa.']], dica: 'Olha para a roupa que tens vestida.', l: 3 },
     ] },
   ],

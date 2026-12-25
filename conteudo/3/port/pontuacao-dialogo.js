@@ -72,7 +72,7 @@ export default {
     ] },
     { t: 'A lista de compras', q: 'Este recado não tem vírgulas nem ponto final.', visual: { v: 'mensagem', de: 'Matilde', para: 'mãe', texto: 'Comprei pão leite ovos e mel' }, itens: [
       { p: 6, q: '**Copia** a frase com as vírgulas e o ponto final.', r: 'Comprei pão, leite, ovos e mel.', c: [[6, 'Duas vírgulas certas e ponto final.'], [3, 'Falta um sinal ou há um a mais.']], dica: 'Antes do «e» não há vírgula.', l: 2 },
-      { p: 8, q: '**Escreve** uma frase com três coisas que levas na mochila.', r: 'Levo um livro, uma régua e a garrafa.', c: [[8, 'Maiúscula, uma vírgula, «e» no fim e ponto.'], [5, 'Faltou uma dessas coisas.']], l: 2 },
+      { p: 8, eu: true, q: '**Escreve** uma frase com três coisas que levas na mochila.', r: 'Levo um livro, uma régua e a garrafa.', c: [[8, 'Maiúscula, uma vírgula, «e» no fim e ponto.'], [5, 'Faltou uma dessas coisas.']], l: 2 },
     ] },
     { t: 'Quem fala?', q: 'As letras marcam duas partes da história.', visual: { v: 'analise', partes: [['O Dinis entrou em casa.', 'narrador'], ['— Tenho sede!', 'fala']], letras: ['p2', 'p1'] }, itens: [
       { p: 6, q: '**Escreve** quem fala em A e em B: narrador ou personagem.', r: 'A: **personagem**\nB: **narrador**', c: [[6, 'As duas certas.'], [3, 'Só uma certa.']], l: 2 },

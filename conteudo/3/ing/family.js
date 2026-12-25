@@ -87,7 +87,7 @@ export default {
         c: [[8, 'As duas palavras certas.'], [6, 'As duas certas, com um pequeno erro de escrita.'], [4, 'Só uma certa.']], l: 1 },
       { p: 8, q: '**Completa** a frase do cabelo: «She has got ___ ___.»', r: 'She has got **long hair**.',
         c: [[8, 'Escrevi «long hair», por esta ordem.'], [6, '«long hair» com um pequeno erro de escrita.'], [3, 'Só uma palavra certa, ou a ordem trocada.']], dica: 'Primeiro como é, depois o quê.', l: 1 },
-      { p: 10, q: '**Escreve** duas frases sobre alguém da tua família. Começa: «This is my ___. He is / She is ___.»', r: 'Por exemplo: This is my brother. He is young.',
+      { p: 10, eu: true, q: '**Escreve** duas frases sobre alguém da tua família. Começa: «This is my ___. He is / She is ___.»', r: 'Por exemplo: This is my brother. He is young.',
         c: [[10, 'Duas frases certas, com He ou She a condizer com a pessoa.'], [8, 'Duas frases, com pequenos erros de escrita.'], [5, 'Só uma frase certa, ou He e She trocados.']], l: 3 },
     ] },
   ],

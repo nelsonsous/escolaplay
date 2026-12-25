@@ -112,7 +112,7 @@ export default {
       { p: 6, q: '**Representa** com o possessivo «’s»: a) the bike / Oscar; b) the books / the students; c) the shoes / the men.', r: 'a) Oscar’s bike b) the students’ books c) the men’s shoes', c: [[6, 'Três certos.'], [4, 'Dois certos.'], [2, 'Um certo.']], dica: 'O plural acaba em -s ou é irregular?', l: 3 },
     ] },
     { t: 'About me', q: 'Escreve sobre ti. As imagens dão ideias de passatempos.', visual: { v: 'vocab', lg: 'en', ids: ['play-football', 'play-the-guitar', 'read', 'swim', 'ride-a-bike', 'draw'] }, itens: [
-      { p: 12, q: '**Descreve-te**: *Write 50 to 70 words about you.* Diz quem és, como és por fora e por dentro e do que gostas. Usa **to be** e **have got**.', r: 'Exemplo: Hello! My name’s Gil and I’m twelve. I’m Portuguese. My birthday is in April. I’m of medium height and I’ve got short straight brown hair and green eyes. I’m friendly and hard-working, but sometimes I’m impatient. I love drawing and I go cycling at the weekend. I’ve got a dog. His name is Bolt.',
+      { p: 12, eu: true, q: '**Descreve-te**: *Write 50 to 70 words about you.* Diz quem és, como és por fora e por dentro e do que gostas. Usa **to be** e **have got**.', r: 'Exemplo: Hello! My name’s Gil and I’m twelve. I’m Portuguese. My birthday is in April. I’m of medium height and I’ve got short straight brown hair and green eyes. I’m friendly and hard-working, but sometimes I’m impatient. I love drawing and I go cycling at the weekend. I’ve got a dog. His name is Bolt.',
         c: [[12, 'Trata os quatro temas, usa bem to be e have got e quase não tem erros.'], [9, 'Trata os quatro temas, com alguns erros.'], [6, 'Faltam um ou dois temas ou há muitos erros.'], [3, 'Só algumas frases soltas.']], l: 8 },
     ] },
   ],

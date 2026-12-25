@@ -69,7 +69,7 @@ export default {
     { t: 'O convite da Leonor', q: 'Lê o convite com calma.', visual: { v: 'convite', para: 'Querido Tomás', texto: 'Vem à minha festa divertida!\nHá um bolo enorme e balões coloridos.', data: '12 de maio', hora: '15 h', local: 'jardim grande', de: 'Leonor' }, itens: [
       { p: 6, q: '**Copia** do convite dois adjetivos.', r: 'Por exemplo: **divertida** e **enorme**.\nTambém servem: coloridos, grande e Querido.', c: [[6, 'Copiei dois adjetivos.'], [3, 'Só um está certo.']], l: 2 },
       { p: 6, q: '**Completa**: «O bolo é … e os balões são …».', r: 'O bolo é **enorme** e os balões são **coloridos**.', c: [[6, 'Os dois certos.'], [3, 'Só um certo.']], l: 2 },
-      { p: 10, q: '**Escreve** uma frase sobre o teu bolo preferido. Usa um adjetivo.', r: 'O meu bolo preferido é macio.', c: [[10, 'Maiúscula, adjetivo que combina e ponto final.'], [6, 'Faltou uma dessas três coisas.'], [3, 'Escrevi palavras soltas.']], l: 3 },
+      { p: 10, eu: true, q: '**Escreve** uma frase sobre o teu bolo preferido. Usa um adjetivo.', r: 'O meu bolo preferido é macio.', c: [[10, 'Maiúscula, adjetivo que combina e ponto final.'], [6, 'Faltou uma dessas três coisas.'], [3, 'Escrevi palavras soltas.']], l: 3 },
     ] },
     { t: 'Quem é mais alto?', q: 'Três amigos mediram-se.', visual: { v: 'comparativo', lista: [['Inês', 128], ['Gonçalo', 140], ['Yara', 128]], u: 'cm' }, itens: [
       { p: 6, q: '**Completa**: «O Gonçalo é … alto … a Inês.»', r: 'O Gonçalo é **mais** alto **do que** a Inês.', c: [[6, 'Os dois espaços certos.'], [3, 'Só um certo.']], l: 2 },
@@ -78,7 +78,7 @@ export default {
     ] },
     { t: 'Uma frase que cresce', q: 'Esta frase está muito pobre.', visual: { v: 'analise', partes: [['O cavalo', 'nome'], ['bebe', 'verbo'], ['água.', 'nome']] }, itens: [
       { p: 8, q: '**Copia** a frase e junta dois adjetivos: um ao cavalo e outro à água.', r: 'O cavalo **castanho** bebe água **fresca**.', c: [[8, 'Dois adjetivos que combinam.'], [4, 'Só um adjetivo certo.']], l: 2 },
-      { p: 12, q: '**Escreve** duas frases sobre um animal. Usa um adjetivo em cada uma.', r: 'O meu gato é meigo.\nEle tem olhos verdes.', c: [[12, 'Duas frases com adjetivo, maiúscula e ponto final.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
+      { p: 12, eu: true, q: '**Escreve** duas frases sobre um animal. Usa um adjetivo em cada uma.', r: 'O meu gato é meigo.\nEle tem olhos verdes.', c: [[12, 'Duas frases com adjetivo, maiúscula e ponto final.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
     ] },
     { t: 'A banca da feira', q: 'Observa a banca.', visual: { v: 'foto', id: 'cena-feira', nomes: false }, itens: [
       { p: 8, q: '**Copia** «Há maçãs no cesto» e junta um adjetivo a «maçãs».', r: 'Há maçãs **vermelhas** no cesto.\nTambém serve: verdes.', c: [[8, 'Adjetivo certo, no feminino plural.'], [4, 'Adjetivo que não combina com «maçãs».']], l: 2 },

@@ -106,7 +106,7 @@ export default {
       { p: 8, q: '**Completa** com os verbos: a) «J’___ (adorer) le sport.» b) «Elles ___ (arriver) à huit heures.» c) «Nous ___ (commencer) lundi.» d) «Il ___ (étudier) beaucoup.»', r: 'a) adore b) arrivent c) commençons d) étudie', c: [[8, 'Quatro certas, com a cedilha.'], [6, 'Três certas.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 4 },
     ] },
     { t: 'À toi !', q: 'Hugo pergunta: «Tu es comment ? Qu’est-ce que tu aimes ?» Responde; as imagens dão ideias.', visual: { v: 'vocab', lg: 'fr', ids: ['sing', 'dance', 'draw', 'play-football', 'read', 'cook'] }, itens: [
-      { p: 12, q: '**Descreve-te**: *Écris 6 phrases à Hugo.* Usa **être**, **avoir**, dois verbos em **-er**, uma negação e uma pergunta com **est-ce que**.', r: 'Exemplo: Salut, Hugo ! Je suis calme. J’ai un chat. J’écoute la radio et je joue au basket. Je n’ai pas de chien. Est-ce que tu aimes le sport ?',
+      { p: 12, eu: true, q: '**Descreve-te**: *Écris 6 phrases à Hugo.* Usa **être**, **avoir**, dois verbos em **-er**, uma negação e uma pergunta com **est-ce que**.', r: 'Exemplo: Salut, Hugo ! Je suis calme. J’ai un chat. J’écoute la radio et je joue au basket. Je n’ai pas de chien. Est-ce que tu aimes le sport ?',
         c: [[12, 'Tem tudo o que se pede e quase nenhum erro.'], [9, 'Tem tudo, com alguns erros.'], [6, 'Falta um ou dois elementos ou há muitos erros.'], [3, 'Só algumas frases soltas.']], l: 8 },
     ] },
   ],

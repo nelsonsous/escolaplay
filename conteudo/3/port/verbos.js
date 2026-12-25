@@ -78,7 +78,7 @@ export default {
     { t: 'O quadro dos verbos', q: 'Faltam palavras no quadro.', visual: { v: 'tabela', cab: ['Quem', 'Ontem', 'Hoje', 'Amanhã'], linhas: [['eu', '___', 'salto', '___'], ['nós', '___', 'bebemos', '___']] }, itens: [
       { p: 8, q: '**Completa** a linha do «eu».', r: 'Ontem eu **saltei**. Amanhã eu **saltarei**.', c: [[8, 'As duas formas certas.'], [4, 'Uma forma certa.']], l: 2 },
       { p: 8, q: '**Completa** a linha do «nós».', r: 'Ontem nós **bebemos**. Amanhã nós **beberemos**.', c: [[8, 'As duas formas certas.'], [4, 'Uma forma certa.']], l: 2 },
-      { p: 10, q: '**Escreve** uma frase sobre o que fizeste ontem.', r: 'Ontem eu li um livro.', c: [[10, 'Maiúscula, verbo no passado e ponto final.'], [6, 'Faltou uma dessas três coisas.'], [3, 'Escrevi palavras soltas.']], l: 3 },
+      { p: 10, eu: true, q: '**Escreve** uma frase sobre o que fizeste ontem.', r: 'Ontem eu li um livro.', c: [[10, 'Maiúscula, verbo no passado e ponto final.'], [6, 'Faltou uma dessas três coisas.'], [3, 'Escrevi palavras soltas.']], l: 3 },
     ] },
     { t: 'A festa da escola', q: 'Lê o cartaz. No sábado há festa.', visual: { v: 'cartaz', titulo: 'Festa da escola', texto: 'Os meninos cantam e dançam.', quando: 'sábado', onde: 'no recreio', cor: 3 }, itens: [
       { p: 8, q: '**Copia** a frase «Os meninos cantam e dançam» no futuro.', r: 'Os meninos **cantarão** e **dançarão**.', c: [[8, 'Os dois verbos no futuro, com «ão».'], [4, 'Um verbo certo.']], l: 2 },

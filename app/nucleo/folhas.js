@@ -1,4 +1,4 @@
-// Folhas de resposta (traços a dedo ou lápis e texto escrito). Ficam só neste aparelho, em IndexedDB; sem ele, duram até fechar a app.
+// Folhas de resposta (traços a dedo ou lápis e texto escrito). Ficam só neste aparelho, em IndexedDB; sem ele, duram até fechar a app. O texto só sai se um adulto ligar a opinião da IA (opiniao.js).
 const M = new Map(); let bd = null;
 const abre = () => bd ||= new Promise(ok => { try { const r = indexedDB.open('escolaplay_folhas', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
 export async function leFolha(k) {
