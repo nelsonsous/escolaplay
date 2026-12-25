@@ -1,0 +1,64 @@
+name: EscolaPlay, robôs
+
+on:
+  push:
+    branches: ['claude/happy-galileo-65u51k']
+    paths:
+      - 'media/voz/**'
+      - 'testes/**'
+      - '.github/workflows/escolaplay-robos.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  robos:
+    name: Robôs
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node testes/tudo.mjs --parte ${{ matrix.parte }}/14 --junto 3 --pasta /tmp/rel | tee /tmp/rel.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+      - if: failure()
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const m of fs.readFileSync("/tmp/rel.txt", "utf8").matchAll(/^FALHOU +\d+\/\d+ (.+?) \(\d+ s\)/gm)) {
+              const t = fs.readFileSync("/tmp/rel/" + m[1].replace(/[^\p{L}\d]+/gu, "-") + ".txt", "utf8").split("\n").filter(l => l.trim());
+              console.log("=== " + m[1] + "\n" + t.slice(-70).map(l => l.slice(0, 700)).join("\n"));
+            }'
+
+  espia:
+    name: Frases sem voz gravada
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: |
+          touch /tmp/faltas.txt
+          FALTAS=/tmp/faltas.txt node testes/tudo.mjs 'laboratórios 390' 'º 390' '/ 390' 'problemas 390' 'infinito' --parte ${{ matrix.parte }}/4 --junto 3 --pasta /tmp/rel | cut -c1-300
+          echo "=== frases sem gravação: $(sort -u /tmp/faltas.txt | wc -l)"
+          sort -u /tmp/faltas.txt | cut -c1-400 | head -300
+          test ! -s /tmp/faltas.txt
+        shell: bash
