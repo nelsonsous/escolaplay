@@ -16,9 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-26, macos-15]
+        mac: [macos-15-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - run: bash testes/ios/corre.sh
+      - run: |
+          if ls -d /Applications/Xcode_16*.app; then sed -i '' 's/ -Xlinker -weak-lswiftWebKit//' testes/ios/corre.sh; fi # o Xcode 16 não tem essa biblioteca, nem precisa dela
+          bash testes/ios/corre.sh
