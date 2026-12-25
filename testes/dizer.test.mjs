@@ -8,12 +8,18 @@ const casos = (L, lg) => { for (const [t, r] of L) assert.equal(diz(t, lg), r, t
 
 test('o ponto de interrogação é «quanto» só nas contas', () => casos([
   ['3 × ? = 12', '3 vezes quanto igual a 12'], ['24 = 4 × ?', '24 igual a 4 vezes quanto'], ['O ? marca o 2846.', 'O ponto de interrogação marca o 2846.'], ['No sítio com ?, o terreno é baixo.', 'No sítio com ponto de interrogação, o terreno é baixo.'],
-  ['A palavra com ??', 'A palavra com ponto de interrogação?'], ['?', 'ponto de interrogação'], ['Ponto, ? ou ! no fim?', 'Ponto, ponto de interrogação ou ponto de exclamação no fim?'],
+  ['A palavra com ??', 'A palavra com ponto de interrogação?'], ['O «?» marca o 4527.', 'O ponto de interrogação marca o 4527.'], ['O que vem no lugar do «?»?', 'O que vem no lugar do ponto de interrogação?'], ['7 + «?» = 9', '7 mais quanto igual a 9'], ['?', 'ponto de interrogação'], ['Ponto, ? ou ! no fim?', 'Ponto, ponto de interrogação ou ponto de exclamação no fim?'],
 ]));
 test('os sinais de pontuação sozinhos têm nome', () => casos([
   [':', 'dois pontos'], ['!', 'ponto de exclamação'], ['.', 'ponto final'], [',', 'vírgula'], [';', 'ponto e vírgula'], ['—', 'travessão'], ['…', 'reticências'], ['«»', 'aspas'],
   ['A é o ; B é um ; C é o .', 'A é o ponto e vírgula B é um ponto e vírgula C é o ponto final'], ['— Olha — riu-se o avô —, o meu chapéu!', 'Olha, riu-se o avô, o meu chapéu!'], ['— Já lavaste os dentes?', 'Já lavaste os dentes?'], ['O gato — disse ele — fugiu.', 'O gato, disse ele, fugiu.'],
 ]));
+test('um sinal entre aspas ou parênteses também se diz', () => casos([
+  ['(+) e (−) = −', 'mais e menos igual a menos'], ['+(+) e −(−) dão +.', 'mais com mais e menos com menos dão mais.'], ['O «+» junta substâncias e a seta faz de «=».', 'O mais junta substâncias e a seta faz de igual a.'], ['Põe tudo entre «».', 'Põe tudo entre aspas.'], ['o sinal «.» que falta', 'o sinal ponto final que falta'],
+  ['«A maçã é ___.»', 'A maçã é espaço.'], ['A palavra é um grupo de …».', 'A palavra é um grupo de espaço.'], ['A diz …, B diz …, C não.', 'A diz, B diz, C não.'], ['a voz passiva: «… foi pintado»', 'a voz passiva: foi pintado'], ['o preço «2 €» e a seta', 'o preço 2 € e a seta'], ['O rótulo «37 %» mostra', 'O rótulo 37 por cento mostra'], ['A: 24 £.', 'A: 24 libras.'],
+  ['a seguir × e :, por fim + e −', 'a seguir vezes e a dividir, por fim mais e menos'], ['As aspas « » guardam', 'As aspas guardam'], ['uma prega em arco (∩) sobe', 'uma prega em arco, sobe'],
+]));
+test('dinheiro e sinais nas outras línguas', () => { casos([['2 €', '2 euros'], ['1 €', '1 euro'], ['commencer − er', 'commencer moins er'], ['La personne «?» est grande.', 'La personne point d’interrogation est grande.'], ['Tu t’appelles ?', 'Tu t’appelles?']], 'fr'); casos([['Bike A: 28 £; Bike B: 1 £.', 'Bike A: 28 pounds; Bike B: 1 pound.']], 'en'); });
 test('contas: dois pontos, parênteses e sinais', () => casos([
   ['(−18) : 6 = −3', 'menos 18 a dividir por 6 igual a menos 3'], ['(5 + 7) : 2 = 6.', 'abre parênteses 5 mais 7 fecha parênteses a dividir por 2 igual a 6.'], ['10 − (4 − 9 + 2)', '10 menos abre parênteses 4 menos 9 mais 2 fecha parênteses'],
   ['3(x + 2) = 18', '3 abre parênteses x mais 2 fecha parênteses igual a 18'], ['A = (10 + 6) : 2 × 5', 'A igual a abre parênteses 10 mais 6 fecha parênteses a dividir por 2 vezes 5'], ['3 + (−7) = −4.', '3 mais menos 7 igual a menos 4.'], ['−(−5)', 'menos, menos 5'], ['+8', 'mais 8'],

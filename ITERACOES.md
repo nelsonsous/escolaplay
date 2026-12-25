@@ -167,7 +167,7 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 ## 10. Uma voz mais fluente
 
 136. Vídeos com narração gravada, em português de Portugal, dentro do próprio som. O iPhone só toca o ficheiro: já não há frases que o façam parar, nem vídeos mudos.
-137. Escolha da voz: oito candidatas leram as mesmas frases da app, e um programa de reconhecimento escreveu o que ouviu. Ganhou a que se percebe melhor e tem o «s» e as vogais de cá.
+137. Escolha da voz: oito candidatas leram as mesmas frases da app, e um programa de reconhecimento escreveu o que ouviu. Das que têm o «s» e as vogais de cá, ganhou a que se percebe melhor.
 138. Cada gravação é ouvida por dois programas de reconhecimento e repete-se quando sai mal. Também se mede a pronúncia, a pausa e a velocidade.
 139. A música baixa enquanto a voz fala, e todos os vídeos têm o mesmo volume.
 140. A palavra que se ouve acende na legenda, com os tempos tirados da própria gravação.
@@ -188,3 +188,4 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 155. Robô «leitura por escrito»: escreve o que a voz diria em mais de 11 000 textos e recusa sinais por ler e línguas trocadas.
 156. Robô novo para os 18 vídeos: vê-os do princípio ao fim com as regras de som do iPhone a fingir, e mais nove situações, como saltar, sair da app a meio ou ficar sem rede.
 157. A primeira ideia, uma voz pedida a um servidor, ficou de fora: dependia da internet e de uma chave. Gravada, a voz ouve-se sempre, e nenhum texto sai do aparelho.
+158. Um sinal entre aspas ou parênteses também se diz: a regra «(+) e (−)», «2 €», «37 %», «A maçã é ___.» e a marca «?» das figuras. O robô «leitura por escrito» passa a recusar sinais que a voz salte.

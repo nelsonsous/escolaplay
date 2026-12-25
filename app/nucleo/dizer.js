@@ -59,23 +59,26 @@ function palavra(t, a, d, fim = '') {
 /** Um sinal que está sozinho entre espaços. n: quantas palavras tem o bloco. */
 function sinal(t, a, d, n, primeiro) {
   if (/^[—–],$/.test(t)) return ','; // «— riu-se o avô —, o meu chapéu…»
+  if (/^(«»|“”|\(\))$/.test(t)) return PONTO[t]; if (/^[−+]\([−+]\)$/.test(t)) return `${SINAL[t[0]]} com ${SINAL[t[2]]}`; // −(+)
+  const s = /^[«“"(]*([^«»“”"()[\]]+)[»”")]*([.,;:!?…]*)$/.exec(t); if (s && s[1] + s[2] !== t) return sinal(s[1] + s[2], a, d, n, primeiro); // «=», (+), «___.»
   const f = /^([^.,;:!?…]+)([.,;:!?…]+)$/.exec(t); if (f) { const r = sinal(f[1], a, d, n, primeiro); return r && r + f[2].replace(/…/g, ''); }
   if (/^_{2,}$/.test(t)) return 'espaço'; if (/^[×÷−+=<>≤≥≠≈∥⇔]+$/.test(t)) return [...t].map(c => SINAL[c]).join(' ');
   if (/^\?/.test(t)) return (opera(a) || opera(d) ? 'quanto' : PONTO['?']) + t.slice(1); // «3 + ? = 5», mas «a letra com ?»
   if (t === ':') return conta(a) && (conta(d) || /^\(/.test(d || '')) || /\)$/.test(a || '') && d ? 'a dividir por' : PONTO[':']; if (t === '/') return a && d && !VIVAS.test(a) && conta(a) && (conta(d) || /^\(/.test(d)) ? 'a dividir por' : ',';
-  if (t === '…' || t === '...') return n === 1 ? PONTO['…'] : /\d,?$/.test(a || '') ? 'e assim por diante' : primeiro || !a || /[,:]$/.test(a) ? '' : 'espaço'; if (/^…[,.]/.test(t)) return '';
+  if (t === '…' || t === '...') return n === 1 ? PONTO['…'] : /\d,?$/.test(a || '') ? 'e assim por diante' : primeiro || !a || /[,:]$/.test(a) ? '' : 'espaço'; if (t === '…,') return ','; if (t === '….') return (r => r && r + '.')(sinal('…', a, d, n, primeiro)); if (/^:[,.]$/.test(t)) return 'a dividir' + t[1];
   if (/^[—–-]$/.test(t)) return n === 1 ? PONTO[t] : t === '-' && conta(a) && conta(d) ? 'menos' : primeiro || !a || /[.,;:!?…]$/.test(a) ? '' : ',';
-  if (/^[→·•]$/.test(t)) return n === 1 ? '' : ','; if (t === '%') return 'por cento'; if (t === '€') return n === 1 ? 'euros' : '€'; if (t === '°C') return 'graus Celsius';
+  if (/^[→·•]$/.test(t)) return n === 1 ? '' : ','; if (t === '%') return 'por cento'; if (t === '€') return n === 1 ? 'euros' : '€'; if (t === '£') return 'libras'; if (t === '°C') return 'graus Celsius';
   if (/^[«»“”"()]+$/.test(t)) return n === 1 ? PONTO[t] || '' : ''; return n === 1 || /^[.,;!]$/.test(t) ? PONTO[t] ?? '' : '';
 }
 
 /** Como se diz cada palavra de um bloco. T: [{ t: como está escrito, lg, frac: [a, b] }]. Devolve os textos ('' não se diz). */
 export function ditos(T) {
   const n = T.length, R = T.map((w, i) => {
-    const t = w.t, a = T[i - 1]?.t, d = T[i + 1]?.t; if (/^[a-h]\)$/.test(t) && (!i || /[.:;,!?…)][»”"]*$/.test(a))) return t[0].toUpperCase() + ','; /* a alínea «a)» */ if (w.frac) return fracDita(...w.frac) + t.replace(/^[⁰-⁹²³¹ⁿ⁻]+/, e => ' ' + potencia(e)).replace(/[»”")\]}]/g, '');
+    const t = w.t.replace(/^[«“]\?[»”]/, '?'), a = T[i - 1]?.t, d = T[i + 1]?.t; /* «O «?» marca o 4527» */ if (/^[a-h]\)$/.test(t) && (!i || /[.:;,!?…)][»”"]*$/.test(a))) return t[0].toUpperCase() + ','; /* a alínea «a)» */ if (w.frac) return fracDita(...w.frac) + t.replace(/^[⁰-⁹²³¹ⁿ⁻]+/, e => ' ' + potencia(e)).replace(/[»”")\]}]/g, '');
     if (/^[,;.]$/.test(t) && T[i - 1] && T[i - 1].lg !== 'pt') return ''; // depois de uma frase estrangeira já acabada: «*I can't sing.*, *…*»
+    if (w.lg !== 'pt' && t !== w.t && t[0] === '?') return (w.lg === 'en' ? 'question mark' : 'point d’interrogation') + t.slice(1);
     if (w.lg === 'fr' && /^[?!]$/.test(t)) return t; // «appelles ?»: junta-se à palavra de trás
-    if (w.lg !== 'pt') { if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|–—]$/.test(t)) return ','; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
+    if (w.lg !== 'pt') { if (/^_{2,}[.,;:!?]*$|^…$/.test(t)) return (w.lg === 'en' ? 'blank' : 'trou') + t.replace(/^[_…]+/, ''); if (/^[/→·|–—]$/.test(t)) return ','; if (/^[€£][.,;:!?]*$/.test(t)) return (t[0] === '€' ? 'euro' : w.lg === 'en' ? 'pound' : 'livre') + (a === '1' ? '' : 's') + t.slice(1); if (t === '−') return w.lg === 'en' ? 'minus' : 'moins'; if (/^[?!.,;:]$/.test(t)) return t === '?' && d ? (w.lg === 'en' ? 'question mark' : 'point d’interrogation') : ''; return t.replace(/_{2,}/g, w.lg === 'en' ? ' blank ' : ' trou ').replace(/(\p{L})\/(\p{L})/gu, '$1, $2').replace(/[«»“”"()]/g, '').replace(/^[^\p{L}\p{N}]+$/u, m => /[+=&%]/.test(m) ? m : '').trim(); }
     if (a && /^[—–-][.,;:!?]$/.test(t)) return t[1]; // o radical «all-:»
     if (!/[\p{L}\p{N}ρℕℤ∠⁰-⁹]/u.test(t)) return sinal(t, a, d, n, !i);
     let [, nu, cauda] = /^([^]*?)([.,;:!?…»”"\])}]*)$/.exec(t); for (let k = nu.split('(').length - nu.split(')').length, x; k > 0 && (x = cauda.indexOf(')') + 1); k--) { nu += cauda.slice(0, x); cauda = cauda.slice(x); } // o fecho que faz falta ao miolo: f(x), (−2)
@@ -90,7 +93,7 @@ export function ditos(T) {
 /** Nas contas, os parênteses dizem-se: 2 × (3 + 4). No texto corrido são só uma pausa. */
 function parenteses(T, R) {
   for (let i = 0; i < T.length; i++) {
-    const t = T[i].t, k = t.indexOf('('); if (k < 0 || /^\p{L}\([^()]+\)/u.test(t)) continue; let j = i, f = 0; for (; j < T.length; j++) { f += (T[j].t.match(/\(/g) || []).length - (T[j].t.match(/\)/g) || []).length; if (f <= 0) break; } if (j >= T.length) continue;
+    const t = T[i].t, k = t.indexOf('('); if (k < 0 || /^\p{L}\([^()]+\)|^[−+]?\([−+]\)$/u.test(t)) continue; let j = i, f = 0; for (; j < T.length; j++) { f += (T[j].t.match(/\(/g) || []).length - (T[j].t.match(/\)/g) || []).length; if (f <= 0) break; } if (j >= T.length) continue;
     const dentro = T.slice(i, j + 1), antes = t.slice(0, k), depois = T[j].t.slice(T[j].t.lastIndexOf(')') + 1), eConta = j > i && dentro.some(x => opera(x.t)) && dentro.every(x => x.frac || opera(x.t) || conta(x.t.replace(/[()]/g, '')) || /^[()]+[²³]?$/.test(x.t)) && (/[\d\p{L}−]$/u.test(antes) || opera(T[i - 1]?.t) || opera(T[j + 1]?.t) || /^[²³⁴-⁹]/.test(depois) || i === 0 && T[j + 1] && /^[=:×÷+−]/.test(T[j + 1].t));
     if (eConta) { const m = /^([−+]?)([\d\p{L}]*)$/u.exec(antes); R[i] = [m?.[1] && SINAL[m[1]], m?.[2], 'abre parênteses', t.length > k + 1 ? palavra(t.slice(k + 1).replace(/[()]/g, '')) : ''].filter(Boolean).join(' '); const e = /^[⁰-⁹²³¹ⁿ⁻]+/.exec(depois)?.[0]; R[j] = [T[j].frac ? fracDita(...T[j].frac) : palavra(T[j].t.slice(0, T[j].t.lastIndexOf(')')).replace(/[()]/g, '')), 'fecha parênteses', e && potencia(e)].filter(Boolean).join(' ') + (depois.slice(e?.length || 0)); i = j; continue; }
     if (k === 0 && i && !/^\([−+]?[\d,]+\)/.test(t)) { let b = i - 1; while (b >= 0 && !R[b]) b--; if (b >= 0 && /[\p{L}\p{N}%€]$/u.test(R[b]) && T[b].lg) R[b] += ','; } if (j < T.length - 1 && /[\p{L}\p{N}]$/u.test(R[j]) && !depois && !opera(T[j + 1].t) && !(i === j && /^\([−+]?[\d,]+\)$/.test(t))) R[j] += ',';
