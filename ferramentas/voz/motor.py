@@ -19,7 +19,7 @@ def norma(t):
     """O texto tal como o modelo o quer: maiúscula no começo, pontuação simples e um sinal no fim."""
     t = ' '.join(t.split()); t = t[0].upper() + t[1:]
     for a, b in (('...', ', '), ('…', ', '), (':', ','), (' - ', ', '), (';', ', '), ('—', '-'), ('–', '-'), (' ,', ','), ('“', '"'), ('”', '"'), ('‘', "'"), ('’', "'")): t = t.replace(a, b)
-    t = t.rstrip(' '); return t if t[-1] in '.!?-,' else t + '.'
+    t = ' '.join(t.split()); return t if t[-1] in '.!?-,' else t + '.'
 
 
 class Letras:

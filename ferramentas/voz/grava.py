@@ -3,9 +3,9 @@
     python ferramentas/voz/grava.py <frases.json> <pasta> [--modelos pasta] [--tomadas 4] [--parte 1/12] [--minutos 300] [--semente 0] [--wav]
 
 frases.json é uma lista de { "k": chave, "t": o texto já por extenso, "p": ordem (as de número mais baixo gravam-se primeiro), "max": segundos que pode durar (só nos vídeos) }. Na pasta ficam <chave>.flac (ou .wav, 24 kHz) e indice.json com a nota de cada uma
-(0 é sem defeitos), o que se ouviu e o segundo em que começa cada palavra. Se parar a meio, continua onde ia. Os modelos e as versões estão no LEIA-ME.md.
+(0 é sem defeitos), o que se ouviu e o segundo em que começa cada palavra. Se parar a meio, continua onde ia; o ficheiro «falta» diz quantas ficaram por fazer. Os modelos e as versões estão no LEIA-ME.md.
 """
-import argparse, ctypes, gc, json, os, re, time
+import argparse, ctypes, gc, json, os, re, time, traceback
 os.environ.setdefault('LRU_CACHE_CAPACITY', '32'); os.environ.setdefault('ONEDNN_PRIMITIVE_CACHE_CAPACITY', '32')
 import motor, ouvido
 import numpy as np, librosa, soundfile as sf, torch
@@ -46,7 +46,7 @@ def tempos(nomes, on, f, corte):
     pal, k = [], 0
     for x in nomes: k += x == '[SPACE]'; pal.append(k)
     on = np.maximum.accumulate(np.array(on or [0])); R = []
-    for w in range(k + 1): h = np.where(on >= next(j for j, q in enumerate(pal) if q == w and nomes[j] not in ('[SPACE]', '[pt]', '[START]')))[0]; R.append(round(max(0, ((h[0] if len(h) else len(on)) + 2) * .04 * f - corte), 2))
+    for w in range(k + 1): h = np.where(on >= next((j for j, q in enumerate(pal) if q == w and nomes[j] not in ('[SPACE]', '[pt]', '[START]')), pal.index(w)))[0]; R.append(round(max(0, ((h[0] if len(h) else len(on)) + 2) * .04 * f - corte), 2))
     return R
 
 
@@ -55,21 +55,33 @@ def acaba(v):
     v = v * (.1 / (np.sqrt(np.mean(v[np.abs(v) > np.abs(v).max() * .05]**2)) + 1e-9)); v = v * min(1, .89 / np.abs(v).max()); u = int(SR * .008); v[:u] *= np.linspace(0, 1, u); v[-u * 3:] *= np.linspace(1, 0, u * 3); return v
 
 
+def julga(x, w, f, on, como, tom):
+    """Ouve uma gravação, dá-lhe uma nota e guarda-a se for melhor do que a que havia."""
+    t, k, velha = x['t'], x['k'], I.get(x['k']); nomes = L.letras.nomes(t); y = librosa.resample(w, orig_sr=SR, target_sr=16000); e, o = ouvinte.ouve(y, t, tom > 0 or len(t) < 14)
+    s = ouvido.sotaque(librosa.effects.time_stretch(y, rate=f) if f != 1 else y, on, nomes); a, b = voz(w); d = (b - a) / SR
+    nota = e + 1.5 * (s is not None and s > .55) + 2 * bool(x.get('max') and d > x['max']) + 3 * (como != 'fim') + (len(t) / d < 8 and d > 1.5) + (len(t) > 12) * (.6 * (len(t) / d > 17) + .6 * (len(t) / d > 18.5)); vez = (velha['n'] if velha else 0) + 1
+    if velha and nota >= velha['nota']: velha['n'] = vez; return
+    sf.write(onde(re.sub(r'\W', '_', k) + ('.wav' if A.wav else '.flac')), acaba(w[a:b]), SR, subtype='PCM_16')
+    I[k] = dict(t=t, nota=round(nota, 1), ouvi=o, sot=None if s is None else round(s, 2), dur=round(d, 2), f=round(f, 2), fim=como, pal=tempos(nomes, on, f, a / SR), n=vez)
+
+
+def falta(n):
+    with open(onde('falta'), 'w') as f: f.write(str(n))
+
+
 L, O = motor.carrega(A.modelos); ouvinte = Ouvinte(); solta = ctypes.CDLL('libc.so.6').malloc_trim; print(f'{len(FRASES)} frases; modelos prontos em {time.time() - t0:.0f} s ({"bf16" if motor.BF16 else "float32"}, {FIOS} fios)', flush=True)
 for tom in range(A.tomadas):
     fila = [x for x in FRASES if x['k'] not in I or I[x['k']]['nota'] and I[x['k']]['n'] <= tom]; print(f'tomada {tom + 1}: {len(fila)} frases ({time.time() - t0:.0f} s)', flush=True)
     for q in range(0, len(fila), LOTE):
-        if time.time() - t0 > A.minutos * 60: print('acabou o tempo', flush=True); raise SystemExit
+        if time.time() - t0 > A.minutos * 60: falta(len(fila) - q); print(f'acabou o tempo; faltam {len(fila) - q}', flush=True); raise SystemExit
         X = fila[q:q + LOTE]; R = L.gera([x['t'] for x in X], semente=A.semente + 1000 * tom + q + 7, cfg=(.5, .35)[tom % 2])  # nas repetições muda também o peso do texto: o que falhou com um passa muitas vezes com o outro
         for h in range(0, len(X), 8):
             P = X[h:h + 8]
             def estica(j, d): f = min(1.25, max(1., len(P[j]['t']) / max(.3, d) / RITMO)); return max(.93, min(f, (P[j]['max'] - .02) / max(.3, d))) if P[j].get('max') else f
             for x, (w, f), (sons, on, como) in zip(P, O.faz([r[0] for r in R[h:h + 8]], estica), R[h:h + 8]):
-                t, k, velha = x['t'], x['k'], I.get(x['k']); nomes = L.letras.nomes(t); y = librosa.resample(w, orig_sr=SR, target_sr=16000); e, o = ouvinte.ouve(y, t, tom > 0 or len(t) < 14)
-                s = ouvido.sotaque(librosa.effects.time_stretch(y, rate=f) if f != 1 else y, on, nomes); a, b = voz(w); d = (b - a) / SR
-                nota = e + 1.5 * (s is not None and s > .55) + 2 * bool(x.get('max') and d > x['max']) + 3 * (como != 'fim') + (len(t) / d < 8 and d > 1.5) + (len(t) > 12) * (.6 * (len(t) / d > 17) + .6 * (len(t) / d > 18.5)); vez = (velha['n'] if velha else 0) + 1
-                if velha and nota >= velha['nota']: velha['n'] = vez; continue
-                sf.write(onde(re.sub(r'\W', '_', k) + ('.wav' if A.wav else '.flac')), acaba(w[a:b]), SR, subtype='PCM_16'); I[k] = dict(t=t, nota=round(nota, 1), ouvi=o, sot=None if s is None else round(s, 2), dur=round(d, 2), f=round(f, 2), fim=como, pal=tempos(nomes, on, f, a / SR), n=vez)
+                try: julga(x, w, f, on, como, tom)
+                except Exception: traceback.print_exc()  # uma frase que corra mal não pára as outras
         json.dump(I, open(onde('indice.json~'), 'w'), ensure_ascii=False); os.replace(onde('indice.json~'), onde('indice.json')); gc.collect(); solta(0)
         if q // LOTE % 5 == 4: print(f'   {q + len(X)}/{len(fila)}, {time.time() - t0:.0f} s', flush=True)
     z = [I[x['k']] for x in FRASES if x['k'] in I]; print(f'  sem defeitos {sum(not v["nota"] for v in z)}/{len(z)}; {sum(v["dur"] for v in z) / 60:.1f} min de voz', flush=True)
+falta(0)
