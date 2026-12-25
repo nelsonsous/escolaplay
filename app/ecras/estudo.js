@@ -75,7 +75,7 @@ export async function fazRevisao(m) {
   return joga({ p, disc: lista[0].unid.split('/')[0], lista, sair: () => { emMissao = false; fora('mapa')(); }, fim: res => { const fez = missaoFez(p, 'revisao'), f = devidos(p).length; premeia(p); monta(resultado({ p, disc: null, res, titulo: 'Memória em forma!', sub: f ? `Ainda há ${plural(f, 'pergunta', 'perguntas')} para rever.` : 'Não falta rever nada hoje. O que acertaste volta daqui a uns dias, para não esquecer.', botoes: depois(p, fez, [...(f ? [['Rever mais', () => vai('revisao/' + Date.now() % 1e5), { i: 'rever' }]] : []), ['Voltar ao mapa', () => vai('mapa'), f ? { cls: 'claro' } : { i: 'mapac' }]]) })); } });
 }
 export function treinaContas(tema) {
-  const p = perfil(), t = TEMAS.find(x => x.id === tema && x.ano === p.ano); if (p.def?.voz !== false) aquece('contas');
+  const p = perfil(), t = TEMAS.find(x => x.id === tema && x.ano === p.ano); if (t && p.def?.voz !== false) aquece('contas/' + t.id);
   return joga({ p, disc: 'mat', rapido: true, lista: fazContas(p, t?.id, emMissao ? 6 : 10), sair: () => { emMissao = false; fora(t ? 'contas' : 'treino')(); }, fim: res => { const fez = missaoFez(p, 'contas'); premeia(p); monta(resultado({ p, disc: 'mat', res, titulo: res.certas === res.total ? 'Todas certas!' : 'Boa ginástica!', sub: t ? t.nome : 'Contas misturadas', botoes: depois(p, fez, [['Mais dez', () => vai(`contas/${tema}/${Date.now() % 1e5}`), { i: 'repetir' }], ['Escolher outro tema', () => vai('contas'), { cls: 'claro' }]]) })); } });
 }
 export async function reveErros() {

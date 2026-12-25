@@ -15,7 +15,7 @@ export function escolhe(a) {
   const meu = aLer = fetch(`media/voz/${a}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     if (meu !== aLer) return; const M = new Map();
     for (const [f, s] of Object.entries(j)) { let b = 0; for (const x of s.split(',')) { const [k, t, n] = x.split(' '), l = M.get(k) || M.set(k, []).get(k); l.push([f, b, +t, +n]); b += 4 + 2 * n + TRAMA * t; } }
-    indice = M; aquece('geral', 0);
+    indice = M; for (const f of Object.keys(j)) if (f.startsWith('geral')) aquece(f, f === 'geral' ? 0 : 3000);
   }).catch(() => { if (meu === aLer) aLer = null; }); return meu;
 }
 export const pronta = () => !!indice;
@@ -24,7 +24,7 @@ export async function aquece(f, ms = 1500) {
   const a = ano; await aLer; if (a !== ano || !indice || inteiros.has(f) || aVir.has(f) || ![...indice.values()].some(l => l.some(x => x[0] === f))) return; aVir.add(f); await new Promise(r => setTimeout(r, ms));
   try { const r = await fetch(url(f)); if (r.ok) guarda(f, new Uint8Array(await r.arrayBuffer()), a); } catch { /* sem internet: fica para a próxima */ } finally { aVir.delete(f); }
 }
-function guarda(f, b, a) { if (a !== ano) return; inteiros.set(f, b); for (const k of inteiros.keys()) if (inteiros.size > 4 && k !== 'geral' && k !== f) inteiros.delete(k); }
+function guarda(f, b, a) { if (a !== ano) return; inteiros.set(f, b); for (const k of inteiros.keys()) if (inteiros.size > 5 && !k.startsWith('geral') && k !== f) inteiros.delete(k); }
 /** Os bytes de um ficheiro entre a e z: da memória, ou só esse bocado da internet. */
 async function bocado(f, a, z) {
   const m = inteiros.get(f); if (m) return m.subarray(a, z); const r = await fetch(url(f), { headers: { Range: `bytes=${a}-${z - 1}` }, cache: 'no-store' }); if (!r.ok) throw r.status;

@@ -1,6 +1,6 @@
 // Recolhe tudo o que a app lê em voz alta. Abre os ecrãs no navegador de testes com a leitura trocada por um bloco de notas, e toca em todos os botões «Ouvir».
 //   node ferramentas/voz/recolhe.mjs <ficheiro.json> [3|7] [disciplina[/unidade]…]
-// Escreve [{ k: chave, lg: a língua, ou a de cada palavra, seg: é a segunda voz?, W: palavras ditas, d: { "<ano>/<unidade>": de onde vem } }], por ordem de aparição. As perguntas feitas na hora (treino infinito, contas, problemas) ficam em "<ano>/<unidade>.inf", "<ano>/contas" e "3/problemas/<modelo>", e as palavras soltas de um texto em "<ano>/<unidade>.ler". Fica de fora o que só a criança escreve: o nome e os textos dela.
+// Escreve [{ k: chave, lg: a língua, ou a de cada palavra, seg: é a segunda voz?, W: palavras ditas, d: { "<ano>/<unidade>": de onde vem } }], por ordem de aparição. As perguntas feitas na hora (treino infinito, contas, problemas) ficam em "<ano>/<unidade>.inf", "<ano>/contas/<tema>" e "3/problemas/<modelo>", e as palavras soltas de um texto em "<ano>/<unidade>.ler". Fica de fora o que só a criança escreve: o nome e os textos dela.
 import { readFileSync, writeFileSync } from 'node:fs'; import { abre } from '../../testes/navegador.mjs';
 const [saida, ...A] = process.argv.slice(2), anos = A.some(x => /^[37]$/.test(x)) ? A.filter(x => /^[37]$/.test(x)).map(Number) : [3, 7], so = A.filter(x => !/^\d/.test(x)), NOME = 'Zzzyx';
 /** Troca a voz por um bloco de notas: quem manda ler deixa lá as palavras. */
@@ -50,7 +50,7 @@ const partes = await Promise.all(anos.map(async ano => {
     // o que é igual em todas as unidades
     if (so.length && !so.includes('problemas')) return S; un = `${ano}/geral`; const D = DIZ[ano], diz = (L, q) => { for (const x of L) le([caixa(md(x), 'mat', 'p')], q); }, { JUNTA, CRESCE } = await M('/app/ecras/escrita.js');
     diz([...D.ok, ...D.outra, ...D.fim, D.volta, 'Quase! Vê os acentos.', 'As letras estão certas. Falta um acento ou a cedilha.', 'Assim está bem?', 'Conseguiste!'], 'retorno'); diz(estrategias, 'retorno'); diz([...JUNTA[ano].map(x => x[3]), ...CRESCE[ano].map(x => x[2])], 'escrita');
-    const { temas, gravadas } = await M('/app/nucleo/contas.js'); un = `${ano}/contas`; for (const t of temas(ano)) for (const ex of gravadas(t)) await exercicio(ex, 'mat'); un = `${ano}/geral`;
+    const { temas, gravadas } = await M('/app/nucleo/contas.js'); for (const t of temas(ano)) { un = `${ano}/contas/${t.id}`; for (const ex of gravadas(t)) await exercicio(ex, 'mat'); } un = `${ano}/geral`;
     if (ano === 3) {
       const { TEMAS } = await M('/conteudo/problemas.js'), G = await M('/app/jogos/lugares.js'), Z = Object.values(G.AREAS), LL = G.LUGARES[3].flat(), L0 = LL.filter(x => x.z), L1 = LL.filter(x => !x.z), EM = { a: 'na ', o: 'no ' };
       await toca(await rota('problemas', '.prob-como'), 'problemas'); for (const x of TEMAS) await toca(await rota('problemas/' + x.id, '.prob-caso'), 'problemas'); diz(problemas, 'problemas');
