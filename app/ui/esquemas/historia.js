@@ -67,13 +67,13 @@ export default {
     const sec = [...new Set(anos.map(seculo))].sort((a, b) => a - b), passa = s => s + 1 || 1, todos = [];
     for (let s = sec[0] ?? 1; s <= (sec.at(-1) ?? 1); s = passa(s)) todos.push(s);
     const curto = todos.length > 9, lista = curto ? todos.filter(s => sec.some(t => Math.abs(t - s) <= 1 && t * s > 0 || (t * s < 0 && Math.abs(t) === 1 && Math.abs(s) === 1))) : todos;
-    const w = 340, lh = 38; let y = 26, c = T(55, 16, 'século', { s: 13.5, w: 800, c: 'var(--v2)' }) + T(154, 16, 'anos', { s: 13.5, w: 800, c: 'var(--v2)' }), partes = {}, ant = null;
+    const w = 340, lh = 38; let y = 26, c = T(50, 16, 'século', { s: 13.5, w: 800, c: 'var(--v2)' }) + T(140, 16, 'anos', { s: 13.5, w: 800, c: 'var(--v2)' }), partes = {}, ant = null;
     for (const s of lista) {
-      if (ant != null && passa(ant) !== s) { c += T(55, y + 14, '⋮', { s: 18, w: 800, c: 'var(--v2)' }); y += 24; }
+      if (ant != null && passa(ant) !== s) { c += T(50, y + 14, '⋮', { s: 18, w: 800, c: 'var(--v2)' }); y += 24; }
       if (ant != null && ant < 0 && s > 0) { c += L(10, y + 3, w - 10, y + 3, K(3), 3, 'stroke-dasharray="7 5"') + T(w - 12, y - 4, 'a.C. ↑', { a: 'end', s: 13, w: 800 }) + T(w - 12, y + 19, 'd.C. ↓', { a: 'end', s: 13, w: 800 }); y += 8; }
       const n = Math.abs(s), i = s < 0 ? 0 : 1, aqui = anos.map((a, k) => [a, k]).filter(([a]) => seculo(a) === s);
-      c += R(8, y, 96, lh - 4, 9, clara(i, 20), `stroke="${K(i)}" stroke-width="2"`) + T(56, y + 22, esconde ? '?' : ROM(n) + (s < 0 ? ' a.C.' : ''), { s: 16, w: 800 }) + T(154, y + 22, s < 0 ? `${n * 100} a ${n * 100 - 99}` : `${n * 100 - 99} a ${n * 100}`, { s: 14 });
-      aqui.forEach(([a, k], j) => { const x = 228 + j * 44; c += R(x - 21, y + 4, 42, lh - 12, 13, K(3), 'opacity=".3"') + T(x, y + 22, Math.abs(a), { s: 14.5, w: 800 }); partes['a' + (k + 1)] = [x + 21, y + 17, nomeSec(s), `${anoLongo(a)} fica no ${nomeSec(s)}.`, 'd']; });
+      c += R(6, y, 88, lh - 4, 9, clara(i, 20), `stroke="${K(i)}" stroke-width="2"`) + T(50, y + 22, esconde ? '?' : ROM(n) + (s < 0 ? ' a.C.' : ''), { s: 16, w: 800 }) + T(140, y + 22, s < 0 ? `${n * 100} a ${n * 100 - 99}` : `${n * 100 - 99} a ${n * 100}`, { s: 14 });
+      aqui.forEach(([a, k], j) => { const x = 206 + j * 44; c += R(x - 21, y + 4, 42, lh - 12, 13, K(3), 'opacity=".3"') + T(x, y + 22, Math.abs(a), { s: 14.5, w: 800 }); partes['a' + (k + 1)] = [x + 21, y + 17, nomeSec(s), `${anoLongo(a)} fica no ${nomeSec(s)}.`, 'd']; });
       y += lh; ant = s;
     }
     return { w, h: y + 4, max: 500, corpo: c, partes, alt: `Régua de séculos com os anos ${anos.map(anoLongo).join(', ')}.` };

@@ -58,11 +58,11 @@ def acaba(v):
 def julga(x, w, f, on, como, tom):
     """Ouve uma gravação, dá-lhe uma nota e guarda-a se for melhor do que a que havia."""
     t, k, velha = x['t'], x['k'], I.get(x['k']); nomes = L.letras.nomes(t); y = librosa.resample(w, orig_sr=SR, target_sr=16000); e, o = ouvinte.ouve(y, t, tom > 0 or len(t) < 14)
-    s = ouvido.sotaque(librosa.effects.time_stretch(y, rate=f) if f != 1 else y, on, nomes); a, b = voz(w); d = (b - a) / SR
-    nota = e + 1.5 * (s is not None and s > .55) + 2 * bool(x.get('max') and d > x['max']) + 3 * (como != 'fim') + (len(t) / d < 8 and d > 1.5) + (len(t) > 12) * (.6 * (len(t) / d > 17) + .6 * (len(t) / d > 18.5)); vez = (velha['n'] if velha else 0) + 1
+    s = ouvido.sotaque(librosa.effects.time_stretch(y, rate=f) if f != 1 else y, on, nomes); a, b = voz(w); d = (b - a) / SR; pal = tempos(nomes, on, f, a / SR)
+    nota = e + .7 * ouvido.colados(w[a:b], t, pal) + 1.5 * (s is not None and s > .55) + 2 * bool(x.get('max') and d > x['max']) + 3 * (como != 'fim') + (len(t) / d < 8 and d > 1.5) + (len(t) > 12) * (.6 * (len(t) / d > 17) + .6 * (len(t) / d > 18.5)); vez = (velha['n'] if velha else 0) + 1
     if velha and nota >= velha['nota']: velha['n'] = vez; return
     sf.write(onde(re.sub(r'\W', '_', k) + ('.wav' if A.wav else '.flac')), acaba(w[a:b]), SR, subtype='PCM_16')
-    I[k] = dict(t=t, nota=round(nota, 1), ouvi=o, sot=None if s is None else round(s, 2), dur=round(d, 2), f=round(f, 2), fim=como, pal=tempos(nomes, on, f, a / SR), n=vez)
+    I[k] = dict(t=t, nota=round(nota, 1), ouvi=o, sot=None if s is None else round(s, 2), dur=round(d, 2), f=round(f, 2), fim=como, pal=pal, n=vez)
 
 
 def falta(n):

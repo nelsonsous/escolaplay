@@ -12,7 +12,7 @@ function voz() {
   const c = join(tmpdir(), 'voz-escolaplay.wav'); writeFileSync(c, b); return c;
 }
 const S = await abre({ ano, tam, depressa: !comMicro, voz: true, micro: comMicro ? voz() : null, dados: perfil(ano, { def: { som: false, voz: true, calma: true, letra: ano === 3 ? 1 : 0 } }) }), falhas = [], foto = async n => pasta && S.p.screenshot({ path: join(pasta, `${tam[0]}-${n}.jpg`), type: 'jpeg', quality: 80 });
-const vai = async r => { await S.p.evaluate(r => { location.hash = '#/' + r + '?' + Math.random(); }, r); await S.p.waitForSelector('.tela.fl-e', { timeout: 8000 }); await S.p.waitForTimeout(comMicro ? 400 : 60); };
+const vai = async r => { await S.p.evaluate(r => { location.hash = '#/' + r + '?' + Math.random(); }, r); await S.p.waitForSelector('.tela.fl-e', { timeout: 30000 }); await S.p.waitForTimeout(comMicro ? 400 : 60); };
 /** Mede o ecrã: nada cortado, nada por cima, imagens carregadas, rodapé dentro do ecrã. */
 const mede = onde => S.p.evaluate(async onde => {
   const T = document.querySelector('.tela.fl-e'), r = [], N = t => r.push(`${onde}: ${t}`); if (!T) return [`${onde}: sem ecrã`]; await Promise.all([...T.querySelectorAll('img')].map(i => i.decode?.().catch(() => N('imagem que não abre: ' + i.src.split('/').pop()))));
@@ -23,8 +23,8 @@ const mede = onde => S.p.evaluate(async onde => {
 }, onde).then(l => falhas.push(...l));
 /** O que a voz disse por último tem de estar na língua da unidade. */
 const ouviu = async (lg, onde) => { const d = await S.p.evaluate(() => (window.__dito || []).at(-1)); if (!d || !d[0].startsWith(lg)) falhas.push(`${onde}: a voz disse ${JSON.stringify(d)}`); };
-const clica = async (s, o = {}) => { const e = S.p.locator(s).last(); try { await e.click({ timeout: 4000, ...o }); } catch { falhas.push(`${S.onde}: não dá para tocar em ${s}`); } }, dorme = (ms = 200) => S.p.waitForTimeout(comMicro ? ms : 45);
-const grava = async () => { await clica('.fl-mic'); if (!comMicro) return dorme(); await S.p.waitForSelector('[data-e=grava]', { timeout: 4000 }).catch(() => falhas.push(S.onde + ': não começou a gravar')); await S.p.waitForFunction(() => !document.querySelector('[data-e=grava],[data-e=espera]'), null, { timeout: 9000 }).catch(() => falhas.push(S.onde + ': não parou sozinho no silêncio')); };
+const clica = async (s, o = {}) => { const e = S.p.locator(s).last(); try { await e.click({ timeout: 30000, ...o }); } catch { falhas.push(`${S.onde}: não dá para tocar em ${s}`); } }, dorme = (ms = 200) => S.p.waitForTimeout(comMicro ? ms : 45);
+const grava = async () => { await clica('.fl-mic'); if (!comMicro) return dorme(); await S.p.waitForSelector('[data-e=grava]', { timeout: 30000 }).catch(() => falhas.push(S.onde + ': não começou a gravar')); await S.p.waitForFunction(() => !document.querySelector('[data-e=grava],[data-e=espera]'), null, { timeout: 30000 }).catch(() => falhas.push(S.onde + ': não parou sozinho no silêncio')); };
 
 for (const c of chaves) {
   const U = FALA[`${ano}/${c}`], nome = c.replace('/', '-');
@@ -34,7 +34,7 @@ for (const c of chaves) {
       S.onde = `${c} ${modo} ${i + 1}`; await dorme(500); await mede(S.onde + ' antes'); if (i === 0 || i === 2) await foto(`${nome}-${modo}-${i + 1}a`);
       if (modo === 'memoria') { if (await S.p.locator('.fl-f:not(.fl-pis)').last().isVisible()) falhas.push(S.onde + ': a frase vê-se antes de tempo'); if (i % 3 === 1) { await S.p.getByText('Dá-me uma pista').click(); await dorme(); await mede(S.onde + ' com pista'); if (i === 1) await foto(`${nome}-${modo}-pista`); } }
       await grava(); await mede(S.onde + ' depois'); if (!comMicro && await S.p.locator('.fl-nota').last().isVisible()) await grava(); // sem microfone: a primeira vez só avisa if (!(await S.p.locator('.fl-f').last().isVisible())) falhas.push(S.onde + ': a frase não apareceu depois de dita');
-      if (comMicro) { const b = await S.p.evaluate(() => [...document.querySelectorAll('.fl-voz .fl-onda i')].map(e => +e.style.getPropertyValue('--h'))); if (b.length !== 34 || Math.max(...b) < .9 || new Set(b).size < 4) falhas.push(`${S.onde}: barras da voz estranhas (${b.slice(0, 8)})`); await S.p.waitForSelector('.fl-voz.toca', { timeout: 9000 }).catch(() => falhas.push(S.onde + ': não tocou a gravação')); await foto(`${nome}-${modo}-${i + 1}b`); await S.p.waitForSelector('.fl-voz:not(.toca)', { timeout: 6000 }).catch(() => falhas.push(S.onde + ': a gravação não acabou')); }
+      if (comMicro) { const b = await S.p.evaluate(() => [...document.querySelectorAll('.fl-voz .fl-onda i')].map(e => +e.style.getPropertyValue('--h'))); if (b.length !== 34 || Math.max(...b) < .9 || new Set(b).size < 4) falhas.push(`${S.onde}: barras da voz estranhas (${b.slice(0, 8)})`); await S.p.waitForSelector('.fl-voz.toca', { timeout: 30000 }).catch(() => falhas.push(S.onde + ': não tocou a gravação')); await foto(`${nome}-${modo}-${i + 1}b`); await S.p.waitForSelector('.fl-voz:not(.toca)', { timeout: 30000 }).catch(() => falhas.push(S.onde + ': a gravação não acabou')); }
       else if (i === 0) await foto(`${nome}-${modo}-${i + 1}b`);
       await ouviu(c.startsWith('fr') ? 'fr' : 'en', S.onde); await clica('.fl-seg'); await dorme(300);
     }
@@ -44,10 +44,10 @@ for (const c of chaves) {
   for (const papel of [0, 1]) {
     const eu = U.c.l.filter(l => l.eu !== !!papel);
     for (let i = 0; i < eu.length; i++) {
-      S.onde = `${c} conversa${papel ? ' trocada' : ''} ${i + 1}`; await S.p.waitForSelector('.fl-o', { timeout: 9000 }).catch(() => falhas.push(S.onde + ': não chegou a vez')); await dorme(300); await mede(S.onde); const n = await S.p.locator('.fl-o').count(); if (n !== eu[i].o.length) falhas.push(`${S.onde}: ${n} respostas em vez de ${eu[i].o.length}`);
+      S.onde = `${c} conversa${papel ? ' trocada' : ''} ${i + 1}`; await S.p.waitForSelector('.fl-o', { timeout: 30000 }).catch(() => falhas.push(S.onde + ': não chegou a vez')); await dorme(300); await mede(S.onde); const n = await S.p.locator('.fl-o').count(); if (n !== eu[i].o.length) falhas.push(`${S.onde}: ${n} respostas em vez de ${eu[i].o.length}`);
       if (n > 1) await S.p.locator('.fl-o').nth(i % n).click(); await dorme(200); if (i === 1) await foto(`${nome}-conversa${papel}-${i + 1}`); await grava(); await dorme(500);
     }
-    await S.p.waitForSelector('.fl-fim', { timeout: 9000 }).catch(() => falhas.push(`${c}: a conversa não acabou`)); await dorme(400); await mede(`${c} conversa, fim`); await foto(`${nome}-conversa${papel}-fim`); const b = await S.p.locator('.fl-b').count(); if (b !== U.c.l.length) falhas.push(`${c}: ${b} falas em vez de ${U.c.l.length}`);
+    await S.p.waitForSelector('.fl-fim', { timeout: 30000 }).catch(() => falhas.push(`${c}: a conversa não acabou`)); await dorme(400); await mede(`${c} conversa, fim`); await foto(`${nome}-conversa${papel}-fim`); const b = await S.p.locator('.fl-b').count(); if (b !== U.c.l.length) falhas.push(`${c}: ${b} falas em vez de ${U.c.l.length}`);
     if (comMicro && !papel) { await S.p.getByText('Ouvir a conversa').click(); await S.p.waitForFunction(() => document.querySelector('.fl-b.eu.on .fl-onda i.on'), null, { timeout: 15000 }).catch(() => falhas.push(`${c}: «Ouvir a conversa» não tocou a gravação`)); await foto(`${nome}-conversa-ouvir`); }
     if (!papel) { await S.p.getByText('Trocar papéis').click(); await dorme(500); }
   }

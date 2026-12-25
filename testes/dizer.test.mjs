@@ -19,8 +19,16 @@ test('um sinal entre aspas ou parênteses também se diz', () => casos([
   ['«A maçã é ___.»', 'A maçã é espaço.'], ['A palavra é um grupo de …».', 'A palavra é um grupo de espaço.'], ['A diz …, B diz …, C não.', 'A diz, B diz, C não.'], ['a voz passiva: «… foi pintado»', 'a voz passiva: foi pintado'], ['o preço «2 €» e a seta', 'o preço 2 € e a seta'], ['O rótulo «37 %» mostra', 'O rótulo 37 por cento mostra'], ['A: 24 £.', 'A: 24 libras.'],
   ['a seguir × e :, por fim + e −', 'a seguir vezes e a dividir, por fim mais e menos'], ['As aspas « » guardam', 'As aspas guardam'], ['uma prega em arco (∩) sobe', 'uma prega em arco, sobe'],
 ]));
+test('terminações, apóstrofos, datas e preços nas outras línguas', () => {
+  casos([['-es', 'E S'], ['es', 'es'], ['je -e, tu -es, ils -ent.', 'je E, tu E S, ils E N T.'], ['-er ou -ez', 'E R ou E Z'], ['le, la, l’, les', 'le, la, L apostrophe, les'], ['de l’', 'de L apostrophe'], ['J’', 'J apostrophe'], ['n’: Je n’aime pas.', 'N apostrophe: Je n’aime pas.'], ['Comment tu t’ ___ ?', 'Comment tu t’ trou?'], ['Ça coûte 1,50 euros.', 'Ça coûte 1 euro 50.'], ['3,50 euros', '3 euros 50'], ['3,50 €', '3 euros 50'], ['Le 9 octobre', 'Le 9 octobre']], 'fr');
+  casos([['es', 'E S'], ['+ ied', '+ I E D'], ['-ed', '-ed'], ['’s: is, has', 'apostrophe S: is, has'], ['it’s', 'it’s'], ['£10.', '10 pounds.'], ['£1', '1 pound'], ['It leaves at 18:00.', 'It leaves at 18 hundred.'], ['09:00', '9 o’clock'], ['17:40', '17:40'], ['on 2 August.', 'on the 2nd of August.'], ['on 8th June', 'on the 8th of June'], ['21 May, 23 May, 11 May', 'the 21st of May, the 23rd of May, the 11th of May'], ['Write 40 to 60 words.', 'Write 40 to 60 words.'], ['I may go', 'I may go']], 'en');
+  assert.deepEqual(ditos([{ t: 'l’', lg: 'fr' }, { t: 'antes', lg: 'pt' }]), ['L apostrophe', 'antes']);
+});
 test('dinheiro e sinais nas outras línguas', () => { casos([['2 €', '2 euros'], ['1 €', '1 euro'], ['commencer − er', 'commencer moins er'], ['La personne «?» est grande.', 'La personne point d’interrogation est grande.'], ['Tu t’appelles ?', 'Tu t’appelles?']], 'fr'); casos([['Bike A: 28 £; Bike B: 1 £.', 'Bike A: 28 pounds; Bike B: 1 pound.']], 'en'); });
 test('contas: dois pontos, parênteses e sinais', () => casos([
+  ['540° : 5', '540 graus a dividir por 5'], ['Qual é a constante y : x?', 'Qual é a constante y a dividir por x?'], ['favoráveis : possíveis', 'favoráveis a dividir por possíveis'], ['r = DE : AB', 'r igual a DE a dividir por AB'], ['× e :', 'vezes e a dividir'],
+  ['num mapa à escala 1 : 25\u00a0000?', 'num mapa à escala 1 para 25000?'], ['Escala 1 : 300\u00a0000: 1 cm vale', 'Escala 1 para 300000: 1 centímetro vale'], ['1 : 100 = 0,01', '1 a dividir por 100 igual a 0,01'], ['1 : 4', '1 a dividir por 4'],
+  ['Que eu ___ : presente (venha)', 'Que eu espaço, presente, venha'], ['Se eu … hoje : imperfeito', 'Se eu espaço hoje, imperfeito'], ['___ : 4 = 3', 'espaço a dividir por 4 igual a 3'], ['12 : ___ = 4', '12 a dividir por espaço igual a 4'], ['— – travessão · : – dois pontos · ! – ponto de exclamação', 'travessão, dois pontos, ponto de exclamação'], [': dois pontos', 'dois pontos'], ['! ponto de exclamação', 'ponto de exclamação'],
   ['(−18) : 6 = −3', 'menos 18 a dividir por 6 igual a menos 3'], ['(5 + 7) : 2 = 6.', 'abre parênteses 5 mais 7 fecha parênteses a dividir por 2 igual a 6.'], ['10 − (4 − 9 + 2)', '10 menos abre parênteses 4 menos 9 mais 2 fecha parênteses'],
   ['3(x + 2) = 18', '3 abre parênteses x mais 2 fecha parênteses igual a 18'], ['A = (10 + 6) : 2 × 5', 'A igual a abre parênteses 10 mais 6 fecha parênteses a dividir por 2 vezes 5'], ['3 + (−7) = −4.', '3 mais menos 7 igual a menos 4.'], ['−(−5)', 'menos, menos 5'], ['+8', 'mais 8'],
   ['++ e −− dão +. Já +− dá −.', 'mais mais e menos menos dão mais. Já mais menos dá menos.'], ['12 ÷ 3 = 4', '12 a dividir por 3 igual a 4'], ['x/3', 'x a dividir por 3'], ['ρ = m / V', 'ró igual a m a dividir por V'], ['10 / 0,5', '10 a dividir por 0,5'], ['o qual / a qual', 'o qual, a qual'], ['contador/cor', 'contador, cor'],
@@ -33,6 +41,7 @@ test('unidades: por extenso e no singular quando é uma só', () => casos([
   ['3 cm', '3 centímetros'], ['1 km', '1 quilómetro'], ['7,9 g/cm³.', '7,9 gramas por centímetro cúbico.'], ['0,2 dm³', '0,2 decímetros cúbicos'], ['g/dm³', 'gramas por decímetro cúbico'], ['9,8 N/kg', '9,8 newtons por quilograma'], ['8 m³/s:', '8 metros cúbicos por segundo:'], ['90 km/h', '90 quilómetros por hora'],
   ['em cm² ou m²', 'em centímetros quadrados ou metros quadrados'], ['V em L', 'V em litros'], ['15 ºC.', '15 graus Celsius.'], ['100 °C', '100 graus Celsius'], ['1 h 30 min', '1 hora 30 minutos'], ['66° 33′ N,', '66 graus 33 minutos norte,'], ['250 M.a.', '250 milhões de anos.'], ['1 a.l. = 9,46', '1 ano-luz igual a 9,46'], ['4 a.l. De anos-luz', '4 anos-luz. De anos-luz'],
   ['preço por kg', 'preço por quilograma'], ['3,50 €', '3,50 €'], ['25%', '25%'], ['m = 5 g', 'm igual a 5 gramas'], ['a massa m e o volume V', 'a massa m e o volume V'], ['1 UA = 150', '1 unidade astronómica igual a 150'],
+  ['em quilogramas (kg). É', 'em quilogramas. É'], ['Quilograma (kg)', 'Quilograma'], ['do ar, em %.', 'do ar, em percentagem.'], ['Grupo (% estimada)', 'Grupo, percentagem estimada'], ['%', 'percentagem'], ['5 %', '5 por cento'], ['___ %', 'espaço por cento'], ['x %', 'x por cento'],
 ]));
 test('horas, ordinais, séculos, números romanos e género', () => casos([
   ['às 17:30.', 'às 17 e 30.'], ['às 15:00', 'às 15 horas'], ['2:15', 'duas e 15'], ['8:05', '8 e 5'], ['no 7.º ano', 'no sétimo ano'], ['a 1.ª vez', 'a primeira vez'], ['12.º', 'décimo segundo'], ['40.º,', 'quadragésimo,'],
@@ -40,8 +49,23 @@ test('horas, ordinais, séculos, números romanos e género', () => casos([
   ['2 caixas', 'duas caixas'], ['1 maçã.', 'uma maçã.'], ['2 dias', '2 dias'], ['2 mapas', '2 mapas'], ['2 vezes.', 'duas vezes.'], ['2 gramas', '2 gramas'], ['2 corações', '2 corações'], ['2 para cada', '2 para cada'], ['2 × 3', '2 vezes 3'], ['5\u00a0000\u00a0000', '5000000'],
 ]));
 test('texto corrido: parênteses são pausas e as marcas de sílabas não se leem', () => casos([
-  ['O gato (cat) dorme.', 'O gato, cat, dorme.'], ['três (dezasseis), que', 'três, dezasseis, que'], ['sapa-|to.', 'sapa, to.'], ['sa‿es', 'sa es'], ['_irafa', 'irafa'], ['ho_e', 'ho e'], ['∠a e ∠1', 'ângulo a e ângulo 1'], ['distância Terra–Sol.', 'distância Terra-Sol.'], ['CO₂', 'C O 2'], ['«Olá», disse.', 'Olá, disse.'],
+  ['O gato (cat) dorme.', 'O gato, cat, dorme.'], ['três (dezasseis), que', 'três, dezasseis, que'], ['sapa-|to.', 'sapa, to.'], ['sa‿es', 'sa es'], ['_irafa', 'espaço irafa'], ['ho_e', 'ho espaço e'], ['∠a e ∠1', 'ângulo a e ângulo 1'], ['distância Terra–Sol.', 'distância Terra-Sol.'], ['CO₂', 'C O 2'], ['«Olá», disse.', 'Olá, disse.'],
   ['4, 7, 10, … soma-se', '4, 7, 10, e assim por diante soma-se'], ['O João é … alto', 'O João é espaço alto'], ['___ leão', 'espaço leão'], ['a → b · c', 'a, b, c'], ['O 6.º A', 'O sexto A'],
+]));
+test('letras juntas, sílabas e ordens', () => casos([
+  ['Folha escreve-se com lh, e chave com ch.', 'Folha escreve-se com l h, e chave com c h.'], ['y = kx', 'y igual a k x'], ['LAL', 'L A L'], ['pás-sa-ro e car-ro', 'pá-ssa-ro e ca-rro'], ['PÊS-se-go', 'PÊ-sse-go'], ['pôs-se a cantar', 'pôs-se a cantar'], ['és-sudeste', 'és-sudeste'], ['ca-DEEEI-ra! sa-PAAA-to. MÚ-si-ca', 'cadeira! sapato. MÚ-si-ca'],
+  ['1 UM = 10 C = 100 D = 1000 U.', 'uma unidade de milhar igual a 10 centenas igual a 100 dezenas igual a 1000 unidades.'], ['UM', 'unidades de milhar'], ['a barra C', 'a barra C'],
+]));
+test('«um» ou «uma», «dois» ou «duas»', () => casos([
+  ['2 laranjas e 1 ananás', 'duas laranjas e 1 ananás'], ['O 2 está nas centenas; o 2 ocupa uma casa.', 'O 2 está nas centenas; o 2 ocupa uma casa.'], ['São 2 das 7 bolas.', 'São duas das 7 bolas.'], ['4 grupos de 2 são 8', '4 grupos de 2 são 8'], ['4 partes iguais e 1 está pintada', '4 partes iguais e uma está pintada'],
+]));
+test('«20 e 3» não é 23', () => casos([
+  ['Parte o 23 em 20 e 3.', 'Parte o 23 em 20, e 3.'], ['300 e 45', '300, e 45'], ['20 e 30', '20 e 30'], ['100 e 5', '100 e 5'], ['Entre 10 e 20', 'Entre 10 e 20'], ['23 e 4', '23 e 4'],
+]));
+test('numeração romana: um número quando conta alguma coisa, letras quando se está a aprender', () => casos([
+  ['Intensidade VIII em Vila da Praia e IV em Vila da Serra.', 'Intensidade 8 em Vila da Praia e 4 em Vila da Serra.'], ['No III nota-se pouco; no XII tudo ruiu.', 'No 3 nota-se pouco; no 12 tudo ruiu.'], ['de I a XII.', 'de 1 a 12.'], ['grau V', 'grau 5'],
+  ['O III milénio a.C.', 'O terceiro milénio antes de Cristo.'], ['(século II)', 'século segundo'], ['séculos V e VI', 'séculos quinto e sexto'], ['no século XIX e no XX', 'no século 19 e no 20'],
+  ['VI = 6, LX = 60.', 'V I igual a 6, L X igual a 60.'], ['O curto está no X, que é 10.', 'O curto está no X, que é 10.'], ['XXVII?', 'X X V I I?'], ['Vale em V ou em U?', 'Vale em V ou em U?'],
 ]));
 test('nas outras línguas', () => {
   casos([['am / is / are', 'am, is, are'], ["She didn't (did not) play.", "She didn't, did not, play."], ['I ___ happy.', 'I blank happy.'], ['less… than', 'less… than'], ['«shy»', 'shy']], 'en'); casos([['il/elle', 'il, elle'], ['Nous … de l’eau.', 'Nous trou de l’eau.']], 'fr');

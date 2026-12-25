@@ -17,7 +17,7 @@ export default {
       a: { titulo: 'Previsão', corpo: 'Uma opinião sobre o futuro, muitas vezes com *I think*:\n*I think you will love Rome.*' },
       b: { titulo: 'Decisão no momento', corpo: 'Decides enquanto falas: uma oferta, uma promessa.\n*The phone is ringing. I\'ll answer it.*' } },
     { t: 'texto', titulo: 'Present continuous: está marcado', visual: { v: 'bilhete', lg: 'en', titulo: 'City Cinema', campos: [['Film', 'Sea Stories'], ['Day', 'Saturday'], ['Time', '18:00'], ['Seats', '2']], preco: '£10' },
-      corpo: 'Combinado, com hora, lugar ou bilhetes:\n*We\'re going to the cinema on Saturday.*\n*I\'m meeting Rui at six.*\nForma: **am / is / are + verbo-ing**, com uma referência ao futuro.' },
+      corpo: 'Combinado, com hora, lugar ou bilhetes:\n*We\'re going to the cinema on Saturday.*\n*I\'m meeting Rui at six.*\nForma: **am / is / are + verbo com -ing**, com uma referência ao futuro.' },
     { t: 'tabela', titulo: 'Negativa e pergunta', visual: { v: 'analise', partes: [['Are', 'verbo to be'], ['you', 'sujeito'], ['going to', 'going to'], ['travel?', 'verbo base']], mostra: true }, cab: ['Forma', 'Negativa', 'Pergunta'], linhas: [
       ['going to', "I'm not going to go.", 'Are you going to go?'], ['will', "I won't (will not) go.", 'Will you go?'], ['continuous', "I'm not going.", 'Are you going?']] },
     { t: 'exemplo', titulo: 'Qual escolher?', visual: semana, passos: ['Há bilhete, hora ou alguém à espera? **Present continuous**.', 'É uma intenção já pensada, sem combinação? **going to**.', 'Decidiste agora mesmo? **will**.', 'É só uma opinião sobre o que vai acontecer? **will**.'] },

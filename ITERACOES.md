@@ -189,3 +189,40 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 156. Robô novo para os 18 vídeos: vê-os do princípio ao fim com as regras de som do iPhone a fingir, e mais nove situações, como saltar, sair da app a meio ou ficar sem rede.
 157. A primeira ideia, uma voz pedida a um servidor, ficou de fora: dependia da internet e de uma chave. Gravada, a voz ouve-se sempre, e nenhum texto sai do aparelho.
 158. Um sinal entre aspas ou parênteses também se diz: a regra «(+) e (−)», «2 €», «37 %», «A maçã é ___.» e a marca «?» das figuras. O robô «leitura por escrito» passa a recusar sinais que a voz salte.
+
+
+## 11. Voz gravada nas lições, nos exercícios e no caderno
+
+159. As lições, os exercícios, o caderno, as fichas e os menus passam a ser lidos pela mesma voz dos vídeos, gravada: 29 383 frases, 21 horas de som, todas as que a app lê nas 108 unidades. O iPhone só toca um ficheiro.
+160. As palavras em inglês e em francês têm uma voz dessa língua, também a meio de uma frase portuguesa. Nas conversas há duas vozes.
+161. A palavra que se ouve acende a tempo, porque cada gravação traz o segundo em que começa cada palavra.
+162. Ao abrir uma unidade, o som dela fica no aparelho e depois lê sem internet. Com a rede lenta, a primeira leitura vai buscar só as frases do ecrã.
+163. Um cartão é um só som, com as pausas certas entre frases. Tocar outra vez, mudar de ecrã, bloquear o iPhone ou receber uma chamada cala-o logo.
+164. A velocidade escolhida no perfil também vale para a voz gravada.
+165. O que não está gravado (o nome de quem joga, perguntas feitas na hora) é, por agora, lido pela voz do aparelho. O mesmo acontece se o som não arrancar em seis segundos.
+166. Se um texto mudar, nunca se ouve a frase antiga: a chave da gravação sai das palavras que se dizem.
+167. Cada gravação é ouvida por um reconhecedor de fala que não sabe o texto, e por um segundo quando o primeiro não percebe. As que não saíram bem repetem-se, e fica a melhor.
+168. As letras dizem-se como na escola: «lh» é «éle agá», «ç» é «cê de cedilha», «y = kx» é «ípsilon igual a capa xis», e «E o O é de Oeste» já não se lê «é o o».
+169. Datas, horas, preços, séculos e ordens por extenso: «século II» é «século segundo», «1 UM» é «uma unidade de milhar», «grau VIII» é «grau oito», e «VI = 6» soletra-se, porque aí se está a aprender.
+170. Em inglês, «-ed», «-est», «10:30» e «£10» ditos como numa aula de inglês; os nomes portugueses não são soletrados.
+171. Uma sílaba separada, como «pás-sa-ro», já não soa «pách-sa-ro», nem «ca-sa» soa «ca-ssa», e uma letra que falta diz-se «espaço».
+172. O ouvinte aprendeu que «régua» e «regua», «vinte e um» e «21», ou o nome de uma letra escrito de outra maneira, são a mesma coisa: menos falsos alarmes, e as falhas verdadeiras ficam à vista.
+173. Nas frases com duas línguas, o sítio da palavra estrangeira encontra-se pelo som. Em 130 frases, os erros que o reconhecedor ouve desceram de 136 para 62.
+174. Provado no motor verdadeiro do iOS 26, num simulador: lê o cartão inteiro, também sem novo toque, e os vídeos andam com som.
+175. Robô novo com 12 situações: rede lenta, sem rede, som de outra versão, som que não arranca, chamada a meio, ecrã bloqueado, velocidades e línguas.
+176. Conferência dos ficheiros finais: ouve-os tal como a app os toca e confirma as chaves e os tempos.
+177. As primeiras vozes de inglês e de francês foram trocadas. Uma dizia «meat» como «mate» e «week» como «wake» (o reconhecedor só percebeu 14 de 35 palavras com esse som; com a nova, 29). A outra trocava «s» por «z» e «f» por «v» (50 de 120 palavras; com a nova, 82).
+178. O inglês e o francês são ditos a cerca de 175 palavras por minuto, e já não aparece um «ã» antes de «Socks» nem depois de «box»: só o miolo das palavras é mais lento.
+179. Uma lista como «am, is, are» é dita palavra a palavra, com silêncio no meio, e uma alínea «A, How old are you?» tem uma pausa.
+180. «A é mais espessa do que B» diz o nome da letra; «1 : 25 000» é «um para vinte e cinco mil»; «Parte o 23 em 20 e 3» tem uma pausa, para não se ouvir 23 outra vez.
+181. «Duas das 7 bolas», «um ananás», «quantos falta colher»: género e concordância certos nos números falados.
+182. Todas as palavras faladas em português (11 788 diferentes) passaram por um dicionário de Portugal, sem gralhas.
+183. Uma sílaba esticada, «ca-DEEEI-ra», é dita como a palavra, porque a voz tropeçava nela.
+184. Numa lista como «bed, cama; desk, secretária», cada palavra portuguesa que não saiu limpa vem de uma gravação só dela.
+185. «Fala» no ecrã mais pequeno: o cartão tem folga para uma dica de três linhas, e a imagem ficou maior.
+186. A regressão completa corre em partes, em várias máquinas ao mesmo tempo. Os robôs medem sempre com as letras da app já carregadas e esperam o que for preciso em computadores lentos.
+187. «m²» e «metros quadrados» dizem-se da mesma maneira: a gravação serve às duas formas de escrever.
+188. O botão «Abrir o laboratório» já não é lido com o cartão da lição.
+189. Nomes nos desenhos: se algum ficar por cima de um ponto ou de outro nome, a arrumação recomeça por outra ordem e fica a melhor. Experimentado com letras mais estreitas e mais largas.
+190. Régua dos séculos: mais espaço à direita para as respostas.
+191. Um espião nos robôs toca em todos os botões «Ouvir» e diz que frases ainda não têm gravação.

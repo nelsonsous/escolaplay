@@ -20,7 +20,7 @@ export function licao({ p, U, sair, fim, lab }) {
     const c = L[i], el = h('article.cl.' + c.t), ler = () => [el]; bar.style.setProperty('--f', (i + 1) / L.length); cont.textContent = `${i + 1}/${L.length}`; seg = null; let pronto = true;
     const cab = t => h('div', ROT[c.t] ? h('span.rot', ic(ROT[c.t][0]), ROT[c.t][1]) : null, h('div.cab', h('h2', { html: md(t) }), ouve(ler))), corpo = t => h('div.corpo', { html: mdBlocos(t) }), vis = () => c.visual ? visual(c.visual, { licao: c.t !== 'verifica' }) : null;
     if (c.t === 'texto' || c.t === 'truque' || c.t === 'erro') el.append(...[cab(c.titulo), corpo(c.corpo), vis()].filter(Boolean));
-    else if (c.t === 'explora') { el.append(cab(c.titulo), corpo(c.corpo)); if (lab) el.append(h('div', { style: 'margin-top:16px' }, btn('Abrir o laboratório', () => { cala(); lab(); }, { i: 'cubo', cls: 'claro toda' }))); }
+    else if (c.t === 'explora') { el.append(cab(c.titulo), corpo(c.corpo)); if (lab) el.append(h('div.nao-ler', { style: 'margin-top:16px' }, btn('Abrir o laboratório', () => { cala(); lab(); }, { i: 'cubo', cls: 'claro toda' }))); }
     else if (c.t === 'compara') el.append(cab(c.titulo), vis() || '', h('div.duo', [c.a, c.b].map((x, k) => h('div', { style: { '--c': `var(--k${k + 1})` } }, h('h3', { html: md(x.titulo) }), h('div.corpo', { html: mdBlocos(x.corpo), style: 'margin-top:6px' })))));
     else if (c.t === 'tabela') el.append(cab(c.titulo), vis() || '', h('div', { style: 'margin-top:14px' }, visual({ v: 'tabela', cab: c.cab, linhas: c.linhas })));
     else if (c.t === 'exemplo') {

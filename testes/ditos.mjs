@@ -24,6 +24,7 @@ await Promise.all(anos.map(async ano => {
   }, [ano, so]);
   if (pasta) writeFileSync(join(pasta, `ditos-${ano}.txt`), R.map(x => x.join('\t')).join('\n'));
   const F = []; for (const [id, disc, t] of R) {
+    if (/^SALTA \((mm|cm|dm|km|kg|hPa)\)[.,;]?$/.test(t)) continue; // «quilómetro (km)»: o nome já se disse
     if (/^(ERRO|SALTA) /.test(t)) { F.push([id, t]); continue; }
     for (const bl of t.split(' ¶ ')) for (const [, l, x] of (/^\[(en|fr)\] /.test(bl) ? bl : '[pt] ' + bl).matchAll(/\[(pt|en|fr)\] (.*?)(?= \[(?:pt|en|fr)\]|$)/g)) {
       const s = SOBRA.exec(l === 'pt' ? x : x.replace(/[=+/]/g, '')); if (s) F.push([id, `sinal por ler «${s[0].trim()}»: ${x.slice(Math.max(0, s.index - 30), s.index + 30)}`]);

@@ -1,7 +1,8 @@
-// Leitura em voz alta: lê em português europeu, inglês e francês, com a voz do aparelho, e acende cada palavra enquanto lê.
+// Leitura em voz alta, em português europeu, inglês e francês, a acender cada palavra. Lê a voz gravada (gravada.js); o que não está gravado, como um nome ou uma pergunta feita na hora, lê a voz do aparelho.
 import { esc } from './util.js';
 import { ditos, dito, fracDita, cola, soPonto } from './dizer.js';
 import { juizo, soltas, palavras } from './lingua.js';
+import * as gravada from './gravada.js';
 import { TEXTOS, FORA, DUAS } from '../../conteudo/pt-nas-linguas.js';
 
 const S = globalThis.speechSynthesis;
@@ -12,9 +13,9 @@ if (S) { carrega(); S.addEventListener?.('voiceschanged', carrega); }
 // O toque ouve-se à ida e à volta: se for ele a ligar a voz, já serve. Num vídeo não: falar, mesmo sem som, parava-o.
 const noToque = (f, liga = true) => { for (const ida of [true, false]) globalThis[liga ? 'addEventListener' : 'removeEventListener']?.('click', f, ida); };
 let surda = null, solto = false, calou = 0, muda = false, falhou = 0, aoCalar = () => {}; // a letra sem som, enquanto se diz; já houve esse toque; quando se mandou calar a voz; ela não respondeu da última vez, em que leitura, e quem o quer saber
-const solta = e => { if (!ligada || e.target.closest?.('.sala')) return; noToque(solta, false); solto = true; if (S.speaking || S.pending) return; const u = surda = new SpeechSynthesisUtterance('a'); u.volume = 0; u.lang = 'pt-PT'; u.onend = u.onerror = () => { if (surda === u) surda = null; }; S.speak(u); };
-if (S) noToque(solta);
-export const ligaVoz = (v, r = .95) => { ligada = v; ritmo = r; if (!v) cala(); };
+const solta = e => { if (!ligada || e.target.closest?.('.sala')) return; noToque(solta, false); solto = true; gravada.solta(); if (!S || S.speaking || S.pending) return; const u = surda = new SpeechSynthesisUtterance('a'); u.volume = 0; u.lang = 'pt-PT'; u.onend = u.onerror = () => { if (surda === u) surda = null; }; S.speak(u); };
+noToque(solta);
+export const ligaVoz = (v, r = .95, ano = 0) => { ligada = v; ritmo = r; if (!v) cala(); else if (ano) gravada.escolhe(ano); };
 /** A velocidade escolhida no perfil, para o que já está gravado: 1 é a normal. */
 export const andamento = () => ritmo / .95;
 
@@ -30,7 +31,7 @@ export { dito, fracDita, cola };
 const podeDizer = lg => !!S && (!!voz(lg) || !vozes.length || /Apple/.test(globalThis.navigator?.vendor || ''));
 /** f corre quando a voz do aparelho deixar de responder. */
 export const seCalar = f => { aoCalar = f; };
-export const temVoz = lg => !muda && podeDizer(lg);
+export const temVoz = lg => gravada.pronta() || !muda && podeDizer(lg);
 
 // ——— que língua é? ———
 export const lgDe = disc => disc === 'ing' ? 'en' : disc === 'fr' ? 'fr' : 'pt';
@@ -65,7 +66,7 @@ export function marca(el, disc) {
 // ——— falar ———
 /** Cala a voz do aparelho, só se ela estiver a falar. No iOS, mandar calar e falar logo a seguir corta a frase nova na primeira letra; por isso a letra sem som acaba por si, e depois de calar esperam-se 250 ms. */
 function calaS() { if (!S || !(surda ? S.pending : S.speaking || S.pending)) return; S.cancel(); surda = null; calou = Date.now(); }
-export function cala() { turno++; calaS(); document.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
+export function cala() { turno++; gravada.para(); calaS(); document.querySelectorAll('.pal.on, .frac.on').forEach(e => e.classList.remove('on')); document.querySelectorAll('.a-falar').forEach(e => e.classList.remove('a-falar')); }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 const LETRA = 68, palavraEm = (t, k) => /^\S*/.exec(t.slice(k))[0]; // milissegundos por letra, em média
 /** Uma tentativa de ler um texto com a voz do aparelho; aoPonto(k) corre quando ela chega à letra k. Dá Infinity se leu tudo, a letra em que ficou se foi cortada e -1 se nem começou. */
@@ -94,8 +95,9 @@ async function diz(palavras, lg, meu, aoPalavra, fator = 1, tom = 1) {
   if (aoPalavra) await pausa(300 + compasso());
 }
 // Uma palavra a ler é { d: o que se diz, lg, novo: começa um bloco?, e: os elementos que acendem }.
-/** Lê as palavras por ordem, bloco a bloco, cada língua com a sua voz. */
+/** Lê as palavras por ordem: com a voz gravada, se tiver as frases todas; se não, com a do aparelho, bloco a bloco, cada língua com a sua voz. */
 async function le(W, meu, acende, fator, tom) {
+  const g = await gravada.le(W, tom !== 1, andamento() * fator, () => meu === turno, acende && (w => acende(w.e))); if (meu !== turno) return false; if (g === false) cala(); if (g !== null) return g;
   const B = []; for (const w of W) { const b = B[B.length - 1]; if (!b || w.novo || b[0].lg !== w.lg) B.push([w]); else b.push(w); }
   for (const b of B) { if (meu !== turno) return false; await diz(b.map(w => w.d), b[0].lg, meu, acende && (i => acende(b[i].e)), fator, tom); if (meu === turno && acende) await pausa(120); }
   return meu === turno;

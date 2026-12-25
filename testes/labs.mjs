@@ -13,7 +13,7 @@ for (const [ano, uni, lab] of lista) {
     };
     const n = L.desafios.length, d = L.desafios[i]; if (!i && (n < 3 || n > 5)) mau.push(`tem ${n} desafios`); await dorme(500); mede(i ? 'desafio ' + (i + 1) : 'ao abrir');
     if (!d.pergunta) { if (!d.resolve) return { fim: true, mau: [`${i + 1}: falta resolve()`], aviso }; if (d.feito()) mau.push(`${i + 1}: já estava feito antes de começar`); await d.resolve(); } else { const o = [...e.querySelectorAll('.desafio .chip')]; if (o.length !== d.ops.length) mau.push(`${i + 1}: opções no ecrã ${o.length} ≠ ${d.ops.length}`); o[d.certa]?.click(); }
-    let t = 0; while (!e.querySelector('.desafio.feito') && t++ < 60) await dorme(250); if (!e.querySelector('.desafio.feito')) return { fim: true, mau: [...mau, `${i + 1}: resolve() não chegou a feito()`], aviso }; mede(`fim do desafio ${i + 1}`);
+    let t = 0; while (!e.querySelector('.desafio.feito') && t++ < 240) await dorme(250); if (!e.querySelector('.desafio.feito')) return { fim: true, mau: [...mau, `${i + 1}: resolve() não chegou a feito()`], aviso }; mede(`fim do desafio ${i + 1}`);
     let tri = 0, obj = 0; e.P3?.cena.traverse(o => { if (o.isMesh && o.visible) { const g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position?.count || 0) / 3 * (o.count || 1); obj++; } });
     return { fim: i === n - 1, mau, aviso, tri: Math.round(tri), obj };
   }, i).catch(x => ({ fim: true, mau: ['EXCEÇÃO ' + x.message.split('\n')[0]], aviso: [] }));

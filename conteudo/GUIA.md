@@ -2,6 +2,7 @@
 
 Cada unidade é um ficheiro: `conteudo/<ano>/<disciplina>/<unidade>.js`. Os ids estão em `plano.js`.
 Valida sempre: `node ferramentas/validar.mjs conteudo/3/mat/multiplicar.js` (um ou vários ficheiros). Tem de dar **0 erros**.
+Cada frase tem a sua gravação: se mudares um texto, lê-o a voz do aparelho até o gravares (ver `ferramentas/voz/LEIA-ME.md`).
 Modelos a seguir: `conteudo/3/mat/multiplicar.js` (3.º ano) e `conteudo/7/cn/vulcanismo.js` (7.º ano).
 
 ```js

@@ -57,7 +57,7 @@ export default {
       porque: 'Ao todo há 6 fatias iguais e 2 estão fora. O 4 são só as que ficaram no prato.' },
     { tipo: 'mc', n: 2, q: 'Que barra mostra {2/3}?', visual: { v: 'fracoes', forma: 'barra', lista: [[2, 5], [2, 3], [1, 3]] }, ops: ['A', 'B', 'C'], certa: 1,
       porque: 'Procura uma barra com 3 partes iguais e 2 pintadas. A barra A tem 5 partes, não 3.' },
-    { tipo: 'num', n: 3, q: 'Quantos décimos faltam pintar para ter a unidade inteira?', visual: { v: 'fracao', forma: 'barra', partes: 10, pintadas: 7 }, certa: 3, unidade: 'décimos',
+    { tipo: 'num', n: 3, q: 'Quantos décimos falta pintar para ter a unidade inteira?', visual: { v: 'fracao', forma: 'barra', partes: 10, pintadas: 7 }, certa: 3, unidade: 'décimos',
       porque: 'A unidade inteira são 10 décimos. Já há 7 pintados, faltam 10 − 7 = 3.' },
     { tipo: 'mc', n: 1, q: 'Que fração da tablete é a fila separada?', visual: { v: 'foto', id: 'chocolate-quartos', nomes: false }, ops: ['{1/3}', '{1/4}', '{3/4}'], certa: 1,
       porque: 'A tablete tem 4 filas iguais. A fila separada é 1 delas: um quarto.' },
