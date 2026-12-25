@@ -25,7 +25,8 @@ test('nas frases portuguesas marcam-se só as palavras estrangeiras', () => {
   assert.equal(m('Forma: am, is, are + going to + verbo base.', 'en'), 'Forma: [am, is, are] + [going to] + verbo base.');
   assert.equal(m('Os regulares só acrescentam -ed e o p dobra antes de + ed.', 'en'), 'Os regulares só acrescentam [-ed] e o p dobra antes de + [ed].');
   assert.equal(m('Consigo responder com Do you like…? e dar conselhos com shouldn\'t.', 'en'), 'Consigo responder com [Do you like]…? e dar conselhos com [shouldn\'t].');
-  assert.equal(m('Resposta: a can of cola', 'en'), 'Resposta: a [can of cola]');
+  assert.equal(m('Resposta: a can of cola', 'en'), 'Resposta: a [can of cola]'); assert.equal(m('Resposta: Wednesday.', 'en'), 'Resposta: [Wednesday].');
+  assert.equal(m('Forma: am / is / are + verbo com -ing, com uma referência ao futuro.', 'en'), 'Forma: [am / is / are] + verbo com [-ing], com uma referência ao futuro.'); assert.equal(m('aux échecs (à + les)', 'fr'), '[aux échecs] (à + [les])');
 });
 test('textos curtos: opções, cabeçalhos e palavras em destaque', () => {
   const pt = [['Responde', 'ing'], ['Transcreve', 'fr'], ['casaco', 'ing'], ['sujeito', 'fr'], ['Baixa, ruiva, olhos verdes', 'fr'], ['entre… e…', 'ing'], ['s', 'ing'], ['+ y', 'ing'], ['**15**', 'fr'], ['Rui', 'ing'], ['The cat', 'mat']], fora = [['cow', 'ing'], ['bed', 'ing'], ['table', 'ing'], ['black T-shirt', 'ing'], ['go straight on', 'ing'], ['Bike B', 'ing'], ['a', 'ing'], ['Tom se couche.', 'fr'], ['Tom joue ___.', 'fr'], ['la mère', 'fr'], ['j’', 'fr'], ['gentil', 'fr'], ['Ça va ?', 'fr'], ['y', 'fr'], ['de piano', 'fr']];

@@ -7,9 +7,10 @@ No índice: { "<unidade>": "chave tramas palavras,chave tramas palavras,…" }, 
 """
 import argparse, collections, json, multiprocessing, os, struct, subprocess
 import numpy as np, soundfile as sf
+from ouvido import calmo, pato, volume
 
 A = argparse.ArgumentParser(); A.add_argument('lista'); A.add_argument('--pt', nargs='+', required=True); A.add_argument('--est', nargs='+', required=True); A.add_argument('--saida', default='media/voz'); A.add_argument('--so', nargs='*'); A.add_argument('--nota', type=float, default=1e9); A.add_argument('--fios', type=int, default=os.cpu_count()); A = A.parse_args()
-SR = 24000; TR = 576; BYTES = 96; FORCA = .155; MUITAS = 3  # amostras e bytes de cada trama; força média da voz; uma frase em mais unidades do que isto vai para o ficheiro «geral»
+SR = 24000; TR = 576; BYTES = 96; MUITAS = 3  # amostras e bytes de cada trama; uma frase em mais unidades do que isto vai para o ficheiro «geral»
 le = lambda n: json.load(open(os.path.join(A.lista, n)))
 
 
@@ -25,7 +26,6 @@ def junta(pastas, chave):
 
 PT = junta(A.pt, lambda k, v: v['t']); EST = junta(A.est, lambda k, v: k); TEXTO = {x['k']: x['t'] for x in le('pt.json')}; FRASES = le('frases.json')
 som = lambda f: sf.read(f, dtype='float32')[0]
-volume = lambda w: w * (FORCA / (np.sqrt(np.mean(w[np.abs(w) > np.abs(w).max() * .05]**2)) + 1e-9))
 
 
 def limita(w, teto=.84):
@@ -36,37 +36,19 @@ def limita(w, teto=.84):
     return np.clip(w * np.interp(np.arange(len(w)), np.arange(len(g)) * q + q / 2, g), -teto, teto)
 
 
-def calmo(w, a, b):
-    """O ponto mais silencioso entre a e b, em segundos."""
-    a, b = max(0, int(a * SR)), min(len(w), int(b * SR)); q = SR // 50
-    if b - a < q: return max(0, min(len(w), a))
-    e = np.convolve(w[a:b]**2, np.ones(q), 'valid'); return a + int(np.argmin(e)) + q // 2
-
-
-def pato(w, p, k):
-    """Onde começa e onde acaba um «pato» na voz, em amostras. p e k: os segundos, por alto, em que ele e a palavra seguinte começam.
-    Reconhece-se pelo som: um «pa» forte e aberto, o silêncio do «t» e um «to» fraco, que às vezes se cola à palavra seguinte."""
-    q = SR // 100; n = len(w) // q; e = 20 * np.log10(np.sqrt(np.mean(w[:n * q].reshape(-1, q)**2, 1) + 1e-12) / FORCA); R = []
-    for a, b in np.flatnonzero(np.diff(np.r_[False, e > -26, False].astype(int))).reshape(-1, 2).tolist():  # um corte de 10 ms no meio de um som não o parte
-        if R and a - R[-1][1] < 2: R[-1][1] = b
-        else: R.append([a, b])
-
-    def aberto(a, b):
-        z = w[a * q:b * q]; s = np.abs(np.fft.rfft(z * np.hanning(len(z)), 4096))**2; f = np.fft.rfftfreq(4096, 1 / SR); return s[(f > 600) & (f < 1300)].sum() > 5 * s[(f > 150) & (f < 450)].sum()
-
-    c = [i for i, (a, b) in enumerate(R[:-1]) if 9 <= b - a <= 25 and (e[a:b] > -10).sum() >= 6 and 4 <= R[i + 1][0] - b <= 18 and p * 100 - 15 <= a <= p * 100 + 40 and aberto(a, b)]
-    if not c: return calmo(w, p - .22, p + .04), calmo(w, k - .22, k + .04)
-    i = min(c, key=lambda i: abs(R[i][0] - p * 100 - 5)); a = R[i][0]; ini = calmo(w, max(0, a - 8) / 100, a / 100 + .01) if a > 4 else 0
-    a, b = R[i + 1]; s = R[i + 2][0] if i + 2 < len(R) else n
-    return ini, calmo(w, b / 100, min(s, b + 12) / 100) if b - a < 24 and s - b >= 3 else calmo(w, a / 100 + .03, a / 100 + .11)
-
-
 def aparada(w, lado, maximo):
     """Encurta o silêncio de uma ponta: fica no máximo com tantos segundos."""
     q = SR // 100; e = np.sqrt(np.convolve(w**2, np.ones(q) / q, 'same')[::q] + 1e-12) if len(w) else np.zeros(1); a = np.where(e > max(e.max() * .03, 2e-4))[0]
     if not len(a): return w[:0], 0
     if lado == 'fim': return w[:min(len(w), int((a[-1] + 1) * q + maximo * SR))], 0
     c = max(0, int(a[0] * q - maximo * SR)); return w[c:], c / SR
+
+
+def certos(pal, t, d):
+    """Os segundos em que começam as palavras de t. Às vezes o alinhamento só encontra as últimas depois do fim do som: essas repartem o que sobra, conforme o tamanho."""
+    n = len(pal); i = max(1, next((j for j in range(n) if pal[j] > d - .1 * (n - j)), n))
+    if i >= n: return pal
+    L = np.cumsum([len(x) + 2 for x in t.split()[i - 1:]]); return pal[:i] + [round(pal[i - 1] + (d - pal[i - 1]) * q / L[-1], 2) for q in L[:-1]]
 
 
 def tempos(pal, n):
@@ -81,7 +63,7 @@ def faz(x):
         f, v = EST[x['e']]; return volume(som(f)), tempos(v['pal'], x['n'])
     g = PT.get(TEXTO[x['g']])
     if not g or g[1]['nota'] > A.nota: return None
-    w, v = som(g[0]), g[1]; w = volume(w); ini = np.r_[0, np.cumsum(x['n'])]; pal = v['pal'] + [len(w) / SR]
+    w, v = som(g[0]), g[1]; w = volume(w); ini = np.r_[0, np.cumsum(x['n'])]; d = len(w) / SR; pal = certos(v['pal'], v['t'], d) + [d]
     if 'P' not in x: return w, [pal[min(i, len(pal) - 1)] for i in ini[:-1]]
     if any(isinstance(p, str) and p not in EST for p in x['P']): return None
     # duas línguas: tira cada «pato» e põe lá a voz estrangeira. s: palavra do ecrã na frase portuguesa, em que cada bocado estrangeiro vale uma
@@ -89,7 +71,7 @@ def faz(x):
     def mete(z, tempos): nonlocal t; B.append(z); T.extend(t + q for q in tempos); t += len(z) / SR
     for j, p in enumerate(x['P']):
         if not isinstance(p, str):
-            a = de; ult = j == len(x['P']) - 1; i = ini[s + p]; b, de = (len(w), 0) if ult else pato(w, pal[i], pal[i + 1]); z = w[a:b]; corta = 0.
+            a = de; ult = j == len(x['P']) - 1; i = ini[s + p]; b, de = (len(w), 0) if ult else pato(w, pal[i], pal[i + 1])[:2]; z = w[a:b]; corta = 0.
             if j: z = z * np.minimum(1, np.arange(len(z)) / (SR * .03)); z, corta = aparada(z, 'ini', .05)  # começa devagar, para não se ouvir o que sobra do «to»
             if not ult: z, _ = aparada(z, 'fim', .13)
             mete(z, [max(0, pal[i] - a / SR - corta) for i in ini[s:s + p]]); s += p; continue

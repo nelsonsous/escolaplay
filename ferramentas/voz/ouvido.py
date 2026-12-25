@@ -88,3 +88,38 @@ def sotaque(y, onde, nomes):
         if not len(muda) or (muda[:, 1] - muda[:, 0]).max() < 7: continue
         u, v = max(muda, key=lambda x: x[1] - x[0]); z = y[(a + u) * 80:(a + v) * 80]; P = np.abs(np.fft.rfft(z * np.hanning(len(z)), 1024))**2; R.append(((P[m] * g[m]).sum() / P[m].sum() - CH) / (SS - CH))
     return float(np.median(R)) if R else None
+
+
+# ——— «pato», a palavra que marca o lugar da outra língua ———
+SR, FORCA = 24000, .155  # força média da voz
+volume = lambda w: w * (FORCA / (np.sqrt(np.mean(w[np.abs(w) > np.abs(w).max() * .05]**2)) + 1e-9))
+
+
+def calmo(w, a, b):
+    """O ponto mais silencioso entre a e b, em segundos."""
+    a, b = max(0, int(a * SR)), min(len(w), int(b * SR)); q = SR // 50
+    if b - a < q: return max(0, min(len(w), a))
+    e = np.convolve(w[a:b]**2, np.ones(q), 'valid'); return a + int(np.argmin(e)) + q // 2
+
+
+def pato(w, p, k):
+    """Onde começa e onde acaba um «pato» na voz, em amostras, e se sai inteiro, sem se colar à palavra seguinte. p e k: os segundos, por alto, em que ele e a palavra seguinte começam.
+    Reconhece-se pelo som: um «pa» forte e aberto, o silêncio do «t» e um «to» fraco, que às vezes se cola à palavra seguinte."""
+    q = SR // 100; n = len(w) // q; e = 20 * np.log10(np.sqrt(np.mean(w[:n * q].reshape(-1, q)**2, 1) + 1e-12) / FORCA); R = []
+    for a, b in np.flatnonzero(np.diff(np.r_[False, e > -26, False].astype(int))).reshape(-1, 2).tolist():  # um corte de 10 ms no meio de um som não o parte
+        if R and a - R[-1][1] < 2: R[-1][1] = b
+        else: R.append([a, b])
+
+    def aberto(a, b):
+        z = w[a * q:b * q]; s = np.abs(np.fft.rfft(z * np.hanning(len(z)), 4096))**2; f = np.fft.rfftfreq(4096, 1 / SR); return s[(f > 600) & (f < 1300)].sum() > 5 * s[(f > 150) & (f < 450)].sum()
+
+    c = [i for i, (a, b) in enumerate(R[:-1]) if 9 <= b - a <= 25 and (e[a:b] > -10).sum() >= 6 and 4 <= R[i + 1][0] - b <= 18 and p * 100 - 15 <= a <= p * 100 + 40 and aberto(a, b)]
+    if not c: return calmo(w, p - .22, p + .04), calmo(w, k - .22, k + .04), False
+    i = min(c, key=lambda i: abs(R[i][0] - p * 100 - 5)); a = R[i][0]; ini = calmo(w, max(0, a - 8) / 100, a / 100 + .01) if a > 4 else 0
+    a, b = R[i + 1]; s = R[i + 2][0] if i + 2 < len(R) else n
+    limpo = b - a < 24 and s - b >= 3; return ini, calmo(w, b / 100, min(s, b + 12) / 100) if limpo else calmo(w, a / 100 + .03, a / 100 + .11), limpo
+
+
+def colados(w, t, pal):
+    """Quantos «pato» da frase t não se conseguem tirar inteiros. pal: o segundo em que começa cada palavra."""
+    w = volume(w); pal = pal + [len(w) / SR]; return sum(not pato(w, pal[i], pal[i + 1])[2] for i, x in enumerate(t.split()) if x.lower().strip('.,;:!?…') == 'pato' and i + 1 < len(pal))

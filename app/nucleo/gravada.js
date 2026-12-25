@@ -49,11 +49,11 @@ export function solta() { if (larga) return; const e = som(); e.src = SILENCIO; 
 export const para = () => larga?.();
 /** Toca até ao fim: true. Dá false se foi calada, ou parada pelo sistema (uma chamada, os auscultadores tirados), e null se não chegou a ouvir-se nada. */
 const toca = ({ src, marcas }, ritmo, aoPalavra) => new Promise(f => {
-  para(); const e = som(); let id = 0, i = -1, onde = -1, vez = Date.now(), t0 = vez; const cala = () => acaba(false), mal = () => acaba(i < 0 ? null : false);
-  const acaba = x => { if (larga !== cala) return; larga = null; clearInterval(id); e.onended = e.onerror = e.onpause = null; e.pause(); URL.revokeObjectURL(src); f(x); }; larga = cala;
+  para(); const e = som(); let id = 0, i = -1, onde = -1, vez = Date.now(), t0 = vez; const cala = () => acaba(false), mal = () => acaba(i < 0 ? null : false), tarde = setTimeout(mal, 6000); // se o som não arranca, lê a voz do aparelho
+  const acaba = x => { if (larga !== cala) return; larga = null; clearInterval(id); clearTimeout(tarde); e.onended = e.onerror = e.onpause = null; e.pause(); URL.revokeObjectURL(src); f(x); }; larga = cala;
   const passo = () => { const t = e.currentTime; if (t !== onde) { onde = t; vez = Date.now(); } else if (Date.now() - vez > 4000) return mal(); let k = i; while (k + 1 < marcas.length && marcas[k + 1][0] <= t + .04) k++; if (k !== i) { i = k; aoPalavra?.(marcas[k][1]); } };
   e.onended = () => acaba(true); e.onerror = mal; e.src = src; e.defaultPlaybackRate = e.playbackRate = ritmo;
-  e.play().then(() => { if (larga !== cala) return; t0 = Date.now(); e.onpause = () => { if (e.ended) return; if (Date.now() - t0 > 3000) return cala(); t0 = 0; setTimeout(() => larga === cala && e.play().catch(cala), 400); }; id = setInterval(passo, 40); /* logo ao começar, quem a parou foi a letra sem som do voz.js: continua */ }, () => { if (larga === cala) acaba(null); });
+  e.play().then(() => { if (larga !== cala) return; clearTimeout(tarde); t0 = Date.now(); e.onpause = () => { if (e.ended) return; if (Date.now() - t0 > 3000) return cala(); t0 = 0; setTimeout(() => larga === cala && e.play().catch(cala), 400); }; id = setInterval(passo, 40); /* logo ao começar, quem a parou foi a letra sem som do voz.js: continua */ }, () => { if (larga === cala) acaba(null); });
 });
 /** Lê as palavras com a voz gravada; aoPalavra(w) corre quando cada uma começa. true: leu tudo; false: foi calada; null: não está tudo gravado, ou não há maneira de o ir buscar, e lê a voz do aparelho. */
 export async function le(W, segunda, ritmo, vivo, aoPalavra) {

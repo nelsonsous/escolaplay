@@ -42,6 +42,7 @@ node ferramentas/voz/lista.mjs tudo.json lista             # o que há para grav
 python ferramentas/voz/grava.py lista/pt.json pt --modelos modelos
 python ferramentas/voz/estrangeiras.py lista/est.json est --modelos modelos
 python ferramentas/voz/pacotes.py lista --pt pt --est est  # media/voz/
+python ferramentas/voz/confere.py lista --modelos modelos  # ouve os ficheiros já montados; --ouve .15 ouve só uma parte
 node ferramentas/ficheiros.mjs
 node testes/gravada.mjs
 ```
