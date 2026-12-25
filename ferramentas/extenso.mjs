@@ -41,7 +41,9 @@ export function extenso(W, fem = () => false) {
     if (t === '€') { const n = /(\d+)(?:,(\d+))?$/.exec(so(a)); return poe(!n ? 'euros' : n[2] && +n[2] ? (+n[2] === 1 ? 'cêntimo' : 'cêntimos') : +n[1] === 1 ? 'euro' : 'euros'); }
     if ((r = /^(\d+),(\d{1,2})$/.exec(t)) && !cauda && so(d) === '€') { const c = +r[2].padEnd(2, '0'), e = +r[1]; return !c ? inteiro(e) : (e ? `${inteiro(e)} euro${e === 1 ? '' : 's'} e ` : '') + inteiro(c); }
     if ((r = /^£(\d+)$/.exec(t))) return poe(inteiro(r[1], true) + ' libras');
-    if (/^\d+$/.test(t)) return poe(inteiro(t, !cauda && !!d && !VERBO.test(so(d)) && fem(so(d).split(' ')[0], a))); if (t === 'vezes' && a === '1') return poe('vez');
+    // 2 × 5 são «duas vezes cinco», mas 2 × 2 × 2 são «dois vezes dois vezes dois»
+    const v = t === 'vezes' ? i : i + 1, seguidas = W[v] === 'vezes' && (W[v - 2] === 'vezes' || W[v + 2] === 'vezes');
+    if (/^\d+$/.test(t)) return poe(inteiro(t, !cauda && !!d && !seguidas && !VERBO.test(so(d)) && fem(so(d).split(' ')[0], a))); if (t === 'vezes' && a === '1' && !seguidas) return poe('vez');
     if (/^\d+,\d+$/.test(t)) return poe(/…/.test(cauda) ? `${inteiro(t.split(',')[0])} vírgula ${[...t.split(',')[1]].map(x => U[x]).join(' ')}` : numero(t));
     if ((r = /^([\d,]+)%$/.exec(t))) return poe(numero(r[1]) + ' por cento'); if ((r = /^(\d+(?:,\d+)?)([A-Za-z])$/.exec(t))) return poe(numero(r[1]) + ' ' + soletra(r[2])); if ((r = /^([A-Za-z])(\d+)$/.exec(t))) return poe(soletra(r[1]) + ' ' + inteiro(r[2]));
     // letras: uma maiúscula no meio da frase, uma consoante sozinha, ou uma vogal que venha em lista ou a seguir a «letra»
