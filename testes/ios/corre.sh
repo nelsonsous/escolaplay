@@ -28,7 +28,7 @@ mal=0
 for U in $QUAIS; do
   echo "=== $(xcrun simctl list devices | grep "$U")"; date -u
   xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1; date -u
-  xcrun simctl install "$U" $A; node testes/ios/comando.mjs "$U" & N=$!; sleep 3; xcrun simctl launch "$U" pt.escolaplay.prova; wait $N || mal=1
+  xcrun simctl install "$U" $A; node testes/ios/comando.mjs "$U" & N=$!; sleep 3; for n in 1 2 3 4 5 6 7 8 9 10; do xcrun simctl launch "$U" pt.escolaplay.prova && break; sleep 20; done; wait $N || mal=1 # logo depois de ligar, às vezes recusa abrir apps
   xcrun simctl shutdown "$U"
 done
 exit $mal

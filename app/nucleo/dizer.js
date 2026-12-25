@@ -23,9 +23,9 @@ const ROM = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }, romano = t =>
 const ORDEM = { UM: ['unidades de milhar', 'unidade de milhar'], C: ['centenas', 'centena'], D: ['dezenas', 'dezena'], U: ['unidades', 'unidade'] };
 const HORA = { 1: 'uma', 2: 'duas', 21: 'vinte e uma', 22: 'vinte e duas' };
 // «2 caixas» diz-se «duas caixas», mas «2 dias» e «2 mapas» são masculinos.
-const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flores?|cores?|mulheres|luzes|raízes|vozes|classes|frases|bases|faces|estantes)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos)$/i;
-/** Será um nome feminino? Serve para dizer «duas folhas» e «uma vez». */
-export const feminina = p => /^\p{Ll}{3,}$/u.test(p) && FEM.test(p) && !MASC.test(p);
+const FEM = /(?:[^aeiou]?[aá]s?|ãs?|[çs][ãõ]o?(?:es)?|dades?|gens?|vezes|vez|partes?|metades?|noites?|tardes?|paredes?|pontes?|fontes?|chaves?|aves?|árvores?|flores?|cores?|mulheres|luzes|raízes|vozes|classes|frases|bases|faces|estantes)$/i, MASC = /^(dias?|mapas?|problemas?|planetas?|cometas?|temas?|sistemas?|poemas?|esquemas?|diagramas?|pijamas?|programas?|.*gramas?|astronautas?|atletas?|colegas?|artistas?|turistas?|climas?|dramas?|corações|coração|para|nada|cada|da|das|à|às|a|as|já|na|nas|uma|era|fica|passa|leva|vira|cabelos|ananás|gás|sofás?|chás?|atrás|estão|são|vão|dão|ainda|então|mostra|ocupa|multiplica|custa|segura|continua|salta)$/i;
+/** Será um nome feminino? Serve para dizer «duas folhas», «uma vez» e «duas das sete bolas». antes: a palavra que vem antes do número; em «o 2 ocupa» ele é um nome, e masculino. */
+export const feminina = (p, antes = '') => /^\p{Ll}{3,}$/u.test(p) && (p === 'das' || FEM.test(p) && !MASC.test(p)) && !/^(o|ao|do|no|pelo|um)$/i.test(antes);
 
 const NU = /^[«“"([{]+|[»”")\]}]+(?=[.,;:!?…]*$)/g, FIM = /[.,;:!?…]+$/, conta = t => !!t && /^[−+(]*(\d[\d\s.,]*|\p{L}|\d+\p{L})[²³⁴-⁹]*[)]*[.,;]?$/u.test(t), opera = t => /^[×÷−+=<>≤≥≠≈:]$/.test(t || ''), numero = t => /\d[)]?$/.test(t || '') && !/[/]/.test(t);
 const VIVAS = /^[aeoéàáêó]$/i;
@@ -54,7 +54,7 @@ function palavra(t, a, d, fim = '') {
   if ((r = /^([−+(]*[−+])(.+)$/.exec(t))) return [...r[1]].filter(c => SINAL[c]).map(c => SINAL[c]).join(', ') + ' ' + palavra(r[2].replace(/[()]/g, ''));
   if ((r = /^([\d,\p{L}ρ]+)([⁰-⁹²³¹ⁿ⁻]+)$/u.exec(t))) return palavra(r[1]) + ' ' + potencia(r[2]); if (/^[⁰-⁹²³¹ⁿ⁻]+$/.test(t)) return potencia(t);
   if ((r = /^∠(.+)$/.exec(t))) return 'ângulo ' + r[1]; if ((r = /^(\d+)([a-z])$/.exec(t))) return `${r[1]} ${r[2]}`; if (/[₀-₉]/.test(t)) return [...t].map(c => c >= '₀' && c <= '₉' ? c.charCodeAt(0) - 8320 : c).join(' ');
-  if (/^[12]$/.test(t) && !fim && d && (ORDEM[d] || feminina(d = d.replace(FIM, '')))) return t === '1' ? 'uma' : 'duas';
+  if (/^[12]$/.test(t) && !fim && d && (ORDEM[d] || feminina(d = d.replace(FIM, ''), a))) return t === '1' ? 'uma' : 'duas';
   if ((r = /^([^/]+)\/([^/]+)$/.exec(t))) return conta(r[1]) && conta(r[2]) && !(VIVAS.test(r[1]) && VIVAS.test(r[2])) ? `${palavra(r[1])} a dividir por ${palavra(r[2])}` : `${r[1]}, ${r[2]}`;
   return t.replace(/(\d)[\u00a0\u202f ](?=\d{3})/g, '$1').replace(/_{2,}|(^|\p{Ll})_(?=\p{Ll})/gu, (m, x) => (x || '') + ' espaço ').replace(/_/g, ' ').replace(/-?\|-?/g, ', ').replace(/‿/g, ' ').replace(/(\d)–(\d)/g, '$1 a $2').replace(/(\p{L})–(\p{L})/gu, '$1-$2').replace(/ρ(?=\p{L})/gu, 'ró ').replace(/ρ/g, 'ró').replace(/Δ/g, 'delta ').replace(/ℕ/g, 'N').replace(/ℤ/g, 'Z').replace(/π/g, 'pi').replace(/∩/g, '').replace(/[«»“”"()[\]{}]/g, '').trim();
 }

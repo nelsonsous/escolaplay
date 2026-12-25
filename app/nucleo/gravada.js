@@ -43,7 +43,7 @@ async function monta(W, segunda) {
   return { src: URL.createObjectURL(new Blob(som, { type: 'audio/mpeg' })), marcas };
 }
 
-let el = null, larga = null; const som = () => { if (!el) { el = new Audio(); el.preload = 'auto'; } return el; }, SILENCIO = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQQAAAAAAA==';
+let el = null, larga = null; const som = () => { if (!el) { el = new Audio(); el.preload = 'auto'; } return el; }, SILENCIO = 'data:audio/mpeg;base64,' + btoa(String.fromCharCode(...MUDA).repeat(10));
 /** O iOS só deixa a app tocar sozinha um elemento que já tenha tocado dentro de um toque: o primeiro toque toca silêncio nele. */
 export function solta() { if (larga) return; const e = som(); e.src = SILENCIO; e.play().catch(() => {}); }
 export const para = () => larga?.();

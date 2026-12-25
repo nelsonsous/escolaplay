@@ -52,6 +52,9 @@ test('letras juntas, sílabas e ordens', () => casos([
   ['Folha escreve-se com lh, e chave com ch.', 'Folha escreve-se com l h, e chave com c h.'], ['y = kx', 'y igual a k x'], ['LAL', 'L A L'], ['pás-sa-ro e car-ro', 'pá-ssa-ro e ca-rro'], ['PÊS-se-go', 'PÊ-sse-go'], ['pôs-se a cantar', 'pôs-se a cantar'], ['és-sudeste', 'és-sudeste'],
   ['1 UM = 10 C = 100 D = 1000 U.', 'uma unidade de milhar igual a 10 centenas igual a 100 dezenas igual a 1000 unidades.'], ['UM', 'unidades de milhar'], ['a barra C', 'a barra C'],
 ]));
+test('«um» ou «uma», «dois» ou «duas»', () => casos([
+  ['2 laranjas e 1 ananás', 'duas laranjas e 1 ananás'], ['O 2 está nas centenas; o 2 ocupa uma casa.', 'O 2 está nas centenas; o 2 ocupa uma casa.'], ['São 2 das 7 bolas.', 'São duas das 7 bolas.'], ['4 grupos de 2 são 8', '4 grupos de 2 são 8'], ['4 partes iguais e 1 está pintada', '4 partes iguais e uma está pintada'],
+]));
 test('numeração romana: um número quando conta alguma coisa, letras quando se está a aprender', () => casos([
   ['Intensidade VIII em Vila da Praia e IV em Vila da Serra.', 'Intensidade 8 em Vila da Praia e 4 em Vila da Serra.'], ['No III nota-se pouco; no XII tudo ruiu.', 'No 3 nota-se pouco; no 12 tudo ruiu.'], ['de I a XII.', 'de 1 a 12.'], ['grau V', 'grau 5'],
   ['O III milénio a.C.', 'O terceiro milénio antes de Cristo.'], ['(século II)', 'século segundo'], ['séculos V e VI', 'séculos quinto e sexto'], ['no século XIX e no XX', 'no século 19 e no 20'],
