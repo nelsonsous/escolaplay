@@ -7,7 +7,7 @@ export const FR = lista("le la les des du un une est sont suis es sommes êtes a
 /** Palavras que existem em mais do que uma das línguas e por isso não provam nada. */
 export const AMB = lista('a à e as no me te do am an on i ou une la que se tu es son sa de um entre mais');
 /** As que, ao pé de uma das línguas, só podem ser portuguesas: «Play, go ou do?». O «e» conta quando está sozinho entre espaços, que a letra vem com outro sinal. */
-const SOPT = { en: lista('ou que um entre mais'), fr: lista('um no do') }, eDePt = f => /\p{L}[»”*)]* e [«“*(]*\p{L}/u.test(f);
+const SOPT = { en: lista('ou que um entre mais posse'), fr: lista('um no do tira cumprimenta veste') }, eDePt = f => /\p{L}[»”*)]* e [«“*(]*\p{L}/u.test(f);
 // começos de pergunta e letras que só existem em português (o inglês não tem acentos; o francês não tem á, í, ó, ú)
 export const COMECO = /^(completa|escolhe|escreve|toca|ouve|lê|liga|ordena|separa|forma|põe|junta|quem|onde|quando|quantos|quantas|como|com|verbos)(?=[\s«,:]|$)/i, soPt = (w, lg) => (lg === 'en' ? /[çáéíóúâêôàãõ]/ : /[áíóúãõ]|ês$/).test(w) && !NOMES.has(w.replace(/'s$/, ''));
 export const palavras = s => s.toLowerCase().replace(/[’‘]/g, "'").match(/[\p{L}']+/gu) || [];
