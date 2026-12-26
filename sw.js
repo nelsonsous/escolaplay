@@ -1,6 +1,6 @@
 // Service worker do EscolaPlay: guarda a app no aparelho para funcionar sem internet.
 // Só trata dos ficheiros desta app; as outras apps do mesmo site (damas, compras, meteo…) passam ao lado.
-const V = '30abb192df'; // versão: escrita por ferramentas/ficheiros.mjs
+const V = 'caf9894b99'; // versão: escrita por ferramentas/ficheiros.mjs
 const aVir = new Map(), C = 'escolaplay-3', B = new URL('./', self.location).pathname, LISTA = B + 'ficheiros.json?v=' + V; let M = null, aLer = null;
 const chave = (f, h) => encodeURI(B + f) + '?h=' + h, dig = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
 
