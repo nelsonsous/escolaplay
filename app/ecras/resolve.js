@@ -15,7 +15,7 @@ import { textoLongo, anel } from '../ui/jogador.js';
 import { rascunho } from '../ui/rascunho.js';
 import { cartaoIA } from '../ui/opiniao.js';
 import { leFolha } from '../nucleo/folhas.js';
-import { podeOpinar } from '../nucleo/opiniao.js';
+import { PRONTA, podeOpinar } from '../nucleo/opiniao.js';
 import { nomeDisc, capaDe, PASSO } from './mapa.js';
 import { depoisDe, rotaDe } from './estudo.js';
 import { cromoGanho } from './album.js';
@@ -38,7 +38,7 @@ function pergunta(x, { p, fase, chave, nota, aoMarcar, nova }) {
   const disc = x.disc, vale = x.vale ?? x.p, q = h('div.q', { html: md(x.q) }), pts = h('span.cad-pt'), res = h('div.cad-r', { hidden: true }), corpo = h('div.cad-c'), e = h('article.cad-p', h('b.cad-n', x.num), corpo);
   let v = nota; const como = comoResponder(x.q, p.ano);
   const mostraPts = () => { e.dataset.estado = v == null || fase === 'fazer' ? '' : v >= 1 ? 'ok' : v > 0 ? 'meio' : 'mal'; pts.textContent = v == null || fase === 'fazer' ? pt(vale) : `${num(Math.round(v * vale * 2) / 2)} de ${pt(vale)}`; };
-  const IA = fase !== 'fazer' && podeOpinar(p, x) ? cartaoIA(x, { p, vale, chave, nota: () => v }) : null;
+  const IA = PRONTA && fase !== 'fazer' && podeOpinar(p, x) ? cartaoIA(x, { p, vale, chave, nota: () => v }) : null;
   const N = niveis(x), bs = N.map(([n, t]) => h('button.cad-nt', { type: 'button', onclick: () => { const antes = v; v = n; som(n >= 1 ? 'certo' : 'escolhe'); pinta(); aoMarcar(x, n, antes); folhaR?.grava(); IA?.pede(); } }, h('b', num(Math.round(n * vale * 2) / 2)), h('span', { html: md(t) }))), pinta = () => { bs.forEach((b, i) => { b.classList.toggle('on', N[i][0] === v); b.setAttribute('aria-pressed', String(N[i][0] === v)); }); mostraPts(); };
   const R = resolucao(x), abreR = () => { res.hidden = false; botoes.querySelector('.ver')?.remove(); botoes.querySelector('.aj')?.remove(); };
   res.append(...[h('div.linha', h('span.rot', ic('certo'), 'Resolução'), h('span.cresce'), ouve(() => [R], 'Ouvir a resolução')), R, h('div.cad-cr', h('b', p.ano === 3 ? 'Compara com a tua. Como ficou?' : 'Compara com a tua resposta e dá-te os pontos:'), bs), IA?.el].filter(Boolean));
