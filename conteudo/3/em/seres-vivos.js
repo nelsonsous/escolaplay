@@ -60,7 +60,7 @@ export default {
       porque: 'As raposas comiam coelhos. Sem eles, têm menos comida. Podem procurar outro alimento ou diminuir.' },
     { tipo: 'vf', n: 3, q: 'Se as raposas desaparecerem, o número de coelhos pode aumentar.', visual: elos('erva', 'coelho', 'raposa'), certa: true,
       porque: 'Há menos animais a comer coelhos. Com mais coelhos, a erva pode depois começar a faltar.' },
-    { tipo: 'escreve', id: 'vik2yr', n: 3, q: 'O ser vivo com «?» faz o seu próprio alimento. Como se chama na cadeia?', visual: cadeia({ alvo: 'erva' }), certas: ['produtor', 'um produtor', 'o produtor'],
+    { tipo: 'escreve', id: 'vik2yr', n: 3, q: 'O ser vivo com «?» faz o seu próprio alimento. Que **nome** se dá, na cadeia alimentar, a quem faz isso?', visual: cadeia({ alvo: 'erva' }), certas: ['produtor', 'um produtor', 'o produtor'],
       porque: 'A erva faz o seu próprio alimento, por isso é o produtor. O coelho e a raposa são consumidores.' },
     { tipo: 'mc', id: '14le9im', n: 3, q: 'Puseste um vaso dentro de um armário e regaste-o. **O que falta** à planta?', ops: ['Luz', 'Água', 'Solo'], certa: 0,
       porque: 'O vaso tem terra e foi regado. Dentro do armário fechado está escuro, e a planta precisa de luz.' },

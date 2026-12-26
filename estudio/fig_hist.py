@@ -533,9 +533,9 @@ def _():
     parte('zeus', 'Zeus', (-2.75, .12, 2.3), 'Rei dos deuses, senhor do céu e do raio.')
     parte('posidon', 'Posídon', (-.55, .12, 2.3), 'Deus do mar, com o seu tridente.')
     parte('atena', 'Atena', (1.77, .12, 2.3), 'Deusa da sabedoria e protetora de Atenas.')
-    parte('apolo', 'Apolo', (-1.65, -.87, .16), 'Deus das artes e da luz, com a sua lira.')
-    parte('afrodite', 'Afrodite', (.55, -.87, .16), 'Deusa do amor e da beleza.')
-    parte('dioniso', 'Dioniso', (2.75, -.87, .16), 'Deus do vinho e do teatro, com as uvas.')
+    parte('apolo', 'Apolo', (-1.65, -.87, 1.07), 'Deus das artes e da luz, com a sua lira.')
+    parte('afrodite', 'Afrodite', (.55, -.87, 1.07), 'Deusa do amor e da beleza.')
+    parte('dioniso', 'Dioniso', (2.75, -.87, 1.07), 'Deus do vinho e do teatro, com as uvas.')
 
 
 def _seg(p, a, b, ra, rb=None):

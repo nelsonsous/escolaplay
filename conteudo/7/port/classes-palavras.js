@@ -47,7 +47,7 @@ export default {
       porque: '«Primeiro» indica a posição numa ordem, acompanha o nome e varia com ele: primeira semana, primeiros dias.' },
     { tipo: 'pares', n: 1, q: 'Liga cada palavra em maiúsculas à sua classe.', pares: [['Fui COM a Inês.', 'preposição'], ['NINGUÉM faltou.', 'pronome indefinido'], ['Comi TRÊS figos.', 'quantificador numeral'], ['Corri, MAS cheguei tarde.', 'conjunção']],
       porque: '«Com» liga um complemento, «ninguém» substitui um nome sem o identificar, «três» conta e «mas» liga duas orações.' },
-    { tipo: 'escreve', n: 1, q: 'Na frase grande do cartaz, qual é a preposição?', visual: { v: 'cartaz', titulo: 'Feira de trocas', texto: 'Vem com a tua família!', quando: 'sábado, 10 horas', onde: 'pátio', cor: 4 }, certas: ['com'],
+    { tipo: 'escreve', id: '1cxk4oo', n: 1, q: 'Na frase «Vem com a tua família!», qual é a **preposição**?', visual: { v: 'cartaz', titulo: 'Feira de trocas', texto: 'Vem com a tua família!', quando: 'sábado, 10 horas', onde: 'pátio', cor: 4 }, certas: ['com'],
       porque: '«Com» liga o verbo «vem» à companhia e não varia. «A» é artigo e «tua» é um determinante possessivo.' },
     { tipo: 'mc', n: 2, q: 'A palavra «tua», na expressão A, é…', visual: an(['A minha mochila é azul,', 'a tua', 'é verde.'], { letras: ['p2'] }), ops: ['determinante possessivo', 'quantificador', 'pronome possessivo', 'pronome pessoal'], certa: 2,
       porque: '«A tua» substitui «a tua mochila», sem repetir o nome. Já «minha» acompanha «mochila» e é determinante.' },

@@ -62,7 +62,7 @@ export default {
       porque: 'Os nomes dão pistas: termas lembra calor, aqueduto é «conduzir água» e o anfiteatro tem bancadas em toda a volta.' },
     { tipo: 'grupos', id: '1j9l6gb', n: 2, q: 'Cada pessoa era livre ou escrava?', grupos: ['Livre', 'Sem liberdade'], itens: [['senador', 0], ['cavaleiro', 0], ['escravo de uma casa rica', 1], ['artesão da plebe', 0], ['liberto', 0], ['escravo de uma mina', 1]],
       porque: 'Só os escravos não eram livres. O liberto já tinha saído da escravidão.' },
-    { tipo: 'multi', n: 2, q: 'Quais são as duas coisas que ajudavam a unir o império?', ops: ['Latim', 'Um só clima', 'Direito romano', 'Uma só profissão'], certas: [0, 2],
+    { tipo: 'multi', id: '7cdefp', n: 2, q: 'Quais são as **duas coisas** que ajudavam a unir o Império Romano?', ops: ['Latim', 'Um só clima', 'Direito romano', 'Uma só profissão'], certas: [0, 2],
       porque: 'Falar uma língua comum e obedecer às mesmas leis aproximava povos muito diferentes. O clima e as profissões variavam.' },
     { tipo: 'num', id: 'yihi9d', n: 3, q: '**Quantos anos** separam o início da República da chegada de Augusto ao poder?', visual: FRISO, certa: 482, unidade: 'anos',
       porque: 'As duas datas são antes de Cristo, por isso subtrai: 509 − 27 = 482 anos.' },

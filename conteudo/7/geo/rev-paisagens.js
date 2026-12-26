@@ -63,7 +63,7 @@ export default {
       porque: 'A natural quase não tem marcas humanas; a rural tem campos cultivados e casas espalhadas; a urbana tem prédios juntos.' },
     { tipo: 'pares', n: 2, q: 'Liga cada descrição ao tipo de paisagem.', pares: [['dunas e catos, sem construções', 'Natural'], ['vinhas em socalcos e uma quinta', 'Rural'], ['arranha-céus, metro e centros comerciais', 'Urbana']],
       porque: 'Sem marcas humanas é natural; campos e quintas são rurais; prédios, transportes e comércio em grande número são urbanos.' },
-    { tipo: 'escreve', id: '12fn2sp', n: 2, q: 'Segundo o documento, em **que plano** está a serra? Escreve o nome do plano.', visual: FOTO, certas: ['plano de fundo', 'fundo', 'de fundo'],
+    { tipo: 'escreve', id: '12fn2sp', n: 2, q: 'Segundo o documento, em **que plano** está a serra? Escreve o nome do plano.', visual: FOTO, certas: ['plano de fundo', 'fundo', 'de fundo', 'último plano', 'último', 'terceiro plano', 'terceiro', '3.º plano', '3º plano'],
       porque: 'A serra é o que está mais longe de quem vê: pertence ao plano de fundo. A horta, mesmo à frente, é o primeiro plano.' },
     { tipo: 'lacunas', n: 2, q: 'Completa com os planos da fotografia descrita.', visual: FOTO, frase: 'A horta está no ___ plano e a aldeia está no plano ___.', certas: ['primeiro', 'intermédio'], banco: ['primeiro', 'intermédio', 'de fundo', 'vertical'],
       porque: 'Os planos contam-se de perto para longe: primeiro plano, plano intermédio e plano de fundo. Vertical é um tipo de fotografia, não um plano.' },

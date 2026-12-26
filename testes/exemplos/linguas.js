@@ -14,8 +14,8 @@ export default [
   { v: 'silabas', p: ['ca', 'der', 'no'], t: 1 }, { v: 'silabas', p: ['pás', 'sa', 'ro'], t: 0 }, { v: 'silabas', p: ['bor', 'bo', 'le', 'ta'] },
   // palavraFamilia: r (radical), pref [..], suf [..]
   { v: 'palavraFamilia', r: 'flor', suf: ['ista', 'eira', 'ido'] }, { v: 'palavraFamilia', r: 'feliz', pref: ['in'], suf: ['mente', 'ardo'] },
-  // narrativa: simples: true (princípio, meio, fim)
-  { v: 'narrativa' }, { v: 'narrativa', simples: true },
+  // narrativa: simples: true (princípio, meio, fim) · quadros: true (os três quadrados do plano da história, 3.º ano) · mostra: true escreve os nomes dos momentos no desenho (quando se pergunta em qual deles entra alguma coisa)
+  { v: 'narrativa' }, { v: 'narrativa', simples: true }, { v: 'narrativa', quadros: true }, { v: 'narrativa', mostra: true }, { v: 'narrativa', simples: true, mostra: true }, { v: 'narrativa', quadros: true, mostra: true },
   // narrador: tipo 'participante' | 'nao' (sem tipo, os dois)
   { v: 'narrador' }, { v: 'narrador', tipo: 'participante' }, { v: 'narrador', tipo: 'nao' },
   // verso: versos ('' separa estrofes), rima (uma letra por verso), lg

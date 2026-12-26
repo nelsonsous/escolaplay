@@ -28,11 +28,13 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 const N_CONTA = '(?:\\d[\\d.,\u00a0]*[a-z]?|[a-z]|\\{[\\d?]+/[\\d?]+\\})[²³]?', CONTA = new RegExp(`(^|[^\\p{L}\\d])(${N_CONTA}(?: [×÷+−] ${N_CONTA})+)(?!\\p{L})`, 'gu');
 /** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
 export const md = t => esc(t)
-  .replace(CONTA, (m, a, c) => a + (c.length < 8 ? c.replace(/ /g, '\u00a0') : c.replace(/ ([×÷+−]) /g, ' $1\u00a0'))).replace(/ ([=≈]) (?=(?:\*\*|<b>|<strong>)?[\d−])/g, ' $1\u00a0')
-  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0') // «5 cm» também não
-  .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>') // «ajuda-te» não se parte no fim da linha
+  .replace(CONTA, (m, a, c) => a + (c.length < 8 ? c.replace(/ /g, '\u00a0') : c.replace(/ ([×÷+−]) /g, ' $1\u00a0'))).replace(/ ([=≈]) (?=(?:\*\*|<b>|<strong>)?[\d−])/g, ' $1\u00a0').replace(/(^|[\s(«*])(\p{L}) (?=[=≈]\u00a0)/gu, '$1$2\u00a0')
+  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) : (?=\d)/g, '$1\u00a0:\u00a0').replace(/(\d°) (?=[NSEOW](?!\p{L}))/gu, '$1\u00a0').replace(/-\|/g, '-<span class="risco">|</span>') // «5 cm», «100 000» e «1 : 50» também não
+  .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>').replace(/(^|[\s(«*])(-\p{L}+(?:[ \u00a0]?[?!:;»]+)?)/gu, '$1<span class="nq">$2</span>') // «ajuda-te» e «-eza» não se partem no fim da linha
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+/** O mesmo, para perguntas e frases: «5 maçãs» e «o Rui» também não ficam cada um na sua linha. */
+export const mdJunto = t => md(String(t).replace(/(^|[\s(«*])([OAÀÉEIoaàéey]|\d+) (?=[\p{L}«*])/gu, '$1$2\u00a0'));
 /** «2x + 3 = 11 | tira 3»: uma linha de cálculo, alinhada pelo sinal, com a nota ao lado. */
 const passoC = l => { const [c, n] = l.split(' | '), m = /^(.*?)(?:^|\s)([=≈⇔→<>≤≥])\s+(.*)$/.exec(c.trim()); return (m ? `<span class="e">${md(m[1])}</span><span class="i">${md(m[2])}</span><span class="d">${md(m[3])}</span>` : `<span class="t">${md(c.trim())}</span>`) + (n ? `<small>${md(n.trim())}</small>` : ''); };
 /** Texto com parágrafos, listas («- ») e cálculos («> »). */

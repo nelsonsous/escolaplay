@@ -252,3 +252,30 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 215. «Ainda não» percebi: mostra outras maneiras de ver (um exemplo passo a passo, o cartão da teoria, o vídeo, o 3D). Essas dúvidas, e as perguntas a que a app não sabe responder, ficam numa lista na página para os pais e nunca saem do aparelho.
 216. A dica de um exercício também se ouve, e dali vai-se às dúvidas do tema.
 217. Inglês e Francês: a regra que separa as línguas conhece também as dúvidas, para «copo» não ser lido com voz inglesa.
+218. Prova cega dos ecrãs: revisores de IA que não conheciam as perguntas responderam às 337 reescritas só com a fotografia do que a criança vê. Os 45 ecrãs em que hesitaram foram corrigidos (frases com dois sentidos, figuras que não mostravam o que se pedia, sítios da resposta pouco visíveis).
+219. Nas palavras e nas frases toca-se na peça inteira (a sílaba, o prefixo, o grupo da frase, o quadrado da história) e não num ponto ao lado. Depois da resposta, cada peça fica verde ou vermelha.
+220. As letras, os nomes e os pontos nas fotografias fogem do que está desenhado: já não tapam caras, nem aquilo que a pergunta manda ver. Revistas uma a uma as 190 imagens com nomes e as 258 com marcas nos exercícios.
+221. Quando a figura já usa as letras A, B e C, o botão de cada resposta tem uma bolinha vazia em vez de outra letra.
+222. Nas frases por completar, a conta, a pontuação e as letras coladas ao espaço ficam com ele na mesma linha («2 × 3 = ___», «pei___e», «___-tu ?»). O mesmo para «5 maçãs», «o Rui», «100 000» e «c = 10».
+223. O plano de uma história são três quadrados seguidos, princípio, meio e fim, em vez de um arco com números (3.º ano).
+224. O corte de uma palavra («sapa-|to») vê-se numa barra alta de cor e ouve-se com uma pausa.
+225. Segunda prova cega, com 256 ecrãs ao acaso: todos os que levantaram dúvida foram corrigidos e as 949 perguntas do treino infinito foram relidas uma a uma.
+226. As pistas do glossário («parte do corpo que…») só servem quando apontam para uma única palavra; as que davam para várias foram reescritas.
+227. Terceira prova cega, com os 2096 ecrãs que ninguém tinha visto: 94 % claros à primeira. Os que não eram foram vistos um a um e ficaram com outra pergunta, outro desenho ou outro sítio para tocar.
+228. O ponto onde se toca nas fotografias é um aro aberto: vê-se o que está por baixo. Quando se escolhe, enche-se de cor.
+229. Nas legendas os lugares são numerados pela ordem da leitura (de cima para baixo e da esquerda para a direita), no ecrã e na resolução.
+230. No verdadeiro ou falso, a frase que se julga fica numa linha só dela, a cor, separada do que se conta antes.
+231. O relógio abre com os ponteiros longe da hora pedida, e as setas da rosa dos ventos trazem sempre o N (menos quando é o norte que se procura).
+232. Desenhos novos onde faltava ver a conta: a fração do resto, os dois juntos, doze placas de cem, o ângulo de fora do triângulo, os valores em cada barra e a temperatura do mês mais quente e do mais frio.
+233. Nas equações de palavras, na mediana, no verso e nas instituições de Roma e de Atenas toca-se na caixa inteira.
+234. Figuras em que nem todas as partes se podem perguntar juntas (três falhas e três blocos, dois modelos do Universo) passaram a dizê-lo, e o treino infinito já não mistura.
+235. O material de laboratório foi fotografado outra vez sobre azul-escuro: o vidro vazio não se via.
+236. Mais pistas no treino infinito de Estudo do Meio (respiração, circulação, plantas, poupar em casa, rio e floresta), cada uma a servir só para uma parte da figura.
+237. No treino de vocabulário aceita-se outro artigo («un vélo» ou «du…» em vez de «le…», «a hat» ou «hat»).
+238. Quarta prova cega: voltaram a ver-se os 135 ecrãs que tinham levantado dúvida, mais uma pergunta ao acaso de cada unidade. 205 dos 243 perceberam-se à primeira; dos outros, os que confundiam mesmo foram corrigidos.
+239. O mapa de quadrículas (A1, B2…) tem as casas todas do mesmo tamanho, com riscas.
+240. Quando a pergunta parte de um sítio («a norte da escola»), esse sítio traz o nome escrito e já não é um dos pontos onde se toca.
+241. O ângulo que é dado (115°) deixou de ter um ponto por cima, e nos objetos com ângulos toca-se ao lado do arco, para o arco se ver.
+242. O dinamómetro com riscos muito juntos ganhou uma lupa junto ao ponteiro.
+243. O vulcão cortado tem um cone secundário que se vê: maior, de outra cor e com lava a sair.
+244. No treino infinito já não se pergunta quem é «alto» num desenho com três alturas, nem onde está o mínimo quando é igual à mediana, nem «eu» na árvore da família.

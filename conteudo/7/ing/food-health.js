@@ -34,7 +34,7 @@ export default {
       porque: 'Experimenta pôr um número antes: *two eggs* resulta, *two rices* não.' },
     { tipo: 'mc', n: 1, voz: 'en', q: 'Completa: «There isn\'t ___ butter in the fridge.»', visual: { v: 'tabela', cab: ['In the fridge', ''], linhas: [['milk', 'yes'], ['eggs', 'yes'], ['butter', 'no']] }, ops: ['any', 'some', 'many'], certa: 0,
       porque: 'A frase é negativa (**isn\'t**): usa-se **any**. *Many* não serve porque *butter* é incontável.' },
-    { tipo: 'vf', n: 1, voz: 'en', q: 'Ouve. A pessoa diz que muito sal faz bem.', ouvir: "You shouldn't eat a lot of salt.", certa: false,
+    { tipo: 'vf', id: '1t3xdvh', n: 1, voz: 'en', q: 'Ouve. **A pessoa diz que muito sal faz bem.**', ouvir: "You shouldn't eat a lot of salt.", certa: false,
       porque: 'Ouve a negativa **shouldn\'t**: é um conselho para **não** comer muito sal.' },
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga a porção ao alimento.', pares: [['a slice of', 'bread'], ['a glass of', 'water'], ['a bar of', 'chocolate'], ['a bowl of', 'soup'], ['a tin of', 'sardines']],
       porque: 'Cada expressão é a porção habitual: pão às fatias, chocolate em tablete, sardinhas em lata.' },

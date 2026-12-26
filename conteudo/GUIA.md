@@ -56,7 +56,7 @@ Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (expli
 | `vf` | `certa: true/false` |
 | `num` | `certa: número`, `unidade?: 'cm'` (teclado numérico; decimais com ponto no código) |
 | `escreve` | `certas:['resposta', 'variante']` (1 a 3 palavras; aceita maiúsculas/minúsculas) |
-| `lacunas` | `frase:'A ___ e o ___.'`, `certas:['…','…']`, `banco:['…']` (banco = certas + 2 intrusos) |
+| `lacunas` | `frase:'A ___ e o ___.'` (`\n` muda de linha), `certas:['…','…']`, `banco:['…']` (banco = certas + 2 intrusos) |
 | `ordena` | `itens:[…]` já na ordem certa (3 a 6) |
 | `pares` | `pares:[['a','b'],…]` (3 a 5; nada repetido em cada lado) |
 | `grupos` | `grupos:['A','B']`, `itens:[['x',0],['y',1],…]` (2 a 4 grupos, 5 a 8 itens) |
@@ -72,6 +72,7 @@ Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (expli
 - diz-se o critério («Arruma cada número: é menor ou maior do que 5000?», nunca só «Arruma os números.») e a forma da resposta quando ela conta (por extenso, no plural, só o verbo, em minutos);
 - primeiro o que é preciso saber, no fim o que se pede: até 16 palavras no 3.º ano e 24 no 7.º, salvo se os dados do problema obrigarem a mais;
 - vão a **negrito** as 1 a 3 palavras que dizem o que se pede ou que mudam tudo («não», «falsa», «a mais»), sem dar pistas;
+- no `vf`, se houver uma frase antes, vai a negrito a afirmação inteira que se julga: «O Rui tem 8 anos. A irmã tem mais 3. **A irmã tem 11 anos.**»;
 - com o que está escrito só pode haver uma resposta certa.
 
 Se mudares o texto de uma pergunta que já foi publicada, junta-lhe `id: '…'` com o código que ela tinha (o `id` que o `abre` de `app/nucleo/aprender.js` lhe dava antes da mudança): é por ele que o progresso está guardado.
@@ -101,7 +102,7 @@ Nas figuras com partes, o que aparece escrito depende do sítio:
 | nada | na teoria mostra os **nomes** (tocar num nome explica-o); nos exercícios e no caderno a figura aparece sem nomes |
 | `letras:['camara','cratera']` | troca os nomes por **A, B…** pela ordem da lista: «Identifica a letra A.» |
 | `alvo:'cratera'` | põe um «?» nessa parte: «Que nome tem a parte assinalada com «?»» |
-| `nomes:['camara']` | mostra só esses nomes (também nos exercícios) · `nomes:false` esconde todos |
+| `nomes:['camara']` | mostra só esses nomes (também nos exercícios; em `toca`, servem de referência e não se tocam) · `nomes:false` esconde todos |
 | `rot:{camara:'depósito de magma'}` | muda um nome · `lg:'en'` põe os nomes em inglês (`'fr'` em francês) |
 
 Baralha a ordem das letras (não sigas a ordem da lista de partes) e usa no máximo 6 numa figura. Em `verso`, no máximo 4 lugares para preencher.
@@ -109,15 +110,15 @@ A figura **mostra a situação, nunca a resposta**: confirma que a legenda, os n
 
 ### Outros desenhos
 
-- Matemática: `{v:'matriz',l:4,c:6,corte:5}` (`por:'colunas'` realça as colunas) · `{v:'mab',n:1234}` · `{v:'fracao',forma:'pizza',partes:8,pintadas:3}` (`forma:'barra',larguras:[2,1,1]` desenha partes desiguais) ·
+- Matemática: `{v:'matriz',l:4,c:6,corte:5}` (`por:'colunas'` realça as colunas; `vazia:true` deixa os lugares por preencher) · `{v:'mab',n:1234}` (`pecas:[4,12,0,3]`, em vez de `n`, para doze placas de cem) · `{v:'fracao',forma:'pizza',partes:8,pintadas:3}` (`forma:'barra',larguras:[2,1,1]` desenha partes desiguais) ·
   `{v:'fracoes',forma:'barra',lista:[[3,8],[1,2]]}` ([pintadas, partes]) · `{v:'reta',min:0,max:100,passo:10,marcas:[35]}` ·
-  `{v:'relogio',h:15,m:20}` · `{v:'angulo',graus:60}` · `{v:'triangulo',angulos:[60,70,null]}` · `{v:'poligono',lados:5}` ·
-  `{v:'retangulo',c:8,l:3,u:'cm'}` · `{v:'retas',graus:65}` (paralelas e secante) · `{v:'barra',total:24,partes:[['3 livros',15],['?',null]]}` ·
+  `{v:'relogio',h:15,m:20}` · `{v:'angulo',graus:60}` · `{v:'triangulo',angulos:[60,70,null]}` (`externo:2` marca o ângulo de fora do 3.º vértice) · `{v:'poligono',lados:5}` ·
+  `{v:'retangulo',c:8,l:3,u:'cm'}` · `{v:'retas',graus:65}` (paralelas e secante) · `{v:'barra',total:24,partes:[['3 livros',15],['?',null]]}` (`['?',9,'?']`: a parte tem o tamanho certo, mas o número fica escondido) ·
   `{v:'balanca',esq:'2x + 3',dir:'11'}` (`pende:'esq'` ou `'dir'` inclina-a para o lado mais pesado) · `{v:'dinheiro',notas:[10,5],moedas:[2,0.5]}` · `{v:'solido',s:'cubo'}`
   (cubo, paralelepipedo, piramide, prisma, cilindro, cone, esfera)
-- Gráficos: `{v:'barras',titulo:'…',eixo:'…',dados:[['Maçã',7],…]}` · `{v:'picto',valor:2,nome:'livros',obj:'livro',dados:[['Ana',6],…]}` (`obj`: um objeto 3D ou livro, flor, bola, estrela, sol, lua, cubo, coracao; os `dados` são as quantidades, não os símbolos) ·
+- Gráficos: `{v:'barras',titulo:'…',eixo:'…',dados:[['Maçã',7],…]}` (`valores:true` escreve o número em cada barra) · `{v:'picto',valor:2,nome:'livros',obj:'livro',dados:[['Ana',6],…]}` (`obj`: um objeto 3D ou livro, flor, bola, estrela, sol, lua, cubo, coracao; os `dados` são as quantidades, não os símbolos) ·
   `{v:'caule',titulo:'…',dados:[[1,[2,5]],[2,[0,3]]]}` · `{v:'circular',titulo:'…',dados:[['A',50],['B',50]]}` ·
-  `{v:'linha',titulo:'…',x:'t (h)',y:'d (km)',pontos:[[0,0],[1,60]]}` · `{v:'termo',local:'…',T:[12 valores],P:[12 valores]}`
+  `{v:'linha',titulo:'…',x:'t (h)',y:'d (km)',pontos:[[0,0],[1,60]]}` · `{v:'termo',local:'…',T:[12 valores],P:[12 valores]}` (`extremos:true` escreve o mês mais quente e o mais frio, quando é preciso o número certo)
 - Geral: `{v:'tabela',cab:[…],linhas:[[…]]}` · `{v:'tempo',marcos:[['508 a.C.','…'],…]}` · `{v:'frase',partes:[['O gato','sujeito'],['dorme','predicado']]}` ·
   `{v:'cadeia',elos:['erva','coelho','raposa']}` · `{v:'particulas',estado:'solido'}` (solido, liquido, gasoso) · `{v:'camadas',nomes:['…']}` · `{v:'temperatura',t:18}`
 

@@ -34,7 +34,7 @@ export default {
       porque: 'Um polígono só tem lados retos. O círculo é limitado por uma linha curva.' },
     { tipo: 'toca', n: 1, q: 'Toca no ângulo reto.', visual: { v: 'angulos3', graus: [130, 40, 90] }, certa: 'a3',
       porque: 'O ângulo reto é como o canto de uma folha. Os outros estão mais abertos ou mais fechados.' },
-    { tipo: 'legenda', id: '1jm5qkb', n: 2, q: 'Que nome tem cada ângulo marcado nos objetos?', visual: { v: 'foto', id: 'angulos-objetos' }, partes: ['agudo', 'obtuso', 'raso'], banco: ['reto'],
+    { tipo: 'legenda', id: '1jm5qkb', n: 2, q: 'Que nome tem cada ângulo marcado nos objetos?', visual: { v: 'foto', id: 'angulos-objetos' }, partes: ['agudo', 'obtuso', 'raso', 'reto'],
       porque: 'Compara com o canto de uma folha: a tesoura está mais fechada, o leque mais aberto e a régua faz uma linha reta.' },
     { tipo: 'toca', n: 1, q: 'Toca no ângulo raso.', visual: { v: 'foto', id: 'angulos-objetos' }, certa: 'raso',
       porque: 'No ângulo raso, os dois lados formam uma linha reta, como a régua esticada.' },

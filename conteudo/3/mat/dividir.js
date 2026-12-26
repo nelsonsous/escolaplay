@@ -61,9 +61,9 @@ export default {
       porque: 'São 15 estrelas em 3 grupos iguais, com 5 em cada um. Isso é 15 ÷ 3 = 5.' },
     { tipo: 'mc', n: 1, q: 'Que divisão mostra a imagem?', visual: { v: 'foto', id: 'grupos-iguais' }, ops: ['12 ÷ 2 = 6', '12 ÷ 4 = 3', '12 ÷ 6 = 2'], certa: 1,
       porque: 'São 12 bolinhos em 4 pratos iguais, com 3 em cada um.' },
-    { tipo: 'num', id: 'ghwrnn', n: 2, q: 'Reparte as bolachas do tabuleiro pelos 3 pratos. Quantas vão para **cada um**?', visual: { v: 'foto', id: 'cena-bolachas' }, certa: 7, unidade: 'bolachas', dica: 'Conta só as do tabuleiro.',
+    { tipo: 'num', id: 'ghwrnn', n: 2, q: 'As bolachas do **tabuleiro** vão para 3 caixas iguais. Quantas ficam em **cada caixa**?', visual: { v: 'foto', id: 'cena-bolachas' }, certa: 7, unidade: 'bolachas', dica: 'Conta só as bolachas do tabuleiro, não as dos pratos.',
       porque: 'No tabuleiro há 21 bolachas. 21 ÷ 3 = 7, porque 3 × 7 = 21.' },
-    { tipo: 'num', id: 'oq944r', n: 2, q: 'Reparte estas bolachas por 6 amigos. Quantas recebe **cada um**?', visual: { v: 'foto', id: 'repartir' }, certa: 2, unidade: 'bolachas',
+    { tipo: 'num', id: 'oq944r', n: 2, q: 'Junta as bolachas dos 3 pratos e reparte-as por **6 amigos**. Quantas recebe cada um?', visual: { v: 'foto', id: 'repartir' }, certa: 2, unidade: 'bolachas',
       porque: 'São 3 pratos com 4, ou seja, 12 bolachas. 12 ÷ 6 = 2.' },
   ],
   caderno: [

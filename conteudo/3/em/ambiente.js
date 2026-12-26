@@ -46,7 +46,7 @@ export default {
       porque: 'A palavra tem «floresta» lá dentro e o começo «des-», que aqui quer dizer tirar.' },
     { tipo: 'grupos', n: 2, q: 'Em que ecoponto pões cada coisa?', grupos: ['Azul', 'Amarelo', 'Verde', 'Vermelho'], itens: [['img:jornal|jornal', 0], ['img:garrafa-plastico|garrafa', 1], ['img:garrafa-vidro|garrafa', 2], ['img:caixa-cartao|caixa', 0], ['img:saco-plastico|saco', 1], ['img:pilha|pilha', 3], ['img:lata|lata', 1], ['frasco de vidro', 2]],
       porque: 'Olha para o material e não para a forma: a garrafa de plástico e a de vidro vão para sítios diferentes.' },
-    { tipo: 'mc', n: 2, q: 'Em que imagem se usa outra vez a mesma coisa?', visual: rs({ letras: ['reciclar', 'reutilizar', 'reduzir'] }), ops: ['Na imagem A', 'Na imagem B', 'Na imagem C'], certa: 1,
+    { tipo: 'mc', id: 'mmwwa7', n: 2, q: '**Reutilizar** é dar outro uso à mesma coisa. Em que imagem se faz isso?', visual: rs({ letras: ['reciclar', 'reutilizar', 'reduzir'] }), ops: ['Na imagem A', 'Na imagem B', 'Na imagem C'], certa: 1,
       porque: 'É a B: o frasco agora guarda lápis, ou seja, é reutilizado. Na A, o vidro é reciclado.' },
     { tipo: 'mc', n: 2, q: 'Qual destas ações serve para **reduzir** o lixo?', ops: ['Levar um saco de pano às compras', 'Pôr a lata no ecoponto amarelo', 'Fazer um vaso com um pacote velho'], certa: 0,
       porque: 'Com o saco de pano, evitas sacos novos: há menos lixo desde o início. As outras são reciclar e reutilizar.' },

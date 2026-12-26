@@ -41,7 +41,7 @@ export default {
       porque: '**The tallest** é a pessoa mais alta do grupo: Mia, com 178 cm.' },
     { tipo: 'escreve', n: 1, voz: 'en', q: 'Escreve o comparativo de **bad**.', visual: { v: 'frase', partes: [['bad', 'adjetivo'], ['___', 'comparativo'], ['the worst', 'superlativo']] }, certas: ['worse'],
       porque: '**Bad** é irregular e muda de palavra: *bad, worse, the worst*.' },
-    { tipo: 'legenda', id: 'yc745q', n: 2, voz: 'en', q: 'Que forma de **tall** corresponde a cada pessoa?', visual: { v: 'comparativo', u: 'cm', lista: [['Gil', 135, 'tall'], ['Yara', 155, 'taller'], ['Ben', 180, 'the tallest']] }, partes: ['o1', 'o2', 'o3'], banco: ['tallest than'],
+    { tipo: 'legenda', id: 'yc745q', n: 2, voz: 'en', q: 'O Gil é alto, a Yara é mais alta do que ele e o Ben é o mais alto dos três. Que forma de **tall** fica em cada um?', visual: { v: 'comparativo', u: 'cm', lista: [['Gil', 180, 'tall'], ['Yara', 190, 'taller'], ['Ben', 205, 'the tallest']] }, partes: ['o1', 'o2', 'o3'], banco: ['tallest than'],
       porque: 'Do mais baixo para o mais alto: **tall**, depois **taller** e, o mais alto de todos, **the tallest**.' },
     { tipo: 'mc', n: 2, voz: 'en', q: 'Que frase está certa?', visual: { v: 'comparativo', u: 'cm', lista: [['Gonçalo', 175], ['Yara', 160], ['Dinis', 142]] }, ops: ['Dinis is taller than Yara.', 'Yara is shorter than Gonçalo.', 'Gonçalo is the shortest.'], certa: 1,
       porque: 'Yara mede 160 cm e Gonçalo 175 cm, por isso Yara é mais baixa: **shorter than**.' },

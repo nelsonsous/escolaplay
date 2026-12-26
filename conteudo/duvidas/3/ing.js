@@ -133,6 +133,6 @@ export default {
     { q: 'Como leio uma tabela com *yes* e *no*?', c: [5], s: 'coluna linha can he she',
       r: 'Põe o dedo na ação e anda para o lado até ao nome. Se lá está ***yes***, essa pessoa sabe. Se está ***no***, não sabe.',
       mais: 'Depois faz a frase. Para o Ben na linha *swim*: *He can\'t swim.*',
-      visual: { v: 'tabela', cab: ['Action', 'Ben'], linhas: [['jump', 'yes'], ['swim', 'no']] } },
+      visual: { v: 'tabela', cab: ['Can…?', 'Ben'], linhas: [['jump', 'yes'], ['swim', 'no']] } },
   ],
 };

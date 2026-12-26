@@ -168,7 +168,7 @@ export default {
     { q: 'Para que serve o plano antes de escrever?', c: [3], s: 'planear quadrados',
       r: 'É como o mapa de um passeio. Sabes onde começas e onde acabas. Assim não **te perdes** a meio da história.',
       mais: 'Podes fazer o plano com desenhos. Três bonecos rápidos chegam.',
-      visual: { v: 'narrativa', simples: true } },
+      visual: { v: 'narrativa', quadros: true } },
     { q: 'Como evito escrever «e depois» tantas vezes?', c: [4], s: 'ligar frases palavras repetir',
       r: 'Troca de palavra conforme o que acontece. Um susto pede «**De repente**». O final pede «**Por fim**». Às vezes basta um ponto.',
       mais: 'Outras ajudas: «Pouco tempo depois», «Nessa tarde» e «Quando chegou a casa».',

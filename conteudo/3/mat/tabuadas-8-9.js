@@ -46,7 +46,7 @@ export default {
       porque: 'Os saltos param em 9, 18, 27, 36 e 45. Também podes fazer 50 − 5.' },
     { tipo: 'mc', n: 2, q: 'Quanto é 25 × 100?', ops: ['125', '250', '2500'], certa: 2,
       porque: 'São 25 centenas. 25 × 10 daria 250 e 25 + 100 daria 125.' },
-    { tipo: 'num', id: 'ox2dlz', n: 3, q: 'Cada coluna é uma equipa de 8. Quantos jogadores há nas 9 equipas **à esquerda do corte**?', visual: { v: 'matriz', l: 8, c: 10, corte: 9 }, certa: 72, unidade: 'jogadores',
+    { tipo: 'num', id: 'ox2dlz', n: 3, q: 'Cada coluna é uma equipa de 8. Quantos jogadores há nas **9 equipas azuis**?', visual: { v: 'matriz', l: 8, c: 10, corte: 9, por: 'colunas' }, certa: 72, unidade: 'jogadores',
       porque: '10 equipas teriam 80 jogadores. Tira uma equipa de 8: 80 − 8 = 72.' },
     { tipo: 'num', id: 'u7kuz2', n: 3, q: 'A Matilde tem 8 saquetas com 6 cromos cada. Dá 9 cromos a um amigo. **Com quantos fica**?', visual: { v: 'grupos', n: 8, k: 6, obj: 'estrela' }, certa: 39, unidade: 'cromos',
       porque: 'Primeiro o total: 8 × 6 = 48. Depois tira os que deu: 48 − 9 = 39.' },

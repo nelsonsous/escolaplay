@@ -58,7 +58,7 @@ export default {
       porque: 'Frações como {1/2} e {2/4} têm números diferentes, mas pintam o mesmo. Chamam-se equivalentes.' },
     { tipo: 'mc', n: 2, q: 'Que barra tem o mesmo pintado que a barra A?', visual: { v: 'fracoes', forma: 'barra', lista: [[1, 2], [3, 4], [3, 6], [2, 8]] }, ops: ['Barra B', 'Barra C', 'Barra D'], certa: 1,
       porque: 'A barra C tem 3 de 6 partes pintadas, que é metade, como a barra A.' },
-    { tipo: 'vf', n: 3, q: 'Se sair mais uma fatia do prato, fica lá metade do bolo.', visual: { v: 'foto', id: 'bolo-sextos', nomes: false }, certa: true,
+    { tipo: 'vf', id: '1s0fdyk', n: 3, q: 'Já saíram 2 fatias do prato. **Se sair mais uma, fica lá metade do bolo.**', visual: { v: 'foto', id: 'bolo-sextos', nomes: false }, certa: true,
       porque: 'No prato estão 4 das 6 fatias. Sem uma, ficam 3 sextos, que é metade.' },
     { tipo: 'mc', n: 1, q: 'Qual é a parte maior da pizza?', visual: { v: 'foto', id: 'pizza-oitavos', nomes: false }, ops: ['A que saiu: {3/8}', 'São iguais', 'A que ficou: {5/8}'], certa: 2,
       porque: 'As fatias são todas oitavos. 5 fatias são mais do que 3.' },

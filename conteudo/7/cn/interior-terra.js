@@ -43,7 +43,7 @@ export default {
       porque: 'De fora para dentro: crosta, muito fina; manto; núcleo externo; e núcleo interno, no centro. A atmosfera é o ar, fora da Terra sólida.' },
     { tipo: 'ordena', id: 'qy2yqj', n: 1, q: 'A figura mostra o modelo geofísico. Ordena as camadas, **da superfície** para o **centro**.', visual: fis, itens: ['Litosfera', 'Astenosfera', 'Mesosfera', 'Núcleo externo', 'Núcleo interno'],
       porque: 'Começa na camada rígida de fora, passa pela que se deforma e pela mesosfera, e acaba nos dois núcleos.' },
-    { tipo: 'vf', n: 1, q: 'O gráfico mostra o que acontece em geral no interior da Terra: a temperatura sobe com a profundidade.', visual: mina, certa: true,
+    { tipo: 'vf', id: '1d3uxwz', n: 1, q: 'O gráfico mostra a temperatura numa mina. **A temperatura sobe com a profundidade.**', visual: mina, certa: true,
       porque: 'Nota-se nas minas fundas, que são muito quentes, e nos materiais que os vulcões trazem. A pressão também aumenta.' },
     { tipo: 'escreve', id: '3obgk6', n: 1, q: 'Qual é o **metal** mais abundante nas duas camadas centrais da figura?', visual: { v: 'foto', id: 'terra-corte' }, certas: ['ferro', 'o ferro', 'Fe'],
       porque: 'O núcleo é sobretudo ferro, com algum níquel. São metais densos, que se concentraram no centro.' },

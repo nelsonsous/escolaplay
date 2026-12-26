@@ -53,7 +53,7 @@ export default {
       porque: 'Os tracinhos iguais mostram 4 lados iguais no quadrado e no losango. Só o quadrado tem os ângulos retos marcados.' },
     { tipo: 'num', n: 2, q: 'Quanto mede cada ângulo interno de um octógono regular?', visual: { v: 'externo', lados: 8 }, certa: 135, unidade: '°',
       porque: 'A soma é (8 − 2) × 180 = 1080°. Como é regular, os 8 ângulos são iguais: 1080 : 8.' },
-    { tipo: 'num', id: '1rltqw5', n: 2, q: 'Num triângulo, dois ângulos internos medem 55° e 65°. Quanto mede o ângulo **externo** no terceiro vértice?', visual: { v: 'triangulo', angulos: [55, 65, null] }, certa: 120, unidade: '°',
+    { tipo: 'num', id: '1rltqw5', n: 2, q: 'Num triângulo, dois ângulos internos medem 55° e 65°. Quanto mede o ângulo **externo** assinalado com «?»', visual: { v: 'triangulo', angulos: [55, 65, null], externo: 2 }, certa: 120, unidade: '°',
       porque: 'O ângulo externo é igual à soma dos dois internos não adjacentes: 55 + 65. Confirma: o interno é 60° e 180 − 60 dá o mesmo.' },
     { tipo: 'multi', id: '1pnytu3', n: 2, q: 'Quais são as duas propriedades que **todos** os paralelogramos, como os da figura, têm?', visual: { v: 'quadrilateros', lista: ['retangulo', 'losango', 'paralelogramo'] }, ops: ['Diagonais iguais', 'Ângulos opostos iguais', 'Diagonais perpendiculares', 'Diagonais que se bissetam'], certas: [1, 3],
       porque: 'Diagonais iguais são próprias dos retângulos e perpendiculares dos losangos. Todos os paralelogramos têm ângulos opostos iguais e diagonais que se cortam ao meio.' },

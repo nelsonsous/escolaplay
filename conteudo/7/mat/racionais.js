@@ -72,7 +72,7 @@ export default {
       porque: 'M está em −18. Subir soma e descer subtrai: −18 + 7,5 = −10,5 e depois −10,5 − 4 = −14,5.' },
     { tipo: 'multi', n: 3, q: 'Quais são as duas expressões que dão −12?', ops: ['(−24) : (−2)', '(−2)² × (−3)', '−2² × (−3)', '−2 × (1 + 5)'], certas: [1, 3],
       porque: '(−2)² vale 4 e 4 × (−3) = −12. Em −2 × (1 + 5) fica −2 × 6. Já −2² vale −4, e −4 × (−3) é positivo.' },
-    { tipo: 'num', id: 't0cfb9', n: 1, q: 'Que **número decimal** representa a parte do chocolate que ficou **junta**?', visual: { v: 'foto', id: 'chocolate-quartos' }, certa: 0.75,
+    { tipo: 'num', id: 't0cfb9', n: 1, q: 'O chocolate partiu-se em dois bocados. Que **número decimal** representa o bocado maior?', visual: { v: 'foto', id: 'chocolate-quartos' }, certa: 0.75,
       porque: 'Há 4 filas iguais e ficaram juntas 3: são 3/4 do chocolate, ou seja, 3 : 4 = 0,75.' },
     { tipo: 'mc', id: '1mc6v5y', n: 2, q: 'As fatias puxadas para fora foram comidas. Que cálculo dá a parte da pizza que **sobra**?', visual: { v: 'foto', id: 'pizza-oitavos' }, ops: ['1 − 3/8 = 5/8', '1 − 5/8 = 3/8', '1 + 3/8 = 11/8'], certa: 0,
       porque: 'A pizza tem 8 fatias iguais e saíram 3. Do todo, que é 1, tiras 3/8 e ficam 5/8.' },

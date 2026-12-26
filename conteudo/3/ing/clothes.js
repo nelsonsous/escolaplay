@@ -58,9 +58,9 @@ export default {
       porque: 'A cor vem antes e nunca ganha s: **brown shoes**.' },
     { tipo: 'escreve', id: '1cslm0h', n: 3, voz: 'en', q: 'Um vestido é «a dress». E três vestidos? Completa: «three ___».', visual: { v: 'objetos', lista: [['dress', 3]] }, certas: ['dresses'],
       porque: '**Dress** já acaba em s. No plural junta-se **es**: **dresses**.' },
-    { tipo: 'ordena', id: '65e9f2', n: 3, voz: 'en', q: 'Olha para a imagem: é o que ela tem. Constrói a frase.', visual: obj('boots'), itens: ["She's got", 'red', 'boots.'],
+    { tipo: 'ordena', id: '65e9f2', n: 3, voz: 'en', q: 'A Mia tem estas botas. Constrói a frase que diz isso em inglês.', visual: obj('boots'), itens: ["She's got", 'red', 'boots.'],
       porque: 'Começa por quem tem. Depois a cor e a roupa. **Boots** não leva **a**.' },
-    { tipo: 'vf', n: 3, voz: 'en', q: "«I'm wearing a blue trousers.» Esta frase está certa.", visual: obj('trousers'), certa: false,
+    { tipo: 'vf', id: '95d0b7', n: 3, voz: 'en', q: "Esta frase está bem escrita em inglês: **«I'm wearing a blue trousers.»**", visual: obj('trousers'), certa: false,
       porque: '**Trousers** está no plural, por isso não leva **a**.' },
   ],
   caderno: [

@@ -27,7 +27,7 @@ export default {
       porque: 'O 6 aparece 3 vezes. Três vezes seis escreve-se 3 × 6 e dá 18.' },
     { tipo: 'pares', n: 1, q: 'Liga cada conta ao seu resultado.', pares: [['2 × 5', '10'], ['3 × 4', '12'], ['5 × 5', '25'], ['4 × 2', '8']],
       porque: 'Pensa em grupos: 2 grupos de 5 são 10, 3 grupos de 4 são 12, 5 grupos de 5 são 25 e 4 grupos de 2 são 8.' },
-    { tipo: 'lacunas', n: 1, q: 'Completa: quantas vezes aparece o 4 e quanto dá?', frase: '4 + 4 + 4 + 4 + 4 = ___ × 4 = ___', certas: ['5', '20'], banco: ['5', '20', '4', '16'],
+    { tipo: 'lacunas', id: '73upn', n: 1, q: 'Quantas vezes aparece o 4? E quanto dá?', frase: '4 + 4 + 4 + 4 + 4\n= ___ × 4 = ___', certas: ['5', '20'], banco: ['5', '20', '4', '16'],
       porque: 'O 4 aparece 5 vezes, por isso é 5 × 4. Contando de 4 em 4: 4, 8, 12, 16, 20.' },
     { tipo: 'mc', n: 2, q: 'Qual destas situações se resolve com 3 × 6?', visual: { v: 'foto', id: 'cena-berlindes' }, ops: ['3 sacos com 6 berlindes cada um', '3 berlindes e mais 6 berlindes', '6 berlindes menos 3 berlindes'], certa: 0,
       porque: 'Só os sacos têm grupos iguais: 3 sacos, cada um com 6. As outras situações são de juntar e de tirar.' },

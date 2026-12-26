@@ -64,7 +64,7 @@ export default {
       porque: '«Estudo» acontece hoje: é presente. «Joguei» já passou e «visitarei» ainda vai acontecer.' },
     { tipo: 'escreve', id: 'jsvnu4', n: 2, q: 'Completa **no presente**, com o verbo da imagem: «A pessoa ___.»', visual: { v: 'objeto', id: 'swim' }, certas: ['nada', 'está a nadar'],
       porque: 'A imagem mostra o verbo nadar. No presente, «a pessoa» pede «nada».' },
-    { tipo: 'escreve', id: 'xean9w', n: 2, q: 'Completa **no passado**, com o verbo da imagem: «Ontem ela ___.»', visual: { v: 'objeto', id: 'sing' }, certas: ['cantou'],
+    { tipo: 'escreve', id: 'xean9w', n: 2, q: 'Completa **no passado**, com o verbo da imagem: «Ontem ela ___ uma canção.»', visual: { v: 'objeto', id: 'sing' }, certas: ['cantou', 'cantava'],
       porque: 'O verbo é cantar. «Ontem» pede o passado e «ela» pede «cantou».' },
     { tipo: 'escreve', id: '1ioc7vp', n: 3, q: 'Completa **no futuro**, com o verbo da imagem: «Amanhã eu ___.»', visual: { v: 'objeto', id: 'cook' }, certas: ['cozinharei'],
       porque: 'O verbo é cozinhar. «Amanhã» pede o futuro e «eu» pede «cozinharei».' },

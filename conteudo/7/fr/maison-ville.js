@@ -39,7 +39,7 @@ export default {
       porque: '«École» é feminino, mas começa por vogal. Antes de vogal usa-se sempre «à l’».' },
   ],
   exercicios: [
-    { tipo: 'legenda', id: 'rixl15', n: 1, voz: 'fr', q: 'Dá a cada figura a **preposição** certa.', visual: onde, partes: ['on', 'under', 'in', 'behind'], banco: ['entre'],
+    { tipo: 'legenda', id: 'rixl15', n: 1, voz: 'fr', q: 'Onde está o gato? Dá a cada número a **preposição** certa.', visual: onde, partes: ['on', 'under', 'in', 'behind'], banco: ['entre'],
       porque: '«Sur» é em cima, «sous» é debaixo, «dans» é dentro e «derrière» é atrás.' },
     { tipo: 'grupos', n: 1, voz: 'fr', q: 'Separa: coisas da casa e lugares da cidade.', grupos: ['À la maison', 'En ville'], itens: [['le lit', 0], ['la gare', 1], ['le canapé', 0], ['la mairie', 1], ['l’armoire', 0], ['la boulangerie', 1]],
       porque: 'Lit, canapé e armoire são móveis. Gare é a estação, mairie a câmara municipal e boulangerie a padaria.' },

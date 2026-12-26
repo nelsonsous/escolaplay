@@ -32,7 +32,7 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 1, voz: 'en', q: 'Que palavra falta na frase?', visual: { v: 'frase', partes: [['She', 'sujeito'], ['___', 'verbo to be'], ['going to visit', 'plano'], ['her uncle.', 'quem']] }, ops: ['are', 'am', 'is'], certa: 2,
       porque: 'Com **she** o verbo *to be* é **is**. Só depois vem *going to*.' },
-    { tipo: 'vf', n: 1, voz: 'en', q: 'Ouve. A pessoa está a fazer uma previsão.', ouvir: 'I think our class will win the competition.', visual: { v: 'cartaz', lg: 'en', titulo: 'School quiz', texto: 'Class against class. Who knows more?', quando: 'Friday', onde: 'library', cor: 1 }, certa: true,
+    { tipo: 'vf', id: '1bfoyvt', n: 1, voz: 'en', q: 'Ouve. **A pessoa está a fazer uma previsão.**', ouvir: 'I think our class will win the competition.', visual: { v: 'cartaz', lg: 'en', titulo: 'School quiz', texto: 'Class against class. Who knows more?', quando: 'Friday', onde: 'library', cor: 1 }, certa: true,
       porque: '**I think** + **will** mostra uma opinião sobre o futuro: é uma previsão, não um plano marcado.' },
     { tipo: 'pares', n: 1, voz: 'en', q: 'Liga cada palavra de viagem ao significado.', pares: [['suitcase', 'mala de viagem'], ['flight', 'voo'], ['holiday', 'férias'], ['ticket', 'bilhete'], ['abroad', 'no estrangeiro']],
       porque: '**Flight** vem de *fly* (voar). **Abroad** não leva preposição: *go abroad*.' },

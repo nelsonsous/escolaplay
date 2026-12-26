@@ -42,7 +42,7 @@ export default {
       porque: 'Ao meio-dia solar o Sol está mais alto, por isso a sombra da vara é a mais curta.' },
     { tipo: 'pares', id: 'deedsb', n: 1, q: 'Liga cada **fase** ao **aspeto** da Lua vista no hemisfério norte.', pares: [['Lua nova', 'Não se vê'], ['Quarto crescente', 'Metade direita iluminada'], ['Lua cheia', 'Disco todo iluminado'], ['Quarto minguante', 'Metade esquerda iluminada']],
       porque: 'No hemisfério norte, a luz cresce pela direita, como um D, e vai desaparecendo até sobrar o lado esquerdo, como um C.' },
-    { tipo: 'toca', id: '13ad2as', n: 2, q: 'Toca no lugar onde o Sol está no ponto **mais alto** do céu.', visual: { v: 'foto', id: 'terra-polo-norte' }, certa: 'meio-dia',
+    { tipo: 'toca', id: '13ad2as', n: 2, q: 'A Terra está vista de cima do polo Norte e a luz do Sol chega da esquerda. Toca no lugar onde o Sol está no ponto **mais alto** do céu.', visual: { v: 'foto', id: 'terra-polo-norte' }, certa: 'meio-dia',
       porque: 'O lugar virado de frente para o Sol está a meio do dia. Do lado oposto é meia-noite.' },
     { tipo: 'ordena', n: 2, q: 'Ordena as fases da Lua, começando na lua nova.', itens: ['Lua nova', 'Quarto crescente', 'Lua cheia', 'Quarto minguante'],
       porque: 'Primeiro a parte iluminada cresce até ao disco todo, depois diminui. Todo o ciclo dura cerca de 29,5 dias.' },

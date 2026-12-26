@@ -74,7 +74,7 @@ export default {
       porque: 'Calcula cada uma com x = 2: dão −3, −1, 0, 4 e 6. Depois ordena como na reta numérica.' },
     { tipo: 'num', id: '24cnr1', n: 2, q: 'As torres continuam a crescer da mesma maneira. Quantos cubos terá a **10.ª torre**?', visual: { v: 'foto', id: 'sequencia-blocos' }, certa: 19,
       porque: 'As torres têm 1, 3, 5, 7: cada uma tem mais 2. A expressão é 2n − 1 e, com n = 10, dá 19.' },
-    { tipo: 'mc', id: '17dfr8n', n: 2, q: 'Para n receitas como esta, que expressão dá o número de **ovos** mais o número de **panquecas**?', visual: { v: 'foto', id: 'receita-panquecas' }, ops: ['6n', '8n', 'n + 6'], certa: 0,
+    { tipo: 'mc', id: '17dfr8n', n: 2, q: 'Uma receita leva 2 ovos e dá 4 panquecas. Que expressão dá o total de **ovos e panquecas** em n receitas?', visual: { v: 'foto', id: 'receita-panquecas' }, ops: ['6n', '8n', 'n + 6'], certa: 0,
       porque: 'Uma receita leva 2 ovos e dá 4 panquecas. Em n receitas: 2n + 4n = 6n, porque são termos semelhantes.' },
   ],
   caderno: [

@@ -39,7 +39,7 @@ export default {
   exercicios: [
     { tipo: 'mc', n: 1, q: 'Qual das rochas é plutónica, e porquê?', visual: { ...gb, letras: ['basalto', 'granito'] }, ops: ['A, porque arrefeceu depressa', 'B, porque tem cristais visíveis', 'A, porque é a mais escura'], certa: 1,
       porque: 'B é o granito: os cristais veem-se porque cresceram devagar, em profundidade. A cor escura de A não diz onde solidificou.' },
-    { tipo: 'vf', n: 1, q: 'A rocha «?» forma-se quando a lava arrefece rapidamente à superfície.', visual: { ...gb, alvo: 'basalto' }, certa: true,
+    { tipo: 'vf', id: '17y8ugr', n: 1, q: 'A rocha **assinalada com «?»** forma-se quando a lava arrefece rapidamente à superfície.', visual: { ...gb, alvo: 'basalto' }, certa: true,
       porque: 'É uma rocha vulcânica. Como o arrefecimento é rápido, os cristais não têm tempo de crescer e o grão é muito fino.' },
     { tipo: 'pares', n: 1, q: 'Liga cada rocha metamórfica à rocha de origem.', pares: [['Mármore', 'Calcário'], ['Quartzito', 'Arenito'], ['Xisto', 'Argilito'], ['Gnaisse', 'Granito']],
       porque: 'Calcário dá mármore; a areia do arenito, rica em quartzo, dá quartzito; a argila dá xisto; o granito pode dar gnaisse.' },

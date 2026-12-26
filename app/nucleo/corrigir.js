@@ -1,7 +1,7 @@
 // Corrige respostas. Funções puras: recebem o exercício e a resposta, devolvem {ok, nota?}.
 // Respostas: mc índice · multi [índices] · vf booleano · num/escreve texto · lacunas [textos] · ordena [textos]
 //            pares [[a,b]…] · grupos [grupo de cada item] · pinta nº · reta nº · relogio 'h:mm' · toca chave · legenda [nomes]
-import { nomeParte, semImagem } from '../ui/figura-base.js';
+import { nomeParte, porLeitura, semImagem } from '../ui/figura-base.js';
 import { lingua } from './voz.js';
 
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
@@ -71,7 +71,7 @@ export function certaEmTexto(ex, num = String, lg = 'pt') {
     case 'pares': return ex.pares.map(([a, b]) => `${op(a)} – ${op(b)}`).join(' · ');
     case 'grupos': return ex.grupos.map((g, k) => `**${g}**: ${ex.itens.filter(x => x[1] === k).map(x => op(x[0])).join(', ')}`).join('\n');
     case 'toca': return nomeParte(ex.visual, ex.certa);
-    case 'legenda': return ex.partes.map((k, i) => `**${i + 1}**: ${nomeParte(ex.visual, k)}`).join(' · ');
+    case 'legenda': return porLeitura(ex.visual, ex.partes).map((k, i) => `**${i + 1}**: ${nomeParte(ex.visual, k)}`).join(' · ');
   }
   return '';
 }

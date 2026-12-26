@@ -48,7 +48,7 @@ export default {
       porque: 'A idade diz-se com «avoir» (il a) e o adjetivo com «être» (il est).' },
     { tipo: 'mc', n: 1, voz: 'fr', ouvir: 'J’ai treize ans.', q: 'Ouve. Que idade tem esta pessoa?', ops: ['3 anos', '13 anos', '16 anos'], certa: 1,
       porque: '«Treize» é treze. Não confundas com «trois» (três) nem com «seize» (dezasseis), que rima com «treize».' },
-    { tipo: 'vf', n: 1, voz: 'fr', q: 'Noé diz «Je suis douze ans». A frase está correta.', visual: { v: 'cartao', lg: 'fr', titulo: 'Ma carte', campos: [['Prénom', 'Noé'], ['Âge', '12 ans']], avatar: 'coruja' }, certa: false,
+    { tipo: 'vf', id: 'wktjfz', n: 1, voz: 'fr', q: 'Noé diz «Je suis douze ans». **A frase está correta.**', visual: { v: 'cartao', lg: 'fr', titulo: 'Ma carte', campos: [['Prénom', 'Noé'], ['Âge', '12 ans']], avatar: 'coruja' }, certa: false,
       porque: 'A idade diz-se com «avoir»: «J’ai douze ans». O verbo «être» serve para dizer como alguém é, não os anos que tem.' },
     { tipo: 'grupos', n: 1, voz: 'fr', q: 'Separa as palavras: pedem «mon» ou «ma»?', grupos: ['mon', 'ma'], itens: [['père', 0], ['mère', 1], ['frère', 0], ['tante', 1], ['cousin', 0], ['cousine', 1]],
       porque: 'O possessivo segue o género da palavra: masculino leva «mon», feminino começado por consoante leva «ma».' },

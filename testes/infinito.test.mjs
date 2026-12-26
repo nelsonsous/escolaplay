@@ -2,7 +2,7 @@
 //   node --test testes/infinito.test.mjs          UNID=7/mat/equacoes N=300 node --test testes/infinito.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { todasUnidades } from '../conteudo/plano.js'; import { GERADORES } from '../conteudo/geradores.js';
-import { tiposDe, temInfinito, GRAVADAS, infinito } from '../app/nucleo/infinito.js'; import { dado } from '../app/nucleo/dado.js';
+import { tiposDe, temInfinito, GRAVADAS, infinito, comArtigos } from '../app/nucleo/infinito.js'; import { dado } from '../app/nucleo/dado.js';
 import { corrige, certaEmTexto } from '../app/nucleo/corrigir.js'; import { num } from '../app/nucleo/util.js'; import { regras, palavras } from '../ferramentas/regras.mjs';
 
 const N = Number(process.env.N) || 60, SO = process.env.UNID, U = [3, 7].flatMap(ano => todasUnidades(ano, true).map(u => ({ ano, c: `${ano}/${u.disc}/${u.id}`, chave: `${u.disc}/${u.id}`, disc: u.disc }))).filter(u => !SO || u.c.startsWith(SO));
@@ -15,6 +15,10 @@ test('cada gerador pertence a uma unidade do plano e tem nível', () => {
   for (const f of fs.readdirSync(new URL('../conteudo/geradores/', import.meta.url)).filter(f => f.endsWith('.js'))) assert.ok(GERADORES[f.replace('.js', '')], `${f} falta em conteudo/geradores.js`);
 });
 
+test('escrever o que se vê: outro artigo também serve, uma ação não o leva', () => {
+  const l = (w, c, lg) => comArtigos({ w, c, lg }); assert.deepEqual(l('le canapé', 'sofá', 'fr'), ['le canapé', 'canapé', 'un canapé', 'du canapé']); assert.deepEqual(l('l’armoire', 'roupeiro', 'fr'), ['l’armoire', 'armoire', 'une armoire']); assert.deepEqual(l('nager', 'nadar', 'fr'), ['nager']);
+  assert.deepEqual(l('egg', 'ovo', 'en'), ['egg', 'the egg', 'an egg']); assert.deepEqual(l('boots', 'botas', 'en'), ['boots', 'the boots']); assert.deepEqual(l('swim', 'nadar', 'en'), ['swim']); assert.deepEqual(l('dress', 'vestido', 'en'), ['dress', 'the dress', 'a dress']);
+});
 for (const u of U) test('perguntas geradas de ' + u.c, async () => {
   const D = (await import(`../conteudo/${u.c}.js`)).default, meus = prontos[`${u.ano}-${u.disc}`]?.[u.chave.split('/')[1]] || [], T = tiposDe(D, u.chave, u.ano, meus), maus = new Map(), L = u.disc === 'ing' ? 'en' : u.disc === 'fr' ? 'fr' : 'pt';
   let agora = ''; const { exercicio } = regras({ E: (o, m) => (agora[0] !== 'g' && /demasiado curta/.test(m)) || maus.set(`${agora}: ${m.replace(/«.*?»/g, '«…»')}`, m), A: (o, m) => /comprida|nome da parte/.test(m) || maus.set(`${agora}: aviso ${m}`, m), lingua: L });

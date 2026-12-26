@@ -16,8 +16,10 @@ dialog.f-duv{height:min(88dvh,820px)}.f-duv .corpo{flex:1;padding-top:4px}
 .dv-a{margin:14px 4px 0}.dv-a>p{margin:0 0 2px;color:var(--tinta2);font-weight:700;font-size:.92rem}.dv-a button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:7px 0;font-weight:650;line-height:1.32;color:var(--esc)}.dv-a button>.ico{width:26px;height:26px;flex:none;color:var(--forte)}.dv-a button+button{border-top:1.5px solid var(--linha)}.dv-a button:active{opacity:.6}
 /* no telemóvel, o botão «Dúvida» da lição fica estreito: a figura por cima da palavra */
 @media(max-width:599px){.rodape .btn.dv-b{flex-direction:column;gap:2px;min-width:66px;padding:7px 8px 6px;font-size:.8rem;line-height:1.1}.dv-b .ico{width:24px;height:24px}}
-@media(max-width:350px){.dv-c .escr:placeholder-shown{padding:8px 4px 8px 46px;font-size:1rem}.dv-c>.ico{left:14px}.rodape:has(.dv-b) .btn{padding-inline:9px;gap:6px}.rodape:has(.dv-b) .meio{gap:8px}}
+@media(max-width:350px){.dv-c .escr:placeholder-shown{padding:8px 4px 8px 46px;font-size:max(16px,1rem)}.dv-c>.ico{left:14px}.rodape:has(.dv-b) .btn{padding-inline:9px;gap:6px}.rodape:has(.dv-b) .meio{gap:8px}}
 /* depois de errar */
 .fb .linha.dv-e{gap:10px}.fb .dv-e .btn{flex:1;padding-inline:8px;font-size:1rem}.fb .dv-e .btn.claro{flex-grow:1.4}.fb .dv-e .btn.claro{background:var(--papel);color:#7A1B1A;box-shadow:0 5px 0 rgba(122,27,26,.22),inset 0 0 0 2px rgba(122,27,26,.22)}
 .dv-pais li>.cresce{padding-bottom:4px}.dv-pais small{display:block;margin-top:1px}.dv-pais .corpo{margin-top:8px;padding:12px 14px;border-radius:16px;background:var(--fundo)}.dv-pais .corpo[hidden]{display:none}.dv-pais .lig .ico{margin:0}
 .dv-r{margin:8px 0 0 -10px}
+/* telemóvel deitado, com o teclado aberto: sobram 180 px, que são para a caixa e para as respostas */
+@media(max-height:480px){.teclado .f-duv .pega,.teclado .duvidas .topo,.teclado .dv-p>.sec{display:none}.teclado dialog.f-duv{max-height:calc(100dvh - var(--tc) - 6px)}.teclado .f-duv .corpo{padding-top:8px}.teclado .dv-c .escr{min-height:46px}.teclado .dv-p>.pilha{margin-top:8px}}

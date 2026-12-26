@@ -80,7 +80,7 @@ export default {
       porque: 'De 1970 a 2020 passaram 50 anos. 10 m são 1000 cm, e 1000 : 50 = 20 cm por ano.' },
     { tipo: 'multi', n: 3, q: 'Quais são as duas medidas de bom ordenamento do litoral?', ops: ['Construir no topo de arribas instáveis', 'Proteger as dunas com passadiços', 'Retirar areia das praias para obras', 'Limitar a construção junto ao mar'], certas: [1, 3],
       porque: 'As dunas são uma barreira natural contra o mar, e afastar as construções reduz o risco. As outras duas agravam a erosão.' },
-    { tipo: 'toca', n: 1, q: 'Toca num meandro do rio.', visual: { v: 'foto', id: 'rio' }, certa: 'meandro',
+    { tipo: 'toca', n: 1, q: 'Toca num meandro do rio.', visual: { v: 'foto', id: 'rio', so: ['nascente', 'afluente', 'meandro', 'leito', 'foz'] }, certa: 'meandro',
       porque: 'O meandro é uma curva larga do rio. É comum onde o declive é pequeno e a água corre devagar.' },
   ],
   caderno: [

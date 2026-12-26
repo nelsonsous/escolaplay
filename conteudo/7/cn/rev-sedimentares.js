@@ -67,7 +67,7 @@ export default {
       porque: 'Seres vivos dão rochas biogénicas, a evaporação dá rochas quimiogénicas e os grãos dão rochas detríticas.' },
     { tipo: 'toca', id: 'a5h1b9', n: 2, q: 'Toca na rocha que se formou a partir de **plantas** soterradas.', visual: bq, certa: 'carvao',
       porque: 'É o carvão, negro. Começa em turfa e, com o tempo, o peso e o calor, torna-se carvão.' },
-    { tipo: 'multi', n: 2, q: 'Que duas amostras são rochas quimiogénicas?', visual: { ...bq, letras: ['calcario', 'salgema', 'carvao', 'gesso'] }, ops: ['Amostra A', 'Amostra B', 'Amostra C', 'Amostra D'], certas: [1, 3],
+    { tipo: 'multi', id: '1553dtw', n: 2, q: 'Que duas amostras são rochas quimiogénicas?', visual: { ...bq, letras: ['calcario', 'salgema', 'carvao', 'gesso'] }, ops: ['A: calcário com conchas', 'B: sal-gema', 'C: carvão', 'D: gesso'], certas: [1, 3],
       porque: 'B é sal-gema e D é gesso, formados por precipitação. A tem conchas e C vem de plantas: são biogénicas.' },
     { tipo: 'lacunas', id: '1mcgdy9', n: 2, q: 'Completa a frase sobre a diagénese.', visual: { v: 'cadeia', elos: ['areia solta', '?', '?', 'arenito'] }, frase: 'Primeiro a ___ aperta os grãos e depois a ___ cola-os.', certas: ['compactação', 'cimentação'], banco: ['compactação', 'cimentação', 'erosão', 'evaporação'],
       porque: 'O peso das camadas de cima compacta; as substâncias que a água traz cimentam os grãos.' },

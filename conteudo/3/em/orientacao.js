@@ -48,7 +48,7 @@ export default {
       porque: 'É o sul, em baixo. Fica mesmo em frente do norte, do outro lado da rosa.' },
     { tipo: 'mc', n: 1, q: 'O que está na casa A1?', visual: { v: 'tabela', cab: ['', 'A', 'B'], linhas: [['1', 'árvore', 'lago'], ['2', 'casa', 'banco']] }, ops: ['O lago', 'A árvore', 'A casa'], certa: 1,
       porque: 'Procura a coluna A e depois a fila 1. Onde se cruzam está a árvore.' },
-    { tipo: 'escreve', n: 2, q: 'Em que casa está o castelo?', visual: { v: 'tabela', cab: ['', 'A', 'B', 'C'], linhas: [['1', '', '', ''], ['2', '', '', 'castelo'], ['3', 'ponte', '', '']] }, certas: ['C2', 'casa C2'],
+    { tipo: 'escreve', id: '1bco7mz', n: 2, q: 'Em que casa está o castelo? Escreve a **letra** e o **número**.', visual: { v: 'tabela', cab: ['', 'A', 'B', 'C'], linhas: [['1', '', '', ''], ['2', '', '', 'castelo'], ['3', 'ponte', '', '']] }, certas: ['C2', 'casa C2'],
       porque: 'Sobe do castelo até à letra C. Depois vai até ao número da fila, 2. Primeiro a letra: C2.' },
     { tipo: 'toca', id: '10rs09u', n: 2, q: 'Toca no ponto que fica **entre** o norte e o este.', visual: rosa(8), certa: 'nordeste',
       porque: 'É o nordeste. O nome junta os dois vizinhos: norte e este.' },

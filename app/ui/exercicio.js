@@ -1,20 +1,24 @@
 // Os 14 tipos de exercício. monta(ex, {disc, mudou, pronto}) devolve
 // { el, completo(), resposta(), mostra(res, final), como: a linha que diz o que se faz, falta(): o que falta para poder verificar }
 // mostra() pinta o que está certo e errado; se não for final, deixa tentar outra vez sem apagar o que já está bem.
-import { h, md, num, plural, baralha, $$ } from '../nucleo/util.js';
+import { h, md, mdJunto, num, plural, baralha, $$ } from '../nucleo/util.js';
 import { lingua, marca, fala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { numero } from '../nucleo/corrigir.js';
 import { ic, toast } from './base.js';
 import { visual, mostrador } from './visuais.js';
 import { imagem } from './figura.js';
-import { ehImagem, partesImagem, nomeParte } from './figura-base.js';
+import { ehImagem, partesImagem, nomeParte, porLeitura } from './figura-base.js';
 
 const soNumeros = l => l.every(x => Number.isFinite(numero(String(x).replace(/[€%°]|[a-zç²³]+$/gi, '')))), LET = 'ABCDEF';
 /** Texto (ou imagem, «img:id») de uma opção: marca a língua certa para a voz. */
 export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return h('span.' + cls + '.im', imagem(id), leg ? texto(leg, disc, 'lg') : null); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
 /** Opções que são letras de uma figura: ficam por ordem e sem outra letra ao lado. */
 export const soLetras = l => l.every(x => /^[A-L]$/.test(x));
+/** «A: gesso», «B: sal-gema»: também ficam pela ordem das letras. */
+const comLetra = l => l.every(x => /^[A-L]: /.test(x));
+/** A figura ou as respostas já falam de A e B: outras letras ao lado das respostas só confundiam. */
+export const semLetras = ex => !!(ex.visual?.letras && ex.visual.letras.length !== 0) || ex.ops.some(x => /^A[:,]|(^|\s)[B-L](?=[:,.)]|$)|\sA$|^A$/.test(x) || /^[AB] é /.test(x));
 const dizer = (t, disc) => { if (ehImagem(t)) return; const l = lingua(t, disc); if (l !== 'pt') fala(String(t).replace(/\*/g, ''), l); };
 
 // ——— fichas que se tocam ou se arrastam ———
@@ -45,15 +49,15 @@ export function arruma(rol) {
 
 const T = {
   mc(ex, o) {
-    const fim = ex.ops.map(x => /\s([A-L])$/.exec(x)?.[1]), nomes = fim.every(Boolean) && new Set(fim).size === fim.length; // «Amostra B» leva a sua letra, e não outra
+    const fim = ex.ops.map(x => /\s([A-L])$/.exec(x)?.[1]), nomes = fim.every(Boolean) && new Set(fim).size === fim.length, bola = !soLetras(ex.ops) && !nomes && semLetras(ex); // «Amostra B» leva a sua letra, e não outra
     const letras = soLetras(ex.ops), idx = nomes ? ex.ops.map((_, i) => i).sort((a, b) => fim[a] < fim[b] ? -1 : 1) : letras || soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
-    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', letras ? null : nomes ? fim[i] : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
+    const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler' + (bola ? '.bola' : ''), letras || bola ? null : nomes ? fim[i] : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
     return { el: opcoes(ex, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
       for (const b of bs) { b.classList.remove('sel'); if (b.i === sel) { b.classList.add(r.ok ? 'ok' : 'mal'); b.disabled = true; if (!r.ok) b.querySelector('.let').replaceChildren(ic('fechar')); else b.querySelector('.let').replaceChildren(ic('visto')); } if (fim) { b.disabled = true; if (!r.ok && b.i === ex.certa) { b.classList.add('era'); b.querySelector('.let').replaceChildren(ic('visto')); } else if (b.i !== sel) b.classList.add('apagada'); } } sel = null;
     } };
   },
   multi(ex, o) {
-    const idx = soNumeros(ex.ops) || soLetras(ex.ops) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)), sel = new Set();
+    const idx = soNumeros(ex.ops) || soLetras(ex.ops) || comLetra(ex.ops) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)), sel = new Set();
     const bs = idx.map(i => { const b = h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { if (!sel.has(i) && sel.size === ex.certas.length) return toast(`São só ${ex.certas.length}. Tira uma primeiro.`, 'tocar'); sel.has(i) ? sel.delete(i) : sel.add(i); const s = sel.has(i); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); b.querySelector('.let').replaceChildren(s ? ic('visto') : ''); som('escolhe'); if (s) dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler'), texto(ex.ops[i], o.disc)); b.i = i; return b; });
     return { el: opcoes(ex, bs, '.varias'), completo: () => sel.size === ex.certas.length, resposta: () => [...sel], mostra(r, fim) {
       if (!r.ok && !fim) return; for (const b of bs) { b.disabled = true; b.classList.remove('sel'); const c = ex.certas.includes(b.i), s = sel.has(b.i); b.classList.add(c ? (s ? 'ok' : 'era') : s ? 'mal' : 'apagada'); if (c || s) b.querySelector('.let').replaceChildren(ic(c ? 'visto' : 'fechar')); }
@@ -64,7 +68,7 @@ const T = {
     return { el: h('div.ops.dois', bs), completo: () => sel !== null, resposta: () => sel, umaVez: true, mostra(r) { for (const b of bs) { b.disabled = true; b.classList.remove('sel'); b.classList.add(b.v === ex.certa ? (r.ok ? 'ok' : 'era') : b.v === sel ? 'mal' : 'apagada'); } } };
   },
   num(ex, o) {
-    let v = '', fim = false; const s = h('span'), vis = h('div.visor.nao-ler', { role: 'status', 'aria-label': 'Resposta' }, s, h('i'), h('em', 'Escreve o número' + (/^\p{L}{4}/u.test(ex.unidade || '') && !['ing', 'fr'].includes(o.disc) ? ' de' : '')), ex.unidade ? h('span.uni', ex.unidade) : null), pinta = () => { s.textContent = v.replace('-', '−'); vis.classList.toggle('tem', !!v); vis.classList.remove('mal'); o.mudou(); };
+    let v = '', fim = false; const s = h('span'), longa = /^\p{L}{4}/u.test(ex.unidade || '') && !['ing', 'fr'].includes(o.disc), vis = h('div.visor.nao-ler' + (longa ? '.longa' : ''), { role: 'status', 'aria-label': 'Resposta' }, s, h('i'), h('em', 'Escreve o número' + (longa ? ' de ' + ex.unidade : '')), ex.unidade ? h('span.uni', ex.unidade) : null), pinta = () => { s.textContent = v.replace('-', '−'); vis.classList.toggle('tem', !!v); vis.classList.remove('mal'); o.mudou(); };
     const poe = k => { if (fim) return; if (k === '⌫') v = v.slice(0, -1); else if (k === '−') v = v.startsWith('-') ? v.slice(1) : '-' + v; else if (k === ',') { if (!v.split('/').at(-1).includes(',')) v += /\d$/.test(v) ? ',' : '0,'; } else if (k === '/') { if (/\d$/.test(v) && !v.includes('/')) v += '/'; } else if (v.replace(/\D/g, '').length < 9) v += k; som('toque'); pinta(); };
     const ks = o.ano === 7 ? ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', ',', '0', '/'] : ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫'], nomes = { '⌫': 'Apagar', '−': 'Menos', ',': 'Vírgula', '/': 'Barra de fração' };
     const duas = o.ano === 7 ? '12345−⌫67890,/' : '12345⌫67890,'; // ordem das teclas quando a figura precisa do espaço e o teclado fica em duas filas
@@ -78,8 +82,8 @@ const T = {
     return { el: h('div', i, bar), completo: () => i.value.trim().length > 0, resposta: () => i.value, mostra(r, f) { i.classList.add(r.ok ? 'ok' : 'mal'); if (f) { i.disabled = true; bar.hidden = true; } i.blur(); } };
   },
   lacunas(ex, o) {
-    const B = baralha(ex.banco), vagas = [], el = h('div'), fr = h('p.lacuna'), pool = h('div.fichas'), usa = new Map(), lg = lingua(ex.frase.replace(/___/g, ' '), o.disc); let ativa = null;
-    ex.frase.split('___').forEach((t, i, l) => { const s = h('span', { html: md(t) }); if (lingua(t, o.disc) !== 'pt') s.lang = lingua(t, o.disc); fr.append(s); if (i < l.length - 1) { const v = h('button.vaga', { type: 'button', 'aria-label': `Espaço ${i + 1}`, onclick: () => { if (el.dataset.fim || v.classList.contains('ok')) return; if (usa.has(v)) { tira(v); o.mudou(); } marcaVaga(v); } }); if (lg !== 'pt') v.lang = lg; vagas.push(v); fr.append(v); } });
+    const B = baralha(ex.banco), vagas = [], el = h('div'), fr = h('p.lacuna'), pool = h('div.fichas'), usa = new Map(), lg = lingua(ex.frase.replace(/___/g, ' '), o.disc), dela = lg === 'pt' ? null : { lang: lg }; let ativa = null;
+    ex.frase.split('___').forEach((t, i, l) => { const cola = i && /^(?:-?\p{L}+)?(?: [?!:;]+|[.,;:!?»)]+)?/u.exec(t)[0]; if (cola) { let u = fr.lastChild; if (!u.matches('.nq')) { const n = h('span.nq', dela); u.replaceWith(n); n.append(u); u = n; } u.append(cola.replace(' ', '\u00a0')); t = t.slice(cola.length); } const fim = i < l.length - 1 && (/((?:(?:[^\s\p{L}]{1,8}|\p{L}[²³]?) ){0,4}[^\s\p{L}]*[=≈<>+−×÷:(«]) ?$/u.exec(t) || /(\S{1,14})$/.exec(t)); if (fim) t = t.slice(0, fim.index); const s = h('span', { html: mdJunto(t).replace(/\n/g, '<span class="par"></span>') }); if (lingua(t, o.disc) !== 'pt') s.lang = lingua(t, o.disc); fr.append(s); if (i < l.length - 1) { const v = h('button.vaga', { type: 'button', 'aria-label': `Espaço ${i + 1}`, onclick: () => { if (el.dataset.fim || v.classList.contains('ok')) return; if (usa.has(v)) { tira(v); o.mudou(); } marcaVaga(v); } }); if (lg !== 'pt') v.lang = lg; vagas.push(v); fr.append(fim ? h('span.nq', dela, h('span', { html: md(fim[1]) + (/ $/.test(fim[0]) ? ' ' : '') }), v) : v); } });
     const fs = B.map((t, i) => ficha(t, o.disc, i)), marcaVaga = v => { ativa = v; vagas.forEach(x => x.classList.toggle('alvo', x === v)); }, livre = () => vagas.find(v => !usa.has(v)) || null;
     const tira = v => { const f = usa.get(v); if (!f) return; f.classList.remove('usada'); f.disabled = false; usa.delete(v); v.textContent = ''; v.classList.remove('cheia', 'mal'); };
     const poe = (f, v) => { if (!v || v.classList.contains('ok')) return; tira(v); usa.set(v, f); f.classList.add('usada'); v.replaceChildren(...[...f.querySelector('.tx').cloneNode(true).childNodes]); v.classList.add('cheia'); som('solta'); dizer(f.valor, o.disc); marcaVaga(vagas.length > 1 ? livre() : null); o.mudou(); };
@@ -102,10 +106,10 @@ const T = {
     return { el: g, completo: () => lig.size === es.length, resposta: () => es.map(e => [e.valor, lig.get(e)?.valor]), mostra(r, f) { const m = new Map(ex.pares); for (const [e, d] of [...lig]) { const c = m.get(e.valor) === d.valor; for (const x of [e, d]) { x.classList.add(c ? 'ok' : 'mal'); if (c || f) x.disabled = true; } if (c) { feitos.add(e); feitos.add(d); } } if (f) todos.forEach(b => b.disabled = true); else setTimeout(() => { for (const [e, d] of [...lig]) if (!feitos.has(e)) { lig.delete(e); [e, d].forEach(x => x.classList.remove('mal')); } pinta(); o.mudou(); }, 900); } };
   },
   grupos(ex, o) {
-    const el = h('div'), resto = h('button.resto.nao-ler', { type: 'button', 'aria-label': 'Ver todas as fichas', onclick: () => pool.classList.remove('poucas') }), pool = h('div.fichas.monte'), onde = new Map(); let sel = null; const conta = () => { const n = pool.querySelectorAll('.ficha').length - 2; resto.textContent = '+' + n; resto.classList.toggle('nada', n < 1); }, fs = baralha(ex.itens.map((x, i) => i)).map(i => { const f = ficha(ex.itens[i][0], o.disc, i); f.i = i; return f; });
+    const el = h('div'), resto = h('button.resto.nao-ler', { type: 'button', 'aria-label': 'Ver todas as fichas', onclick: () => pool.mostra(99) }), pool = h('div.fichas.monte'), onde = new Map(); let sel = null, quantas = 99; const conta = () => { let n = 0; pool.querySelectorAll('.ficha').forEach((f, i) => { f.vista ||= i < quantas; f.classList.toggle('fora', !f.vista); if (!f.vista) n++; }); resto.textContent = `Ver mais ${n} ${n === 1 ? 'ficha' : 'fichas'}`; resto.classList.toggle('nada', !n); }, fs = baralha(ex.itens.map((x, i) => i)).map(i => { const f = ficha(ex.itens[i][0], o.disc, i); f.i = i; return f; });
     const cx = ex.grupos.map((t, g) => { const c = h('button.caixa', { type: 'button', onclick: e => { if (!e.target.closest('.ficha') && sel) poe(sel, c); } }, h('h3', { html: md(t) }), h('div.dentro')); c.g = g; const l = lingua(t, o.disc); if (l !== 'pt') c.firstChild.lang = l; return c; });
     const marcaSel = f => { sel = f; fs.forEach(x => x.classList.toggle('sel', x === f)); }, poe = (f, c) => { if (!c) { onde.delete(f); pool.prepend(f); } else { onde.set(f, c.g); c.querySelector('.dentro').append(f); som('solta'); } conta(); f.classList.remove('mal'); marcaSel(null); if (c && !el.dataset.fim) { const p = pool.querySelector('.ficha'); if (p) marcaSel(p); } o.mudou(); };
-    pool.append(...fs, resto); conta(); el.append(h('div.caixas' + (cx.length > 2 ? '.cx3' : ''), cx), pool); marcaSel(fs[0]); arrasta(el, { alvos: () => cx, pousa: (f, c) => poe(f, c), toca: f => { som('escolhe'); if (sel === f && onde.has(f)) return poe(f, null); marcaSel(sel === f ? null : f); dizer(f.valor, o.disc); } });
+    pool.append(...fs, resto); pool.mostra = k => { quantas = k; fs.forEach(f => f.vista = false); conta(); }; conta(); el.append(h('div.caixas' + (cx.length > 2 ? '.cx3' : ''), cx), pool); marcaSel(fs[0]); arrasta(el, { alvos: () => cx, pousa: (f, c) => poe(f, c), toca: f => { som('escolhe'); if (sel === f && onde.has(f)) return poe(f, null); marcaSel(sel === f ? null : f); dizer(f.valor, o.disc); } });
     return { el, completo: () => onde.size === fs.length, resposta: () => ex.itens.map((_, i) => onde.get(fs.find(f => f.i === i))), mostra(r, f) { marcaSel(null); fs.forEach(x => x.classList.add(r.partes[x.i] ? 'ok' : 'mal')); fs.forEach(x => { if (r.partes[x.i] || f) x.disabled = true; }); if (f) el.dataset.fim = 1; else setTimeout(() => { fs.forEach(x => r.partes[x.i] || poe(x, null)); const p = pool.querySelector('.ficha'); if (p) marcaSel(p); }, 900); }, certo() { fs.forEach(f => { cx[ex.itens[f.i][1]].querySelector('.dentro').append(f); }); } };
   },
   pinta(ex, o) {
@@ -120,7 +124,7 @@ const T = {
     return { el: v, completo: () => val !== null, resposta: () => val, tecla(e) { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !fim) { const r = s.getBoundingClientRect(), q = X(Math.max(ex.min, Math.min(ex.max, (val ?? ex.min) + d * ex.passo))); poe({ clientX: r.left + q / 340 * r.width }); return true; } }, mostra(r, f) { fim = f; g.firstChild.setAttribute('fill', r.ok ? 'var(--bom)' : 'var(--mau)'); if (f && !r.ok) { const c = g.cloneNode(true); c.setAttribute('transform', `translate(${X(ex.certa)} 0)`); c.firstChild.setAttribute('fill', 'var(--bom)'); s.append(c); } } };
   },
   relogio(ex, o) {
-    let H = 12, M = 0, mexeu = false, fim = false; const d = h('div.visual.nao-ler', { html: `<svg class="vis mexe rl" viewBox="0 0 200 200" style="max-width:300px" role="img" aria-label="Relógio: arrasta os ponteiros">${mostrador()}<g class="gh"><line x1="100" y1="106" x2="100" y2="62" stroke="#17324D" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="70" r="14" fill="transparent"/></g><g class="gm"><line x1="100" y1="108" x2="100" y2="42" stroke="var(--k2)" stroke-width="6" stroke-linecap="round"/></g><circle cx="100" cy="100" r="7.5" fill="#17324D"/></svg>` }), s = d.firstChild, gh = s.querySelector('.gh'), gm = s.querySelector('.gm');
+    let [H, M] = ex.certa === '10:10' ? [8, 20] : [10, 10], mexeu = false, fim = false; const d = h('div.visual.nao-ler', { html: `<svg class="vis mexe rl" viewBox="0 0 200 200" style="max-width:300px" role="img" aria-label="Relógio: arrasta os ponteiros">${mostrador()}<g class="gh"><line x1="100" y1="106" x2="100" y2="62" stroke="#17324D" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="70" r="14" fill="transparent"/></g><g class="gm"><line x1="100" y1="108" x2="100" y2="42" stroke="var(--k2)" stroke-width="6" stroke-linecap="round"/></g><circle cx="100" cy="100" r="7.5" fill="#17324D"/></svg>` }), s = d.firstChild, gh = s.querySelector('.gh'), gm = s.querySelector('.gm');
     const roda = () => { gh.setAttribute('transform', `rotate(${(H % 12) * 30 + M / 2} 100 100)`); gm.setAttribute('transform', `rotate(${M * 6} 100 100)`); }; roda(); let qual = null; const pol = e => { const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 200 - 100, y = (e.clientY - r.top) / r.height * 200 - 100; return [(Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, Math.hypot(x, y)]; }, dif = (a, b) => Math.abs((a - b + 540) % 360 - 180);
     const mexe = e => { const [a] = pol(e); if (qual === 'm') { const m = Math.round(a / 30) * 5 % 60; if (m !== M) { M = m; som('toque'); } } else { const n = Math.round((a - M / 2 + 360) / 30) % 12 || 12; if (n !== H) { H = n; som('toque'); } } mexeu = true; roda(); o.mudou(); };
     s.addEventListener('pointerdown', e => { if (fim) return; const [a, r] = pol(e), dm = dif(a, M * 6), dh = dif(a, (H % 12) * 30 + M / 2); qual = r > 54 ? 'm' : r < 46 && dh < dm + 12 ? 'h' : dm <= dh ? 'm' : 'h'; if (dm < 12 && dh > 25) qual = 'm'; if (dh < 12 && dm > 25) qual = 'h'; s.setPointerCapture(e.pointerId); if (Math.min(dm, dh) > 20) mexe(e); }); s.addEventListener('pointermove', e => qual && !fim && mexe(e)); s.addEventListener('pointerup', () => { qual = null; });
@@ -133,14 +137,14 @@ const T = {
     } };
   },
   legenda(ex, o) {
-    const v = visual(ex.visual, { vagas: ex.partes }), vagas = v.fig.vagas, usa = new Map(), nome = k => nomeParte(ex.visual, k), pool = h('div.fichas'), el = h('div.na-fig', v, pool); let ativa = null, vez = null;
+    const ordem = porLeitura(ex.visual, ex.partes), v = visual(ex.visual, { vagas: ordem }), vagas = v.fig.vagas, usa = new Map(), nome = k => nomeParte(ex.visual, k), pool = h('div.fichas'), el = h('div.na-fig', v, pool); let ativa = null, vez = null;
     const marcaVaga = x => { ativa = x; vagas.forEach(y => y.classList.toggle('alvo', x === y)); if (x) vez?.(vagas.indexOf(x) + 1); }, livre = () => vagas.find(x => !usa.has(x)) || null, vazia = (x, i = vagas.indexOf(x)) => { x.textContent = i + 1; x.classList.remove('cheia', 'mal'); };
     const tira = x => { const f = usa.get(x); if (!f) return; f.classList.remove('usada'); usa.delete(x); vazia(x); }, poe = (f, x) => { if (!x || x.classList.contains('ok') || f.classList.contains('usada')) return; tira(x); usa.set(x, f); f.classList.add('usada'); x.replaceChildren(...f.querySelector('.tx').cloneNode(true).childNodes); x.classList.add('cheia'); som('solta'); dizer(f.valor, o.disc); marcaVaga(livre()); v.fig.arruma(); o.mudou(); };
     vagas.forEach((x, i) => { vazia(x, i); x.addEventListener('click', () => { if (el.dataset.fim || x.classList.contains('ok')) return; if (usa.has(x)) { tira(x); som('toque'); v.fig.arruma(); o.mudou(); } marcaVaga(x); }); });
     pool.append(...baralha([...ex.partes.map(nome), ...(ex.banco || [])]).map((t, i) => ficha(t, o.disc, i))); arrasta(el, { alvos: () => vagas, pousa: poe, toca: f => poe(f, ativa && !ativa.classList.contains('ok') ? ativa : livre()) }); marcaVaga(vagas[0]);
-    return { el, aoMudarVez: f => { vez = f; }, completo: () => usa.size === vagas.length, resposta: () => vagas.map(x => usa.get(x)?.valor ?? ''), mostra(r, f) {
-      marcaVaga(null); vagas.forEach((x, i) => { x.classList.remove('cheia'); x.classList.add(r.partes[i] ? 'ok' : 'mal'); });
-      if (f) { el.dataset.fim = 1; pool.hidden = true; vagas.forEach((x, i) => { if (!r.partes[i]) { x.textContent = nome(ex.partes[i]); x.classList.replace('mal', 'era'); } }); v.fig.arruma(); } else setTimeout(() => { vagas.forEach((x, i) => r.partes[i] || tira(x)); marcaVaga(livre()); v.fig.arruma(); o.mudou(); }, 900);
+    return { el, aoMudarVez: f => { vez = f; }, completo: () => usa.size === vagas.length, resposta: () => ex.partes.map(k => usa.get(vagas[ordem.indexOf(k)])?.valor ?? ''), mostra(r, f) {
+      const certa = i => r.partes[ex.partes.indexOf(ordem[i])]; marcaVaga(null); vagas.forEach((x, i) => { x.classList.remove('cheia'); x.classList.add(certa(i) ? 'ok' : 'mal'); });
+      if (f) { el.dataset.fim = 1; pool.hidden = true; vagas.forEach((x, i) => { if (!certa(i)) { x.textContent = nome(ordem[i]); x.classList.replace('mal', 'era'); } }); v.fig.arruma(); } else setTimeout(() => { vagas.forEach((x, i) => certa(i) || tira(x)); marcaVaga(livre()); v.fig.arruma(); o.mudou(); }, 900);
     } };
   },
 };
@@ -160,8 +164,8 @@ export const COMO = {
   pinta: () => 'Toca nas **partes** para as pintar.',
   reta: () => 'Toca no **sítio certo** da reta.',
   relogio: ex => ex.visual ? 'Arrasta os ponteiros **deste** relógio.' : 'Arrasta os **ponteiros** do relógio.',
-  toca: () => 'Toca no **ponto** certo da figura.',
-  legenda: (ex, d, n = 1) => `Toca no nome que vai no **${n}**.` + sobra(ex.banco?.length || 0, 'nome', 'nomes'),
+  toca: ({ visual: v }) => ({ analise: 'Toca na **parte** certa da frase.', palavraFamilia: 'Toca na **parte** certa da palavra.', silabas: 'Toca na **sílaba** certa.', bd: 'Toca na **parte** certa da banda desenhada.', verso: 'Toca na **parte** certa do poema.', mediana: 'Toca na **caixa** certa.', equacaoPalavras: 'Toca na **parte** certa do esquema.', democracia: 'Toca na **caixa** certa do esquema.', instituicoes: 'Toca na **caixa** certa do esquema.', conta: 'Toca na **parte** certa da conta.' })[v.v] || (v.quadros ? 'Toca no **quadrado** certo.' : 'Toca no **ponto** certo da figura.'),
+  legenda: (ex, d, n = 1) => `Toca ${d === 'port' ? 'na ficha' : 'no nome'} que vai no **${n}**.` + sobra(ex.banco?.length || 0, ...d === 'port' ? ['ficha', 'fichas'] : ['nome', 'nomes']), // em gramática, «nome» é uma classe de palavras
 };
 /** O que falta para o botão «Verificar» acordar. */
 const FALTA = {

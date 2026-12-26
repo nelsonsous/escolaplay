@@ -61,19 +61,19 @@ export default {
       partes['m' + (o.i + 1)] = [o.x, y, o.t, anoLongo(o.a) + '.', o.lado < 0 ? 'c' : 'b']; }
     return { w, h, max: 560, corpo: s, partes, alt: `Friso cronológico de ${anoLongo(de)} a ${anoLongo(ate)}, com ${plural(marcos.length, 'acontecimento marcado', 'acontecimentos marcados')}.` };
   },
-  /** Régua de séculos, um por linha; anos [753, -27] são marcados no seu século. esconde: true tira os números dos séculos. */
-  seculos(v) {
-    const { anos = [], esconde } = v; semNomes(v);
+  /** Régua de séculos, um por linha; anos [753, -27] são marcados no seu século. esconde: true tira os números dos séculos (numa legenda sai a coluna toda: responde-se só nos lugares ao lado dos anos). */
+  seculos(v, op) {
+    const { anos = [], esconde } = v, livre = esconde && op?.vagas, e = livre ? 84 : 0; semNomes(v);
     const sec = [...new Set(anos.map(seculo))].sort((a, b) => a - b), passa = s => s + 1 || 1, todos = [];
     for (let s = sec[0] ?? 1; s <= (sec.at(-1) ?? 1); s = passa(s)) todos.push(s);
     const curto = todos.length > 9, lista = curto ? todos.filter(s => sec.some(t => Math.abs(t - s) <= 1 && t * s > 0 || (t * s < 0 && Math.abs(t) === 1 && Math.abs(s) === 1))) : todos;
-    const w = 340, lh = 38; let y = 26, c = T(50, 16, 'século', { s: 13.5, w: 800, c: 'var(--v2)' }) + T(140, 16, 'anos', { s: 13.5, w: 800, c: 'var(--v2)' }), partes = {}, ant = null;
+    const w = 340 - e, lh = 38; let y = 26, c = (livre ? '' : T(50, 16, 'século', { s: 13.5, w: 800, c: 'var(--v2)' })) + T(140 - e, 16, 'anos', { s: 13.5, w: 800, c: 'var(--v2)' }), partes = {}, ant = null;
     for (const s of lista) {
-      if (ant != null && passa(ant) !== s) { c += T(50, y + 14, '⋮', { s: 18, w: 800, c: 'var(--v2)' }); y += 24; }
+      if (ant != null && passa(ant) !== s) { c += T(livre ? 56 : 50, y + 14, '⋮', { s: 18, w: 800, c: 'var(--v2)' }); y += 24; }
       if (ant != null && ant < 0 && s > 0) { c += L(10, y + 3, w - 10, y + 3, K(3), 3, 'stroke-dasharray="7 5"') + T(w - 12, y - 4, 'a.C. ↑', { a: 'end', s: 13, w: 800 }) + T(w - 12, y + 19, 'd.C. ↓', { a: 'end', s: 13, w: 800 }); y += 8; }
       const n = Math.abs(s), i = s < 0 ? 0 : 1, aqui = anos.map((a, k) => [a, k]).filter(([a]) => seculo(a) === s);
-      c += R(6, y, 88, lh - 4, 9, clara(i, 20), `stroke="${K(i)}" stroke-width="2"`) + T(50, y + 22, esconde ? '?' : ROM(n) + (s < 0 ? ' a.C.' : ''), { s: 16, w: 800 }) + T(140, y + 22, s < 0 ? `${n * 100} a ${n * 100 - 99}` : `${n * 100 - 99} a ${n * 100}`, { s: 14 });
-      aqui.forEach(([a, k], j) => { const x = 206 + j * 44; c += R(x - 21, y + 4, 42, lh - 12, 13, K(3), 'opacity=".3"') + T(x, y + 22, Math.abs(a), { s: 14.5, w: 800 }); partes['a' + (k + 1)] = [x + 21, y + 17, nomeSec(s), `${anoLongo(a)} fica no ${nomeSec(s)}.`, 'd']; });
+      c += (livre ? '' : R(6, y, 88, lh - 4, 9, clara(i, 20), `stroke="${K(i)}" stroke-width="2"`) + T(50, y + 22, esconde ? '?' : ROM(n) + (s < 0 ? ' a.C.' : ''), { s: 16, w: 800 })) + T(140 - e, y + 22, s < 0 ? `${n * 100} a ${n * 100 - 99}` : `${n * 100 - 99} a ${n * 100}`, { s: 14 });
+      aqui.forEach(([a, k], j) => { const x = 206 - e + j * 44; c += R(x - 21, y + 4, 42, lh - 12, 13, K(3), 'opacity=".3"') + T(x, y + 22, Math.abs(a), { s: 14.5, w: 800 }); partes['a' + (k + 1)] = [x + 21, y + 17, nomeSec(s), `${anoLongo(a)} fica no ${nomeSec(s)}.`, 'd']; });
       y += lh; ant = s;
     }
     return { w, h: y + 4, max: 500, corpo: c, partes, alt: `Régua de séculos com os anos ${anos.map(anoLongo).join(', ')}.` };
@@ -102,7 +102,7 @@ export default {
       const cid = k === 'cidadaos'; c += caixa(x, y, bw, bh, i);
       if (cid) for (let j = 0; j < 9; j++) c += gente(x + 80 + j * 20, y + 60, .9, true);
       c += tx.map((t, j) => T(x + bw / 2, y + bh - 25 + j * 18, t, { s: j || cid ? 14 : 15, w: cid ? 600 : j ? 600 : 800 })).join('');
-      partes[k] = [x + bw / 2, y + 42, n, d, 'c'];
+      partes[k] = [x + bw / 2, y + 42, n, d, 'c', [x, y, bw, bh]];
     }
     const s = (x1, y1, x2, y2, t, tx) => seta(x1, y1, x2, y2, 'var(--vt)', 3) + T(tx, (y1 + y2) / 2 + 5, t, { a: tx < x1 ? 'end' : 'start', s: 14, w: 800 });
     c += s(180, 117, 180, 142, 'participam na', 190) + s(89, 286, 89, 247, 'propõe leis', 82) + s(271, 246, 271, 285, 'elege', 278);
@@ -114,7 +114,7 @@ export default {
     const Y = []; let y = 4, c = '', partes = {};
     caixas.forEach((q, i) => { const l = q[2] ? quebra(q[2], longa ? 27 : 31) : [], bh = 44 + l.length * 18 + 6; Y.push([y, bh, l]); y += bh + 44; });
     const h = y - 40;
-    caixas.forEach(([k, nome, desc], i) => { const [by, bh, l] = Y[i]; c += caixa(x, by, bw, bh, i % 6) + linhas(w / 2, by + 56, l, { s: 14.5 }); partes[k] = [w / 2, by + (op?.toca ? 26 : 41), nome, desc || '', 'c']; });
+    caixas.forEach(([k, nome, desc], i) => { const [by, bh, l] = Y[i]; c += caixa(x, by, bw, bh, i % 6) + linhas(w / 2, by + 56, l, { s: 14.5 }); partes[k] = [w / 2, by + (op?.toca ? 26 : 41), nome, desc || '', 'c', [x, by, bw, bh]]; });
     let esq = 0, dir = 0;
     for (const [a, b, t] of setas) {
       const [ya, ha] = Y[a], [yb, hb] = Y[b];

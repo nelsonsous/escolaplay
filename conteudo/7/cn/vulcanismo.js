@@ -47,7 +47,7 @@ export default {
       porque: 'É o cone secundário: forma-se quando o magma sai por uma conduta lateral e os materiais se acumulam a meio da encosta.' },
     { tipo: 'mc', id: 'phdrzr', n: 2, q: 'Nas Furnas, em São Miguel, sai vapor de água quente do solo sem haver erupção. **O que é isto**?', ops: ['Uma erupção efusiva', 'Uma nuvem ardente', 'Vulcanismo secundário', 'Um cone secundário'], certa: 2,
       porque: 'Fumarolas, géiseres e nascentes termais mostram o calor do interior sem emissão de lava: é vulcanismo secundário. O cone secundário é outra coisa: uma parte do vulcão.' },
-    { tipo: 'escreve', n: 2, q: 'Que nome tem a manifestação assinalada com «?»', visual: { v: 'foto', id: 'vulcanismo-secundario', alvo: 'geiser' }, certas: ['géiser', 'geiser', 'géyser'],
+    { tipo: 'escreve', id: '1fanitq', n: 2, q: 'Que nome tem a manifestação **vulcânica** assinalada com «?»', visual: { v: 'foto', id: 'vulcanismo-secundario', alvo: 'geiser' }, certas: ['géiser', 'geiser', 'géyser'],
       porque: 'O géiser lança água de tempos a tempos, quando a água aquecida em profundidade ganha pressão. A fumarola liberta sobretudo vapor, de forma contínua.' },
     { tipo: 'ordena', id: 'bysg6l', n: 2, q: 'Ordena os piroclastos do **mais pequeno** para o maior.', visual: { v: 'foto', id: 'piroclastos' }, itens: ['Cinzas', 'Lapilli', 'Bombas vulcânicas'],
       porque: 'As cinzas são pó fino que o vento leva para longe, os lapilli são do tamanho de grãos e pedrinhas e as bombas têm mais de 6 cm.' },

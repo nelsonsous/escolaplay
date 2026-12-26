@@ -50,7 +50,7 @@ export default {
       porque: 'O estojo está junto de quem fala, por isso é «este». «Aquele» serve para o que está longe.' },
     { tipo: 'escreve', id: 'fefajx', n: 3, q: 'Escreve **no plural** as **duas palavras** dos blocos.', visual: { v: 'analise', partes: [['este', 'determinante'], ['animal', 'nome']] }, certas: ['estes animais'],
       porque: '«Este» passa a «estes». Nos nomes acabados em «al», o plural acaba em «ais»: animais.' },
-    { tipo: 'lacunas', id: 's8v8i', n: 3, q: 'Completa as frases: a primeira no **singular**, a segunda no **plural**.', frase: '___ meu irmão viu ___ leão. / ___ meus irmãos viram ___.', certas: ['O', 'um', 'Os', 'uns leões'], banco: ['O', 'um', 'Os', 'uns leões', 'As', 'uns leãos'],
+    { tipo: 'lacunas', id: 's8v8i', n: 3, q: 'Completa as frases: a primeira no **singular**, a segunda no **plural**.', frase: '___ meu irmão viu ___ leão.\n___ meus irmãos viram ___.', certas: ['O', 'um', 'Os', 'uns leões'], banco: ['O', 'um', 'Os', 'uns leões', 'As', 'uns leãos'],
       porque: 'No plural, todas as palavras do grupo mudam: «o» passa a «os» e «um leão» a «uns leões».' },
     { tipo: 'mc', n: 3, q: 'Que frase está toda bem escrita?', ops: ['Aquelas rapazes são meus amigos.', 'A alcateia uivaram toda a noite.', 'As nossas gatas dormem no sofá.'], certa: 2,
       porque: '«As», «nossas» e «gatas» combinam no feminino plural. «Rapazes» pede «aqueles» e «a alcateia» é singular: «uivou».' },

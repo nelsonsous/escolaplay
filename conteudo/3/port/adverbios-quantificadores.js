@@ -50,7 +50,7 @@ export default {
       porque: '«Muito» responde a «quanto corre?». «Lá fora» diz onde e «depois» diz quando.' },
     { tipo: 'lacunas', n: 3, q: 'Melhora a frase com os advérbios certos.', frase: 'O bebé dorme. Fala ___, num sussurro, e anda ___, sem correr.', certas: ['baixinho', 'devagar'], banco: ['baixinho', 'devagar', 'alto', 'depressa'],
       porque: 'Para não acordar o bebé, fala-se baixinho e anda-se devagar. Os dois dizem como.' },
-    { tipo: 'num', id: 'uwx7lg', n: 3, q: 'Olha as barras. O Tomás leu o dobro da Leonor. Quantos livros leram **os dois**?', visual: { v: 'barra', total: '?', partes: [['Leonor: 3', 3], ['Tomás: ?', 6]] }, certa: 9, unidade: 'livros',
+    { tipo: 'num', id: 'uwx7lg', n: 3, q: 'Olha as barras. O Tomás leu o dobro da Leonor. Quantos livros leram **os dois**?', visual: { v: 'barra', total: '?', partes: [['Leonor', 3], ['Tomás', 6, '?']] }, certa: 9, unidade: 'livros',
       porque: 'O dobro de 3 é 6, que são os livros do Tomás. Juntos: 3 + 6 = 9.' },
     { tipo: 'multi', n: 3, q: 'Quais são os dois advérbios desta frase?', visual: { v: 'analise', partes: [['Sim,', 'afirmação'], ['o comboio', 'quem'], ['chegou', 'verbo'], ['tarde.', 'tempo']] }, ops: ['Sim', 'comboio', 'chegou', 'tarde'], certas: [0, 3],
       porque: '«Sim» afirma e «tarde» diz quando. «Comboio» é um nome e «chegou» é um verbo.' },

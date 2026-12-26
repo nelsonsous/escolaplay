@@ -53,7 +53,7 @@ export default {
       porque: 'Uma semana mostra apenas estados do tempo. Para o clima usam-se médias de pelo menos 30 anos.' },
     { tipo: 'escreve', id: 'z4mbxk', n: 1, q: '**Como se chama** o instrumento assinalado com «?», que mede a quantidade de chuva?', visual: { v: 'foto', id: 'estacao-meteo', alvo: 'pluviometro' }, certas: ['pluviómetro', 'o pluviómetro', 'udómetro'],
       porque: 'O pluviómetro recolhe a água da chuva num recipiente graduado, em milímetros.' },
-    { tipo: 'num', n: 2, q: 'Qual é a amplitude térmica anual deste lugar?', visual: CIDADE_B, certa: 26, unidade: '°C',
+    { tipo: 'num', n: 2, q: 'Qual é a amplitude térmica anual deste lugar?', visual: { ...CIDADE_B, extremos: true }, certa: 26, unidade: '°C',
       porque: 'O mês mais quente tem 19 °C e o mais frio −7 °C. De −7 até 19 vão 7 + 19 = 26 graus.' },
     { tipo: 'num', n: 2, q: 'Qual foi a precipitação total deste trimestre?', visual: { v: 'tabela', cab: ['Mês', 'jan', 'fev', 'mar'], linhas: [['P (mm)', 80, 65, 45]] }, certa: 190, unidade: 'mm',
       porque: 'A precipitação acumula-se, por isso soma: 80 + 65 + 45 = 190 mm. Não se divide pelo número de meses.' },

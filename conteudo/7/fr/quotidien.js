@@ -57,7 +57,7 @@ export default {
       porque: 'Com «il» o pronome é «se» e o verbo em -er acaba em -e: «il se lave».' },
     { tipo: 'multi', n: 2, voz: 'fr', q: 'Regarde. Quais são as duas frases certas sobre o Tom?', visual: tom, ops: ['Il se lève à sept heures.', 'Il goûte à cinq heures.', 'Il se couche à dix heures et demie.', 'Il se lève à huit heures.'], certas: [0, 1],
       porque: 'No horário, levanta-se às 7 h e lancha às 17 h, que são cinco da tarde. Deita-se às 21 h 30.' },
-    { tipo: 'escreve', id: '18bo539', n: 3, voz: 'fr', visual: { v: 'relogio', h: 11, m: 30 }, q: 'Escreve por extenso **o que falta** para dizer 11:30: «Il est onze …»', certas: ['heures et demie', 'heures trente'],
+    { tipo: 'escreve', id: '18bo539', n: 3, voz: 'fr', visual: { v: 'relogio', h: 11, m: 30 }, q: 'Escreve por extenso as **três palavras** que faltam para dizer 11:30: «Il est onze …»', certas: ['heures et demie', 'heures trente'],
       porque: 'Com «heures», que é feminino, escreve-se «et demie». O plural é «heures» porque são onze.' },
     { tipo: 'multi', n: 3, voz: 'fr', q: 'Quais são as duas frases corretas?', ops: ['Tu te lèves tôt.', 'Nous se couchons tard.', 'Ils s’habillent vite.', 'Je me lèves à sept heures.'], certas: [0, 2],
       porque: 'Com «nous» o pronome é «nous», não «se». Com «je» o verbo não leva -s: «je me lève».' },

@@ -34,7 +34,7 @@ export default {
       porque: 'O nível passou de 40 para 60. A diferença é o espaço que a pedra ocupa: 60 − 40 = 20 cm³.' },
     { tipo: 'legenda', n: 1, q: 'Coloca os nomes na medição do volume.', visual: { v: 'foto', id: 'volume-pedra' }, partes: ['inicial', 'final', 'pedra'],
       porque: 'O nível inicial lê-se antes de mergulhar a pedra e o final depois. A diferença entre os dois é o volume da pedra.' },
-    { tipo: 'toca', id: '18sflxv', n: 1, q: 'A proveta tem água, azeite e mel em camadas. Toca no líquido **mais denso**.', visual: { v: 'foto', id: 'coluna-densidade' }, certa: 'mel',
+    { tipo: 'toca', id: '18sflxv', n: 1, q: 'A proveta tem água, azeite e mel em camadas. Toca no líquido **mais denso**.', visual: { v: 'foto', id: 'coluna-densidade', so: ['azeite', 'agua', 'mel'] }, certa: 'mel',
       porque: 'O líquido mais denso fica no fundo: é o mel. O azeite, o menos denso, fica por cima da água.' },
     { tipo: 'grupos', id: '51q8qd', n: 1, q: 'Cada material **flutua** ou **vai ao fundo** na água? Os valores estão em g/cm³.', grupos: ['Flutua', 'Vai ao fundo'], itens: [['cortiça (0,24)', 0], ['ferro (7,9)', 1], ['gelo (0,92)', 0], ['alumínio (2,7)', 1], ['chumbo (11,3)', 1], ['azeite (0,92)', 0]],
       porque: 'Menor que 1,0 fica à tona; maior vai ao fundo. O tamanho do pedaço não conta.' },

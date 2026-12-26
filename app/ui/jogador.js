@@ -1,6 +1,6 @@
 // Leitor de exercícios: o mesmo para treino, revisão, missão, contas, prova e teste.
 // treino: duas tentativas, explicação e o que falhou volta no fim. prova: uma tentativa e correção só no fim.
-import { h, md, mdBlocos, num, espera, calmo } from '../nucleo/util.js';
+import { h, md, mdJunto, mdBlocos, num, espera, calmo } from '../nucleo/util.js';
 import { corrige, certaEmTexto } from '../nucleo/corrigir.js';
 import { regista } from '../nucleo/aprender.js';
 import { guarda } from '../nucleo/estado.js';
@@ -24,7 +24,9 @@ export function textoLongo(t, disc) {
   const c = h('div.corpo', { html: paragrafos(t.corpo).map(b => `<p>${b.split('\n').map(md).join('<br>')}</p>`).join('') });
   const e = h('div.textao', { lang: lgDe(disc) === 'pt' ? null : lgDe(disc) }, h('div.linha', h('h3.cresce', t.titulo), ouve(() => [e.querySelector('h3'), c], 'Ouvir o texto')), c); return e;
 }
-const pergunta = (ex, disc) => { const q = h('div.q' + (/\p{L}{2}/u.test(ex.q) ? '' : '.curta'), { html: md(ex.q) }); marca(q, disc); return q; };
+/** Num «verdadeiro ou falso» com uma frase antes, a afirmação que se julga (a negrito) fica numa linha só dela. */
+const duasLinhas = t => t.replace(/([.?!:»]) (\*\*[^*]+[.?!»]\*\*|\*\*[^*]+\*\*\.)$/, '$1\n$2').split('\n').map(mdJunto).join(' <br>');
+const pergunta = (ex, disc) => { const q = h('div.q' + (/\p{L}{2}/u.test(ex.q) ? '' : '.curta'), { html: ex.tipo === 'vf' ? duasLinhas(ex.q) : mdJunto(ex.q) }); marca(q, disc); return q; };
 /** No 3.º ano, quando não há imagem, é o Pip que faz a pergunta. */
 const POSES = ['pensa', 'aponta', 'lupa', 'escreve', 'ola'];
 let vez = 0;
@@ -85,7 +87,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     som('quase'); seguidas = 0;
     retorno('quase', c.nota === 'acento' ? 'Quase! Vê os acentos.' : frase('outra', D.outra), c.nota === 'acento' ? 'As letras estão certas. Falta um acento ou a cedilha.' : ex.dica || ESTRATEGIA[ex.tipo], 'Tentar outra vez', () => { rodape(ex); pe.querySelector('.principal').disabled = !atual.completo(); });
   }
-  const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.', toca: 'Lê o nome outra vez e segue a figura com o dedo, parte a parte.', legenda: 'Os nomes certos já ficaram no lugar. Vê os que faltam.' };
+  const ESTRATEGIA = { mc: 'Lê a pergunta outra vez e exclui a que não pode ser.', multi: 'Vê cada opção sozinha: é verdade ou não?', num: 'Refaz a conta com calma, passo a passo.', escreve: 'Diz a palavra em voz alta, devagar.', lacunas: 'Lê a frase toda com a palavra no lugar. Faz sentido?', ordena: 'O que ficou certo já está no lugar. Procura o que vem a seguir.', pares: 'Os pares certos ficaram. Junta os que faltam.', grupos: 'O que ficou certo já está arrumado. Pensa nos que faltam.', pinta: 'Conta as partes todas e depois as que deves pintar.', reta: 'Vê quanto vale cada tracinho da reta.', relogio: 'O ponteiro curto diz as horas. O comprido diz os minutos.', toca: 'Lê a pergunta outra vez e segue a figura com o dedo, parte a parte.', legenda: 'Os nomes certos já ficaram no lugar. Vê os que faltam.' };
   function retorno(tipo, tit, porque, bt, faz, certa, mais) {
     const pq = h('div.pq', { html: mdBlocos(porque || '') }), d = tela.dataset.disc; marca(pq, d); const ce = certa ? h('div.cert', { html: 'Resposta: ' + mdBlocos(certa).replace(/^<p>|<\/p>$/g, '') }) : null; if (ce) marca(ce, d); const t = h('div.tit', tit);
     const f = h('div.fb.' + tipo, { role: 'status' }, h('div.meio', h('div.cab', p.ano === 3 ? pip({ ok: 'feliz', mal: 'le', quase: 'pensa' }[tipo]) : ic({ ok: 'certo', mal: 'info', quase: 'quase' }[tipo]), h('div.tt', t, mais ? h('span.selo', { style: 'background:rgba(255,255,255,.8)' }, ic('raio'), mais) : null), porque ? ouve(() => [t, ce, pq]) : null), ce, pq, tipo === 'mal' && temDuvidas(p, fila[i].ex) ? h('div.linha.dv-e', btn('Explica melhor', () => explicaMelhor(p, fila[i].ex), { i: 'duvida', cls: 'claro' }), btn(bt, faz, { cls: 'segue' })) : btn(bt, faz, { cls: 'segue' }))); pe.hidden = true; tela.append(f);

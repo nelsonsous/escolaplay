@@ -68,11 +68,11 @@ export default {
       porque: 'Se 20% são 14 €, 10% são 7 €. O total, que são 100%, é 10 × 7 = 70 €.' },
     { tipo: 'mc', id: 'qg7tnh', n: 3, q: 'Um preço de 50 € sobe 20% e depois desce 20%. Qual é o **preço final**?', ops: ['50 €', '48 €', '60 €', '40 €'], certa: 1,
       porque: 'Sobe para 60 €. O desconto de 20% calcula-se sobre 60, são 12 €, e fica em 48 €.' },
-    { tipo: 'num', id: '1v27krt', n: 2, q: 'Seguindo esta receita, quantos ovos são precisos para fazer **10 panquecas**?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 5,
+    { tipo: 'num', id: '1v27krt', n: 2, q: 'Esta receita leva 2 ovos e dá 4 panquecas. Quantos ovos são precisos para **10 panquecas**?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 5,
       porque: 'São 2 ovos para 4 panquecas, ou seja, meio ovo por panqueca. Para 10 panquecas: 10 × 0,5 = 5 ovos.' },
     { tipo: 'num', id: '1j7lguu', n: 2, q: 'As maçãs da imagem custam 2 € ao todo. Quanto custam **10 maçãs** iguais, em euros?', visual: { v: 'objetos', lista: [['apple', 4]] }, certa: 5, unidade: '€',
       porque: 'São 4 maçãs por 2 €, logo cada uma custa 0,50 €. Dez maçãs custam 10 × 0,5 = 5 €.' },
-    { tipo: 'num', id: '8pbgl0', n: 3, q: 'Tens 7 ovos, e farinha e leite não faltam. **Quantas panquecas** desta receita consegues fazer?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 14,
+    { tipo: 'num', id: '8pbgl0', n: 3, q: 'Com 2 ovos fazem-se 4 panquecas. Há 7 ovos e chega dos outros ingredientes. **Quantas panquecas** se podem fazer?', visual: { v: 'foto', id: 'receita-panquecas' }, certa: 14,
       porque: 'A receita mostra 2 ovos para 4 panquecas: 2 panquecas por ovo. Com 7 ovos fazem-se 7 × 2 = 14.' },
   ],
   caderno: [

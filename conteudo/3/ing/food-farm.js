@@ -63,8 +63,8 @@ export default {
       porque: "Primeiro o que gosta, com **like**. Depois o que não gosta, com **don't like**." },
     { tipo: 'legenda', id: 'uof4rt', n: 2, voz: 'en', q: 'Que nome tem, em inglês, cada animal marcado?', visual: quinta, partes: ['cow', 'pig', 'hen', 'horse'], banco: ['dog'],
       porque: '**Cow** é a vaca, **pig** o porco, **hen** a galinha e **horse** o cavalo.' },
-    { tipo: 'mc', n: 2, voz: 'en', q: 'Que alimento tem o «?»', visual: { ...mesa, alvo: 'butter' }, ops: ['cheese', 'butter', 'milk'], certa: 1,
-      porque: 'É a manteiga: **butter**. **Cheese** é queijo e **milk** é leite.' },
+    { tipo: 'mc', n: 2, voz: 'en', q: 'Que alimento tem o «?»', visual: { ...mesa, alvo: 'butter' }, ops: ['juice', 'butter', 'milk'], certa: 1,
+      porque: 'É a manteiga: **butter**. **Juice** é sumo e **milk** é leite.' },
   ],
   caderno: [
     { t: 'Na quinta', q: 'Palavras: **cow · sheep · pig · hen**.', visual: { ...quinta, letras: ['sheep', 'hen', 'cow', 'pig'] }, itens: [

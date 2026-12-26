@@ -13,7 +13,7 @@ export default [
   { v: 'coordenadas', pontos: { A: [40, -100], B: [-20, 40], C: [60, 100] }, letras: ['A', 'B', 'C'] },
   { v: 'coordenadas', limpo: true, passo: 30, pontos: { A: [30, -90], B: [0, -60], C: [-30, 120], D: [60, 90] }, letras: true },
   { v: 'coordenadas', area: 'europa', pontos: { A: [40, -10], B: [50, 10] }, letras: true },
-  // rosa: n = 4, 8 ou 16 rumos (partes norte, nordeste, … nornordeste, …).
+  // rosa: n = 4, 8 ou 16 rumos (partes norte, nordeste, … nornordeste, …). Nos exercícios tem sempre o N; semN: true tira-o quando é o norte que se pede.
   { v: 'rosa', n: 4 }, { v: 'rosa' }, { v: 'rosa', n: 16 },
   // vila: l×c quarteirões; sitios {nome:[linha, coluna]} (escola, igreja, mercado, parque, hospital, biblioteca, estacao, museu, camara, piscina, estadio, castelo, ponte, praca, farmacia, cinema, correios, casa);
   // de: sítio de partida; caminho [[l,c]…]; rosa: mostra o Norte. lg muda a língua dos nomes com rot.

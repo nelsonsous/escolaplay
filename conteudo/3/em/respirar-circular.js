@@ -62,9 +62,9 @@ export default {
       porque: 'Um minuto tem duas metades iguais. São 45 + 45 = 90 batimentos.' },
     { tipo: 'ordena', id: '1kneddd', n: 3, q: 'A Inês começa a correr. Põe os acontecimentos **por ordem**.', itens: ['a Inês começa a correr', 'os músculos gastam mais oxigénio', 'o coração bate mais depressa', 'o sangue leva mais oxigénio aos músculos'],
       porque: 'Pensa em causa e efeito: correr gasta oxigénio, o coração acelera e, por isso, chega mais oxigénio aos músculos.' },
-    { tipo: 'escreve', id: '1oay8we', n: 3, q: 'Os vasos A levam o sangue do coração até aos pés. **Como se chamam**?', visual: sangue({ letras: ['arterias'] }), certas: ['artérias', 'as artérias', 'arterias'],
+    { tipo: 'escreve', id: '1oay8we', n: 3, q: 'Os vasos A levam o sangue do coração até ao corpo todo. **Como se chamam**?', visual: sangue({ letras: ['arterias'] }), certas: ['artérias', 'as artérias', 'arterias'],
       porque: 'Se o sangue sai do coração para o corpo, vai pelas artérias. As veias fazem o caminho de volta.' },
-    { tipo: 'mc', n: 2, q: 'Em que barra estava o Rui logo depois de correr?', visual: batidas('Coração do Rui', [['A', 150], ['B', 85], ['C', 105]]), ops: ['Na barra A', 'Na barra B', 'Na barra C'], certa: 0,
+    { tipo: 'mc', id: 'sf3u5r', n: 2, q: 'Que barra mostra o coração do Rui **logo depois de correr**?', visual: batidas('Coração do Rui', [['A', 150], ['B', 85], ['C', 105]]), ops: ['Na barra A', 'Na barra B', 'Na barra C'], certa: 0,
       porque: 'Depois de correr, o coração bate mais depressa. A barra mais alta é a A, com 150 batimentos.' },
   ],
   caderno: [

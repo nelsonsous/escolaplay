@@ -1,5 +1,5 @@
 // Dentro do navegador: responde ao exercício que está no ecrã, bem ou mal, como uma criança faria (tocar, arrastar, escrever).
-import { nomeParte } from '/app/ui/figura-base.js';
+import { nomeParte, porLeitura } from '/app/ui/figura-base.js';
 SVGElement.prototype.setPointerCapture = () => {};
 /** As palavras que ficaram partidas ao meio, em duas linhas e sem hífen. */
 export function partidas(raiz) {
@@ -71,7 +71,7 @@ const RESP = {
   },
   toca(ex, ok) { const f = app.querySelector('.v-fig').fig, r = f.rots.find(x => (x.chave === ex.certa) === ok); clica(r.el); },
   legenda(ex, ok) {
-    const n = ex.partes.map(k => nomeParte(ex.visual, k)), c = ok ? n : [...n.slice(1), n[0]], v = todos('.fg-v');
+    const n = porLeitura(ex.visual, ex.partes).map(k => nomeParte(ex.visual, k)), c = ok ? n : [...n.slice(1), n[0]], v = todos('.fg-v');
     c.forEach((t, i) => { if (v[i].classList.contains('ok')) return; const f = todos('.fichas .ficha').find(x => x.valor === t && !x.classList.contains('usada')); if (!f) throw new Error('falta a ficha ' + t); if (v[i].classList.contains('cheia')) clica(v[i]); clica(v[i]); clica(f); });
   },
 };

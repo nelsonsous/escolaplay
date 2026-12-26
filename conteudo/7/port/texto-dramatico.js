@@ -77,7 +77,7 @@ export default {
       porque: 'O sonoplasta trata do som: o toque do telefone. «Sem se levantar» é também didascália, mas é um gesto do ator.' },
     { tipo: 'toca', n: 2, q: 'Toca na parte do espetáculo que o cenógrafo cria.', visual: espetaculo, certa: 'cenario',
       porque: 'O cenógrafo cria o cenário, o espaço que se vê atrás do ator. Quem representa é o ator e quem assiste é o público.' },
-    { tipo: 'toca', id: '1ucud6r', n: 2, q: 'A avó entra com o bolo intacto e explica tudo. Toca no **momento da ação** em que isto acontece.', visual: { v: 'narrativa', simples: true }, certa: 'fim', texto: 'bolo',
+    { tipo: 'toca', id: '1ucud6r', n: 2, q: 'A avó entra com o bolo intacto e explica tudo. Toca no **momento da ação** em que isto acontece.', visual: { v: 'narrativa', simples: true, mostra: true }, certa: 'fim', texto: 'bolo',
       porque: 'Com a chegada da avó, o conflito do bolo desaparecido resolve-se: é o desenlace, o fim da ação.' },
     { tipo: 'multi', n: 3, q: 'Que dois profissionais têm de cumprir esta didascália?', visual: guiao('Guião', '(As luzes apagam-se devagar. Ouve-se chover.)'), ops: ['Luminotécnico', 'Figurinista', 'Sonoplasta', 'Cenógrafo'], certas: [0, 2],
       porque: 'As luzes são do luminotécnico e o som da chuva é do sonoplasta. A didascália não pede roupas nem cenário novo.' },
