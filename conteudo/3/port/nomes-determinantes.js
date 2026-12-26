@@ -82,7 +82,7 @@ export default {
     ] },
     { t: 'Do singular para o plural', q: 'Observa o quadro.', visual: { v: 'tabela', cab: ['Determinante', 'Nome'], linhas: [['o', 'pão'], ['aquele', 'animal'], ['uma', 'flor']] }, itens: [
       { p: 6, q: '**Copia** as três linhas do quadro no plural.', r: 'os pães\naqueles animais\numas flores', c: [[6, 'As três linhas certas.'], [4, 'Duas linhas certas.'], [2, 'Uma linha certa.']], l: 3 },
-      { p: 12, q: '**Escreve** duas frases sobre coisas tuas. Usa «este» numa e «esta» na outra.', r: 'Este lápis é meu.\nEsta mochila é azul.', c: [[12, 'Duas frases com maiúscula e ponto, e tudo combina.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
+      { p: 12, eu: true, q: '**Escreve** duas frases sobre coisas tuas. Usa «este» numa e «esta» na outra.', r: 'Este lápis é meu.\nEsta mochila é azul.', c: [[12, 'Duas frases com maiúscula e ponto, e tudo combina.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
     ] },
     { t: 'A roupa a secar', q: 'Observa o estendal.', visual: { v: 'foto', id: 'estendal', nomes: false }, itens: [
       { p: 8, q: '**Escreve** o nome de três peças de roupa, com «a», «o» ou «as».', r: 'a saia, o vestido, as calças\nTambém servem: a camisola, as meias, a t-shirt.', c: [[8, 'Três nomes com o determinante certo.'], [5, 'Dois certos.'], [2, 'Um certo.']], l: 3 },

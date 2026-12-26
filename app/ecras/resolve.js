@@ -13,7 +13,9 @@ import { btn, ic, img, pip, vai, topo, chip, barra, redondo, ouve, folha, confir
 import { visual } from '../ui/visuais.js';
 import { textoLongo, anel } from '../ui/jogador.js';
 import { rascunho } from '../ui/rascunho.js';
+import { cartaoIA } from '../ui/opiniao.js';
 import { leFolha } from '../nucleo/folhas.js';
+import { PRONTA, podeOpinar } from '../nucleo/opiniao.js';
 import { nomeDisc, capaDe, PASSO } from './mapa.js';
 import { depoisDe, rotaDe } from './estudo.js';
 import { cromoGanho } from './album.js';
@@ -36,15 +38,16 @@ function pergunta(x, { p, fase, chave, nota, aoMarcar, nova }) {
   const disc = x.disc, vale = x.vale ?? x.p, q = h('div.q', { html: md(x.q) }), pts = h('span.cad-pt'), res = h('div.cad-r', { hidden: true }), corpo = h('div.cad-c'), e = h('article.cad-p', h('b.cad-n', x.num), corpo);
   let v = nota; const como = comoResponder(x.q, p.ano);
   const mostraPts = () => { e.dataset.estado = v == null || fase === 'fazer' ? '' : v >= 1 ? 'ok' : v > 0 ? 'meio' : 'mal'; pts.textContent = v == null || fase === 'fazer' ? pt(vale) : `${num(Math.round(v * vale * 2) / 2)} de ${pt(vale)}`; };
-  const N = niveis(x), bs = N.map(([n, t]) => h('button.cad-nt', { type: 'button', onclick: () => { const antes = v; v = n; som(n >= 1 ? 'certo' : 'escolhe'); pinta(); aoMarcar(x, n, antes); } }, h('b', num(Math.round(n * vale * 2) / 2)), h('span', { html: md(t) }))), pinta = () => { bs.forEach((b, i) => { b.classList.toggle('on', N[i][0] === v); b.setAttribute('aria-pressed', String(N[i][0] === v)); }); mostraPts(); };
+  const IA = PRONTA && fase !== 'fazer' && podeOpinar(p, x) ? cartaoIA(x, { p, vale, chave, nota: () => v }) : null;
+  const N = niveis(x), bs = N.map(([n, t]) => h('button.cad-nt', { type: 'button', onclick: () => { const antes = v; v = n; som(n >= 1 ? 'certo' : 'escolhe'); pinta(); aoMarcar(x, n, antes); folhaR?.grava(); IA?.pede(); } }, h('b', num(Math.round(n * vale * 2) / 2)), h('span', { html: md(t) }))), pinta = () => { bs.forEach((b, i) => { b.classList.toggle('on', N[i][0] === v); b.setAttribute('aria-pressed', String(N[i][0] === v)); }); mostraPts(); };
   const R = resolucao(x), abreR = () => { res.hidden = false; botoes.querySelector('.ver')?.remove(); botoes.querySelector('.aj')?.remove(); };
-  res.append(h('div.linha', h('span.rot', ic('certo'), 'Resolução'), h('span.cresce'), ouve(() => [R], 'Ouvir a resolução')), R, h('div.cad-cr', h('b', p.ano === 3 ? 'Compara com a tua. Como ficou?' : 'Compara com a tua resposta e dá-te os pontos:'), bs));
+  res.append(...[h('div.linha', h('span.rot', ic('certo'), 'Resolução'), h('span.cresce'), ouve(() => [R], 'Ouvir a resolução')), R, h('div.cad-cr', h('b', p.ano === 3 ? 'Compara com a tua. Como ficou?' : 'Compara com a tua resposta e dá-te os pontos:'), bs), IA?.el].filter(Boolean));
   let folhaR = null; const nEsc = h('span', 'Responder aqui'), escreve = h('button.lig.es', { type: 'button', 'aria-expanded': 'false', onclick: () => { som('toque'); if (folhaR) { folhaR.hidden = !folhaR.hidden; diz(); } else poeFolha(); } }, ic('lapis'), nEsc), diz = () => { escreve.setAttribute('aria-expanded', String(!folhaR.hidden)); nEsc.textContent = folhaR.hidden ? 'Responder aqui' : 'Fechar a folha'; }, poeFolha = () => { folhaR = rascunho(chave(x), { quadros: QUADROS.includes(disc), alt: Math.max(170, (x.l || 3) * 44), ver: fase === 'corrigir' }); diz(); botoes.before(folhaR); };
   const ajuda = () => folha('Uma ajuda', [x.dica ? h('div.linha', { style: 'align-items:flex-start;margin-bottom:16px' }, p.ano === 3 ? pip('pensa', 'pip-m') : ic('dica'), h('p.cresce', { html: md(x.dica), style: 'font-size:1.08rem' })) : null, como ? cartaoComo(como) : null].filter(Boolean));
   const botoes = h('div.cad-b', fase === 'corrigir' ? null : escreve, fase === 'livre' && (x.dica || como) ? h('button.lig.aj', { type: 'button', onclick: () => { som('escolhe'); ajuda(); } }, ic('dica'), 'Ajuda') : null, fase === 'livre' ? h('button.lig.ver', { type: 'button', onclick: () => { som('solta'); abreR(); res.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, ic('olho'), 'Já respondi, ver a resolução') : null);
   corpo.append(...[h('div.cad-q', q, ouve(() => [q, ...$$('.cad-ops, .cad-af', corpo)], 'Ouvir a pergunta')), pts, x.visual ? visual(x.visual) : null,
     x.ops ? h('ol.cad-ops', x.ops.map((o, i) => h('li', h('b', LETRA[i]), h('span', { html: md(o) })))) : null, x.vf ? h('ol.cad-ops.cad-af', x.vf.map(([o], i) => h('li', h('b', LETRA[i]), h('span', { html: md(o) })))) : null, botoes, res].filter(Boolean));
-  leFolha(chave(x)).then(v => { if (v && !folhaR) poeFolha(); }); // o que já se escreveu aparece logo
+  leFolha(chave(x)).then(f => { if (f && !folhaR) poeFolha(); if (f && v != null) IA?.pede(true); }); // o que já se escreveu aparece logo, e a opinião que já tinha chegado também
   marcaLg(corpo, disc); if (fase === 'corrigir' || (fase === 'livre' && nota != null && !nova)) abreR(); pinta(); return e;
 }
 const cartaoComo = c => h('div.como', h('b', c.nome), h('p', { html: md(c.faz) }), h('p.sec', { html: '«' + md(c.ex).replace(/^«|»$/g, '') + '»' }));

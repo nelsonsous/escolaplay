@@ -80,7 +80,7 @@ export default {
     ] },
     { t: 'Uma pergunta', q: 'A Inês faz uma pergunta ao Tomás.', visual: { v: 'dialogo', falas: [['Inês', 'Queres ir ao parque?'], ['Tomás', '…']] }, itens: [
       { p: 10, q: '**Escreve** a resposta do Tomás. Usa «sim» ou «não» e um advérbio de tempo.', r: 'Sim, vamos hoje.', c: [[10, '«Sim» ou «não», advérbio de tempo, maiúscula e ponto.'], [6, 'Faltou uma dessas coisas.'], [3, 'Só escrevi «sim» ou «não».']], dica: 'Advérbios de tempo: hoje, amanhã, cedo.', l: 2 },
-      { p: 12, q: '**Escreve** duas frases sobre o teu dia. Usa um advérbio em cada uma.', r: 'Hoje acordei cedo.\nAlmocei calmamente.', c: [[12, 'Duas frases com advérbio, maiúscula e ponto final.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
+      { p: 12, eu: true, q: '**Escreve** duas frases sobre o teu dia. Usa um advérbio em cada uma.', r: 'Hoje acordei cedo.\nAlmocei calmamente.', c: [[12, 'Duas frases com advérbio, maiúscula e ponto final.'], [8, 'Duas frases, com um só erro.'], [4, 'Só uma frase certa.']], l: 4 },
     ] },
     { t: 'O autocarro', q: 'Observa o autocarro.', visual: { v: 'foto', id: 'cena-autocarro', nomes: false }, itens: [
       { p: 8, q: '**Escreve** uma frase sobre os meninos com um advérbio de lugar.', r: 'Os meninos estão lá dentro.', c: [[8, 'Advérbio de lugar, maiúscula e ponto final.'], [5, 'Faltou uma dessas coisas.']], dica: 'Onde? aqui, ali, dentro, fora.', l: 2 },

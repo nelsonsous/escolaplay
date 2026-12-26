@@ -100,7 +100,7 @@ export default {
         c: [[8, 'As duas palavras certas.'], [4, 'Uma palavra certa.']], l: 2 },
     ] },
     { t: 'Ma famille', q: 'Apresenta a tua família ou uma família inventada.', visual: { v: 'foto', id: 'familia' }, itens: [
-      { p: 12, q: '**Escreve** de 25 a 40 palavras em francês: quantos são, duas pessoas (nome, idade) e como é uma delas.', r: 'Por exemplo: Dans ma famille, nous sommes quatre. Mon père s’appelle Paul et il a quarante ans. Ma sœur s’appelle Lina, elle a dix ans. Elle est petite et très drôle. Elle a les yeux marron.',
+      { p: 12, eu: true, q: '**Escreve** de 25 a 40 palavras em francês: quantos são, duas pessoas (nome, idade) e como é uma delas.', r: 'Por exemplo: Dans ma famille, nous sommes quatre. Mon père s’appelle Paul et il a quarante ans. Ma sœur s’appelle Lina, elle a dix ans. Elle est petite et très drôle. Elle a les yeux marron.',
         c: [[12, 'Diz quantos são, apresenta duas pessoas com idade, descreve uma e usa bem os verbos e os possessivos.'], [9, 'Todo o conteúdo, com alguns erros que não impedem de perceber.'], [6, 'Falta uma das três partes.'], [3, 'Só frases soltas, com uma informação certa.']], dica: 'Começa por «Dans ma famille, nous sommes…».', l: 6 },
     ] },
   ],

@@ -94,7 +94,7 @@ export default {
       { p: 8, q: '**Completa** na negativa a resposta: «Chloé, tu fais de la danse ?» «Non, je …»', r: 'Non, je **ne fais pas de danse**.', c: [[8, '«ne fais pas de danse» completo.'], [5, 'Falta o «ne» ou fica «de la danse».'], [2, 'Só a ideia de negar, com erros.']], l: 2 },
     ] },
     { t: 'Mes loisirs', q: 'Apresenta os teus tempos livres. Usa as imagens para teres ideias.', visual: { v: 'vocab', lg: 'fr', ids: ['play-football', 'swim', 'read', 'listen-to-music', 'ride-a-bike', 'play-video-games'] }, itens: [
-      { p: 14, q: '**Escreve** de 25 a 40 palavras: uma coisa que adoras, uma que não gostas, duas atividades e os dias.', r: 'Por exemplo: J’adore la danse, mais je n’aime pas le foot. Le lundi, je fais de la natation. Le samedi, je joue aux cartes avec ma sœur. J’aime beaucoup le samedi !',
+      { p: 14, eu: true, q: '**Escreve** de 25 a 40 palavras: uma coisa que adoras, uma que não gostas, duas atividades e os dias.', r: 'Por exemplo: J’adore la danse, mais je n’aime pas le foot. Le lundi, je fais de la natation. Le samedi, je joue aux cartes avec ma sœur. J’aime beaucoup le samedi !',
         c: [[14, 'Gosto e não gosto com artigo, duas atividades com «faire» ou «jouer» corretos e os dias.'], [10, 'Tudo presente, com alguns erros que não impedem de perceber.'], [7, 'Falta uma das partes.'], [3, 'Só frases soltas, com um gosto certo.']], dica: 'Começa por «J’adore…, mais je n’aime pas…».', l: 6 },
     ] },
   ],

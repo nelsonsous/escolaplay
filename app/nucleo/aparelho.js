@@ -31,4 +31,5 @@ export function ligaTeclado() {
   v.addEventListener('scroll', () => { clearTimeout(espera); if (tc) espera = setTimeout(() => v.offsetTop > 1 && scrollTo(0, 0), 120); });
   addEventListener('focusin', () => setTimeout(() => { mede(); vigia(); mostra(); }, 80)); // passar de um campo para outro com o teclado já aberto
   addEventListener('focusout', () => setTimeout(() => { mede(); if (!tc) scrollTo(0, 0); }, 80)); // o iOS às vezes deixa a página puxada para cima
+  addEventListener('scroll', () => { if (scrollY && !campo()) scrollTo(0, 0); }, { passive: true }); // só as listas deslizam, nunca a página inteira
 }

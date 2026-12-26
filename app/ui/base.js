@@ -33,7 +33,7 @@ export function folha(titulo, corpo, { fechavel = true, aoFechar } = {}) {
   const fim = new Promise(r => d.addEventListener('close', () => { cala(); d.remove(); aoFechar?.(); r(d.returnValue); })); document.body.append(d); d.showModal(); document.activeElement?.blur?.();
   return { el: d, fecha, fim };
 }
-export const confirma = (titulo, texto, sim = 'Sim', nao = 'Não', { mau } = {}) => folha(titulo, f => [h('p.sec', { html: md(texto) }), h('div.linha', { style: 'margin-top:20px' }, btn(nao, () => f('nao'), { cls: 'claro cresce' }), btn(sim, () => f('sim'), { cls: 'cresce' }))]).fim.then(v => v === 'sim');
+export const confirma = (titulo, texto, sim = 'Sim', nao = 'Não', { mau } = {}) => folha(titulo, f => [h('p.sec', { style: 'white-space:pre-line', html: md(texto) }), h('div.linha', { style: 'margin-top:20px' }, btn(nao, () => f('nao'), { cls: 'claro cresce' }), btn(sim, () => f('sim'), { cls: 'cresce' }))]).fim.then(v => v === 'sim');
 
 let tt = 0;
 export function toast(texto, i = 'certo', ms = 2600) {

@@ -76,9 +76,9 @@ export default {
     { t: 'O lanche da Inês', q: 'A Inês gosta de queijo e de pão. Não gosta de laranjas.', visual: voc(['cheese', 'bread', 'orange']), itens: [
       { p: 8, q: "És a Inês. **Completa**: «I like ___ and ___, but I don't like ___.»", r: "I like **cheese** and **bread**, but I don't like **oranges**.",
         c: [[8, 'As três palavras certas.'], [6, 'As três certas, com um pequeno erro ou «orange» sem s.'], [4, 'Duas certas.'], [2, 'Uma certa.']], l: 2 },
-      { p: 6, q: 'Do you like cheese? **Escreve** a tua resposta curta.', r: "Yes, I do. / No, I don't.",
+      { p: 6, eu: true, q: 'Do you like cheese? **Escreve** a tua resposta curta.', r: "Yes, I do. / No, I don't.",
         c: [[6, "«Yes, I do.» ou «No, I don't.», completa."], [3, 'Escrevi só «yes» ou «no».']], l: 1 },
-      { p: 10, q: "**Escreve** duas frases sobre ti: uma com «I like» e outra com «I don't like».", r: "Por exemplo: I like pasta. I don't like soup.",
+      { p: 10, eu: true, q: "**Escreve** duas frases sobre ti: uma com «I like» e outra com «I don't like».", r: "Por exemplo: I like pasta. I don't like soup.",
         c: [[10, 'Duas frases certas, uma de cada tipo.'], [8, 'Duas frases, com pequenos erros de escrita.'], [5, 'Só uma frase certa.']], l: 3 },
     ] },
     { t: 'A fruteira', q: 'Observa a fruta.', visual: { v: 'objetos', lista: [['apple', 4], ['banana', 2], ['pear', 3]] }, itens: [

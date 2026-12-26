@@ -95,7 +95,7 @@ export default {
     { t: 'Ma journée', q: 'Conta um dia da semana. Usa d’abord, ensuite, après e enfin.', visual: { v: 'foto', id: 'rotina-dia' }, itens: [
       { p: 8, q: '**Completa** com o pronome certo: «Je ___ lave, tu ___ laves et ils ___ lavent.»', r: 'Je **me** lave, tu **te** laves et ils **se** lavent.',
         c: [[8, 'Os três pronomes certos.'], [5, 'Dois pronomes certos.'], [2, 'Um pronome certo.']], l: 2 },
-      { p: 12, q: '**Escreve** de 25 a 40 palavras sobre o teu dia: quatro ações por ordem e pelo menos uma hora.', r: 'Por exemplo: D’abord, je me lève à sept heures. Ensuite, je me lave et je m’habille. Après, je vais à l’école. Enfin, je dîne et je me couche à neuf heures et demie.',
+      { p: 12, eu: true, q: '**Escreve** de 25 a 40 palavras sobre o teu dia: quatro ações por ordem e pelo menos uma hora.', r: 'Por exemplo: D’abord, je me lève à sept heures. Ensuite, je me lave et je m’habille. Après, je vais à l’école. Enfin, je dîne et je me couche à neuf heures et demie.',
         c: [[12, 'Quatro ações por ordem com os marcadores, uma hora e os verbos certos.'], [9, 'Tudo presente, com alguns erros que não impedem de perceber.'], [6, 'Falta a hora ou há só três ações.'], [3, 'Só frases soltas, com uma ação certa.']], dica: 'Começa por «D’abord, je me lève…».', l: 6 },
     ] },
   ],

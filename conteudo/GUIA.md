@@ -132,6 +132,7 @@ caderno: [
 - **Em escada** dentro do grupo: primeiro ler ou identificar na figura, depois explicar ou calcular, no fim relacionar, comparar ou justificar.
 - **Verbos de teste** a negrito. 7.º ano: Identifica, Transcreve, Descreve, Explica, Justifica, Compara, Relaciona, Calcula, Classifica, Caracteriza, Completa, Representa. 3.º ano: Escreve, Completa, Calcula, Explica, Descreve, Compara, Ordena, Classifica, Copia, Desenha. A app mostra ao lado «como se responde» a esse verbo.
 - Também há `ops:[…], certa:0` (escolher e justificar em `r`) e `vf:[['afirmação', true], ['afirmação falsa', false, 'correção'], …]` (3 a 6; as falsas corrigem-se sempre).
+- `eu:true` nas perguntas em que a criança fala de si, da família, da casa ou do que fez. Essas respostas nunca saem do aparelho, mesmo com a opinião da IA ligada no perfil.
 - `rv` é uma figura para a resolução (por exemplo, a mesma com os nomes ou o gráfico já traçado).
 - A resolução tem as contas em linhas (`> `), as unidades e a resposta completa (**R.:**). O critério diz o que se vê na resposta («Refere a conduta lateral»), não o que se pensa.
 - Problemas do 3.º ano: poucos dados, uma pergunta de cada vez, desenho ou barra, e resposta com frase completa.

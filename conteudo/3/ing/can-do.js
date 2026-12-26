@@ -69,7 +69,7 @@ export default {
     { t: 'As ações', q: 'Palavras: **sing · run · draw · swim**.', visual: voc(['draw', 'swim', 'sing', 'run'], { letras: true }), itens: [
       { p: 10, q: '**Copia** a palavra certa para A, B, C e D.', r: 'A — draw; B — swim; C — sing; D — run.', rv: voc(['draw', 'swim', 'sing', 'run'], { nomes: true }),
         c: [[10, 'As quatro certas e bem escritas.'], [8, 'Três certas, ou as quatro com pequenos erros de escrita.'], [5, 'Duas certas.'], [2, 'Uma certa.']], l: 4 },
-      { p: 8, q: '**Completa** sobre ti, com uma palavra das imagens: «I can ___.»', r: 'Por exemplo: I can **run**.',
+      { p: 8, eu: true, q: '**Completa** sobre ti, com uma palavra das imagens: «I can ___.»', r: 'Por exemplo: I can **run**.',
         c: [[8, 'Frase com uma das ações, sem «to» e bem escrita.'], [6, 'Ação certa, com um pequeno erro de escrita.'], [3, 'Escrevi «to» antes da ação.']], l: 1 },
     ] },
     { t: 'Leo e Mia', q: 'A tabela mostra o que o Leo e a Mia sabem fazer.', visual: sabe(['Action', 'Leo', 'Mia'], [['swim', 'yes', 'no'], ['sing', 'no', 'yes'], ['jump', 'yes', 'yes']]), itens: [
@@ -85,7 +85,7 @@ export default {
         c: [[6, 'Escrevi «ride a bike».'], [4, '«ride a bike» com um pequeno erro, ou sem o «a».']], l: 1 },
       { p: 6, q: 'O que sabe a Yara fazer? **Completa**: «Yara can ___.»', r: 'Yara can **sing**.',
         c: [[6, 'Escrevi «sing».'], [4, 'Escrevi «sing» com um pequeno erro.']], l: 1 },
-      { p: 10, q: '**Escreve** duas frases sobre ti: uma com «I can» e outra com «I can\'t».', r: 'Por exemplo: I can run. I can\'t ride a bike.',
+      { p: 10, eu: true, q: '**Escreve** duas frases sobre ti: uma com «I can» e outra com «I can\'t».', r: 'Por exemplo: I can run. I can\'t ride a bike.',
         c: [[10, 'Duas frases certas, uma com «I can» e outra com «I can\'t».'], [8, 'Duas frases, com pequenos erros de escrita.'], [5, 'Só uma frase certa.']], dica: 'Depois de «can» vem logo a ação.', l: 3 },
     ] },
   ],

@@ -111,11 +111,11 @@ const MUNDO = { 3: ilha, 7: planetas }, CURTO = { cn: 'Ciências' };
 const OLA = { 7: ['A luz do Sol demora cerca de 8 minutos a chegar à Terra.', 'Vénus demora mais a rodar sobre si do que a dar a volta ao Sol.', 'A Lua afasta-se de nós quase 4 cm por ano.', 'A Terra não é uma esfera perfeita: é achatada nos polos.', 'O zero nasceu na Índia e chegou à Europa pelos árabes.', 'Vês a Ursa Maior no céu? E a Cassiopeia?'], 3: ['Olá! Por onde começamos?', 'Toca num sítio da ilha!', 'Hoje aprendes uma coisa nova.', 'Eu também gosto de aprender!', 'Já viste a cascata?', 'Errar faz parte. Tenta outra vez!'] };
 
 export async function abreMundo() {
-  let ano = 0, W = null, cena = null, cam = null, el = null, tap = null, ets = {}, tam = { w: 1, h: 1 }, az = 0, qaz = 0, el0 = 38, dist = 20, foco = new T.Vector3(), voo = null, t0 = 0, ult = 0, mexe = 0, visto = true, oi = null, or = null, ouv = [], bal = null; const v = new T.Vector3(), Pr = {};
+  let ano = 0, W = null, cena = null, cam = null, el = null, tap = null, ets = {}, tam = { w: 1, h: 1 }, az = 0, qaz = 0, el0 = 38, dist = 20, foco = new T.Vector3(), voo = null, t0 = 0, ult = 0, mexe = 0, visto = true, or = null, ouv = [], bal = null; const v = new T.Vector3(), Pr = {};
   /** Enquadra o mundo na parte visível: --mt, --mb e --mr dizem o que o cabeçalho e os painéis tapam (lidos do scroll-padding, que já vem em px). */
   function mede() {
     tam = encosta(el); const cs = getComputedStyle(el), px = k => parseFloat(cs['scrollPadding' + k]) || 0, mt = px('Top'), mb = px('Bottom'), mr = px('Right'), uw = tam.w - mr, uh = tam.h - mt - mb, a = uw / uh, g = Math.tan(13 * G); cam.aspect = tam.w / tam.h; cam.fov = 26; W.a = cam.aspect; W.disp?.(a); const [l, al] = W.cabe;
-    el0 = W.el + (W.fixo ? 0 : limita((1.02 / a - 1) * 20, -4, 12)); dist = Math.max(al / 2 / g * tam.h / uh, l / 2 / g * tam.h / uw); cam.setViewOffset(tam.w, tam.h, mr / 2, (mb - mt) / 2, tam.w, tam.h); tam.d = uw; tam.c = mt; for (const x of Object.values(ets)) { x.m = x.e.offsetWidth / 2 + 5; x.n = x.e.offsetHeight / 2 + 4; }
+    el0 = W.el + (W.fixo ? 0 : limita((1.02 / a - 1) * 20, -4, 12)); dist = Math.max(al / 2 / g * tam.h / uh, l / 2 / g * tam.h / uw); cam.setViewOffset(tam.w, tam.h, mr / 2, (mb - mt) / 2, tam.w, tam.h); tam.d = uw; tam.c = mt; tam.solto = cs.position === 'fixed'; for (const x of Object.values(ets)) { x.m = x.e.offsetWidth / 2 + 5; x.n = x.e.offsetHeight / 2 + 4; }
   }
   function quadro(dt, t) {
     t0 = t; mexe = Math.max(0, mexe - dt); ult += dt; if (ult < 1 / 34 && !mexe && !voo) return; const d = Math.min(ult, .1); ult = 0; W.anda(d, t, tam.h * motor().getPixelRatio() * 1.9); az += (qaz - az) * (1 - .002 ** d); if (!Pr.on) qaz *= .25 ** d; let D = dist, a = az + (calmo() ? 0 : Math.sin(t * .13) * 3.5), e = el0; v.copy(foco); if (voo) { voo.k = Math.min(1, voo.k + d / voo.s); const k = suave(voo.k), z = voo.sai ? 1 - k : k; D *= 1 - z * .55; e -= z * 7; v.lerp(voo.p, z); a += z * voo.a; if (voo.k >= 1) { const f = voo.f; voo = null; f?.(); } }
@@ -132,8 +132,10 @@ export async function abreMundo() {
     liga(el, 'pointermove', e => { if (!Pr.on) return; const dx = e.clientX - Pr.x; if (Math.abs(dx) > 7) Pr.m = true; if (Pr.m) { qaz = limita(Pr.x0 - dx * .16, -26, 26); mexe = 1.5; } });
     liga(el, 'pointerup', e => { if (!Pr.on) return; Pr.on = false; if (Pr.m || performance.now() - Pr.t > 600 || Math.abs(e.clientY - Pr.y) > 10 || e.target.closest('button')) return; const k = acha(e.clientX, e.clientY); if (k === 'pip') fala(); else if (k) entra(k); }); liga(el, 'pointercancel', () => { Pr.on = false; }); liga(el, 'pointerleave', () => { Pr.on = false; });
   }
-  function solta() { ouv.forEach(f => f()); ouv = []; oi?.disconnect(); or?.disconnect(); for (const x of Object.values(ets)) { x.e.remove(); x.anel?.removeFromParent(); } ets = {}; bal?.remove(); bal = null; para(quadro); }
+  function solta() { ouv.forEach(f => f()); ouv = []; or?.disconnect(); for (const x of Object.values(ets)) { x.e.remove(); x.anel?.removeFromParent(); } ets = {}; bal?.remove(); bal = null; para(quadro); }
   const decide = () => visto && el?.isConnected && !document.hidden ? corre(quadro) : para(quadro);
+  /** A folha das disciplinas sobe por cima do mundo: quando o tapa todo, o desenho para. Deitado, o mundo está ao lado e vê-se sempre. */
+  const repara = () => { const v = tam.solto || el.parentElement.scrollTop < tam.h; if (v !== visto) { visto = v; decide(); } };
   document.addEventListener('visibilitychange', () => el && decide()); addEventListener('palco-perdido', () => { ano = 0; });
   return {
     async mostra(p, onde, onTap) {
@@ -141,7 +143,7 @@ export async function abreMundo() {
       el = onde; tap = onTap; foco.set(...W.foco); voo = null; canvas().style.background = ''; if (!el.isConnected) return; const ds = porDisciplina(p);
       for (const d of ds) { const s = W.sitios[d.id]; if (!s) continue; const e = h('button.sitio', { type: 'button', 'aria-label': d.nome, dados: { disc: d.id }, onclick: () => entra(d.id) }, h('span.bola', ic(d.id)), h('b', el.clientWidth < 600 && CURTO[d.id] || d.nome), d.estrelas ? h('small', ic('estrela'), d.estrelas) : null); el.append(e); const x = ets[d.id] = { e, p: s.p }; if (d.estrelas && s.anel) { x.anel = anelEstrelas(d.estrelas, s.anel, s.tamE || .07); s.poeAnel(x.anel); } }
       dedos(); mede(); az = qaz = 0; const chega = !calmo() && !abreMundo._visto; el.classList.toggle('chega', chega); if (chega) { abreMundo._visto = true; voo = { k: 0, s: 1.5, p: foco.clone().add(new T.Vector3(0, 1.4, 0)), a: 14, sai: true }; } quadro(.05, t0 || 1); mexe = 2;
-      or = new ResizeObserver(() => { if (el?.isConnected) { mede(); mexe = 1; } }); or.observe(el); oi = new IntersectionObserver(l => { visto = l[0].isIntersecting; decide(); }); oi.observe(el); visto = true; decide();
+      or = new ResizeObserver(() => { if (el?.isConnected) { mede(); mexe = 1; repara(); } }); or.observe(el); liga(el.parentElement, 'scroll', repara, { passive: true }); visto = null; repara();
     },
     para() { solta(); el = null; },
     get teste() { return { W, cena, cam, quadro: (dt, t) => { ult = 1; quadro(dt, t); }, entra, acha, get ets() { return ets; } }; },

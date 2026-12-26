@@ -10,7 +10,7 @@ A voz da app é gravada antes e vai com ela. O iPhone só toca o ficheiro: não 
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voz `bf_emma` | dá o timbre | Apache 2.0 |
 | Kokoro-82M, vozes `af_heart` e `am_fenrir` | leem o inglês | Apache 2.0 |
 | [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium), voz `siwis` | lê o francês | CC BY 4.0 |
-| [Parakeet](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) e [Whisper turbo](https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2) | ouvem cada gravação, para saber se saiu bem | CC BY 4.0 e MIT |
+| [Parakeet](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) e [Whisper turbo](https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2) | ouvem as gravações, para saber se saíram bem: o primeiro ouve todas, o segundo só as que deixam dúvidas | CC BY 4.0 e MIT |
 
 A voz portuguesa é feita por computador e não imita ninguém. O som leva a marca inaudível do Chatterbox, que diz isso mesmo; não a tires. A francesa foi treinada com gravações feitas de propósito para isso.
 

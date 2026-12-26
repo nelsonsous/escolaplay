@@ -97,7 +97,7 @@ export default {
     { t: 'Pour aller chez Sam', q: 'Lê a mensagem e responde.', visual: { v: 'mensagem', lg: 'fr', de: 'Sam', para: 'Lina', texto: 'Salut Lina ! D’abord, va tout droit. Ensuite, tourne à gauche. Ma maison est à côté du parc. Dans ma chambre, il y a un lit et un bureau. Mon chat est sur le lit.' }, itens: [
       { p: 6, q: '**Transcreve** a frase que diz onde fica a casa de Sam.', r: '**Ma maison est à côté du parc.**', c: [[6, 'Frase completa e bem copiada.'], [3, 'Copiei só «à côté du parc».']], l: 2 },
       { p: 6, q: '**Responde** em francês: «Où est le chat de Sam ?»', r: '**Le chat est sur le lit.**', c: [[6, 'Frase completa, com «sur le lit».'], [3, 'Só «sur le lit».']], l: 2 },
-      { p: 12, q: '**Escreve** de 25 a 40 palavras sobre o teu quarto: o que há, o que não há e onde está uma coisa.', r: 'Por exemplo: Dans ma chambre, il y a un lit, un bureau et une chaise. Il n’y a pas de télé. La lampe est sur le bureau. Mon sac est sous la chaise. J’aime ma chambre.',
+      { p: 12, eu: true, q: '**Escreve** de 25 a 40 palavras sobre o teu quarto: o que há, o que não há e onde está uma coisa.', r: 'Por exemplo: Dans ma chambre, il y a un lit, un bureau et une chaise. Il n’y a pas de télé. La lampe est sur le bureau. Mon sac est sous la chaise. J’aime ma chambre.',
         c: [[12, 'Usa «il y a», uma negação com «pas de» e uma preposição; artigos quase sempre certos.'], [9, 'As três partes, com alguns erros que não impedem de perceber.'], [6, 'Falta uma das três partes.'], [3, 'Só palavras soltas ou uma frase certa.']], dica: 'Começa por «Dans ma chambre, il y a…».', l: 6 },
     ] },
   ],
