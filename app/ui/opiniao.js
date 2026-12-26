@@ -7,7 +7,7 @@ import { ic, ouve } from './base.js';
 /** cartaoIA(pergunta, { p, vale, chave, nota }) → { el, pede }. vale: os pontos da pergunta neste teste; nota(): a parte, de 0 a 1, que a criança se deu. pede(true) só mostra uma opinião que já tenha chegado. */
 export function cartaoIA(x, { p, vale, chave, nota }) {
   const corpo = h('div.cad-op'), le = ouve(() => [corpo], 'Ouvir a opinião da IA'), el = h('div.cad-ia', { hidden: true, 'aria-live': 'polite' }, h('div.linha', h('span.rot', ic('brilho'), 'Opinião da IA'), h('span.cresce'), le), corpo), lin = (i, ...f) => h('p', ic(i), h('span', f)), desce = () => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), aVista = () => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }; let vez = 0;
-  const mostra = o => enche(corpo, o.perigo ? lin('coracao', 'Fala já com um adulto em quem confias sobre o que escreveste.') : [
+  const mostra = o => enche(corpo, o.perigo ? [lin('coracao', 'Fala já com um adulto em quem confias sobre o que escreveste.'), lin('telemovel', 'Também podes ligar para o SOS Criança. É grátis, de dia e de noite.'), h('a.lig', { href: 'tel:116111' }, 'Ligar 116 111')] : [
     h('b', `A IA daria ${o.pontos / x.p === nota() ? 'os mesmos pontos' : `${num(Math.round(o.pontos / x.p * vale * 2) / 2)} de ${num(vale)} pontos`}.`),
     o.bem ? lin('certo', o.bem) : null, o.falta ? lin('dica', o.falta) : null, o.escreve?.length ? lin('escrita', 'Vê como se escreve: ', h('b', o.escreve.join(', ')), '.') : null,
     h('small.sec', 'A IA também se engana. Relê os critérios e decide tu.')]);

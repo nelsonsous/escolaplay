@@ -4,8 +4,8 @@ import { E } from './estado.js';
 import { abre } from './aprender.js';
 import { grupos } from './caderno.js';
 
-/** Escondida até passar a última prova com o modelo a sério: não se vê o interruptor no perfil nem sai nada do aparelho. */
-export const PRONTA = false;
+/** Com false, não se vê o interruptor no perfil nem sai nada do aparelho, mesmo que a opção tenha ficado ligada. */
+export const PRONTA = true;
 export const SERVIDOR = 'https://escolaplay-corrige.compras-nelson.workers.dev/';
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
