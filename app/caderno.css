@@ -1,11 +1,13 @@
 /* Exercícios no caderno e teste modelo: parece papel, porque é no papel que se responde. */
 
 /* cálculos alinhados pelo sinal, com a nota ao lado */
-.calc{container-type:inline-size;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:8px;row-gap:7px;align-items:center;margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--claro);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
-.calc .e{grid-column:1;text-align:right}.calc .i{grid-column:2;color:var(--forte);font-weight:800}.calc .d{grid-column:3}.calc .t{grid-column:1/4}.calc small{grid-column:4;font-weight:600;color:var(--tinta2);line-height:1.25;padding-left:10px;border-left:2.5px solid color-mix(in srgb,var(--cor) 45%,transparent)}
+.calc{container-type:inline-size;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);row-gap:7px;align-items:center;margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--claro);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
+.calc .e{grid-column:1;text-align:right}.calc .i{grid-column:2;margin-inline:8px;color:var(--forte);font-weight:800}.calc .d{grid-column:3}.calc .t{grid-column:1/4}.calc small{grid-column:4;font-weight:600;color:var(--tinta2);line-height:1.25;margin-left:8px;padding-left:10px;border-left:2.5px solid color-mix(in srgb,var(--cor) 45%,transparent)}
 
 @container (max-width:420px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}
-@media(max-width:350px){.calc{padding-inline:10px;column-gap:6px;font-size:.94em}.rk-b,.rk-m{flex-wrap:wrap}}
+/* contas com números compridos dos dois lados («3 000 000 cm»), quando o espaço é pouco */
+.calc.lo{padding-inline:9px}@container (max-width:215px){.calc.lo>:not(small){font-size:.78em}.calc.lo .i{margin-inline:4px}}
+@media(max-width:350px){.calc{padding-inline:10px;font-size:.94em}.calc .i{margin-inline:6px}.rk-b,.rk-m{flex-wrap:wrap}}
 
 /* folha: enunciado e figura; depois, as perguntas */
 .cad-l h2{font-size:1.36rem}.cad-l>*+*{margin-top:12px}.cad-e{font-size:1.08rem;line-height:1.5}.cad-ps{display:grid;gap:14px;margin-top:18px}
@@ -52,5 +54,5 @@
 @media(min-width:760px){.caderno .meio{max-width:760px}.cad-p{padding:18px 20px 14px}}
 @media(min-width:1000px) and (orientation:landscape),(orientation:landscape) and (max-height:480px){.leitor.caderno .palco-ex>.meio.lado{max-width:1140px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:30px;align-items:start}.leitor.caderno .palco-ex>.meio:has(>.cad-g),.leitor.caderno .palco-ex>.meio.cad-i{max-width:1140px}.caderno .palco-ex{padding-top:14px}.leitor.caderno .palco-ex>.meio.lado>.cad-l{display:block;position:sticky;top:0;max-height:calc(100dvh - 170px);overflow-y:auto}.lado .cad-ps{margin-top:0}.lado .cad-l .v-fig .fg{--fw:560px}}
 
-@supports not (container-type:inline-size){@media(max-width:500px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}}
+@supports not (container-type:inline-size){@media(max-width:500px),(orientation:landscape) and (max-height:500px){.calc small{grid-column:1/-1;justify-self:start;margin:-4px 0 5px;padding-left:9px}}@media(max-width:350px),(orientation:landscape) and (max-height:500px){.calc.lo>:not(small){font-size:.78em}.calc.lo .i{margin-inline:4px}}}
 @supports not (color:color-mix(in srgb,red,blue)){.calc small{border-left:2.5px solid var(--cor)}.cad-r{background:var(--bom-c)}}

@@ -29,7 +29,7 @@ const N_CONTA = '(?:\\d[\\d.,\u00a0]*[a-z]?|[a-z]|\\{[\\d?]+/[\\d?]+\\})[²³]?'
 /** Texto numa linha: **negrito**, *itálico* e {3/4} em pé. */
 export const md = t => esc(t)
   .replace(CONTA, (m, a, c) => a + (c.length < 8 ? c.replace(/ /g, '\u00a0') : c.replace(/ ([×÷+−]) /g, ' $1\u00a0'))).replace(/ ([=≈]) (?=(?:\*\*|<b>|<strong>)?[\d−])/g, ' $1\u00a0').replace(/(^|[\s(«*])(\p{L}) (?=[=≈]\u00a0)/gu, '$1$2\u00a0')
-  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) : (?=\d)/g, '$1\u00a0:\u00a0').replace(/(\d°) (?=[NSEOW](?!\p{L}))/gu, '$1\u00a0').replace(/-\|/g, '-<span class="risco">|</span>') // «5 cm», «100 000» e «1 : 50» também não
+  .replace(/(\d) (?=(?:[€%º°]|°C|[mcdk]?m[²³]?|[mk]?g|t|[mcd]?[lL]|h|min|s|N|UA|UM|[UDCM]|[ad]\.C\.)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d[\d.,\u00a0]*) : (?=(\d[\d.,\u00a0]*))/g, (m, a, b) => a + (a.length > 2 && a.length + b.length > 8 ? ' :' : '\u00a0:') + '\u00a0').replace(/(\d°) (?=[NSEOW](?!\p{L}))/gu, '$1\u00a0').replace(/-\|/g, '-<span class="risco">|</span>') // «5 cm», «100 000» e «1 : 50» também não
   .replace(/[\p{L}-]+-(?:se|me|te|nos|vos|lhes?|[ln]?[oa]s?)(?![\p{L}-])[.,;:!?»)]*/gu, '<span class="nq">$&</span>').replace(/(^|[\s(«*])(-\p{L}+(?:[ \u00a0]?[?!:;»]+)?)/gu, '$1<span class="nq">$2</span>') // «ajuda-te» e «-eza» não se partem no fim da linha
   .replace(/\{(\d+|\?)\/(\d+|\?)\}/g, '<span class="frac" role="img" aria-label="$1/$2"><span>$1</span><span>$2</span></span>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -45,8 +45,10 @@ export function mdBlocos(t) {
     if (k !== em) { s += (fecha[em] || '') + (abre[k] || ''); em = k; }
     if (l.trim()) s += k === '- ' ? `<li>${md(l.slice(2))}</li>` : k ? passoC(l.slice(2)) : `<p>${md(l)}</p>`;
   }
-  return s + (fecha[em] || '');
+  s += fecha[em] || ''; return s.includes('"calc"') ? s.replace(/<div class="calc">(.*?)<\/div>/g, (m, x) => maior(x, 'e') + maior(x, 'd') > 19 ? m.replace('calc', 'calc lo') : m) : s;
 }
+/** As letras do bocado mais comprido que não se parte, na parte esquerda (e) ou direita (d) de um cálculo. */
+const maior = (x, k) => Math.max(0, ...[...x.matchAll(new RegExp(`<span class="${k}">(.*?)</span>(?=<span class="i">|<small>|<span class="[et]">|$)`, 'g'))].flatMap(m => m[1].replace(/<[^>]+>/g, '').split(' ')).map(p => p.length));
 /** Número à portuguesa: vírgula decimal e espaço nos milhares a partir de 10 000. */
 export function num(n) {
   if (typeof n !== 'number') return String(n);

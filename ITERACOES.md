@@ -279,3 +279,8 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 242. O dinamómetro com riscos muito juntos ganhou uma lupa junto ao ponteiro.
 243. O vulcão cortado tem um cone secundário que se vê: maior, de outra cor e com lava a sair.
 244. No treino infinito já não se pergunta quem é «alto» num desenho com três alturas, nem onde está o mínimo quando é igual à mediana, nem «eu» na árvore da família.
+245. As respostas que já trazem a letra da figura («A: azeite e vinho», «B: cereais») aparecem sempre por ordem.
+246. No treino infinito, quando se pergunta onde é o norte, a rosa dos ventos já não o mostra.
+247. Nas dúvidas, «Voltar» leva para onde se estava: a lista da disciplina ou a página da unidade. A cópia na internet, para quem a liga, deixou de levar também a lista das dúvidas marcadas com «Ainda não».
+248. Entre dois pontos da mesma figura há sempre lugar para um dedo: afastaram-se os que quase se tocavam (vulcão, rio, fundo do oceano, eclipse do Sol, cidade romana, pequeno-almoço, filtração, mapas, reta numérica e friso). O robô dos exercícios passou a medi-lo em todos os ecrãs.
+249. Os cálculos com números compridos dos dois lados («3 000 000 cm ÷ 1 000 000 anos») cabem na folha do caderno no iPhone SE e com o telemóvel deitado.

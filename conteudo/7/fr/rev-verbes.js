@@ -13,7 +13,7 @@ export default {
   licao: [
     { t: 'texto', titulo: 'Quem faz a ação', visual: { v: 'objeto', id: 'listen-to-music' },
       corpo: '*je* (eu), *tu* (tu), *il, elle* (ele, ela), *nous* (nós), *vous* (vocês, o senhor), *ils, elles* (eles, elas).\nAntes de **vogal** ou **h**, *je* perde o *e*: *j’aime, j’habite*.\nAntes de consoante fica *je*: *je danse*.\nSó **je** muda: *tu aimes, il habite*.' },
-    { t: 'tabela', titulo: 'Être (ser, estar) e avoir (ter)', visual: fr([['Nous', 'sujeito'], ['sommes', 'être'], ['en classe.', 'onde']], true), cab: ['Sujet', 'être', 'avoir'], linhas: [
+    { t: 'tabela', titulo: 'Être (ser, estar), avoir (ter)', visual: fr([['Nous', 'sujeito'], ['sommes', 'être'], ['en classe.', 'onde']], true), cab: ['Sujet', 'être', 'avoir'], linhas: [
       ['je', 'suis', '(j’) ai'], ['tu', 'es', 'as'], ['il, elle', 'est', 'a'], ['nous', 'sommes', 'avons'], ['vous', 'êtes', 'avez'], ['ils, elles', 'sont', 'ont']] },
     { t: 'compara', titulo: 'être ou avoir?', visual: dlg([['Zoé', 'Tu es français ?'], ['Samir', 'Oui, et j’ai douze ans.']]),
       a: { titulo: 'être', corpo: 'Como se é ou onde se está.\n*Elle est timide.*\n*Ils sont à Lyon.*' },

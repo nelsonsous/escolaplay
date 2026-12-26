@@ -62,3 +62,6 @@ test('contas: com a voz ligada, saem sempre das que têm a voz gravada, sem repe
     }
   }
 });
+test('quando se pergunta onde é o norte, a rosa dos ventos não traz o N', async () => { let n = 0;
+  for (const [a, k] of [[3, 'em/orientacao'], [7, 'ing/places'], [7, 'geo/rev-paisagens']]) for (const t of tiposDe((await import(`../conteudo/${a}/${k}.js`)).default, k, a, [])) if (['toca', 'pista'].includes(t.id)) for (let s = 1; s <= 200; s++) { const e = t.faz(dado(s)); if (e.visual.v !== 'rosa') continue; n++; assert.equal(!!e.visual.semN, e.certa === 'norte', `${k} ${t.id} ${s}`); }
+  assert.ok(n > 50); });

@@ -83,7 +83,7 @@ export function figura(v, op = {}) {
     },
     /** cb(chave): toca-se num ponto ou perto dele. */
     aoTocar(cb) {
-      quadro.addEventListener('click', e => { const q = quadro.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; let m = null, d = 1e9; for (const r of rots) { const [a, b, c, e] = r.r || [r.x, r.y, 0, 0], k = Math.hypot(Math.max(0, a * q.width - x, x - (a + c) * q.width), Math.max(0, b * q.height - y, y - (b + e) * q.height)); if (k < d) { d = k; m = r; } } const direto = e.target.closest('.fg-p'); if (direto) m = rots.find(r => r.el === direto); if (direto || d < 58) { tocada = m; cb(m.chave); } });
+      quadro.addEventListener('click', e => { if (e.target.closest('.fg-n')) return; const q = quadro.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; let m = null, d = 1e9; for (const r of rots) { if (r.tipo !== 'p') continue; const [a, b, c, e] = r.r || [r.x, r.y, 0, 0], k = Math.hypot(Math.max(0, a * q.width - x, x - (a + c) * q.width), Math.max(0, b * q.height - y, y - (b + e) * q.height)); if (k < d) { d = k; m = r; } } const direto = e.target.closest('.fg-p'); if (direto) m = rots.find(r => r.el === direto); if (direto || d < 58) { tocada = m; cb(m.chave); } });
     },
     /** {chave: 'sel' | 'ok' | 'mal' | 'era'}; com nome=true escreve o nome ao lado. */
     estado(o, nome) {

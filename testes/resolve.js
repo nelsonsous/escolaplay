@@ -69,7 +69,7 @@ const RESP = {
     const ang = g => +/rotate\(([\d.]+)/.exec(s.querySelector(g).getAttribute('transform'))[1], leva = (g, d, a) => { ponto(s, 'pointerdown', ...em(ang(g), d)); ponto(s, 'pointermove', ...em(a, d)); ponto(s, 'pointerup', ...em(a, d)); };
     leva('.gm', 74, M * 6); leva('.gh', 36, H * 30 + M / 2);
   },
-  toca(ex, ok) { const f = app.querySelector('.v-fig').fig, r = f.rots.find(x => (x.chave === ex.certa) === ok); clica(r.el); },
+  toca(ex, ok) { const f = app.querySelector('.v-fig').fig, r = f.rots.find(x => x.tipo === 'p' && (x.chave === ex.certa) === ok); clica(r.el); },
   legenda(ex, ok) {
     const n = porLeitura(ex.visual, ex.partes).map(k => nomeParte(ex.visual, k)), c = ok ? n : [...n.slice(1), n[0]], v = todos('.fg-v');
     c.forEach((t, i) => { if (v[i].classList.contains('ok')) return; const f = todos('.fichas .ficha').find(x => x.valor === t && !x.classList.contains('usada')); if (!f) throw new Error('falta a ficha ' + t); if (v[i].classList.contains('cheia')) clica(v[i]); clica(v[i]); clica(f); });

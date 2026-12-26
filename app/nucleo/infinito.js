@@ -34,12 +34,14 @@ const conta = ({ p, so }, k) => { const diz = x => `**${p[x].n}**: ${p[x].d.repl
 // Nas línguas a pista vinha em português e não treinava a língua: aí não se usa.
 const SERVEM_A_VARIAS = { foto: ['quadrilateros-familia'] };
 const pista = ({ v, p, so }, max = 110) => v.lg && v.lg !== 'pt' || SERVEM_A_VARIAS[v.v]?.includes(v.id) ? [] : so.filter(k => { const { n, d } = p[k]; return d && d.length <= max && /\p{L}{3}/u.test(d) && !/^«[^»]*»$/.test(d) && !/ da (esquerda|direita)$/.test(n) && !denuncia(n, d) && Object.values(p).filter(x => x.d === d).length === 1; });
+/** Quando se pergunta onde é o norte, a rosa dos ventos não traz o N. */
+const semResposta = (v, k) => v.v === 'rosa' && k === 'norte' ? { ...v, semN: true } : v;
 /** Perguntas que se fazem sobre qualquer figura com partes. */
 const DE_FIGURA = [
-  { n: 1, id: 'toca', g(s, F) { const k = s.um(F.so), n = F.p[k].n, lg = F.v.lg; return { tipo: 'toca', q: lg && s.sim() ? 'Ouve e toca no sítio certo.' : `${F.pede.toca || 'Toca no ponto certo'}: **${n}**`, ...(lg ? { ouvir: n, voz: lg } : {}), visual: F.v, certa: k, porque: conta(F, k) }; } },
+  { n: 1, id: 'toca', g(s, F) { const k = s.um(F.so), n = F.p[k].n, lg = F.v.lg; return { tipo: 'toca', q: lg && s.sim() ? 'Ouve e toca no sítio certo.' : `${F.pede.toca || 'Toca no ponto certo'}: **${n}**`, ...(lg ? { ouvir: n, voz: lg } : {}), visual: semResposta(F.v, k), certa: k, porque: conta(F, k) }; } },
   { n: 1, id: 'nome', serve: F => F.so.length > 2, g(s, F) { const k = s.um(F.so), n = F.p[k].n; return { ...s.mc(n, s.baralha(F.so.filter(x => x !== k).map(x => F.p[x].n))), q: F.pede.nome || 'O que está assinalado com «?»', visual: { ...F.v, alvo: k }, porque: conta(F, k) }; } },
   { n: 2, id: 'letra', g(s, F) { const l = s.varios(F.so, Math.min(5, F.so.length)), i = s.int(0, l.length - 1); return { tipo: 'mc', q: `Procura na figura: **${F.p[l[i]].n}**. Que **letra** tem?`, ops: ABC.slice(0, l.length), certa: i, visual: { ...F.v, letras: l }, porque: conta(F, l[i]) }; } },
-  { n: 2, id: 'pista', serve: F => pista(F).length > 0, g(s, F) { const k = s.um(pista(F)); return { tipo: 'toca', q: `Lê e toca na parte certa: ${cita(F.p[k].d)}`, visual: F.v, certa: k, porque: conta(F, k) }; } },
+  { n: 2, id: 'pista', serve: F => pista(F).length > 0, g(s, F) { const k = s.um(pista(F)); return { tipo: 'toca', q: `Lê e toca na parte certa: ${cita(F.p[k].d)}`, visual: semResposta(F.v, k), certa: k, porque: conta(F, k) }; } },
   { n: 3, id: 'legenda', g(s, F) { const l = s.varios(F.so, Math.min(5, F.so.length)); return { tipo: 'legenda', q: 'Põe cada nome no seu lugar.', visual: F.v, partes: l, porque: l.slice(0, 2).map(k => conta({ ...F, so: [] }, k)).join('\n') }; } },
 ];
 /** Perguntas sobre as palavras da unidade. A explicação compara com uma das erradas. */
