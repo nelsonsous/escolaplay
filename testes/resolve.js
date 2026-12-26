@@ -1,6 +1,12 @@
 // Dentro do navegador: responde ao exercício que está no ecrã, bem ou mal, como uma criança faria (tocar, arrastar, escrever).
 import { nomeParte } from '/app/ui/figura-base.js';
 SVGElement.prototype.setPointerCapture = () => {};
+/** As palavras que ficaram partidas ao meio, em duas linhas e sem hífen. */
+export function partidas(raiz) {
+  const R = [], r = document.createRange(), w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let t; t = w.nextNode();) if (!t.parentElement.closest('svg, [hidden]')) for (const m of t.data.matchAll(/[\p{L}\d]{3,}/gu)) { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const l = [...r.getClientRects()].filter(x => x.width > 0); if (l.length > 1 && Math.abs(l[0].top - l[l.length - 1].top) > 4) R.push(m[0]); }
+  return R;
+}
 let app = document;
 const todos = s => [...app.querySelectorAll(s)];
 export const clica = e => e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));

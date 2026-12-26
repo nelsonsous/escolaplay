@@ -34,20 +34,28 @@ function arrasta(raiz, { alvos, pousa, toca }) {
 }
 const ficha = (t, disc, k) => { const f = h('button.ficha', { type: 'button', dados: { k } }, texto(t, disc)); f.valor = t; return f; };
 
+const curtas = ex => ex.ops.length % 2 === 0 && ex.ops.every(x => String(x).length <= 13);
+/** As opções: imagens em quadros, letras lado a lado, respostas curtas em duas colunas, as outras uma por linha. */
+const opcoes = (ex, bs, mais = '') => h('div.ops' + mais + (ex.ops.every(ehImagem) ? '.quadros' : soLetras(ex.ops) ? '.de-letras' : ''), { role: 'group', dados: curtas(ex) ? { dois: 1 } : {} }, bs);
+/** Em ecrãs estreitos, nenhuma palavra se parte ao meio: as respostas curtas só ficam em duas colunas se couberem, e os pares usam letra mais pequena se for preciso. */
+export function arruma(rol) {
+  const sai = e => [...e.querySelectorAll('.tx')].some(t => t.scrollWidth > t.clientWidth + 1), o = rol.querySelector('.ops[data-dois]:not(.quadros,.de-letras)'), P = rol.querySelector('.pares');
+  if (o) { o.classList.add('dois'); if (sai(o)) o.classList.remove('dois'); } if (P) for (const l of [1, .88, .8, .72]) { P.classList.toggle('miudos', l < 1); P.style.setProperty('--l', l); if (!sai(P)) break; }
+}
+
 const T = {
   mc(ex, o) {
     const fim = ex.ops.map(x => /\s([A-L])$/.exec(x)?.[1]), nomes = fim.every(Boolean) && new Set(fim).size === fim.length; // «Amostra B» leva a sua letra, e não outra
     const letras = soLetras(ex.ops), idx = nomes ? ex.ops.map((_, i) => i).sort((a, b) => fim[a] < fim[b] ? -1 : 1) : letras || soNumeros(ex.ops) || ex.ops.some(x => /^(nenhum|todas|ambas)/i.test(x)) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)); let sel = null;
-    const curto = Math.max(...ex.ops.map(x => String(x).length)) <= 13 && ex.ops.length % 2 === 0;
     const bs = idx.map((i, k) => h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { sel = i; for (const b of bs) { const s = b.i === i; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); } som('escolhe'); dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler', letras ? null : nomes ? fim[i] : LET[k]), texto(ex.ops[i], o.disc))); bs.forEach((b, k) => b.i = idx[k]);
-    return { el: h('div.ops' + (ex.ops.every(ehImagem) ? '.quadros' : letras ? '.de-letras' : curto ? '.dois' : ''), { role: 'group' }, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
+    return { el: opcoes(ex, bs), completo: () => sel !== null, resposta: () => sel, mostra(r, fim) {
       for (const b of bs) { b.classList.remove('sel'); if (b.i === sel) { b.classList.add(r.ok ? 'ok' : 'mal'); b.disabled = true; if (!r.ok) b.querySelector('.let').replaceChildren(ic('fechar')); else b.querySelector('.let').replaceChildren(ic('visto')); } if (fim) { b.disabled = true; if (!r.ok && b.i === ex.certa) { b.classList.add('era'); b.querySelector('.let').replaceChildren(ic('visto')); } else if (b.i !== sel) b.classList.add('apagada'); } } sel = null;
     } };
   },
   multi(ex, o) {
     const idx = soNumeros(ex.ops) || soLetras(ex.ops) ? ex.ops.map((_, i) => i) : baralha(ex.ops.map((_, i) => i)), sel = new Set();
     const bs = idx.map(i => { const b = h('button.op', { type: 'button', 'aria-pressed': 'false', onclick: () => { if (!sel.has(i) && sel.size === ex.certas.length) return toast(`São só ${ex.certas.length}. Tira uma primeiro.`, 'tocar'); sel.has(i) ? sel.delete(i) : sel.add(i); const s = sel.has(i); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', String(s)); b.querySelector('.let').replaceChildren(s ? ic('visto') : ''); som('escolhe'); if (s) dizer(ex.ops[i], o.disc); o.mudou(); } }, h('span.let.nao-ler'), texto(ex.ops[i], o.disc)); b.i = i; return b; });
-    return { el: h('div.ops' + (ex.ops.every(ehImagem) ? '.quadros' : ''), { role: 'group' }, bs), completo: () => sel.size === ex.certas.length, resposta: () => [...sel], mostra(r, fim) {
+    return { el: opcoes(ex, bs, '.varias'), completo: () => sel.size === ex.certas.length, resposta: () => [...sel], mostra(r, fim) {
       if (!r.ok && !fim) return; for (const b of bs) { b.disabled = true; b.classList.remove('sel'); const c = ex.certas.includes(b.i), s = sel.has(b.i); b.classList.add(c ? (s ? 'ok' : 'era') : s ? 'mal' : 'apagada'); if (c || s) b.querySelector('.let').replaceChildren(ic(c ? 'visto' : 'fechar')); }
     } };
   },

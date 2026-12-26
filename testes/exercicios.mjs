@@ -6,12 +6,13 @@ const arg = process.argv.slice(2), anos = arg.filter(a => /^[37]$/.test(a)).map(
 await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
   const { p, erros, fecha, teclado } = await abre({ ano, tam: [larg, alt], depressa: true, teclado: true }), T0 = Date.now();
   const R = await p.evaluate(async ({ ano, so, inf, teclado }) => {
-    const { joga, DIZ } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
+    const { joga, DIZ } = await import('/app/ui/jogador.js'), { todasUnidades } = await import('/conteudo/plano.js'), { abre: carrega } = await import('/app/nucleo/aprender.js'), { perfil } = await import('/app/nucleo/estado.js'), { corrige } = await import('/app/nucleo/corrigir.js'), { responde, clica, partidas } = await import('/testes/resolve.js'), { tiposDe, proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js');
     const app = document.getElementById('app'), pausa = ms => new Promise(r => setTimeout(r, ms * 40)), todos = s => [...app.querySelectorAll(s)], falhas = [], conta = {}, desliza = [], tapa = [], longe = []; let n = 0;
     const cabe = (id, onde) => {
       const w = innerWidth, sai = todos('.palco-ex *').find(e => { if (e.closest('.tab-rola, svg') && !e.matches('svg')) return false; const r = e.getBoundingClientRect(); return r.width && (r.right > w + 1 || r.left < -1); });
       if (sai) falhas.push([id, onde + ': sai do ecrã: ' + sai.className + ' «' + sai.textContent.slice(0, 40) + '»']);
       for (const b of todos('.op, .ficha')) { const t = b.querySelector('.tx')?.getBoundingClientRect(), r = b.getBoundingClientRect(); if (t && (t.right > r.right + 1 || t.left < r.left - 1 || t.bottom > r.bottom + 2)) falhas.push([id, onde + ': texto cortado em ' + b.className + ' «' + b.textContent.slice(0, 40) + '»']); }
+      if (onde === 'pergunta') { const P = partidas(app.querySelector('.palco-ex')); if (P.length) falhas.push([id, onde + ': palavra partida ao meio «' + P.join(', ') + '»']); }
       if (onde === 'pergunta') for (const b of todos('.op, .ficha:not(.voa), .tecla')) { const r = b.getBoundingClientRect(); if (r.height && r.height < 43) { falhas.push([id, onde + ': alvo pequeno (' + Math.round(r.height) + ') ' + b.className]); break; } }
     };
     const folhaCabe = (id, onde) => { // a folha com a resposta: título, pontos, altifalante, explicação e botão

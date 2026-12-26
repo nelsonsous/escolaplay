@@ -7,7 +7,7 @@ import { guarda } from '../nucleo/estado.js';
 import { lingua, marca, fala, cala, temVoz, lgDe, leElementos } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
-import { monta, COM_FIGURA } from './exercicio.js';
+import { monta, arruma, COM_FIGURA } from './exercicio.js';
 import { visual } from './visuais.js';
 import { encolhe } from './figura.js';
 import { gesto, tiraGesto } from './gesto.js';
@@ -46,7 +46,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   function sai() { if (!itens.length) return acaba(true); if (infinito) return acaba(); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
   function acaba(cedo) { vivo = false; cala(); tiraGesto(); removeEventListener('keydown', teclas); cedo ? sair() : fim({ certas: itens.filter(x => x.ok).length, total: itens.length, xp, tempo: Date.now() - t0, itens }); }
   function teclas(e) { if (document.querySelector('dialog[open]') || !vivo) return; if (e.key === 'Enter' && e.target.tagName !== 'INPUT') { const b = tela.querySelector('.fb .segue, .rodape .btn.principal:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } } else if (!preso && !/INPUT|TEXTAREA/.test(e.target.tagName) && atual?.tecla?.(e)) e.preventDefault(); }
-  addEventListener('keydown', teclas); new ResizeObserver(() => { encolhe(rol, atual?.figura); olha(); }).observe(rol); rol.addEventListener('scroll', olha, { passive: true });
+  addEventListener('keydown', teclas); new ResizeObserver(() => { arruma(rol); encolhe(rol, atual?.figura); olha(); }).observe(rol); rol.addEventListener('scroll', olha, { passive: true });
   pe.addEventListener('click', e => { const b = pe.querySelector('.principal:disabled'); if (!b || b.hidden || preso || e.target.closest('button')) return; const r = b.getBoundingClientRect(); if (r.width && e.clientY > r.top - 6 && e.clientX > r.left) falta(); }); // o botão cinzento não recebe toques: recebe-os o rodapé, para dizer o que falta
 
   function mostra() {
@@ -54,7 +54,7 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     const figura = ex.visual && !COM_FIGURA.includes(ex.tipo) ? visual(ex.visual) : null; ex._pip = p.ano === 3 && !rapido && !ex.visual && !ex.textoLer && !ex.ouvir && !/relogio|reta|pinta/.test(ex.tipo);
     atual = monta(ex, { disc: d, ano: p.ano, mudou: () => { const b = pe.querySelector('.principal'); if (b) b.disabled = !atual.completo(); olha(); }, pronto: () => atual.completo() && verifica() }); atual.figura = figura;
     const q = pergunta(ex, d), le = () => [q, ex.tipo === 'vf' || infinito && ex.tipo === 'mc' ? null : atual.el.querySelector('.ops, .fichas, .pares, .lacuna')].filter(Boolean), meio = h('div.meio', ex.textoLer ? textoLongo(ex.textoLer, d) : null, h('div', volta ? h('span.selo', { style: 'margin-bottom:10px' }, ic('repetir'), 'Outra vez') : null, balao(ex, q, ouve(le, 'Ouvir a pergunta')), ex.ouvir ? audicao(ex, d) : null, figura, atual.el));
-    meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; tiraGesto(); rodape(ex); encolhe(rol, figura); olha(); atual.como?.addEventListener('click', () => { som('toque'); leElementos([atual.como.lastChild]); mostraGesto(); }); let tocou = false; rol.addEventListener('pointerdown', () => { tocou = true; }, { once: true });
+    meio.classList.add('entra-ex'); rol.replaceChildren(meio); rol.scrollTop = 0; tiraGesto(); rodape(ex); arruma(rol); encolhe(rol, figura); olha(); atual.como?.addEventListener('click', () => { som('toque'); leElementos([atual.como.lastChild]); mostraGesto(); }); let tocou = false; rol.addEventListener('pointerdown', () => { tocou = true; }, { once: true });
     if (p.ano === 3 && !rapido && !p.gestos?.[ex.tipo]) { const este = atual; espera(700).then(() => { if (!vivo || tocou || preso || atual !== este || document.querySelector('dialog[open]')) return; if (gesto(rol, atual.el, ex.tipo)) { (p.gestos ||= {})[ex.tipo] = 1; guarda(); } }); } // da primeira vez que aparece um tipo de exercício, a mão mostra como se responde
   }
   const zona = () => [rol.getBoundingClientRect(), atual.el.getBoundingClientRect(), (atual.como?.nextElementSibling || atual.el).getBoundingClientRect()], rola = top => rol.scrollBy({ top, behavior: calmo() ? 'auto' : 'smooth' }), mostraGesto = () => gesto(rol, atual.el, fila[i].ex.tipo);

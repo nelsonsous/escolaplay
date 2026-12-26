@@ -246,8 +246,9 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 209. Quando a pergunta ou o sítio da resposta não cabem no ecrã (nos exercícios com um texto para ler, por exemplo), o botão de baixo leva lá: «Ir para a pergunta», «Ir responder».
 210. Tocar em «Verificar» antes de tempo diz o que falta: «Falta ligar 2 pares.», «Falta escolher mais 1.»
 211. Ginásio de contas: a conta aparece grande e ao centro.
-212. «Tenho uma dúvida»: 638 perguntas que as crianças costumam fazer, em todas as unidades, explicadas de outra maneira do que na lição, com voz, figura e «Quero saber mais». Estão na lição, por baixo de cada cartão, nos exercícios, ao lado de «Verificar» (menos nos testes) e depois de uma resposta errada («Explica melhor»), no caderno depois da resolução, na página de cada unidade e no Treino.
-213. A dúvida também se escreve ou dita. A procura faz-se no aparelho, sem internet, e percebe erros de escrita («caicha», «frassão») e palavras do dia a dia («piza», «troco»). Junta as dúvidas, o glossário e os cartões da teoria.
-214. «Ainda não» percebi: mostra outras maneiras de ver (um exemplo passo a passo, o cartão da teoria, o vídeo, o 3D). Essas dúvidas, e as perguntas a que a app não sabe responder, ficam numa lista na página para os pais e nunca saem do aparelho.
-215. A dica de um exercício também se ouve, e dali vai-se às dúvidas do tema.
-216. Inglês e Francês: a regra que separa as línguas conhece também as dúvidas, para «copo» não ser lido com voz inglesa.
+212. Nas perguntas de várias respostas, as opções curtas ficam em duas colunas, para se verem todas de uma vez. Nos ecrãs estreitos já nenhuma palavra se parte ao meio.
+213. «Tenho uma dúvida»: 638 perguntas que as crianças costumam fazer, em todas as unidades, explicadas de outra maneira do que na lição, com voz, figura e «Quero saber mais». Estão na lição, por baixo de cada cartão, nos exercícios, ao lado de «Verificar» (menos nos testes) e depois de uma resposta errada («Explica melhor»), no caderno depois da resolução, na página de cada unidade e no Treino.
+214. A dúvida também se escreve ou dita. A procura faz-se no aparelho, sem internet, e percebe erros de escrita («caicha», «frassão») e palavras do dia a dia («piza», «troco»). Junta as dúvidas, o glossário e os cartões da teoria.
+215. «Ainda não» percebi: mostra outras maneiras de ver (um exemplo passo a passo, o cartão da teoria, o vídeo, o 3D). Essas dúvidas, e as perguntas a que a app não sabe responder, ficam numa lista na página para os pais e nunca saem do aparelho.
+216. A dica de um exercício também se ouve, e dali vai-se às dúvidas do tema.
+217. Inglês e Francês: a regra que separa as línguas conhece também as dúvidas, para «copo» não ser lido com voz inglesa.

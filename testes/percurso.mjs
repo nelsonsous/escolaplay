@@ -47,7 +47,7 @@ await passo('revisao', async () => {
 });
 await passo('teste', async () => { await rota('teste/' + U.d); await foto('teste'); await toca('Começar o teste'); await pausa(500); const f = await serie(i => i % 5 === 0); await pausa(700); diz(f === 12, 'teste com ' + f + ' perguntas'); await foto('teste-fim'); });
 await passo('mosaico', async () => {
-  await rota('treino'); const k = await p().locator('.tr-p').count(); diz(k === (ano === 3 ? 13 : 12), `o mosaico do treino tem ${k} peças`);
+  await rota('treino'); const k = await p().locator('.tr-p').count(); diz(k === (ano === 3 ? 14 : 13), `o mosaico do treino tem ${k} peças`); diz(await p().evaluate(() => [...document.querySelectorAll('.tr-g')].every(g => Math.abs(g.getBoundingClientRect().right - g.lastElementChild.getBoundingClientRect().right) < 2)), 'o mosaico do treino tem buracos');
   for (let i = 0; i < k; i++) { await rota('mapa', 60); await rota('treino', 380); const q = p().locator('.tr-p').nth(i), nome = await q.locator('b').innerText(); await q.click(); const parado = async () => await p().locator('.tr-p').first().isVisible().catch(() => false) && !await p().locator('.toast').first().isVisible().catch(() => false); for (let t = 0; t < 15 && await parado(); t++) await pausa(200); if (await parado()) falhas.push(`a peça «${nome}» do treino não faz nada`); }
   await rota('escritas'); await foto('escritas');
 });
