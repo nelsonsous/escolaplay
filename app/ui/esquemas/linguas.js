@@ -87,7 +87,8 @@ export default {
     return { w, h, max: 600, corpo: c, partes, alt: `Linha do tempo verbal com ${marcos.map(m => `«${m[1]}» no ${m[0]}`).join(', ')}.` };
   },
   /** Palavra em sílabas; t: índice (de 0) da sílaba tónica, que fica maior. Sem t, ficam todas iguais. */
-  silabas({ p, t }) {
+  silabas(v) {
+    const { p, t } = v; if (t != null && p.length > 3) v.nomes ??= ['s' + (t + 1), 's' + (t > 1 ? 1 : p.length)];
     const w = 360, base = p.map((s, i) => larg(s, i === t ? 38 : 28) + (i === t ? 34 : 24)), soma = base.reduce((a, b) => a + Math.max(b, 52), 0) + 8 * (p.length - 1), k = Math.min(1, 352 / soma);
     let x = (w - soma * k) / 2, c = '', partes = {};
     p.forEach((s, i) => { const q = Math.max(base[i], 52) * k, ton = i === t, a = ton ? 88 : 62, y = 96 - a; c += R(x, y, q, a, 14, clara(ton ? 1 : 0, ton ? 26 : 14), `stroke="${K(ton ? 1 : 0)}" stroke-width="${ton ? 4 : 2}"`) + T(x + q / 2, y + a / 2 + (ton ? 13 : 9), s, { s: f1((ton ? 38 : 28) * Math.max(.72, k)), w: ton ? 800 : 600 }) + C(x + q / 2, 110, ton ? 8 : 4, ton ? K(1) : 'var(--vs)');
@@ -96,7 +97,7 @@ export default {
   },
   /** Família de palavras: o radical r ao centro, com peças de prefixos e de sufixos que encaixam. */
   palavraFamilia(v) {
-    const { r, pref = [], suf = [] } = v; v.nomes ??= ['radical', ...(pref.length ? ['pref1'] : []), ...(suf.length ? ['suf1'] : [])];
+    const { r, pref = [], suf = [] } = v; const sufixo = suf.findIndex(t => t.length > 1); v.nomes ??= ['radical', ...(pref.length ? ['pref1'] : []), ...(sufixo >= 0 ? ['suf' + (sufixo + 1)] : [])];
     const w = 360, n = Math.max(pref.length, suf.length, 1), H = 46, h = n * (H + 10) + 90, meio = 44 + (n * (H + 10) - 10) / 2, wr = Math.max(96, larg(r, 24) + 36), so = !pref.length || !suf.length, lado = so ? w - wr - 60 : (w - wr) / 2 - 12;
     const mede = t => Math.min(lado - 36, Math.max(74, larg(t, 20) + 30)), outro = so && (pref.length || suf.length) ? Math.max(...[...pref, ...suf].map(mede)) + 12 : 0, xr = (w - wr - outro) / 2 + (pref.length ? outro : 0), xm = xr + wr / 2; let c = R(xr, meio - 36, wr, 72, 14, clara(3, 36), `stroke="${K(3)}" stroke-width="3.5"`) + T(xm, meio + 8, r, { s: 24, w: 800 }), partes = { radical: [xm, meio + 36, 'radical', 'A parte comum a todas as palavras da família.', 'b'] };
     const pecas = (lista, esq) => lista.forEach((t, i) => {
@@ -104,10 +105,10 @@ export default {
       // o encaixe: a peça tem um dente virado para o radical
       const d = esq ? `M${x + 10} ${y}H${x + q}V${ym - 9}c14 -4 14 22 0 18V${y + H}H${x + 10}q-10 0 -10 -10V${y + 10}q0 -10 10 -10Z` : `M${x} ${y}H${x + q - 10}q10 0 10 10V${y + H - 10}q0 10 -10 10H${x}V${ym + 9}c-14 4 -14 -22 0 -18Z`;
       c += P(d, clara(cor, 22), K(cor), 2.5) + T(x + q / 2 + (esq ? 0 : 2), ym + 7, esq ? t + '-' : '-' + t, { s: 20, w: 800 });
-      partes[(esq ? 'pref' : 'suf') + (i + 1)] = [esq ? x + 2 : x + q - 2, ym, esq ? 'prefixo' : 'sufixo', `«${t}» junta-se ${esq ? 'antes' : 'depois'} do radical.`, esq ? 'e' : 'd'];
+      partes[(esq ? 'pref' : 'suf') + (i + 1)] = [esq ? x + 2 : x + q - 2, ym, esq ? 'prefixo' : t.length > 1 ? 'sufixo' : 'vogal final', `«${t}» junta-se ${esq ? 'antes' : 'depois'} do radical.`, esq ? 'e' : 'd'];
     });
     pecas(pref, true); pecas(suf, false);
-    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${plural(pref.length, 'prefixo', 'prefixos')} e ${plural(suf.length, 'sufixo', 'sufixos')}.` };
+    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${plural(pref.length, 'prefixo', 'prefixos')} e ${plural(suf.length, 'terminação', 'terminações')}.` };
   },
   /** Momentos da ação: situação inicial, problema, peripécias e desenlace; simples: princípio, meio e fim. */
   narrativa({ simples }, op) {

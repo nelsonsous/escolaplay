@@ -11,6 +11,7 @@ const T = [
   ...D.map(([a, d]) => [`treino infinito ${a}.º ${d}`, 'testes/exercicios.mjs', `${a} 390 ${d} --infinito`]),
   ...[390, 320, 844, 820, 1180].flatMap(l => [3, 7].map(a => [`caderno ${a}.º ${l}`, 'testes/caderno.mjs', `${a} ${l}`])),
   ...[390, 320, 844, 820, 1180].flatMap(l => [3, 7].map(a => [`lições ${a}.º ${l}`, 'testes/licoes.mjs', `${a} ${l}`])),
+  ...[390, 375, 320, 844, 820, 1180].flatMap(l => [3, 7].map(a => [`dúvidas ${a}.º ${l}`, 'testes/duvidas.mjs', `${a} ${l}`])),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '320x568'], [3, '844x390'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`jogos ${a}.º ${t}`, 'testes/jogos.mjs', `${a} ${t}`]),
   ...['390x844', '320x568', '1180x820'].map(t => [`problemas ${t}`, 'testes/problemas.mjs', t]),
   ...[[3, '390x844'], [7, '390x844'], [3, '320x568'], [7, '844x390'], [3, '820x1180'], [7, '1180x820']].map(([a, t]) => [`fala ${a}.º ${t}`, 'testes/fala.mjs', `${a} ${t}`]),

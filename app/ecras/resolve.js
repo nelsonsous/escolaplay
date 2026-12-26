@@ -1,6 +1,6 @@
 // Exercícios no caderno e teste modelo. Uma folha de cada vez, com a figura ao lado: primeiro responde-se (no papel ou no ecrã),
 // depois compara-se com a resolução e dão-se os pontos pelos critérios, como faz quem corrige os testes na escola.
-import { h, md, mdBlocos, num, plural, hoje, enche, $$ } from '../nucleo/util.js';
+import { h, md, mdBlocos, num, plural, hoje, enche, calmo, $$ } from '../nucleo/util.js';
 import { perfil, guarda } from '../nucleo/estado.js';
 import { abre, progresso, passo, missaoFez } from '../nucleo/aprender.js';
 import { grupos, perguntas, estadoDe, niveis, marca, porRever, folhasDe, montaModelo } from '../nucleo/caderno.js';
@@ -14,6 +14,7 @@ import { visual } from '../ui/visuais.js';
 import { textoLongo, anel } from '../ui/jogador.js';
 import { rascunho } from '../ui/rascunho.js';
 import { cartaoIA } from '../ui/opiniao.js';
+import { abreDuvida } from '../ui/duvida.js';
 import { leFolha } from '../nucleo/folhas.js';
 import { PRONTA, podeOpinar } from '../nucleo/opiniao.js';
 import { nomeDisc, capaDe, PASSO } from './mapa.js';
@@ -40,9 +41,9 @@ function pergunta(x, { p, fase, chave, nota, aoMarcar, nova }) {
   const mostraPts = () => { e.dataset.estado = v == null || fase === 'fazer' ? '' : v >= 1 ? 'ok' : v > 0 ? 'meio' : 'mal'; pts.textContent = v == null || fase === 'fazer' ? pt(vale) : `${num(Math.round(v * vale * 2) / 2)} de ${pt(vale)}`; };
   const IA = PRONTA && fase !== 'fazer' && podeOpinar(p, x) ? cartaoIA(x, { p, vale, chave, nota: () => v }) : null;
   const N = niveis(x), bs = N.map(([n, t]) => h('button.cad-nt', { type: 'button', onclick: () => { const antes = v; v = n; som(n >= 1 ? 'certo' : 'escolhe'); pinta(); aoMarcar(x, n, antes); folhaR?.grava(); IA?.pede(); } }, h('b', num(Math.round(n * vale * 2) / 2)), h('span', { html: md(t) }))), pinta = () => { bs.forEach((b, i) => { b.classList.toggle('on', N[i][0] === v); b.setAttribute('aria-pressed', String(N[i][0] === v)); }); mostraPts(); };
-  const R = resolucao(x), abreR = () => { res.hidden = false; botoes.querySelector('.ver')?.remove(); botoes.querySelector('.aj')?.remove(); };
-  res.append(...[h('div.linha', h('span.rot', ic('certo'), 'Resolução'), h('span.cresce'), ouve(() => [R], 'Ouvir a resolução')), R, h('div.cad-cr', h('b', p.ano === 3 ? 'Compara com a tua. Como ficou?' : 'Compara com a tua resposta e dá-te os pontos:'), bs), IA?.el].filter(Boolean));
-  let folhaR = null; const nEsc = h('span', 'Responder aqui'), escreve = h('button.lig.es', { type: 'button', 'aria-expanded': 'false', onclick: () => { som('toque'); if (folhaR) { folhaR.hidden = !folhaR.hidden; diz(); } else poeFolha(); } }, ic('lapis'), nEsc), diz = () => { escreve.setAttribute('aria-expanded', String(!folhaR.hidden)); nEsc.textContent = folhaR.hidden ? 'Responder aqui' : 'Fechar a folha'; }, poeFolha = () => { folhaR = rascunho(chave(x), { quadros: QUADROS.includes(disc), alt: Math.max(170, (x.l || 3) * 44), ver: fase === 'corrigir' }); diz(); botoes.before(folhaR); };
+  const R = resolucao(x), abreR = () => { res.hidden = false; botoes.querySelector('.ver')?.remove(); botoes.querySelector('.aj')?.remove(); e.classList.add('visto'); };
+  res.append(...[h('div.linha', h('span.rot', ic('certo'), 'Resolução'), h('span.cresce'), ouve(() => [R], 'Ouvir a resolução')), R, h('div.cad-cr', h('b', p.ano === 3 ? 'Compara com a tua. Como ficou?' : 'Compara com a tua resposta e dá-te os pontos:'), bs), IA?.el, h('button.lig.dv-r', { type: 'button', onclick: () => { som('escolhe'); abreDuvida(p, { unid: x.unid, texto: x.q + ' ' + (x.r || '') }); } }, ic('duvida'), 'Tenho uma dúvida')].filter(Boolean));
+  let folhaR = null; const nEsc = h('span', 'Responder aqui'), escreve = h('button.lig.es', { type: 'button', 'aria-expanded': 'false', onclick: () => { som('toque'); if (folhaR) { folhaR.hidden = !folhaR.hidden; diz(); } else poeFolha(); } }, ic('lapis'), nEsc), diz = () => { escreve.setAttribute('aria-expanded', String(!folhaR.hidden)); nEsc.textContent = folhaR.hidden ? 'Responder aqui' : 'Fechar a folha'; e.classList.toggle('escreve', !folhaR.hidden); }, poeFolha = () => { folhaR = rascunho(chave(x), { quadros: QUADROS.includes(disc), alt: Math.max(170, (x.l || 3) * 44), ver: fase === 'corrigir' }); diz(); botoes.before(folhaR); };
   const ajuda = () => folha('Uma ajuda', [x.dica ? h('div.linha', { style: 'align-items:flex-start;margin-bottom:16px' }, p.ano === 3 ? pip('pensa', 'pip-m') : ic('dica'), h('p.cresce', { html: md(x.dica), style: 'font-size:1.08rem' })) : null, como ? cartaoComo(como) : null].filter(Boolean));
   const botoes = h('div.cad-b', fase === 'corrigir' ? null : escreve, fase === 'livre' && (x.dica || como) ? h('button.lig.aj', { type: 'button', onclick: () => { som('escolhe'); ajuda(); } }, ic('dica'), 'Ajuda') : null, fase === 'livre' ? h('button.lig.ver', { type: 'button', onclick: () => { som('solta'); abreR(); res.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, ic('olho'), 'Já respondi, ver a resolução') : null);
   corpo.append(...[h('div.cad-q', q, ouve(() => [q, ...$$('.cad-ops, .cad-af', corpo)], 'Ouvir a pergunta')), pts, x.visual ? visual(x.visual) : null,
@@ -60,13 +61,22 @@ function folhaDe(F, op) {
   const vis = F.visual ? visual(F.visual) : null, enun = F.q ? h('p.cad-e', { html: md(F.q) }) : null, lado = h('div.cad-l', h('div.linha', { style: 'align-items:flex-start' }, h('h2.cresce', F.t), enun ? ouve(() => [lado.querySelector('h2'), enun], 'Ouvir o enunciado') : null), enun, F.textoLer ? textoLongo(F.textoLer, F.itens[0].disc) : null, vis); marcaLg(lado, F.itens[0].disc);
   const ps = F.itens.map(x => pergunta(x, { ...op, nota: op.notaDe(x), aoMarcar: (y, n, antes) => { op.aoMarcar(y, n, antes); if (F.itens.every(z => op.notaDe(z) != null)) vis?.fig?.revela(); } }));
   if (op.fase !== 'fazer' && F.itens.every(z => op.notaDe(z) != null)) vis?.fig?.revela();
-  return h('div.meio.cad' + (vis || F.textoLer ? '.lado' : ''), lado, h('div.cad-ps', ps));
+  const como = op.fase === 'corrigir' || F.itens.every(z => op.notaDe(z) != null) ? null : h('p.instr.nao-ler', ic('lapis'), h('span', { html: md(op.fase === 'fazer' ? 'Responde **na folha de teste** ou toca em **Responder aqui**.' : 'Responde **no caderno** ou toca em **Responder aqui**.') }));
+  return h('div.meio.cad' + (vis || F.textoLer ? '.lado' : ''), lado, h('div.cad-ps', como, ps));
 }
 
 /** Leitor de folhas com barra de progresso. Devolve o ecrã; muda(i) avisa quem quiser guardar o sítio. */
 function leitor({ disc, folhas, i = 0, op, sair, fim, textoFim, podeSeguir = () => true, rotulo, muda, cimo }) {
   const bar = barra(0), cont = h('span.cont'), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor.caderno', { dados: { disc } }, topo({ voltar: () => { cala(); sair(); }, i: 'fechar' }), rol, pe); tela.querySelector('.tit').replaceWith(bar); tela.firstChild.append(cont); if (cimo) cont.before(cimo);
-  const rodape = () => { const ult = i === folhas.length - 1, b = btn(ult ? textoFim() : 'Folha seguinte', () => { cala(); ult ? fim(tela) : vaiA(i + 1); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'principal' }); b.disabled = !podeSeguir(folhas[i]); enche(pe, h('div.meio', i ? redondo('voltar', 'Folha anterior', () => { cala(); vaiA(i - 1); }) : null, b)); };
+  // enquanto houver perguntas sem pontos, o botão principal é o que leva à próxima; só depois é que manda a «Folha seguinte»
+  const falta = () => op.fase === 'fazer' ? -1 : folhas[i].itens.findIndex(x => op.notaDe(x) == null), carta = () => rol.querySelectorAll('.cad-p')[falta()], leva = () => { const c = carta(), aberta = c.querySelector('.cad-r:not([hidden]) .cad-cr'); (aberta || c).scrollIntoView({ block: aberta ? 'center' : 'start', behavior: calmo() ? 'auto' : 'smooth' }); };
+  const olha = () => { const ir = pe.querySelector('.ir'); if (!ir || !rol.clientHeight) return; const R = rol.getBoundingClientRect(), c = carta().getBoundingClientRect(), v = c.top < R.bottom - 110 && c.bottom > R.top + 90; if (ir.hidden === v) return; ir.hidden = v; ir.lastChild.classList.toggle('cima', c.bottom <= R.top + 90); };
+  const rodape = () => {
+    const ult = i === folhas.length - 1, k = falta(), b = btn(ult ? textoFim() : 'Folha seguinte', () => { cala(); ult ? fim(tela) : vaiA(i + 1); }, { i: ult ? 'visto' : 'seguir', depois: true, cls: 'principal' }), ir = k < 0 ? null : btn('Pergunta ' + folhas[i].itens[k].num, leva, { i: 'desce', depois: true, cls: 'ir' }); b.disabled = !podeSeguir(folhas[i]); if (ir) { ir.hidden = true; if (!b.disabled) b.classList.add('claro'); }
+    enche(pe, h('div.meio', i ? redondo('voltar', 'Folha anterior', () => { cala(); vaiA(i - 1); }) : null, ir, b)); olha();
+  };
+  pe.addEventListener('click', e => { if (e.target.closest('button') || !pe.querySelector('.principal:disabled') || falta() < 0) return; som('quase'); toast(`Falta dar os pontos à ${folhas[i].itens[falta()].num}.`, 'lapis'); leva(); });
+  rol.addEventListener('scroll', olha, { passive: true }); new ResizeObserver(olha).observe(rol);
   const vaiA = n => { i = n; muda?.(n); const F = folhas[n]; tela.dataset.disc = F.unid.split('/')[0]; bar.style.setProperty('--f', (n + 1) / folhas.length); cont.textContent = `${n + 1}/${folhas.length}`; const f = folhaDe(F, { ...op, aoMarcar: (...a) => { op.aoMarcar(...a); rodape(); } }); f.classList.add('entra-ex'); rol.replaceChildren(...[rotulo?.(F), f].filter(Boolean)); rol.scrollTop = 0; rodape(); };
   vaiA(i); return tela;
 }

@@ -1,6 +1,12 @@
 // Dentro do navegador: responde ao exercício que está no ecrã, bem ou mal, como uma criança faria (tocar, arrastar, escrever).
 import { nomeParte } from '/app/ui/figura-base.js';
 SVGElement.prototype.setPointerCapture = () => {};
+/** As palavras que ficaram partidas ao meio, em duas linhas e sem hífen. */
+export function partidas(raiz) {
+  const R = [], r = document.createRange(), w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let t; t = w.nextNode();) if (!t.parentElement.closest('svg, [hidden]')) for (const m of t.data.matchAll(/[\p{L}\d]{3,}/gu)) { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const l = [...r.getClientRects()].filter(x => x.width > 0); if (l.length > 1 && Math.abs(l[0].top - l[l.length - 1].top) > 4) R.push(m[0]); }
+  return R;
+}
 let app = document;
 const todos = s => [...app.querySelectorAll(s)];
 export const clica = e => e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -18,9 +24,9 @@ function escreveNumero(v) {
 const RESP = {
   mc: (ex, ok) => clica(todos('.op').find(b => (b.i === ex.certa) === ok && !b.disabled)),
   multi(ex, ok) {
-    const bs = todos('.op');
+    const bs = todos('.op'), sim = bs.filter(b => ex.certas.includes(b.i)), nao = bs.find(b => !ex.certas.includes(b.i));
     for (const b of bs) if (b.getAttribute('aria-pressed') === 'true') clica(b);
-    if (ok) bs.filter(b => ex.certas.includes(b.i)).forEach(clica); else clica(bs.find(b => !ex.certas.includes(b.i)) || bs[0]);
+    (ok ? sim : [nao, ...sim].slice(0, sim.length)).forEach(clica); // a conta tem de bater: errar é trocar uma
   },
   vf: (ex, ok) => clica(todos('.op').find(b => (b.v === ex.certa) === ok)),
   num: (ex, ok) => escreveNumero(ok ? ex.certa : Math.abs(ex.certa) + 1),

@@ -46,7 +46,7 @@ sozinhas pelo sinal `=` (ou `<`, `>`) e podem ter uma nota à direita depois de 
 
 ## Exercícios (`exercicios`)
 
-Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (explicação). Opcionais: `dica`, `visual`,
+Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (explicação). Opcionais: `dica` (ajuda a começar; não repete a pergunta), `visual`,
 `texto` (chave de `textos`), `ouvir` (texto lido em voz alta e que não aparece no ecrã) e `voz` (`'en'` ou `'fr'`).
 
 | tipo | campos próprios |
@@ -65,6 +65,16 @@ Todos têm `tipo`, `n` (dificuldade 1, 2 ou 3), `q` (pergunta) e `porque` (expli
 | `relogio` | `certa:'16:45'` (rodar os ponteiros) |
 | `toca` | `visual` com partes, `certa:'chave'` (tocar no sítio certo da figura; 3 ou mais partes) |
 | `legenda` | `visual` com partes, `partes:['k1','k2',…]` (2 a 5), `banco?:['intruso']` (levar cada nome para o seu lugar) |
+
+**A pergunta diz o que se pede; a app diz como se responde.** Por baixo de cada pergunta há sempre uma linha igual para todos os exercícios do tipo
+(«Toca na **resposta** certa.», «Toca num da **esquerda** e depois no par dele, à **direita**.»), escrita em `COMO`, no `app/ui/exercicio.js`. Na pergunta:
+
+- diz-se o critério («Arruma cada número: é menor ou maior do que 5000?», nunca só «Arruma os números.») e a forma da resposta quando ela conta (por extenso, no plural, só o verbo, em minutos);
+- primeiro o que é preciso saber, no fim o que se pede: até 16 palavras no 3.º ano e 24 no 7.º, salvo se os dados do problema obrigarem a mais;
+- vão a **negrito** as 1 a 3 palavras que dizem o que se pede ou que mudam tudo («não», «falsa», «a mais»), sem dar pistas;
+- com o que está escrito só pode haver uma resposta certa.
+
+Se mudares o texto de uma pergunta que já foi publicada, junta-lhe `id: '…'` com o código que ela tinha (o `id` que o `abre` de `app/nucleo/aprender.js` lhe dava antes da mudança): é por ele que o progresso está guardado.
 
 Em `mc`, `multi`, `pares` e `grupos` uma opção pode ser um objeto 3D: `'img:apple'` ou `'img:apple|texto por baixo'`.
 
@@ -136,6 +146,25 @@ caderno: [
 - `rv` é uma figura para a resolução (por exemplo, a mesma com os nomes ou o gráfico já traçado).
 - A resolução tem as contas em linhas (`> `), as unidades e a resposta completa (**R.:**). O critério diz o que se vê na resposta («Refere a conduta lateral»), não o que se pensa.
 - Problemas do 3.º ano: poucos dados, uma pergunta de cada vez, desenho ou barra, e resposta com frase completa.
+
+## As dúvidas (`conteudo/duvidas/<ano>/<disciplina>.js`)
+
+São as perguntas que as crianças costumam fazer sobre cada unidade, explicadas **de outra maneira** do que na lição. Aparecem em «Tenho uma dúvida», por baixo dos cartões e depois de errar.
+
+```js
+export default { fracoes: [
+  { q: 'O que quer dizer o número de cima e o de baixo?',   // como a criança perguntaria: até 13 palavras no 3.º ano, 17 no 7.º
+    r: 'Pensa numa tablete com 4 filas. Comes 3. O número de **baixo** diz as filas todas: 4. O de **cima** diz as que comeste: 3.',   // até 32 / 42 palavras: uma imagem, um exemplo ou uma pista nova
+    mais: 'Um truque: o de baixo dá o **nome** às partes, como quartos ou quintos. O de cima só as **conta**.',   // «Quero saber mais», até 24 / 34
+    c: [2],                                                 // os cartões da lição a que pertence (1 ou 2)
+    s: 'numerador denominador',                             // até 8 palavras que ajudam a procura e não aparecem no ecrã
+    visual: { v: 'fracao', forma: 'barra', partes: 4, pintadas: 3 } },   // pelo menos metade das dúvidas tem figura
+], … };
+```
+
+- 5 a 7 por unidade (3 a 5 nas revisões). Não se repetem frases da lição: `node ferramentas/duvidas.mjs` avisa.
+- As palavras do dia a dia que levam a uma unidade («piza», «troco», «barriga») estão em `conteudo/duvidas/palavras.js` e só servem para procurar.
+- `node --test testes/duvidas.test.mjs` faz perguntas como uma criança as escreve, com erros, e confirma que se chega ao tema certo.
 
 ## Como se escreve
 

@@ -26,6 +26,7 @@ import { problemas } from './ecras/problemas.js';
 import { resolve, rever, modelo } from './ecras/resolve.js';
 import { ecraPremios, festaPremio } from './ecras/premios.js';
 import { entradaJogos, jogaJogo } from './ecras/jogos.js';
+import { duvidas } from './ecras/duvidas.js';
 
 const app = $('#app'), ABAS = [['mapa', 'Mapa', 'mapa'], ['treino', 'Treino', 'treino'], ['explorar', 'Explorar', 'explorar'], ['progresso', 'Progresso', 'progresso']];
 const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) => h('button', { type: 'button', dados: { r }, onclick: () => { som('toque'); vai(r); } }, h('span.d', ic(i)), h('span.c', ic(i + 'c')), t)));
@@ -33,7 +34,7 @@ const aba = h('nav.aba', { 'aria-label': 'Navegação' }, ABAS.map(([r, t, i]) =
 const ROTAS = {
   mapa: () => mapa(), d: d => disciplina(d), treino: () => treino(), explorar: () => explorar(), progresso: () => ecraProgresso(), pais: () => pais(), perfil: () => ecraPerfil(), novo: () => inicio(() => vai('mapa')),
   u: (d, u, k) => k === 'licao' ? ES.fazLicao(d, u) : k === 'treino' ? ES.fazTreino(d, u) : k === 'prova' ? ES.fazProva(d, u) : k === 'resolve' ? resolve(d, u) : k === 'infinito' ? ES.fazInfinito(d, [`${d}/${u}`], `u/${d}/${u}/infinito`, `u/${d}/${u}`) : ecraUnidade(d, u),
-  jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(), problemas: (t, k) => problemas(t, k), fala: (d, u, m) => ecraFala(d, u, m),
+  jogos: (j, n) => j ? jogaJogo(j, n) : entradaJogos(), problemas: (t, k) => problemas(t, k), fala: (d, u, m) => ecraFala(d, u, m), duvidas: (d, u) => duvidas(d, u),
   lab: (d, u) => ecraLab(d, u), video: (d, u) => ecraVideo(d, u), missao: () => { ES.fazMissao(); return null; }, revisao: m => ES.fazRevisao(m), contas: t => t ? ES.treinaContas(t) : contas(), erros: k => k === 'rever' ? ES.reveErros() : caderno(), teste: d => teste(d), infinito: (d, us) => us ? ES.fazInfinito(d, us.split('+').map(u => `${d}/${u}`), `infinito/${d}/${us}`, 'infinito/' + d) : infinitos(d), ler: (d, u, k) => ler(d, u, k), agenda: (a, b, c) => rotaAgenda(a, b, c), resumo: (d, u) => resumo(d, u), papel: (d, u, v) => d === 'problemas' ? problemasEmPapel(u) : papel(d, u, v), rever: () => rever(), cartoes: (d, u) => cartoes(d, u), album: d => album(d), modelo: (d, u, v) => modelo(d, u, v), premios: () => ecraPremios(),
   escritas: () => escritas(), escrita: (k, t) => !k ? escrita() : k === 'novo' ? novoTexto(t) : k === 'ver' ? verTexto(t) : k === 'editar' ? editaTexto(t) : jogoFrases(k),
 };
