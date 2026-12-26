@@ -18,9 +18,9 @@ function escreveNumero(v) {
 const RESP = {
   mc: (ex, ok) => clica(todos('.op').find(b => (b.i === ex.certa) === ok && !b.disabled)),
   multi(ex, ok) {
-    const bs = todos('.op');
+    const bs = todos('.op'), sim = bs.filter(b => ex.certas.includes(b.i)), nao = bs.find(b => !ex.certas.includes(b.i));
     for (const b of bs) if (b.getAttribute('aria-pressed') === 'true') clica(b);
-    if (ok) bs.filter(b => ex.certas.includes(b.i)).forEach(clica); else clica(bs.find(b => !ex.certas.includes(b.i)) || bs[0]);
+    (ok ? sim : [nao, ...sim].slice(0, sim.length)).forEach(clica); // a conta tem de bater: errar é trocar uma
   },
   vf: (ex, ok) => clica(todos('.op').find(b => (b.v === ex.certa) === ok)),
   num: (ex, ok) => escreveNumero(ok ? ex.certa : Math.abs(ex.certa) + 1),

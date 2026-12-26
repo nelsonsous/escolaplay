@@ -14,16 +14,17 @@ import { nomeDisc, capaDe } from './mapa.js';
 import { diaPorExtenso } from './agenda.js';
 import { porRever } from '../nucleo/caderno.js';
 import { cartasDevidas } from '../nucleo/palavras.js';
+import { quantas } from '../nucleo/duvidas.js';
 
 const peca = (im, t, s, r, disc, n, cls = '') => h('button.tr-p' + cls, { type: 'button', dados: disc ? { disc } : {}, onclick: () => { som('toque'); if (r) vai(r); else toast('Não há nada para rever hoje.', 'certo'); } }, img(`media/${im}.webp`, '', { loading: 'eager' }), h('span', h('b', t), h('small', s)), n ? h('i.num', num(n)) : null);
 
 export function treino() {
-  const p = perfil(), d = devidos(p).length, e = erros(p).length, prox = proximosTestes(p)[0], w = porRever(p).length, k = cartasDevidas(p).length;
+  const p = perfil(), d = devidos(p).length, e = erros(p).length, prox = proximosTestes(p)[0], w = porRever(p).length, k = cartasDevidas(p).length, nd = quantas(p);
   const grupo = (t, c, ...l) => [h('h2.tr-t', t), h('div.tr-g', { style: { '--c': c } }, l.filter(Boolean))], tres = p.ano === 3;
   return Object.assign(h('section.tela', topo({ titulo: 'Treino' }), h('div.rola', h('div.meio.largo.pilha',
     grupo('Para hoje', 4,
       peca('personagens/pip-pensa', 'Revisão', d ? 'O que está quase a esquecer' : 'Hoje não há nada para rever', d ? 'revisao' : null, null, d), peca('objetos/clock', 'Testes marcados', prox ? `${nomeDisc(p.ano, prox.d)}: ${diaPorExtenso(prox.dia)}` : 'Marca o dia e ganha um plano', 'agenda', 'hist'),
-      peca('personagens/pip-lupa', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), peca('objetos/lapis', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve no caderno e corrige', 'escritas', 'ing', w)),
+      peca('personagens/pip-lupa', 'Caderno de erros', e ? 'Dá a volta ao que falhou' : 'Está vazio. Boa!', 'erros', 'port', e), peca('objetos/lapis', 'Perguntas escritas', w ? 'Voltam as que ficaram incompletas' : 'Resolve no caderno e corrige', 'escritas', 'ing', w), peca('personagens/pip-ola', 'Tenho uma dúvida', nd ? `${plural(nd, 'dúvida', 'dúvidas')} por esclarecer` : 'Escreve, dita ou escolhe a pergunta e vê a explicação', 'duvidas', 'geo', nd, '.tr-l')),
     grupo('Praticar', tres ? 3 : 4,
       tres ? peca('personagens/pip-escreve', 'Problemas passo a passo', 'Ler, pensar, calcular e responder', 'problemas', 'mat', 0, '.tr-l') : null, peca('objetos/dado', 'Ginásio de contas', 'Contas de cabeça, sem relógio', 'contas', 'mat'), peca('objetos/run', 'Treino infinito', 'Perguntas novas, até quereres parar', 'infinito', 'cn'), peca('objetos/livro', 'Testes', 'Rápido ou modelo, como na escola', 'teste', 'fq'), peca('objetos/play-video-games', 'Jogos', 'Sudoku, cofre, alvo e outros', 'jogos', 'em')),
     grupo('Línguas e palavras', 4,

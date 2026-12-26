@@ -8,6 +8,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { PLANO } = await import(pathToFileURL(path.join(RAIZ, 'conteudo/plano.js')));
 const { base, ehFigura, ehImagem } = await import(pathToFileURL(path.join(RAIZ, 'app/ui/figura-base.js')));
 import { regras, palavras, plano } from './regras.mjs';
+import { confereTodas } from './duvidas.mjs';
 
 const CARTOES = {
   texto: ['titulo', 'corpo'], exemplo: ['titulo', 'passos'], compara: ['titulo', 'a', 'b'], tabela: ['titulo', 'cab', 'linhas'],
@@ -49,7 +50,7 @@ function valida(fich, u, meta) {
   const pos = X.filter(e => e.tipo === 'mc').map(e => e.certa); if (pos.length > 4 && new Set(pos).size < 3) A('exercicios', 'a posição da certa varia pouco');
   if (new Set(X.map(e => plano(e.q) + '|' + plano(e.frase || '') + '|' + JSON.stringify(e.visual || e.itens || e.pares || e.ouvir || e.certa))).size !== X.length) E('exercicios', 'perguntas repetidas');
   const comFig = X.filter(e => e.visual || [e.ops, e.pares, e.itens].flat(3).some(ehImagem)).length; figuras.push([`${ano}/${meta.disc}/${meta.id}`, comFig / X.length, L.filter(c => c.visual).length / L.length]);
-  X.forEach((e, i) => { exercicio(`exercicios[${i}]`, e, u.textos); totais[e.tipo] = (totais[e.tipo] || 0) + 1; });
+  X.forEach((e, i) => { exercicio(`exercicios[${i}]`, e, u.textos); if (e.dica && plano(e.q).includes(plano(e.dica))) E(`exercicios[${i}]`, 'a dica só repete a pergunta'); totais[e.tipo] = (totais[e.tipo] || 0) + 1; });
 
   // exercícios para o caderno: resposta escrita, resolução e critérios
   const K = u.caderno; if (!K) return semCaderno.push(`${ano}/${meta.disc}/${meta.id}`);
@@ -87,9 +88,11 @@ if (!args.length) {
     for (const [w, c] of L) { if (c.length > 52) E('palavras ' + k, `pista comprida em «${w}»`); if (nu(c).split(/[^a-z]+/).some(x => x.length > 4 && x.startsWith(semArt(w).slice(0, 5)))) E('palavras ' + k, `a pista diz a palavra «${w}»`); } }
   for (const k of Object.keys(W)) if (!chaves.has(k)) E('palavras ' + k, 'unidade que não existe');
 }
+let duvidas = 0; if (!args.length) { const N = await confereTodas({ E: (o, m) => { erros++; console.log(`ERRO  ${o}: ${m}`); }, A: (o, m) => { avisos++; console.log(`aviso ${o}: ${m}`); } }); duvidas = N[3].length + N[7].length; }
 const n = Object.values(totais).reduce((a, b) => a + b, 0);
 console.log(`\n${feitas} unidades (${faltam} por escrever), ${n} exercícios: ${Object.entries(totais).map(([k, v]) => k + ' ' + v).join(', ')}`);
 const pc = k => Math.round(figuras.reduce((s, x) => s + x[k], 0) / (figuras.length || 1) * 100); console.log(`com figura: ${pc(1)} % dos exercícios, ${pc(2)} % dos cartões` + (args.length || process.env.FIGURAS ? '\n' + figuras.map(([u, a, b]) => `  ${u}: exercícios ${Math.round(a * 100)} %, cartões ${Math.round(b * 100)} %`).join('\n') : ''));
 console.log(`caderno: ${escritas} perguntas escritas; ${semCaderno.length ? `faltam ${semCaderno.length} unidades` + (process.env.FALTAM ? ':\n  ' + semCaderno.join('\n  ') : ' (FALTAM=1 para as ver)') : 'todas as unidades têm'}`);
+if (duvidas) console.log(`dúvidas: ${duvidas}`);
 console.log(`${erros} erros, ${avisos} avisos`);
 process.exit(erros ? 1 : 0);

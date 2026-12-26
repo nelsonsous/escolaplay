@@ -1,0 +1,23 @@
+/* «Tenho uma dúvida»: a folha, a página e as entradas na lição, nos exercícios e na página para os pais */
+dialog.f-duv{height:min(88dvh,820px)}.f-duv .corpo{flex:1;padding-top:4px}
+.dv-c{position:relative}.dv-c>.ico{position:absolute;left:17px;top:50%;width:24px;height:24px;margin-top:-12px;color:var(--tinta2);pointer-events:none}.dv-c .escr{min-height:56px;padding:8px 52px;font-size:1.08rem;font-weight:600}.dv-c .escr:placeholder-shown{padding-right:14px}.dv-c .escr::placeholder{color:#5B7084;font-weight:550}
+.dv-x{position:absolute;right:4px;top:50%;width:48px;height:48px;margin-top:-24px;display:grid;place-items:center;color:var(--tinta2);border-radius:50%}.dv-x[hidden]{display:none}.dv-x .ico{width:20px;height:20px}
+.dv-p>.sec{margin:7px 4px 0}.dv-p>.pilha{margin-top:16px}.dv-p>.pilha>*+*{margin-top:22px}.dv-g>h2{font-size:1.06rem;margin:0 2px 4px}
+.dv-l{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1.5px solid var(--linha)}.dv-l:first-of-type{border-top:0}.dv-l>.ouve,.dv-l>.ic,.dv-l>.bola2{width:44px;height:44px;border-radius:50%}.dv-l>.ic{background:var(--claro);color:var(--forte);box-shadow:none}.dv-l>.bola2 .ico{width:24px;height:24px}
+.dv-q{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px;text-align:left;padding:5px 0;line-height:1.3}.dv-q h3{font-size:1.02rem;font-weight:700;font-family:inherit;letter-spacing:0;line-height:1.32}.dv-q small{display:block;margin-top:1px}.dv-q .selo{margin-top:4px;background:var(--meio-c);color:#5E3D00}.dv-q>.ico{flex:none;width:20px;height:20px;color:var(--tinta2)}.dv-q>.ico.sei{width:24px;height:24px;color:var(--bom)}.dv-q:active{opacity:.6}
+.dv-w1{align-items:flex-start;background:var(--claro);border:0;border-radius:18px;padding:12px 14px 6px}.dv-w1>.ouve{background:var(--papel)}.dv-w1 .gloss{margin:0;flex:1}
+.dv-n{border-radius:20px;background:var(--fundo);padding:14px 16px 18px}.tela .dv-n{background:var(--papel)}.dv-n p{margin:0 0 10px;line-height:1.35}
+.dv-v{margin:-4px 0 2px -10px}.duvidas .dv-v{display:none}
+.dv .cab{display:flex;gap:12px;align-items:flex-start}.dv-t{flex:1;font-size:1.3rem;line-height:1.25;padding-top:6px;text-wrap:pretty}.dv .corpo{font-size:1.08rem;margin-top:10px;padding:0;overflow:visible}.dv .corpo p+p,.dv .corpo ul{margin-top:.6em}.dv>.visual,.dv>.v-fig{margin-top:16px}.dv>.btn{margin-top:20px}
+.dv-m{margin-top:18px;border-radius:20px;background:var(--claro);padding:12px 16px 16px}.dv-m[hidden]{display:none}.dv-m h4{color:var(--esc);font-size:1rem}.dv-m .ouve{background:var(--papel)}.dv-m .corpo{margin-top:4px}
+.dv-f{margin-top:24px;padding-top:16px;border-top:2px solid var(--linha);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.dv-f p{margin:0;line-height:1.38}.dv-f .linha .btn{padding-inline:10px;white-space:nowrap}.dv-w .res{box-shadow:inset 0 0 0 2px var(--linha);margin:8px 0}
+.duvidas .dv,.duvidas .dv-g:has(.dv-l){background:var(--papel);border-radius:26px;box-shadow:var(--sombra);padding:18px 18px 20px}.duvidas .dv-g:has(.dv-l){padding:14px 16px 8px}.dv-d{display:grid;gap:10px;margin-top:8px}@media(min-width:620px){.dv-d{grid-template-columns:1fr 1fr}}
+/* na lição, por baixo de cada cartão */
+.dv-a{margin:14px 4px 0}.dv-a>p{margin:0 0 2px;color:var(--tinta2);font-weight:700;font-size:.92rem}.dv-a button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:7px 0;font-weight:650;line-height:1.32;color:var(--esc)}.dv-a button>.ico{width:26px;height:26px;flex:none;color:var(--forte)}.dv-a button+button{border-top:1.5px solid var(--linha)}.dv-a button:active{opacity:.6}
+/* no telemóvel, o botão «Dúvida» da lição fica estreito: a figura por cima da palavra */
+@media(max-width:599px){.rodape .btn.dv-b{flex-direction:column;gap:2px;min-width:66px;padding:7px 8px 6px;font-size:.8rem;line-height:1.1}.dv-b .ico{width:24px;height:24px}}
+@media(max-width:350px){.dv-c .escr:placeholder-shown{padding:8px 4px 8px 46px;font-size:1rem}.dv-c>.ico{left:14px}.rodape:has(.dv-b) .btn{padding-inline:9px;gap:6px}.rodape:has(.dv-b) .meio{gap:8px}}
+/* depois de errar */
+.fb .linha.dv-e{gap:10px}.fb .dv-e .btn{flex:1;padding-inline:8px;font-size:1rem}.fb .dv-e .btn.claro{flex-grow:1.4}.fb .dv-e .btn.claro{background:var(--papel);color:#7A1B1A;box-shadow:0 5px 0 rgba(122,27,26,.22),inset 0 0 0 2px rgba(122,27,26,.22)}
+.dv-pais li>.cresce{padding-bottom:4px}.dv-pais small{display:block;margin-top:1px}.dv-pais .corpo{margin-top:8px;padding:12px 14px;border-radius:16px;background:var(--fundo)}.dv-pais .corpo[hidden]{display:none}.dv-pais .lig .ico{margin:0}
+.dv-r{margin:8px 0 0 -10px}

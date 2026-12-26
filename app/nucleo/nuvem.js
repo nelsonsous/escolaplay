@@ -8,7 +8,7 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const novoCodigo = () => 'P' + [...crypto.getRandomValues(new Uint8Array(7))].map(x => LETRAS[x % LETRAS.length]).join('');
 export const codigoValido = c => /^P[A-Z2-9]{7}$/.test(c);
 
-export function semPrivado(p) { const { nome, escrita, codigo, copia, missao, premios, ...r } = p; return r; }
+export function semPrivado(p) { const { nome, escrita, codigo, copia, missao, premios, perg, ...r } = p; return r; }
 
 export async function envia(p) {
   const nome = API.replace('https://firestore.googleapis.com/v1/', '') + '/backups/' + p.codigo;

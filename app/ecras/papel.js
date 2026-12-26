@@ -11,7 +11,8 @@ import { btn, ic, img, topo, chip, barra, toast, vai } from '../ui/base.js';
 import { visual } from '../ui/visuais.js';
 import { paragrafos } from '../ui/jogador.js';
 import { A4, mede, remede, emFolhas, emColunas, emMosaico, pinta, jpeg, pdf } from '../ui/papel.js';
-import { pedaco, comoSe } from './resumo.js';
+import { pedaco } from '../ui/pedaco.js';
+import { comoSe } from './resumo.js';
 import { resolucao, minutos, QUADROS } from './resolve.js';
 import { capaDe, nomeDisc } from './mapa.js';
 
