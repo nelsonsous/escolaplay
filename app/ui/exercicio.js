@@ -7,12 +7,12 @@ import { som } from '../nucleo/som.js';
 import { numero } from '../nucleo/corrigir.js';
 import { ic, toast } from './base.js';
 import { visual, mostrador } from './visuais.js';
-import { imagem } from './figura.js';
-import { ehImagem, partesImagem, nomeParte, porLeitura } from './figura-base.js';
+import { imagem, semVazio } from './figura.js';
+import { ehImagem, partesImagem, nomeParte, nomeObjeto, porLeitura } from './figura-base.js';
 
 const soNumeros = l => l.every(x => Number.isFinite(numero(String(x).replace(/[€%°]|[a-zç²³]+$/gi, '')))), LET = 'ABCDEF';
 /** Texto (ou imagem, «img:id») de uma opção: marca a língua certa para a voz. */
-export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return h('span.' + cls + '.im', imagem(id), leg ? texto(leg, disc, 'lg') : null); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
+export const texto = (t, disc, cls = 'tx') => { if (ehImagem(t)) { const { id, leg } = partesImagem(t); return semVazio(h('span.' + cls + '.im', imagem(id), leg ? texto(leg, disc, 'lg') : null), leg ? ' ' : nomeObjeto(id)); } const s = h('span.' + cls, { html: md(typeof t === 'number' ? num(t) : t) }), l = lingua(t, disc); if (l !== 'pt') s.lang = l; else marca(s, disc); return s; };
 /** Opções que são letras de uma figura: ficam por ordem e sem outra letra ao lado. */
 export const soLetras = l => l.every(x => /^[A-L]$/.test(x));
 /** «A: gesso», «B: sal-gema»: também ficam pela ordem das letras. */
