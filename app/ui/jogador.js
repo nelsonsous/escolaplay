@@ -9,7 +9,7 @@ import { som } from '../nucleo/som.js';
 import { btn, ic, img, pip, ouve, topo, barra, confetes, confirma, toast, frase, estrelas, avatar, folha } from './base.js';
 import { monta, arruma, COM_FIGURA } from './exercicio.js';
 import { visual } from './visuais.js';
-import { encolhe } from './figura.js';
+import { encolhe, adianta } from './figura.js';
 import { gesto, tiraGesto } from './gesto.js';
 import { abreDuvida } from './duvida.js';
 import { unidade } from '../../conteudo/plano.js';
@@ -48,6 +48,12 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
   function sai() { if (!itens.length) return acaba(true); if (infinito) return acaba(); confirma('Queres parar aqui?', prova ? 'A prova fica por acabar e não conta.' : 'O que já fizeste fica guardado.', 'Parar', 'Continuar').then(s => s && acaba(true)); }
   function acaba(cedo) { vivo = false; cala(); tiraGesto(); removeEventListener('keydown', teclas); cedo ? sair() : fim({ certas: itens.filter(x => x.ok).length, total: itens.length, xp, tempo: Date.now() - t0, itens }); }
   function teclas(e) { if (document.querySelector('dialog[open]') || !vivo) return; if (e.key === 'Enter' && e.target.tagName !== 'INPUT') { const b = tela.querySelector('.fb .segue, .rodape .btn.principal:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } } else if (!preso && !/INPUT|TEXTAREA/.test(e.target.tagName) && atual?.tecla?.(e)) e.preventDefault(); }
+  if (lista) adianta(lista);
+  rol.addEventListener('imagem', e => { // a figura ou as imagens das respostas não chegam: avisa e deixa passar à frente
+    const resp = e.target.matches('.tx,.voc'), a = resp ? rol.querySelector('.av-r') : e.target.querySelector('.av-im'), salto = () => btn('Saltar esta pergunta', salta, { cls: 'peq' });
+    a?.classList.add('av-p'); if (resp && !rol.querySelector('.tx.sem-im,.voc.sem-im')) a?.remove(); else if (e.detail > 1 && !preso) { if (!resp) a.append(salto()); else if (!a) atual.el.prepend(h('div.av-im.av-p.av-r.nao-ler', h('p', 'Faltam imagens. Vê se tens internet.'), salto())); }
+    encolhe(rol, atual.figura); olha();
+  });
   addEventListener('keydown', teclas); new ResizeObserver(() => { arruma(rol); encolhe(rol, atual?.figura); olha(); }).observe(rol); rol.addEventListener('scroll', olha, { passive: true });
   pe.addEventListener('click', e => { const b = pe.querySelector('.principal:disabled'); if (!b || b.hidden || preso || e.target.closest('button')) return; const r = b.getBoundingClientRect(); if (r.width && e.clientY > r.top - 6 && e.clientX > r.left) falta(); }); // o botão cinzento não recebe toques: recebe-os o rodapé, para dizer o que falta
 
@@ -99,6 +105,11 @@ export function joga({ p, titulo, disc = 'mat', lista, modo = 'treino', rapido =
     rol.replaceChildren(h('div.meio.pilha2.paragem', p.ano === 3 ? pip(n > 5 ? 'feliz' : 'ola', 'pip-g') : anel(n / 10), h('h1', `${i} perguntas feitas`), h('div.dez', { role: 'img', 'aria-label': `Nas últimas dez, ${n} certas à primeira` }, l.map(x => h('span' + (x.ok ? '.ok' : ''), x.ok ? ic('visto') : null))),
       h('div.placar.tres', placa(`${n}/10`, 'à primeira', 'certo'), placa(num(infinito.melhor), 'seguidas', 'chama'), placa(`${infinito.fase} de 3`, 'nível', 'cresce')), h('p.sec', 'Queres mais dez?'))); rol.scrollTop = 0;
     pe.hidden = false; pe.replaceChildren(h('div.meio', btn('Já chega', () => acaba(), { cls: 'claro' }), btn('Mais dez', () => { fila.push({ ex: infinito.proxima(), volta: 0 }); mostra(); }, { cls: 'principal' })));
+  }
+  /** A figura não chegou: a pergunta passa para o fim. Se nessa altura ainda faltar, fica para outro dia. */
+  function salta() {
+    if (preso) return; cala(); const [x] = fila.splice(i, 1); if (infinito) fila.push({ ex: infinito.proxima(), volta: 0 }); else if (!x.adiada && i < fila.length) { x.adiada = true; fila.push(x); }
+    if (i < fila.length) mostra(); else acaba(!itens.length);
   }
   function seguinte() { i++; tela.querySelector('.fb')?.remove(); if (infinito) { if (i % 10 === 0) return paragem(); fila.push({ ex: infinito.proxima(), volta: 0 }); } if (i < fila.length) mostra(); else { bar.style.setProperty('--f', 1); acaba(); } }
   mostra(); return tela;

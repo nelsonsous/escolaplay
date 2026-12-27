@@ -44,5 +44,5 @@ async function offline(cx) {
     bt.disabled = true; let tem = s.tem, falhou = 0; const fila = [...s.faltam], mostra = () => { b.style.setProperty('--f', tem / s.total); t.textContent = `${mb(tem)} de ${mb(s.total)} MB`; }; mostra();
     await Promise.all([1, 2, 3, 4].map(async () => { while (fila.length) { const [f, n] = fila.shift(); try { const r = await fetch(f); if (!r.ok) throw 0; await r.arrayBuffer(); tem += n; mostra(); } catch { falhou++; } } })); if (falhou) toast('Nem tudo ficou guardado. Vê se tens internet e tenta outra vez.', 'aviso', 5000); offline(cx);
   }, { i: 'descarregar', cls: 'peq' });
-  enche(cx, h('p.sec', { style: 'margin:8px 0 12px' }, 'As lições e os exercícios já funcionam sem internet. Descarrega também a voz, os vídeos e o 3D, em casa, com Wi-Fi.'), h('div.linha', b, t), h('div', { style: 'margin-top:12px' }, bt));
+  enche(cx, h('p.sec', { style: 'margin:8px 0 12px' }, s.faltam.some(([f]) => f.endsWith('.webp')) ? 'As imagens das lições e dos exercícios ainda estão a chegar. Deixa a app aberta uns minutos, com internet.' : 'As lições e os exercícios já funcionam sem internet. Descarrega também a voz, os vídeos e o 3D, em casa, com Wi-Fi.'), h('div.linha', b, t), h('div', { style: 'margin-top:12px' }, bt));
 }

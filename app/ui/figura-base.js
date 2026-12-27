@@ -34,4 +34,9 @@ export const ehImagem = t => typeof t === 'string' && t.startsWith('img:');
 export const partesImagem = t => { const [id, leg] = t.slice(4).split('|'); return { id, leg }; };
 /** O que se lê ou escreve em vez da imagem. */
 export const semImagem = (t, lg = 'pt') => { if (!ehImagem(t)) return t; const { id, leg } = partesImagem(t); return leg || nomeObjeto(id, lg); };
+/** As imagens de que um exercício, um cartão ou uma lista deles precisa (as palavras que são nomes de objetos também contam: pedir uma a mais não faz mal). */
+export function imagensDe(x, s = new Set()) {
+  if (typeof x === 'string') { const id = ehImagem(x) ? partesImagem(x).id : x; if (Array.isArray(OBJETOS[id])) s.add(`media/objetos/${id}.webp`); else if (FIGURAS[id]?.partes) s.add(`media/figuras/${id}.webp`); }
+  else if (x && typeof x === 'object') for (const v of Object.values(x)) imagensDe(v, s); return s;
+}
 export { FIGURAS, OBJETOS, ESQUEMAS };

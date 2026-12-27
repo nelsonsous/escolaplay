@@ -11,6 +11,7 @@ import { unidade } from '../../conteudo/plano.js';
 import { comoResponder, CUIDADOS } from '../../conteudo/responder.js';
 import { btn, ic, img, pip, vai, topo, chip, barra, redondo, ouve, folha, confirma, confetes, toast, estrelas } from '../ui/base.js';
 import { visual } from '../ui/visuais.js';
+import { adianta } from '../ui/figura.js';
 import { textoLongo, anel } from '../ui/jogador.js';
 import { rascunho } from '../ui/rascunho.js';
 import { cartaoIA } from '../ui/opiniao.js';
@@ -67,7 +68,7 @@ function folhaDe(F, op) {
 
 /** Leitor de folhas com barra de progresso. Devolve o ecrã; muda(i) avisa quem quiser guardar o sítio. */
 function leitor({ disc, folhas, i = 0, op, sair, fim, textoFim, podeSeguir = () => true, rotulo, muda, cimo }) {
-  const bar = barra(0), cont = h('span.cont'), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor.caderno', { dados: { disc } }, topo({ voltar: () => { cala(); sair(); }, i: 'fechar' }), rol, pe); tela.querySelector('.tit').replaceWith(bar); tela.firstChild.append(cont); if (cimo) cont.before(cimo);
+  const bar = barra(0), cont = h('span.cont'), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor.caderno', { dados: { disc } }, topo({ voltar: () => { cala(); sair(); }, i: 'fechar' }), rol, pe); tela.querySelector('.tit').replaceWith(bar); tela.firstChild.append(cont); if (cimo) cont.before(cimo); adianta(folhas);
   // enquanto houver perguntas sem pontos, o botão principal é o que leva à próxima; só depois é que manda a «Folha seguinte»
   const falta = () => op.fase === 'fazer' ? -1 : folhas[i].itens.findIndex(x => op.notaDe(x) == null), carta = () => rol.querySelectorAll('.cad-p')[falta()], leva = () => { const c = carta(), aberta = c.querySelector('.cad-r:not([hidden]) .cad-cr'); (aberta || c).scrollIntoView({ block: aberta ? 'center' : 'start', behavior: calmo() ? 'auto' : 'smooth' }); };
   const olha = () => { const ir = pe.querySelector('.ir'); if (!ir || !rol.clientHeight) return; const R = rol.getBoundingClientRect(), c = carta().getBoundingClientRect(), v = c.top < R.bottom - 110 && c.bottom > R.top + 90; if (ir.hidden === v) return; ir.hidden = v; ir.lastChild.classList.toggle('cima', c.bottom <= R.top + 90); };

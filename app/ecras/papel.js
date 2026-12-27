@@ -91,7 +91,7 @@ export function ecra(p, o) {
     const n = ++vez, L = ligadas(); botao.disabled = true; bar.hidden = false; enche(chips, partes.map(x => chip(x.t, x.on, () => { if (x.on && ligadas().length === 1) return toast('Escolhe pelo menos uma parte.', 'info'); x.on = !x.on; faz(); }, x.i)), o.chips(faz));
     try {
       for (const [i, x] of L.entries()) { const c = chaveDe(x); if (feitas[c]) continue; diz.textContent = `A preparar: ${x.t.toLowerCase()}…`; const r = await pintaParte(x, (a, b) => { if (n === vez) bar.style.setProperty('--f', (i + a / b) / L.length); }); if (morto) return; if (c === chaveDe(x)) feitas[c] = r; if (n !== vez) return; }
-    } catch (e) { console.error(e); diz.textContent = 'Não consegui preparar as folhas. Volta atrás e tenta outra vez.'; bar.hidden = true; return; }
+    } catch (e) { console.error(e); diz.textContent = e.cause === 'imagens' ? e.message : 'Não consegui preparar as folhas. Volta atrás e tenta outra vez.'; bar.hidden = true; return; }
     const T = L.flatMap(x => feitas[chaveDe(x)].map((f, i) => [x, f, i])); bar.hidden = true; diz.textContent = `${plural(T.length, 'folha', 'folhas')} em A4: ` + L.map(x => `${x.t.toLowerCase()} ${feitas[chaveDe(x)].length}`).join(', ') + '.'; botao.disabled = false;
     enche(lista, T.map(([x, f, i]) => h('figure', h('img', { src: f.url, alt: `${x.t}, folha ${i + 1}`, width: A4.w, height: A4.h, decoding: 'async' }))));
   }

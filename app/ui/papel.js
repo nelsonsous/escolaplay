@@ -100,10 +100,11 @@ export async function pinta(raiz, k = A4.nitidez) {
 }
 
 const quadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-/** Põe os blocos na casa (fora do ecrã), espera pelas letras, imagens e figuras, e mede-os: [{ el, a }]. */
+/** Põe os blocos na casa (fora do ecrã), espera pelas letras, imagens e figuras, e mede-os: [{ el, a }]. Não se imprime uma folha a que faltam imagens. */
 export async function mede(blocos, casa) {
   for (const i of blocos.flatMap(b => [...b.querySelectorAll('img')])) i.loading = 'eager'; casa.append(...blocos); await document.fonts.ready;
-  await Promise.all([...casa.querySelectorAll('img')].map(i => i.decode().catch(() => { console.error('imagem por carregar', i.src); }))); return remede(blocos);
+  await Promise.all([...casa.querySelectorAll('img,image')].map(i => (i.tagName === 'IMG' ? i : Object.assign(new Image(), { src: i.getAttribute('href') })).decode().catch(() => { console.error('imagem por carregar', i.src); })));
+  for (let n = 0; n < 60 && casa.querySelector('.sem-im'); n++) await new Promise(r => setTimeout(r, 100)); if (casa.querySelector('.sem-im')) throw new Error('Faltam imagens. Vê se tens internet, volta atrás e tenta outra vez.', { cause: 'imagens' }); return remede(blocos);
 }
 /** Um desenho com letras miúdas, ou com nomes que não cabem, ganha a largura precisa para se ler na folha, até à largura da coluna. */
 function legivel(e) {

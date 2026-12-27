@@ -3,12 +3,31 @@
 import { h, calmo } from '../nucleo/util.js';
 import { fala, lingua } from '../nucleo/voz.js'; import { juizo } from '../nucleo/lingua.js';
 import { som } from '../nucleo/som.js';
-import { base, ehFigura, nomeObjeto, DE_OBJETOS } from './figura-base.js';
+import { base, ehFigura, nomeObjeto, DE_OBJETOS, imagensDe } from './figura-base.js';
 import { ic } from './base.js';
 
 const ABC = 'ABCDEFGHIJKL', LG = { en: 'en', fr: 'fr' }, LADO = { c: [0, -1], b: [0, 1], e: [-1, 0], d: [1, 0] };
-const objeto = (id, alt = '') => h('img', { src: `media/objetos/${id}.webp`, alt, width: 400, height: 400, loading: 'lazy', decoding: 'async', draggable: 'false' });
+const objeto = (id, alt = '') => h('img', { src: `media/objetos/${id}.webp`, alt, width: 400, height: 400, decoding: 'async', draggable: 'false' });
 export const imagem = (id, lg) => objeto(id, nomeObjeto(id, lg));
+let vem = [];
+/** Vai buscar as imagens dos exercícios ou dos cartões que se seguem: por ordem e duas de cada vez, para não atrasar a que está à vista. */
+export function adianta(x) { const l = vem = [...imagensDe(x)], outra = () => { if (vem === l && l.length) Object.assign(new Image(), { onload: outra, onerror: outra, src: l.shift() }); }; outra(); outra(); }
+/**
+ * Uma imagem que demora ou que não vem nunca deixa o sítio vazio: numa resposta fica lá o nome dela; numa figura, um aviso. Quando falha pede-se outra vez e, quando chega, toma o seu lugar.
+ * A cada mudança sai o sinal «imagem» (0: estão todas; 1: vêm a caminho; 2: falharam), para quem a mostra deixar passar à frente.
+ */
+export function semVazio(raiz, nome) {
+  const falta = new Set(raiz.querySelectorAll('img,image')); let n = 0, aviso = null; if (nome) raiz.dataset.nome = nome;
+  const poe = k => {
+    if (k === n) return; n = k; raiz.classList.toggle('sem-im', k > 0); aviso?.remove(); aviso = k && !nome ? h('div.av-im.nao-ler', h('p', k > 1 ? 'A imagem ainda não chegou. Vê se tens internet.' : 'A imagem está a chegar…')) : null; if (aviso) raiz.append(aviso);
+    raiz.dispatchEvent(new CustomEvent('imagem', { bubbles: true, detail: k }));
+  };
+  for (const i of falta) { // das que estão dentro de um desenho nem todos os Safari avisam se chegaram: pergunta-se por outra igual
+    const u = i.getAttribute('src') || i.getAttribute('href'), q = i.tagName === 'IMG' ? i : new Image(); let v = 0, t; const insiste = ms => { clearTimeout(t); t = setTimeout(() => { if (!raiz.isConnected || !falta.has(i)) return; q.src = `${u}?${++v}`; insiste(20000); }, ms); };
+    q.addEventListener('load', () => { clearTimeout(t); falta.delete(i); if (v && q !== i) i.setAttribute('href', `${u}?${v}`); if (!falta.size) poe(0); }); q.addEventListener('error', () => { poe(2); insiste(4000); }); if (q !== i) q.src = u; insiste(20000);
+  }
+  if (falta.size) for (const [ms, k] of [[1000, 1], [8000, 2]]) setTimeout(() => { if (raiz.isConnected && falta.size) poe(Math.max(k, n)); }, ms); return raiz;
+}
 
 /** Letras pedidas, como {chave: letra}. */
 export const asLetras = (v, b) => !v.letras ? {} : v.letras === true ? Object.fromEntries(Object.keys(b.partes).map((k, i) => [k, ABC[i]])) : Array.isArray(v.letras) ? Object.fromEntries(v.letras.map((k, i) => [k, ABC[i]])) : v.letras;
@@ -27,7 +46,7 @@ function detalhe(im) {
 }
 /** Faz caber a pergunta inteira no ecrã (com o teclado, se houver): caixas mais baixas, figura mais pequena sem descer abaixo do tamanho em que ainda se lê e, no telemóvel, só as fichas que cabem (as outras vêm com «Ver mais»). */
 export function encolhe(rol, zona) {
-  const f = zona?.querySelector('.fg') || zona?.querySelector('svg'); if (!rol.clientHeight || rol.querySelector('.textao')) return;
+  const f = [zona?.querySelector('.fg') || zona?.querySelector('svg')].find(e => e?.getClientRects().length); if (!rol.clientHeight || rol.querySelector('.textao')) return; // sem figura à vista (a imagem ainda não chegou), conta como se não houvesse
   const cs = getComputedStyle(rol), sobra = () => rol.firstElementChild.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) - rol.clientHeight, teclado = rol.querySelector('.ex-num'), mexe = rol.querySelector('.mexe.rl'), caixas = rol.querySelector('.caixas'), monte = rol.querySelector('.monte');
   const limpa = () => { if (f) f.style.width = f.style.height = ''; if (mexe) mexe.style.maxWidth = '300px'; }, largura = q => { f.style.width = q + 'px'; if (f.matches('svg')) f.style.height = 'auto'; }; limpa(); teclado?.classList.remove('tc-2'); caixas?.classList.remove('baixas');
   let falta = sobra(); if (falta > 3 && caixas) { caixas.classList.add('baixas'); falta = sobra(); } if (!f && teclado && falta > 3) teclado.classList.add('tc-2');
@@ -134,6 +153,6 @@ function objetos(v, op) {
   if (v.v === 'objeto') return h('div.visual.v-obj.nao-ler', objeto(v.id, op.licao ? nomeObjeto(v.id, v.lg) : 'imagem'));
   if (v.v === 'objetos') return h('div.visual.v-objs.nao-ler', v.lista.flatMap(([id, n]) => Array.from({ length: n }, () => objeto(id, op.licao ? nomeObjeto(id, v.lg) : 'imagem'))));
   const nomes = v.nomes ?? !!op.licao, letras = v.letras ? Object.fromEntries((v.letras === true ? v.ids : v.letras).map((k, i) => [k, ABC[i]])) : {};
-  return h('div.visual.v-voc' + (op.licao ? '' : '.nao-ler'), v.ids.map(id => { const n = v.rot?.[id] ?? nomeObjeto(id, v.lg), e = h(op.licao ? 'button.voc' : 'div.voc', op.licao ? { type: 'button', onclick: () => { som('toque'); fala(n, lg); if (!calmo()) { e.classList.remove('salta-v'); void e.offsetWidth; e.classList.add('salta-v'); } } } : null, objeto(id), letras[id] ? h('span.fg-l', letras[id]) : null, nomes && !letras[id] ? h('b', { lang: v.lg || null }, n) : null, nomes && v.pt && v.lg ? h('small', nomeObjeto(id)) : null); return e; }));
+  return h('div.visual.v-voc' + (op.licao ? '' : '.nao-ler'), v.ids.map(id => { const n = v.rot?.[id] ?? nomeObjeto(id, v.lg), e = h(op.licao ? 'button.voc' : 'div.voc', op.licao ? { type: 'button', onclick: () => { som('toque'); fala(n, lg); if (!calmo()) { e.classList.remove('salta-v'); void e.offsetWidth; e.classList.add('salta-v'); } } } : null, objeto(id), letras[id] ? h('span.fg-l', letras[id]) : null, nomes && !letras[id] ? h('b', { lang: v.lg || null }, n) : null, nomes && v.pt && v.lg ? h('small', nomeObjeto(id)) : null); return nomes && !letras[id] ? semVazio(e, !v.lg || v.pt ? ' ' : nomeObjeto(id)) : e; }));
 }
 export { ehFigura };

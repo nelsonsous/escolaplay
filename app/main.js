@@ -79,13 +79,15 @@ for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, acord
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('click', e => { const x = e.target.closest('.est[lang]'); if (x && !x.closest('button')) fala(x.textContent, x.lang.slice(0, 2)); });
 document.addEventListener('visibilitychange', () => document.hidden && cala());
+for (const n of ['error', 'load']) document.addEventListener(n, e => { if (e.target.tagName === 'IMG') e.target.classList.toggle('falhou', n === 'error'); }, true); // uma imagem que falha não mostra o «?» do Safari
 
 aplica(perfil()); if (perfil()) arruma(perfil()); contaTempo(); vigia(); await rota();
 navigator.storage?.persist?.().catch(() => {});
 
 // ——— sem internet e versões novas ———
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.search.includes('sw')) {
-  const havia = !!navigator.serviceWorker.controller; let trocou = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia) trocou = true; });
-  navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => !document.hidden && r.update().catch(() => {})); }).catch(() => {});
+  const havia = !!navigator.serviceWorker.controller; let trocou = false; const imagens = () => navigator.serviceWorker.controller?.postMessage({ t: 'imagens' }); // as das lições e dos exercícios vêm para o aparelho, por trás
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia) trocou = true; imagens(); }); imagens(); addEventListener('online', imagens);
+  navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (document.hidden) return; imagens(); r.update().catch(() => {}); }); }).catch(() => {});
   addEventListener('hashchange', () => { if (trocou && /^#\/(mapa|treino|explorar|progresso)$/.test(location.hash)) location.reload(); }); // a versão nova entra quando se volta a um ecrã principal
 }

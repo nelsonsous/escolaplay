@@ -2,7 +2,7 @@
 // Regra: mostram a situação, nunca a resposta. Só nas lições ({licao:true}) levam os valores escritos.
 import { md, num, h } from '../nucleo/util.js';
 import { K, f1, T, R, L, P, C, svg, pol, arco, setor, quebra, clara, escura } from './traco.js';
-import { ehFigura, figura } from './figura.js';
+import { ehFigura, figura, semVazio } from './figura.js';
 import { DOCS } from './documentos.js';
 import { simbolo } from './simbolos.js';
 
@@ -156,8 +156,8 @@ const H = {
 };
 
 export function visual(v, op = {}) {
-  if (ehFigura(v)) return figura(v, op);
   if (DOCS[v.v]) { const e = DOCS[v.v](v, op); e.classList.add('visual', 'v-' + v.v); return e; }
-  const f = D[v.v] || H[v.v]; if (!f) return h('div'); const e = h('div.visual.v-' + v.v + (D[v.v] ? '.nao-ler' : '')); e.innerHTML = f(v, op); return e;
+  let e; if (ehFigura(v)) e = figura(v, op); else { const f = D[v.v] || H[v.v]; if (!f) return h('div'); e = h('div.visual.v-' + v.v + (D[v.v] ? '.nao-ler' : '')); e.innerHTML = f(v, op); }
+  return e.querySelector('[data-nome]') ? e : semVazio(e); // no vocabulário com nomes, cada quadro trata da sua imagem
 }
 export const TIPOS_VISUAL = [...Object.keys(D), ...Object.keys(H)];

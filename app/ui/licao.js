@@ -5,6 +5,7 @@ import { som } from '../nucleo/som.js';
 import { guarda, unid } from '../nucleo/estado.js';
 import { btn, ic, pip, ouve, topo, barra, frase, toast } from './base.js';
 import { visual } from './visuais.js';
+import { adianta } from './figura.js';
 import { abreDuvida } from './duvida.js';
 import { daUnidade } from '../nucleo/duvidas.js';
 import { texto, soLetras, COMO } from './exercicio.js';
@@ -14,7 +15,7 @@ const ROT = { exemplo: ['lapis', 'Exemplo'], compara: ['c_balanca', 'Não confun
 
 /** licao({ p, U, sair, fim, lab }) devolve o ecrã; guarda o cartão onde ficou. */
 export function licao({ p, U, sair, fim, lab }) {
-  const L = U.licao, G = unid(p, U.chave); let i = Math.min(G.lic ? 0 : G.pos || 0, L.length - 1), seg = null, D = [];
+  const L = U.licao, G = unid(p, U.chave); adianta(L); let i = Math.min(G.lic ? 0 : G.pos || 0, L.length - 1), seg = null, D = [];
   const bar = barra(0), rol = h('div.palco-ex'), pe = h('footer.rodape'), tela = h('section.tela.leitor', { dados: { disc: U.disc } }, topo({ voltar: () => { cala(); sair(); }, i: 'fechar' }), rol, pe); tela.querySelector('.tit').replaceWith(bar); const cont = h('span.cont'); tela.firstChild.append(cont);
   const vai = n => { cala(); if (n >= L.length) { G.pos = 0; const nova = !G.lic; G.lic = 1; guarda(); return fim(nova); } i = Math.max(0, n); G.pos = i; guarda(); mostra(n); };
 
