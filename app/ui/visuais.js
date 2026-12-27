@@ -156,8 +156,8 @@ const H = {
 };
 
 export function visual(v, op = {}) {
-  if (DOCS[v.v]) { const e = DOCS[v.v](v, op); e.classList.add('visual', 'v-' + v.v); return e; }
-  let e; if (ehFigura(v)) e = figura(v, op); else { const f = D[v.v] || H[v.v]; if (!f) return h('div'); e = h('div.visual.v-' + v.v + (D[v.v] ? '.nao-ler' : '')); e.innerHTML = f(v, op); }
+  let e; if (ehFigura(v)) e = figura(v, op); // antes dos documentos: a etiqueta de um frasco também é uma figura
+  else if (DOCS[v.v]) { e = DOCS[v.v](v, op); e.classList.add('visual', 'v-' + v.v); return e; } else { const f = D[v.v] || H[v.v]; if (!f) return h('div'); e = h('div.visual.v-' + v.v + (D[v.v] ? '.nao-ler' : '')); e.innerHTML = f(v, op); }
   return e.querySelector('[data-nome]') ? e : semVazio(e); // no vocabulário com nomes, cada quadro trata da sua imagem
 }
 export const TIPOS_VISUAL = [...Object.keys(D), ...Object.keys(H)];
