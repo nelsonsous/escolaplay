@@ -241,7 +241,7 @@ const adjetivos = [
   { n: 2, g(s) {
     const [a, b] = duas(s), f = RAPARIGAS.includes(a), o = x => (RAPARIGAS.includes(x) ? 'a ' : 'o ') + x, h = s.int(115, 150), dif = s.um([-18, -12, -9, -7, 0, 0, 0, 6, 8, 11, 15]), alt = f ? 'alta' : 'alto';
     const k = dif > 0 ? 0 : dif ? 2 : 1, tx = [`mais ${alt} do que`, `tão ${alt} como`, `menos ${alt} do que`][k];
-    return { tipo: 'mc', q: `«${Maius(o(a))} é ${tx} ${o(b)}.» Em que grau está?`, visual: { v: 'comparativo', lista: [[a, h + dif], [b, h]], u: 'cm' }, ops: ['superioridade', 'igualdade', 'inferioridade'], certa: k,
+    return { tipo: 'mc', q: `«${Maius(o(a))} é ${tx} ${o(b)}.» Em que **grau** está o adjetivo?`, visual: { v: 'comparativo', lista: [[a, h + dif], [b, h]], u: 'cm' }, ops: ['superioridade', 'igualdade', 'inferioridade'], certa: k,
       porque: `A palavra «${tx.split(' ')[0]}» mostra o grau: ${quem(a)} mede ${h + dif} cm e ${quem(b)} mede ${h} cm.` };
   } },
   { n: 2, g(s) {
@@ -690,7 +690,7 @@ const familia = [
   } },
   { n: 2, g(s) {
     const pre = s.varios(PREF, 3), suf = s.varios(DERIVADAS.filter(x => !/^in/.test(x)), 3);
-    return { tipo: 'grupos', q: 'Onde foi acrescentado o pedaço?', grupos: ['Antes (prefixo)', 'Depois (sufixo)'], itens: s.baralha([...pre.map(([w, p]) => [p + w, 0]), ...suf.map(w => [w, 1])]),
+    return { tipo: 'grupos', q: 'Cada palavra ganhou um pedaço: **antes** ou **depois**?', grupos: ['Antes (prefixo)', 'Depois (sufixo)'], itens: s.baralha([...pre.map(([w, p]) => [p + w, 0]), ...suf.map(w => [w, 1])]),
       porque: `Procura a palavra simples lá dentro. Em «${pre[0][1] + pre[0][0]}» está «${pre[0][0]}», com «${pre[0][1]}» antes.` };
   } },
   { n: 2, g(s) {
@@ -1004,11 +1004,11 @@ const ESC = [
 const escrever = [
   { n: 1, g(s) {
     const q = s.varios(QUEM_, 3), o = s.varios(ONDE_, 3), t = s.varios(QDO_, 3);
-    return { tipo: 'grupos', q: 'Para planear a história, arruma cada expressão.', visual: { v: 'narrativa', simples: true }, grupos: ['Quem', 'Onde', 'Quando'], itens: s.baralha([...q.map(x => [x, 0]), ...o.map(x => [x, 1]), ...t.map(x => [x, 2])]), porque: `Pergunta: quem? (${q[0]}), onde? (${o[0]}) e quando? (${t[0]}).` };
+    return { tipo: 'grupos', q: 'Para planear a história, arruma cada expressão.', visual: { v: 'narrativa', quadros: true }, grupos: ['Quem', 'Onde', 'Quando'], itens: s.baralha([...q.map(x => [x, 0]), ...o.map(x => [x, 1]), ...t.map(x => [x, 2])]), porque: `Pergunta: quem? (${q[0]}), onde? (${o[0]}) e quando? (${t[0]}).` };
   } },
   { n: 1, g(s) {
     const e = s.um(ENREDO), k = s.int(0, 2), f = e[[0, 2, 4][k]].replace(/^(Mas|Por fim,) /, x => x), qual = ['principio', 'meio', 'fim'][k];
-    return { tipo: 'toca', q: `Toca no quadrado onde entra esta frase: «${f}»`, visual: { v: 'narrativa', simples: true }, certa: qual, porque: ['O princípio apresenta quem é: começa com «Era uma vez».', 'O meio traz o problema, muitas vezes com «Mas».', 'O fim resolve tudo, muitas vezes com «Por fim».'][k] };
+    return { tipo: 'toca', q: `Toca no quadrado onde entra esta frase: «${f}»`, visual: { v: 'narrativa', quadros: true, mostra: true }, certa: qual, porque: ['O princípio apresenta quem é: começa com «Era uma vez».', 'O meio traz o problema, muitas vezes com «Mas».', 'O fim resolve tudo, muitas vezes com «Por fim».'][k] };
   } },
   { n: 1, g(s) {
     const id = s.um(Object.keys(FOTOS)), k = s.int(0, 2), f = s.um(FOTOS[id][k].split('|'));
@@ -1016,11 +1016,11 @@ const escrever = [
   } },
   { n: 2, g(s) {
     const e = s.um(ENREDO);
-    return { tipo: 'ordena', q: 'Põe a história por ordem.', visual: { v: 'narrativa', simples: true }, itens: e, porque: 'Segue os começos: «Era uma vez», «Certo dia», «Mas», «Então» e «Por fim».' };
+    return { tipo: 'ordena', q: 'Põe a história por ordem.', visual: { v: 'narrativa', quadros: true }, itens: e, porque: 'Segue os começos: «Era uma vez», «Certo dia», «Mas», «Então» e «Por fim».' };
   } },
   { n: 2, g(s) {
     const e = s.um(ENREDO), a = e[0].replace('Era uma vez ', ''), b = e[1].replace('Certo dia, ', ''), c = e[4].replace('Por fim, ', '');
-    return { tipo: 'lacunas', q: 'Completa a história com os começos certos.', visual: { v: 'narrativa', simples: true }, frase: `___ ${a} ___, ${b} ___, ${c}`, certas: ['Era uma vez', 'Certo dia', 'Por fim'], banco: s.baralha(['Era uma vez', 'Certo dia', 'Por fim', 'Porque']),
+    return { tipo: 'lacunas', q: 'Completa a história com os começos certos.', visual: { v: 'narrativa', quadros: true }, frase: `___ ${a} ___, ${b} ___, ${c}`, certas: ['Era uma vez', 'Certo dia', 'Por fim'], banco: s.baralha(['Era uma vez', 'Certo dia', 'Por fim', 'Porque']),
       porque: '«Era uma vez» abre a história, «Certo dia» começa a ação e «Por fim» fecha.' };
   } },
   { n: 2, g(s) {
@@ -1030,7 +1030,7 @@ const escrever = [
   } },
   { n: 2, g(s) {
     const [a, b, c] = s.um(ESC), k = s.int(0, 2), l = [a, b, c], n = l.map((x, i) => (i === k ? x.charAt(0).toLowerCase() + x.slice(1) : x) + '.');
-    return { tipo: 'toca', q: 'Há um erro de revisão. Toca na parte que o tem.', visual: frase(n.map((x, i) => [x, `${i + 1}.ª frase`])), certa: 'p' + (k + 1), porque: `Depois de um ponto começa uma frase nova, com maiúscula: «${l[k]}».` };
+    return { tipo: 'toca', q: 'Uma destas frases tem um erro. Toca nela.', visual: frase(n.map((x, i) => [x, `${i + 1}.ª frase`])), certa: 'p' + (k + 1), porque: `Depois de um ponto começa uma frase nova, com maiúscula: «${l[k]}».` };
   } },
   { n: 3, g(s) {
     const c = crianca(s), o = s.um(['foi ao mercado', 'foi à praia', 'subiu ao sótão', 'entrou na floresta', 'foi à feira', 'chegou à quinta']), m = s.um([['um balão', 'o balão'], ['uma chave', 'a chave'], ['um mapa', 'o mapa'], ['um gatinho', 'o gatinho'], ['uma concha', 'a concha'], ['um chapéu', 'o chapéu']]);
@@ -1086,7 +1086,7 @@ divulgar o circo que chega à vila|cartaz`);
 const SERVE = { receita: 'A receita ensina a preparar comidas, passo a passo.', convite: 'O convite chama alguém para uma festa ou um evento.', notícia: 'A notícia conta o que aconteceu.', carta: 'A carta fala com alguém que está longe.', cartaz: 'O cartaz anuncia um evento a toda a gente.', aviso: 'O aviso alerta para algo importante.' };
 const PARTES = {
   'noticia-partes': [['titulo', 'o assunto em poucas palavras', 'o título'], ['lead', 'quem, o quê, quando e onde, logo a seguir ao título', 'o primeiro parágrafo'], ['corpo', 'o resto da história, com pormenores', 'o corpo'], ['imagem', 'uma fotografia ou desenho do acontecimento', 'a imagem'], ['legenda', 'a frase curta que explica a imagem', 'a legenda']],
-  'carta-partes': [['local-data', 'o sítio e o dia em que se escreve', 'o local e a data'], ['saudacao', 'o cumprimento a quem vai ler', 'a saudação'], ['corpo', 'o que se quer contar', 'o texto'], ['despedida', 'o adeus antes do nome', 'a despedida'], ['assinatura', 'o nome de quem escreve', 'a assinatura']],
+  'carta-partes': [['local-data', 'o lugar e o dia em que foi escrita', 'o local e a data'], ['saudacao', 'o cumprimento a quem vai ler', 'a saudação'], ['corpo', 'o que se quer contar', 'o texto'], ['despedida', 'o adeus antes do nome', 'a despedida'], ['assinatura', 'o nome de quem escreve', 'a assinatura']],
   'cartaz-feira': [['titulo', 'o nome do evento, em letras grandes', 'o título'], ['data', 'o dia em que acontece', 'a data'], ['local', 'o sítio onde acontece', 'o local'], ['imagem', 'o desenho que chama a atenção', 'a imagem']],
 };
 const NOMEDOC = { 'noticia-partes': 'numa notícia', 'carta-partes': 'numa carta', 'cartaz-feira': 'num cartaz' };

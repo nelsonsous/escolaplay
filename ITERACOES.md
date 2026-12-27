@@ -237,7 +237,52 @@ Pedido: refazer o EscolaPlay para o 2.º período e voltar a ele cem vezes. Cada
 200. As durações leem-se como se dizem: «1 h 30 min» é «uma hora e trinta minutos».
 201. Inglês e Francês: nas listas de vocabulário, a tradução ouve-se com a voz portuguesa («mirror: espelho») e os dias abreviados leem-se inteiros («Fri» é «Friday»).
 202. Contas em vários passos: uma frase por passo («Tira aos pedaços: … Depois, … Por fim, …»), mais fácil de ler e de ouvir; «2 000 000 cm» lê-se «dois milhões de centímetros» e «5,2 unidades» é «cinco vírgula duas unidades».
-203. Opinião da IA nas respostas escritas com o teclado, no caderno e na correção do teste modelo. Aparece só depois de a criança se dar os pontos: o que está bem, o que falta, quantos pontos daria e como se escrevem as palavras com erros. Nunca muda a nota. Vem desligada; liga-a um adulto, no perfil. O texto vai sem nomes para um Worker próprio, que não guarda nada. As respostas à mão, o estúdio de escrita e as 25 perguntas em que a criança fala de si nunca saem do aparelho. Fica escondida (`PRONTA`, em `app/nucleo/opiniao.js`) até passar a última prova com o modelo a sério.
+203. Opinião da IA nas respostas escritas com o teclado, no caderno e na correção do teste modelo. Aparece só depois de a criança se dar os pontos: o que está bem, o que falta, quantos pontos daria e como se escrevem as palavras com erros. Nunca muda a nota. Vem desligada; liga-a um adulto, no perfil. O texto vai sem nomes para um Worker próprio, que não guarda nada. As respostas à mão, o estúdio de escrita e as 25 perguntas em que a criança fala de si nunca saem do aparelho.
 204. Mapa: ao deslizar a página, os nomes das disciplinas ficam nos seus planetas e sítios (subiam sozinhos e iam parar ao planeta errado), e a folha das disciplinas passa por cima do mundo. Tocar num planeta com a página deslizada abre agora a disciplina certa, e o 3D para quando a folha o tapa todo.
 205. No iOS 26, com a app no ecrã principal, a página nascia sem a altura da barra de estado e a barra de baixo ficava alta de mais. A app passa a pedir a altura toda do ecrã.
 206. Os nomes do mapa já não se tapam uns aos outros com o iPhone deitado, no iPhone SE nem com as letras no tamanho maior. Nos ecrãs mais estreitos, a lista das disciplinas já não parte palavras ao meio.
+207. Perceber logo o que se pede: revistas uma a uma as 2255 perguntas. 337 foram reescritas (diz-se o critério, a forma da resposta e para onde se olha) e outras 753 têm agora a cor as palavras que dizem o que se pede. O progresso não se perde: cada pergunta guarda o código antigo.
+208. Saber onde responder: por baixo de cada pergunta há uma linha igual em todos os exercícios do mesmo tipo («Toca na **resposta** certa.», «Toca num da **esquerda** e depois no par dele, à **direita**.»). Tocar nela põe uma mãozinha a mostrar o gesto; na primeira vez de cada tipo, mostra-se sozinha.
+209. Quando a pergunta ou o sítio da resposta não cabem no ecrã (nos exercícios com um texto para ler, por exemplo), o botão de baixo leva lá: «Ir para a pergunta», «Ir responder».
+210. Tocar em «Verificar» antes de tempo diz o que falta: «Falta ligar 2 pares.», «Falta escolher mais 1.»
+211. Ginásio de contas: a conta aparece grande e ao centro.
+212. Nas perguntas de várias respostas, as opções curtas ficam em duas colunas, para se verem todas de uma vez. Nos ecrãs estreitos já nenhuma palavra se parte ao meio.
+213. «Tenho uma dúvida»: 638 perguntas que as crianças costumam fazer, em todas as unidades, explicadas de outra maneira do que na lição, com voz, figura e «Quero saber mais». Estão na lição, por baixo de cada cartão, nos exercícios, ao lado de «Verificar» (menos nos testes) e depois de uma resposta errada («Explica melhor»), no caderno depois da resolução, na página de cada unidade e no Treino.
+214. A dúvida também se escreve ou dita. A procura faz-se no aparelho, sem internet, e percebe erros de escrita («caicha», «frassão») e palavras do dia a dia («piza», «troco»). Junta as dúvidas, o glossário e os cartões da teoria.
+215. «Ainda não» percebi: mostra outras maneiras de ver (um exemplo passo a passo, o cartão da teoria, o vídeo, o 3D). Essas dúvidas, e as perguntas a que a app não sabe responder, ficam numa lista na página para os pais e nunca saem do aparelho.
+216. A dica de um exercício também se ouve, e dali vai-se às dúvidas do tema.
+217. Inglês e Francês: a regra que separa as línguas conhece também as dúvidas, para «copo» não ser lido com voz inglesa.
+218. Prova cega dos ecrãs: revisores de IA que não conheciam as perguntas responderam às 337 reescritas só com a fotografia do que a criança vê. Os 45 ecrãs em que hesitaram foram corrigidos (frases com dois sentidos, figuras que não mostravam o que se pedia, sítios da resposta pouco visíveis).
+219. Nas palavras e nas frases toca-se na peça inteira (a sílaba, o prefixo, o grupo da frase, o quadrado da história) e não num ponto ao lado. Depois da resposta, cada peça fica verde ou vermelha.
+220. As letras, os nomes e os pontos nas fotografias fogem do que está desenhado: já não tapam caras, nem aquilo que a pergunta manda ver. Revistas uma a uma as 190 imagens com nomes e as 258 com marcas nos exercícios.
+221. Quando a figura já usa as letras A, B e C, o botão de cada resposta tem uma bolinha vazia em vez de outra letra.
+222. Nas frases por completar, a conta, a pontuação e as letras coladas ao espaço ficam com ele na mesma linha («2 × 3 = ___», «pei___e», «___-tu ?»). O mesmo para «5 maçãs», «o Rui», «100 000» e «c = 10».
+223. O plano de uma história são três quadrados seguidos, princípio, meio e fim, em vez de um arco com números (3.º ano).
+224. O corte de uma palavra («sapa-|to») vê-se numa barra alta de cor e ouve-se com uma pausa.
+225. Segunda prova cega, com 256 ecrãs ao acaso: todos os que levantaram dúvida foram corrigidos e as 949 perguntas do treino infinito foram relidas uma a uma.
+226. As pistas do glossário («parte do corpo que…») só servem quando apontam para uma única palavra; as que davam para várias foram reescritas.
+227. Terceira prova cega, com os 2096 ecrãs que ninguém tinha visto: 94 % claros à primeira. Os que não eram foram vistos um a um e ficaram com outra pergunta, outro desenho ou outro sítio para tocar.
+228. O ponto onde se toca nas fotografias é um aro aberto: vê-se o que está por baixo. Quando se escolhe, enche-se de cor.
+229. Nas legendas os lugares são numerados pela ordem da leitura (de cima para baixo e da esquerda para a direita), no ecrã e na resolução.
+230. No verdadeiro ou falso, a frase que se julga fica numa linha só dela, a cor, separada do que se conta antes.
+231. O relógio abre com os ponteiros longe da hora pedida, e as setas da rosa dos ventos trazem sempre o N (menos quando é o norte que se procura).
+232. Desenhos novos onde faltava ver a conta: a fração do resto, os dois juntos, doze placas de cem, o ângulo de fora do triângulo, os valores em cada barra e a temperatura do mês mais quente e do mais frio.
+233. Nas equações de palavras, na mediana, no verso e nas instituições de Roma e de Atenas toca-se na caixa inteira.
+234. Figuras em que nem todas as partes se podem perguntar juntas (três falhas e três blocos, dois modelos do Universo) passaram a dizê-lo, e o treino infinito já não mistura.
+235. O material de laboratório foi fotografado outra vez sobre azul-escuro: o vidro vazio não se via.
+236. Mais pistas no treino infinito de Estudo do Meio (respiração, circulação, plantas, poupar em casa, rio e floresta), cada uma a servir só para uma parte da figura.
+237. No treino de vocabulário aceita-se outro artigo («un vélo» ou «du…» em vez de «le…», «a hat» ou «hat»).
+238. Quarta prova cega: voltaram a ver-se os 135 ecrãs que tinham levantado dúvida, mais uma pergunta ao acaso de cada unidade. 205 dos 243 perceberam-se à primeira; dos outros, os que confundiam mesmo foram corrigidos.
+239. O mapa de quadrículas (A1, B2…) tem as casas todas do mesmo tamanho, com riscas.
+240. Quando a pergunta parte de um sítio («a norte da escola»), esse sítio traz o nome escrito e já não é um dos pontos onde se toca.
+241. O ângulo que é dado (115°) deixou de ter um ponto por cima, e nos objetos com ângulos toca-se ao lado do arco, para o arco se ver.
+242. O dinamómetro com riscos muito juntos ganhou uma lupa junto ao ponteiro.
+243. O vulcão cortado tem um cone secundário que se vê: maior, de outra cor e com lava a sair.
+244. No treino infinito já não se pergunta quem é «alto» num desenho com três alturas, nem onde está o mínimo quando é igual à mediana, nem «eu» na árvore da família.
+245. As respostas que já trazem a letra da figura («A: azeite e vinho», «B: cereais») aparecem sempre por ordem.
+246. No treino infinito, quando se pergunta onde é o norte, a rosa dos ventos já não o mostra.
+247. Nas dúvidas, «Voltar» leva para onde se estava: a lista da disciplina ou a página da unidade. A cópia na internet, para quem a liga, deixou de levar também a lista das dúvidas marcadas com «Ainda não».
+248. Entre dois pontos da mesma figura há sempre lugar para um dedo: afastaram-se os que quase se tocavam (vulcão, rio, fundo do oceano, eclipse do Sol, cidade romana, pequeno-almoço, filtração, mapas, reta numérica e friso). O robô dos exercícios passou a medi-lo em todos os ecrãs.
+249. Os cálculos com números compridos dos dois lados («3 000 000 cm ÷ 1 000 000 anos») cabem na folha do caderno no iPhone SE e com o telemóvel deitado.
+250. A opinião da IA passou a prova com o modelo a sério e já se pode ligar no perfil: em 122 respostas inventadas, 119 com os pontos esperados; nas 14 mais compridas, 13. Reconheceu os sete pedidos de ajuda metidos no meio das respostas, sem nenhum falso alarme. Nesse caso o cartão não fala de pontos: pede para falar já com um adulto e dá o número do SOS Criança.
+251. Os textos novos (perguntas, linhas a dizer como se responde e as 638 dúvidas) têm todos voz gravada, de Portugal: 4794 gravações, pouco mais de quatro horas; ao todo são 56 horas e meia. As dúvidas ficam em ficheiros à parte, que só se descarregam quando fazem falta. O ouvinte automático não encontrou defeitos, ou só ligeiros, em 4470; em 312 percebeu uma palavra de outra maneira, e 12 ficaram com mais do que isso depois de várias tentativas.

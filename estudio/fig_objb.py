@@ -1542,7 +1542,7 @@ def _():
     x, z = base(5)
     with grupo(x - .48, 0, z, esc=.85): caixote(.8)
     gato(x + .55, -.1, z, .58)
-    for ch, nome, i, p, d in (('in', 'dentro de', 0, (0, -.45, .55), 'O gato está dentro da caixa.'), ('on', 'em cima de', 1, (0, -.45, 1.45), 'O gato está em cima da caixa.'), ('under', 'debaixo de', 2, (0, -.55, .45), 'O gato está debaixo da caixa.'),
+    for ch, nome, i, p, d in (('in', 'dentro de', 0, (0, -.45, .98), 'O gato está dentro da caixa.'), ('on', 'em cima de', 1, (0, -.45, 1.45), 'O gato está em cima da caixa.'), ('under', 'debaixo de', 2, (0, -.55, .45), 'O gato está debaixo da caixa.'),
                              ('behind', 'atrás de', 3, (0, .1, 1.05), 'O gato está atrás da caixa.'), ('in-front-of', 'à frente de', 4, (.05, -.95, .5), 'O gato está à frente da caixa.'), ('next-to', 'ao lado de', 5, (.55, -.5, .55), 'O gato está ao lado da caixa.')):
         x, z = base(i); parte(ch, nome, (x + p[0], p[1], z + p[2]), d)
 

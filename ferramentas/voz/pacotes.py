@@ -1,15 +1,16 @@
 """Junta as gravações em ficheiros de som, um por unidade, e escreve o índice de cada ano. É o que o app/nucleo/gravada.js toca.
 
-    python ferramentas/voz/pacotes.py <pasta do lista.mjs> --pt <gravações em português…> --est <gravações estrangeiras…> [--saida media/voz] [--so 3/mat/numeros]
+    python ferramentas/voz/pacotes.py <pasta do lista.mjs> --pt <gravações em português…> --est <gravações estrangeiras…> [--velho media/voz] [--saida media/voz] [--so 3/mat/numeros]
 
 Cada frase fica assim no .mp3: 4 bytes tirados da sua chave, para conferir; 2 bytes por palavra, com os centésimos de segundo em que começa; e as tramas do som, todas de 96 bytes (24 ms).
 No índice: { "<unidade>": "chave tramas palavras,chave tramas palavras,…" }, pela ordem em que estão no ficheiro. As frases que faltam ficam em <pasta>/faltam.json.
+Com --velho, o som das frases que já estão nessa montagem copia-se de lá: só é preciso ter as gravações das novas. Escreve noutra pasta e troca-a no fim.
 """
 import argparse, collections, json, multiprocessing, os, struct, subprocess
 import numpy as np, soundfile as sf
 from ouvido import calmo, pato, volume
 
-A = argparse.ArgumentParser(); A.add_argument('lista'); A.add_argument('--pt', nargs='+', required=True); A.add_argument('--est', nargs='+', required=True); A.add_argument('--saida', default='media/voz'); A.add_argument('--so', nargs='*'); A.add_argument('--ja', help='pasta com ficheiros que ficam como estão: os novos só levam as frases que não estão no «geral» nem na sua unidade'); A.add_argument('--nota', type=float, default=1e9); A.add_argument('--fios', type=int, default=os.cpu_count()); A = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('lista'); A.add_argument('--pt', nargs='+', required=True); A.add_argument('--est', nargs='+', required=True); A.add_argument('--saida', default='media/voz'); A.add_argument('--so', nargs='*'); A.add_argument('--velho', help='uma montagem anterior: o som das frases que ela já tem copia-se de lá'); A.add_argument('--nota', type=float, default=1e9); A.add_argument('--fios', type=int, default=os.cpu_count()); A = A.parse_args()
 SR = 24000; TR = 576; BYTES = 96; MUITAS = 3  # amostras e bytes de cada trama; uma frase em mais unidades do que isto vai para o ficheiro «geral»
 le = lambda n: json.load(open(os.path.join(A.lista, n)))
 
@@ -26,6 +27,19 @@ def junta(pastas, chave):
 
 PT = junta(A.pt, lambda k, v: v['t']); EST = {q: l[0] for q, l in junta(A.est, lambda k, v: k).items()}; TEXTO = {x['k']: x['t'] for x in le('pt.json')}; FRASES = le('frases.json')
 som = lambda f: sf.read(f, dtype='float32')[0]
+
+
+def velhos(p):
+    """Onde está cada frase numa montagem anterior, { chave: { palavras: (ficheiro, byte, tamanho, tramas) } }, e por que ordem estão em cada ficheiro."""
+    R, O = collections.defaultdict(dict), {}
+    for a in ('3', '7') if p else ():
+        for u, l in json.load(open(os.path.join(p, a + '.json'))).items():
+            b = 0; O[f'{a}/{u}'] = o = {}
+            for i, x in enumerate(l.split(',')): k, m, n = x.split(' '); m, n = int(m), int(n); z = 4 + 2 * n + BYTES * m; R[k].setdefault(n, (f'{a}/{u}', b, z, m)); o[k] = i; b += z
+    return R, O
+
+
+VELHAS, ORDEM = velhos(A.velho)
 
 
 def limita(w, teto=.84):
@@ -118,32 +132,28 @@ def mp3(w):
 
 def unidade(u, X):
     """Escreve o ficheiro de uma unidade; devolve a sua linha do índice, os bytes, os segundos e as frases que faltam."""
-    W, M, t, faltam = [np.zeros(TR * 4, 'float32')], [], 4, []
+    W, M, t, faltam, P, L, seg = [np.zeros(TR * 4, 'float32')], [], 4, [], bytearray(), [], 0; o = ORDEM.get(u, {}); X = sorted(X, key=lambda x: o.get(x['k'], len(o)))  # as antigas pela ordem em que estavam: um ficheiro que não mudou fica igual, byte por byte
     for x in X:
+        if x['k'] in VELHAS:
+            v = VELHAS[x['k']]; n = len(x['n']) if len(x['n']) in v else next(iter(v)); f, b, z, m = v[n]
+            with open(os.path.join(A.velho, f + '.mp3'), 'rb') as g: g.seek(b); c = g.read(z)
+            assert len(c) == z and struct.unpack('<I', c[:4])[0] == int(x['k'], 36) % 2**32, f'o índice e o som de {f} não são da mesma montagem'; P += c; L.append(f"{x['k']} {m} {n}"); seg += m * TR / SR; continue
         r = faz(x)
         if r is None: faltam.append(x['k']); continue
         w, T = r; n = -(-len(w) // TR); W += [np.pad(limita(w), (0, n * TR - len(w))), np.zeros(TR * 5, 'float32')]; M.append((x['k'], t, n, T)); t += n + 5
-    if not M: return None, 0, 0, faltam
-    s = mp3(np.concatenate(W)); P = bytearray(); L = []
+    if not M and not L: return None, 0, 0, faltam
+    s = mp3(np.concatenate(W)) if M else b''
     for k, f0, n, T in M:  # o MP3 atrasa o som 1105 amostras: uma trama e 22 ms
         c = s[(f0 + 1) * BYTES:(f0 + n + 3) * BYTES]; P += struct.pack(f'<I{len(T)}H', int(k, 36) % 2**32, *(min(65535, round((q + .022) * 100)) for q in T)) + c; L.append(f'{k} {len(c) // BYTES} {len(T)}')
-    f = os.path.join(A.saida, u + '.mp3'); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'wb').write(P); return ','.join(L), len(P), t * TR / SR, faltam
+    f = os.path.join(A.saida, u + '.mp3'); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'wb').write(P); return ','.join(L), len(P), seg + t * TR / SR, faltam
 
 
 if __name__ == '__main__':
-    ONDE = collections.defaultdict(list); INDICE = collections.defaultdict(dict); TEM = {}
-    if A.ja:
-        for a in ('3', '7'): INDICE[a] = json.load(open(os.path.join(A.ja, a + '.json'))); TEM.update({f'{a}/{u}': {q.split(' ')[0] for q in l.split(',')} for u, l in INDICE[a].items()})
-        GERAL = {a: set().union(*(TEM[f'{a}/{u}'] for u in i if u.startswith('geral'))) for a, i in INDICE.items()}; NOVO = {a: f'{a}/geral' + str(next(n for n in range(2, 99) if f'geral{n}' not in i)) for a, i in INDICE.items()}
+    ONDE = collections.defaultdict(list); INDICE = collections.defaultdict(dict)
     for x in FRASES:
         anos = collections.defaultdict(set)
         for u in x['d']: a, r = u.split('/', 1); anos[a].add(r)
         for a, us in anos.items():
-            if A.ja:
-                if x['k'] not in GERAL[a]:  # as frases novas de um ficheiro que não se mexe vão para o «geral2», ou para o «geral3» se esse já existir
-                    N = {f'{a}/{u}' if f'{a}/{u}' not in TEM else NOVO[a] for u in us if x['k'] not in TEM.get(f'{a}/' + u.rsplit('.', 1)[0], ())}
-                    for u in ([NOVO[a]] if NOVO[a] in N or len(N) > MUITAS else sorted(N)): ONDE[u].append(x)
-                continue
             for u in (['geral'] if 'geral' in us or len(us) > MUITAS else sorted(us)): ONDE[f'{a}/{u}'].append(x)
     faltam = set(); bytes_ = seg = 0; us = [u for u in ONDE if not A.so or u in A.so]
     with multiprocessing.get_context('fork').Pool(A.fios) as P:

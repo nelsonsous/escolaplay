@@ -12,7 +12,7 @@ import numpy as np, librosa, soundfile as sf, torch
 from motor import SR
 
 A = argparse.ArgumentParser(); A.add_argument('frases'); A.add_argument('pasta'); A.add_argument('--modelos', default='modelos'); A.add_argument('--tomadas', type=int, default=4); A.add_argument('--parte', default='1/1'); A.add_argument('--minutos', type=float, default=1e9); A.add_argument('--semente', type=int, default=0); A.add_argument('--wav', action='store_true'); A = A.parse_args()
-FIOS = os.cpu_count() or 4; LOTE = 16; RITMO = 13.8  # letras por segundo: é a velocidade de quem explica com calma
+FIOS = int(os.environ.get('FIOS', 0)) or os.cpu_count() or 4; LOTE = int(os.environ.get('LOTE', 16)); RITMO = 13.8  # letras por segundo: é a velocidade de quem explica com calma
 torch.set_num_threads(FIOS); t0 = time.time(); os.makedirs(A.pasta, exist_ok=True); onde = lambda n: os.path.join(A.pasta, n)
 i, n = map(int, A.parte.split('/')); FRASES = sorted(json.load(open(A.frases)), key=lambda x: (x.get('p', 0), len(x['t']), x['k']))[i - 1::n]; I = json.load(open(onde('indice.json'))) if os.path.exists(onde('indice.json')) else {}
 

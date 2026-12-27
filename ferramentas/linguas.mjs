@@ -32,7 +32,8 @@ const U = []; for (const a of [3, 7]) for (const d of PLANO[a]) if (['ing', 'fr'
   const m = await carrega(a, d.id, u.id), lg = d.id === 'ing' ? 'en' : 'fr', S = new Set(), poe = s => { if (/\p{L}/u.test(s) && !/^img:/.test(s)) S.add(limpa(s)); };
   const G = (await proprios(a, d.id + '/' + u.id)).flatMap((g, i) => Array.from({ length: 60 }, (_, k) => { try { return g.g(dado(k * 97 + i)); } catch { return null; } })).filter(Boolean), E = [...m.exercicios, ...G];
   for (const c of m.licao) for (const s of dosCartoes(c)) { poe(s); partesCel(s).forEach(poe); } for (const e of E) dosEx(e).forEach(poe);
-  const T = [...textos(m), ...G.flatMap(textos)].filter(s => !/^img:/.test(s)); for (const s of T) for (const x of s.matchAll(/\*\*(.+?)\*\*|\*(.+?)\*|«(.+?)»/g)) poe(x[1] || x[2] || x[3]);
+  const D = ((await import(new URL(`conteudo/duvidas/${a}/${d.id}.js`, RAIZ))).default[u.id] || []).flatMap(x => [x.q, x.r, x.mais, ...textos(x.visual || {})]);
+  const T = [...textos(m), ...G.flatMap(textos), ...D].filter(s => !/^img:/.test(s)); for (const s of T) for (const x of s.matchAll(/\*\*(.+?)\*\*|\*(.+?)\*|«(.+?)»/g)) poe(x[1] || x[2] || x[3]);
   U.push({ lg, S, T, O: E.map(e => e.ouvir).filter(Boolean) });
 }
 const semPt = (s, lg) => pal(s).every(w => !PT.has(w) && !soPt(w, lg) || AMB.has(w) || listas[lg].has(w)), frases = s => s.split(/[«».!?]+/).flatMap(partesCel);

@@ -66,7 +66,7 @@ const CENAS = {
           document.getElementById('app').replaceChildren(); location.hash = `#/${rota}?${R.perguntas}`; for (let k = 0; k < 100 && !tela()?.ex; k++) await dorme(20); if (!tela()?.ex) { R.presos.push(rota); continue; } R.ecras++;
           for (let i = 0; i < 24 && tela(); i++) {
             const t = tela(), antes = t.ex; if (t.querySelector('.paragem')) { clica(t.querySelector('.rodape .principal')); await dorme(15); continue; } // de dez em dez há uma paragem
-            responde(t, i % 4 !== 1 || !!t.querySelector('.op.mal, .op:disabled')); R.perguntas++; await dorme(25); const b = t.querySelector('.fb .btn'); if (b) clica(b); for (let k = 0; k < 60 && t.isConnected && t.ex === antes && !t.querySelector('.rodape:not([hidden]) .principal'); k++) await dorme(10); await dorme(5);
+            responde(t, i % 4 !== 1 || !!t.querySelector('.op.mal, .op:disabled')); R.perguntas++; await dorme(25); const b = t.querySelector('.fb .segue'); if (b) clica(b); for (let k = 0; k < 60 && t.isConnected && t.ex === antes && !t.querySelector('.rodape:not([hidden]) .principal'); k++) await dorme(10); await dorme(5);
           }
         }
         return { ...R, frases: window.__lidas };

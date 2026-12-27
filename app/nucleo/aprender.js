@@ -7,13 +7,13 @@ import { dia, ganha, guarda } from './estado.js';
 export const ESPERA = [1, 3, 7, 16, 35];
 
 const abertas = new Map();
-/** Lê uma unidade («mat/fracoes») e dá a cada exercício um id que não muda se a ordem mudar. */
+/** Lê uma unidade («mat/fracoes») e dá a cada exercício um id que não muda se a ordem mudar. Quando se melhora o texto de uma pergunta, o id antigo fica escrito nela, para não se perder o que já foi feito. */
 export function abre(ano, chave) {
   const k = ano + '/' + chave;
   if (!abertas.has(k)) {
     const [disc, id] = chave.split('/'), p = import(`../../conteudo/${ano}/${disc}/${id}.js`).then(m => {
       const u = m.default, visto = {};
-      const exercicios = u.exercicios.map(e => { let h = hash36(e.tipo + '|' + e.q + '|' + (e.frase || e.ouvir || e.visual?.alvo || '')); if (visto[h]) h += visto[h]++; else visto[h] = 1; return { ...e, id: h, unid: chave, textoLer: e.texto ? u.textos?.[e.texto] : null }; });
+      const exercicios = u.exercicios.map(e => { let h = e.id; if (!h) { h = hash36(e.tipo + '|' + e.q + '|' + (e.frase || e.ouvir || e.visual?.alvo || '')); if (visto[h]) h += visto[h]++; else visto[h] = 1; } return { ...e, id: h, unid: chave, textoLer: e.texto ? u.textos?.[e.texto] : null }; });
       return { ...unidade(ano, disc, id), ...u, chave, disc, ano, exercicios };
     });
     p.catch(() => abertas.delete(k)); abertas.set(k, p);

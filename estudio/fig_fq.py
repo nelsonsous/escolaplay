@@ -90,7 +90,7 @@ def monte(x, y, z, R, H, cor, n=40, g=.035, sem=3, **k):
 # ---------- material e misturas ----------
 @figura('material-lab', 'Oito peças de material de laboratório, numa bancada com dois níveis.', fundo=CREME, elev=20, margem=.07)
 def _():
-    placa_b(6.4, 1.2, 1.15)
+    placa_b(6.4, 1.2, 1.15, '#34507F'); caixa(0, -.72, -.03, 6.4, 2.1, .05, '#34507F', r=.02, rug=.8, coat=.05) # azul-escuro: o vidro sem líquido vê-se bem
     gobele(-2.25, .95, 1.15, .95, AGUA, .65); erlen(-.75, .95, 1.15, .98, '#23B26D', .55); proveta(.6, .95, 1.15, .9, [(0, 1.1, VIN)]); balao_vol(2.1, .95, 1.15, .95, '#FF9F1C', .55)
     x = -2.3; cilindro(x - .72, -.55, 0, .26, .09, 'cinzae'); cilindro(x - .72, -.55, 0, .04, .95, 'cinza', metal=.8, rug=.3); tubo([(x - .72, -.55, .85), (x - .2, -.55, .85)], .035, 'cinza', metal=.8, rug=.3); toro(x, -.55, .85, .2, .04, 'cinza', metal=.8, rug=.3); funil(x, -.55, .2, .85)
     vareta((-1.35, -.95, .04), (-.35, .05, .04), .05); vidro_relogio(.7, -.5, 0, 1.0); pipeta(1.55, -.75, .16, 1.0, rot=(0, 72, 28))

@@ -2,7 +2,7 @@
 import { K, f1, T, R, L, P, C, seta, quebra, clara, rotulada, rotuladas } from '../traco.js';
 import { plural } from '../../nucleo/util.js';
 
-const larg = (t, s) => String(t).length * s * .56;
+const larg = (t, s) => String(t).length * s * .56, HALO = ' stroke="#fff" stroke-width="4" paint-order="stroke"';
 const linhas = (x, y, l, o = {}) => l.map((t, i) => T(x, y + i * (o.s || 14) * 1.2, t, o)).join('');
 const caixa = (x, y, w, h, i, o = '') => R(x, y, w, h, 12, clara(i, 14), `stroke="${K(i)}" stroke-width="2" ${o}`);
 /** Pessoa simples, de pé, com os pés em (x, y) e altura a. */
@@ -32,7 +32,7 @@ const retrato = (x, y, m, i) => C(x, y, 23, clara(i, 22), `stroke="${K(i)}" stro
 export default {
   /** Frase em caixas com a função (ou classe) de cada uma. partes [[texto, função, {dentro:[[texto, função]…]}]]; mostra: true escreve as funções. */
   analise(v, op) {
-    const { partes: frase, mostra, lg } = v; if (mostra || frase.every(p => !p[1] && !p[2]?.dentro)) v.nomes ??= false; const rot = rotulada(v, op), py = op?.toca ? 22 : -2;
+    const { partes: frase, mostra, lg } = v; if (mostra || frase.every(p => !p[1] && !p[2]?.dentro)) v.nomes ??= false; const rot = rotulada(v, op);
     const w = 360, F = frase.some(p => p[2]?.dentro) ? 16 : 17, itens = [], tapa = v.letras === true ? true : [v.alvo || [], Array.isArray(v.letras) ? v.letras : Object.keys(v.letras || {})].flat(), ve = k => tapa !== true && !tapa.includes(k);
     frase.forEach(([t, f, o], i) => { const k = 'p' + (i + 1); if (o?.dentro) o.dentro.forEach(([a, b], j) => itens.push({ k: k + 'abcdef'[j], t: a, f: b, grupo: { k, f, n: o.dentro.length }, j, cor: i })); else itens.push({ k, t, f, cor: i }); });
     if (itens.some(e => !e.f)) v.nomes ??= itens.flatMap(e => [e.f && e.k, !e.j && e.grupo?.f && e.grupo.k]).filter(Boolean);
@@ -41,7 +41,7 @@ export default {
     // um grupo encaixado começa numa fila nova e fica dentro de uma moldura
     const filas = [[]]; let x = 0;
     itens.forEach((e, i) => { const junto = e.grupo && !e.j ? itens.slice(i, i + e.grupo.n).reduce((s, o) => s + o.w + 6, -6) : 0, max = e.grupo ? 340 : 354, muda = i && (e.grupo?.k !== itens[i - 1].grupo?.k); if (x && (muda || x + (junto && junto <= max ? junto : e.w) > max)) { filas.push([]); x = 0; } filas.at(-1).push(e); x += e.w + 6; });
-    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, quais = rot && rotuladas(v, op), baixo = fila => mostra ? nLin * 17 + 10 : !rot ? 2 : quais === true || fila.some(e => quais.includes(e.k)) ? 52 : 8;
+    const nLin = mostra ? Math.max(...itens.map(e => quebra(e.f, 12).length)) : 0, quais = rot && rotuladas(v, op), baixo = fila => mostra ? nLin * 17 + 10 : !rot ? 2 : op?.toca && !fila[0].grupo ? 10 : quais === true || fila.some(e => quais.includes(e.k)) ? 52 : 8;
     let y = 4, c = '', fundo = '', partes = {}, g = null;
     filas.forEach((fila, n) => {
       const grupo = fila[0].grupo, hb = Math.max(...fila.map(e => e.l.length)) * 21 + 16, lf = fila.reduce((s, e) => s + e.w + 6, -6); let px = (w - lf) / 2;
@@ -51,7 +51,7 @@ export default {
         const cx = px + e.w / 2, cor = e.grupo ? e.j : e.cor;
         c += R(px, y, e.w, hb, 11, clara(cor % 6, 15), 'style="stroke:#fff;stroke-width:1"') + R(px + 3, y + hb - 5, e.w - 6, 5, 2.5, K(cor % 6)) + linhas(cx, y + hb / 2 - (e.l.length - 1) * 10.5 + 5, e.l, { s: F });
         if (mostra && ve(e.k)) c += linhas(cx, y + hb + 18, quebra(e.f, 12), { s: 14.5, w: 800, c: 'var(--v2)' });
-        partes[e.k] = [cx, y + hb + py, e.f || e.t, e.f ? `«${e.t}»` : '', 'b'];
+        partes[e.k] = [cx, y + hb - 2, e.f || e.t, e.f ? `«${e.t}»` : '', 'b', [px, y, e.w, hb]];
         px += e.w + 6;
       }
       y += hb + baixo(fila);
@@ -87,39 +87,48 @@ export default {
     return { w, h, max: 600, corpo: c, partes, alt: `Linha do tempo verbal com ${marcos.map(m => `«${m[1]}» no ${m[0]}`).join(', ')}.` };
   },
   /** Palavra em sílabas; t: índice (de 0) da sílaba tónica, que fica maior. Sem t, ficam todas iguais. */
-  silabas({ p, t }) {
+  silabas(v) {
+    const { p, t } = v; if (t != null && p.length > 3) v.nomes ??= ['s' + (t + 1), 's' + (t > 1 ? 1 : p.length)];
     const w = 360, base = p.map((s, i) => larg(s, i === t ? 38 : 28) + (i === t ? 34 : 24)), soma = base.reduce((a, b) => a + Math.max(b, 52), 0) + 8 * (p.length - 1), k = Math.min(1, 352 / soma);
     let x = (w - soma * k) / 2, c = '', partes = {};
     p.forEach((s, i) => { const q = Math.max(base[i], 52) * k, ton = i === t, a = ton ? 88 : 62, y = 96 - a; c += R(x, y, q, a, 14, clara(ton ? 1 : 0, ton ? 26 : 14), `stroke="${K(ton ? 1 : 0)}" stroke-width="${ton ? 4 : 2}"`) + T(x + q / 2, y + a / 2 + (ton ? 13 : 9), s, { s: f1((ton ? 38 : 28) * Math.max(.72, k)), w: ton ? 800 : 600 }) + C(x + q / 2, 110, ton ? 8 : 4, ton ? K(1) : 'var(--vs)');
-      partes['s' + (i + 1)] = [x + q / 2, 118, t == null ? `${i + 1}.ª sílaba` : ton ? 'sílaba tónica' : 'sílaba átona', `«${s}»`, 'b']; x += q + 8 * k; });
+      partes['s' + (i + 1)] = [x + q / 2, 118, t == null ? `${i + 1}.ª sílaba` : ton ? 'sílaba tónica' : 'sílaba átona', `«${s}»`, 'b', [x, y, q, a]]; x += q + 8 * k; });
     return { w, h: 200, max: 520, corpo: c, partes, alt: `A palavra ${p.join('')} dividida em ${p.length} sílabas.` };
   },
   /** Família de palavras: o radical r ao centro, com peças de prefixos e de sufixos que encaixam. */
   palavraFamilia(v) {
-    const { r, pref = [], suf = [] } = v; v.nomes ??= ['radical', ...(pref.length ? ['pref1'] : []), ...(suf.length ? ['suf1'] : [])];
-    const w = 360, n = Math.max(pref.length, suf.length, 1), H = 46, h = n * (H + 10) + 90, meio = 44 + (n * (H + 10) - 10) / 2, wr = Math.max(96, larg(r, 24) + 36), so = !pref.length || !suf.length, lado = so ? w - wr - 60 : (w - wr) / 2 - 12;
-    const mede = t => Math.min(lado - 36, Math.max(74, larg(t, 20) + 30)), outro = so && (pref.length || suf.length) ? Math.max(...[...pref, ...suf].map(mede)) + 12 : 0, xr = (w - wr - outro) / 2 + (pref.length ? outro : 0), xm = xr + wr / 2; let c = R(xr, meio - 36, wr, 72, 14, clara(3, 36), `stroke="${K(3)}" stroke-width="3.5"`) + T(xm, meio + 8, r, { s: 24, w: 800 }), partes = { radical: [xm, meio + 36, 'radical', 'A parte comum a todas as palavras da família.', 'b'] };
+    const { r, pref = [], suf = [] } = v; const sufixo = suf.findIndex(t => t.length > 1); v.nomes ??= ['radical', ...(pref.length ? ['pref1'] : []), ...(sufixo >= 0 ? ['suf' + (sufixo + 1)] : [])];
+    const w = 360, n = Math.max(pref.length, suf.length, 1), H = 46, topo = 57, h = topo + n * (H + 10) + 46, meio = topo + (n * (H + 10) - 10) / 2, wr = Math.max(96, larg(r, 24) + 36), so = !pref.length || !suf.length, lado = so ? w - wr - 60 : (w - wr) / 2 - 12;
+    const mede = t => Math.min(lado - 36, Math.max(74, larg(t + '-', 20) + 32)), outro = so && (pref.length || suf.length) ? Math.max(...[...pref, ...suf].map(mede)) + 12 : 0, xr = (w - wr - outro) / 2 + (pref.length ? outro : 0), xm = xr + wr / 2; let c = R(xr, meio - 36, wr, 72, 14, clara(3, 36), `stroke="${K(3)}" stroke-width="3.5"`) + T(xm, meio + 8, r, { s: 24, w: 800 }), partes = { radical: [xm, meio + 36, 'radical', 'A parte comum a todas as palavras da família.', 'b', [xr, meio - 36, wr, 72]] };
     const pecas = (lista, esq) => lista.forEach((t, i) => {
-      const q = mede(t), y = 44 + (i + (n - lista.length) / 2) * (H + 10), x = esq ? xr - 12 - q : xr + wr + 12, ym = y + H / 2, cor = esq ? 0 : 2;
+      const q = mede(t), y = topo + (i + (n - lista.length) / 2) * (H + 10), x = esq ? xr - 12 - q : xr + wr + 12, ym = y + H / 2, cor = esq ? 0 : 2;
       // o encaixe: a peça tem um dente virado para o radical
       const d = esq ? `M${x + 10} ${y}H${x + q}V${ym - 9}c14 -4 14 22 0 18V${y + H}H${x + 10}q-10 0 -10 -10V${y + 10}q0 -10 10 -10Z` : `M${x} ${y}H${x + q - 10}q10 0 10 10V${y + H - 10}q0 10 -10 10H${x}V${ym + 9}c-14 4 -14 -22 0 -18Z`;
       c += P(d, clara(cor, 22), K(cor), 2.5) + T(x + q / 2 + (esq ? 0 : 2), ym + 7, esq ? t + '-' : '-' + t, { s: 20, w: 800 });
-      partes[(esq ? 'pref' : 'suf') + (i + 1)] = [esq ? x + 2 : x + q - 2, ym, esq ? 'prefixo' : 'sufixo', `«${t}» junta-se ${esq ? 'antes' : 'depois'} do radical.`, esq ? 'e' : 'd'];
+      partes[(esq ? 'pref' : 'suf') + (i + 1)] = [...(i === 0 ? [x + q / 2, y] : i === lista.length - 1 ? [x + q / 2, y + H] : [esq ? x - 4 : x + q + 4, ym]), esq ? 'prefixo' : t.length > 1 ? 'sufixo' : 'vogal final', `«${t}» junta-se ${esq ? 'antes' : 'depois'} do radical.`, i === 0 ? 'c' : i === lista.length - 1 ? 'b' : esq ? 'e' : 'd', [x, y, q, H]];
     });
     pecas(pref, true); pecas(suf, false);
-    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${plural(pref.length, 'prefixo', 'prefixos')} e ${plural(suf.length, 'sufixo', 'sufixos')}.` };
+    return { w, h, max: 520, corpo: c, partes, alt: `O radical ${r} com ${plural(pref.length, 'prefixo', 'prefixos')} e ${plural(suf.length, 'terminação', 'terminações')}.` };
   },
-  /** Momentos da ação: situação inicial, problema, peripécias e desenlace; simples: princípio, meio e fim. */
-  narrativa({ simples }, op) {
-    const longe = op?.toca ? 35 : 15;
+  /** Momentos da ação: situação inicial, problema, peripécias e desenlace; simples: princípio, meio e fim; quadros: os três quadrados do plano da história. */
+  narrativa(v, op) {
+    const { simples, quadros, letras, alvo, mostra } = v;
+    if (quadros) {
+      const w = 360, q = 100, y = 8, N = [['principio', 'princípio', 'Quem, onde e quando.', 2], ['meio', 'meio', 'O que acontece: o problema.', 1], ['fim', 'fim', 'Como tudo se resolve.', 4]], partes = {}; let c = '';
+      N.forEach(([k, n, d, cor], i) => { const x = 8 + i * 122, cx = x + q / 2; c += R(x, y, q, q, 16, clara(cor, 14), `stroke="${K(cor)}" stroke-width="3"`) + (i < 2 ? P(`M${x + q + 5} ${y + q / 2}h11m-5 -5l5 5l-5 5`, 'none', 'var(--v2)', 3.5) : '');
+        c += !op?.licao ? [26, 46, 66].map((a, j) => L(x + 18, y + a, x + q - (j === 2 ? 40 : 18), y + a, 'var(--vs)', 5)).join('') : i === 0 ? C(cx - 18, y + 36, 11, K(cor)) + P(`M${cx - 36} ${y + 78}q0 -28 18 -28t18 28Z`, K(cor)) + P(`M${cx + 6} ${y + 78}v-26l15 -14l15 14v26Z`, clara(3, 60), K(3), 3) : i === 1 ? P([...Array(16)].map((_, j) => { const g = j * Math.PI / 8, r = j % 2 ? 22 : 36; return `${j ? 'L' : 'M'}${f1(cx + r * Math.sin(g))} ${f1(y + 50 - r * Math.cos(g))}`; }).join('') + 'Z', clara(3, 60), K(cor), 3) + T(cx, y + 62, '!', { s: 34, w: 800, c: K(cor) }) : P(`M${cx - 18} ${y + 80}V${y + 22}`, 'none', 'var(--v2)', 5) + P(`M${cx - 16} ${y + 22}h42l-10 14l10 14h-42Z`, K(cor));
+        if (mostra) c += T(cx, y + q + 24, n, { s: 19, w: 800 }); partes[k] = [cx, y + q, n, d, 'b', [x, y, q, q]]; });
+      return { w, h: rotulada(v, op) ? 158 : mostra ? 142 : 116, max: 560, corpo: c, partes, alt: 'Três quadrados em fila, da esquerda para a direita, para o plano da história.' };
+    }
+    const marcas = op?.toca || op?.vagas || letras || alvo, longe = op?.toca ? 0 : 15;
     const w = 360, D = simples ? { principio: [58, 150, 'princípio', 'Quem, onde e quando.'], meio: [180, 76, 'meio', 'O que acontece: o problema.'], fim: [302, 150, 'fim', 'Como tudo se resolve.'] }
       : { inicial: [40, 156, 'situação inicial', 'Apresentam-se as personagens, o lugar e o tempo.'], problema: [126, 110, 'problema', 'Algo vem mudar a situação.'], peripecias: [222, 62, 'peripécias', 'As ações para resolver o problema.'], desenlace: [320, 150, 'desenlace', 'Como a história acaba.'] };
-    const pts = Object.values(D), y0 = 44;
+    const pts = Object.values(D), y0 = mostra ? 0 : 44;
     const caminho = simples ? `M16 ${150 + y0}H80C130 ${150 + y0} 130 ${76 + y0} 180 ${76 + y0}S230 ${150 + y0} 280 ${150 + y0}H344` : `M14 ${156 + y0}H62C92 ${156 + y0} 100 ${120 + y0} 126 ${110 + y0}L170 ${70 + y0}L196 ${92 + y0}L222 ${62 + y0}L246 ${82 + y0}L266 ${48 + y0}C292 ${80 + y0} 288 ${150 + y0} 320 ${150 + y0}H348`;
     let c = P(`${caminho}V${200 + y0}H16Z`, clara(0, 12)) + P(caminho, 'none', K(0), 5), partes = {};
-    Object.entries(D).forEach(([k, [x, y, n, d]], i) => { c += C(x, y + y0, 17, K(simples ? [2, 1, 4][i] : [2, 1, 3, 4][i]), 'stroke="#fff" stroke-width="3"') + T(x, y + y0 + 6, i + 1, { s: 17, w: 800, c: '#fff' });
+    Object.entries(D).forEach(([k, [x, y, n, d]], i) => { c += C(x, y + y0, 17, K(simples ? [2, 1, 4][i] : [2, 1, 3, 4][i]), 'stroke="#fff" stroke-width="3"') + (marcas ? '' : T(x, y + y0 + 6, i + 1, { s: 17, w: 800, c: '#fff' })) + (mostra ? T(Math.max(larg(n, 18) / 2 + 4, Math.min(w - larg(n, 18) / 2 - 4, x)), y + y0 + (i === 2 && !simples || i === 1 && simples ? -27 : 40), n, { s: 18, w: 800, x: HALO }) : '');
       partes[k] = [x, y + y0 + (i === 2 && !simples || i === 1 && simples ? -longe : longe), n, d, i === 2 && !simples || i === 1 && simples ? 'c' : 'b']; });
-    return { w, h: 208 + y0, max: 600, corpo: c, partes, alt: `Arco da narrativa com ${pts.length} momentos numerados.` };
+    return { w, h: 208 + y0, max: 600, corpo: c, partes, alt: `Arco da narrativa com ${pts.length} momentos.` };
   },
   /** tipo: 'participante' (quem conta vive a história), 'nao' (conta de fora); sem tipo, os dois. */
   narrador({ tipo }) {
@@ -144,12 +153,12 @@ export default {
     est.forEach((e, i) => {
       const y1 = y;
       for (const [t, n] of e) { const l = quebra(t, corta); c += linhas(34, y + 17, l, { s: f1(F), a: 'start', w: 500 }); if (rima[n]) { const j = rima[n].toLowerCase().charCodeAt(0) - 97; c += C(340, y + 11, 12, clara((j + 6) % 6, 30), `stroke="${K((j + 6) % 6)}" stroke-width="2"`) + T(340, y + 16, rima[n], { s: 15, w: 800 }); r1 ??= y; }
-        partes['v' + (n + 1)] = [Math.min(316, 40 + larg(l[0], F) * .93), y + 12, `${n + 1}.º verso`, `«${t}»`, 'd']; y += l.length * F * 1.2 + 9; }
+        partes['v' + (n + 1)] = [Math.min(316, 40 + larg(l[0], F) * .93), y + 12, `${n + 1}.º verso`, `«${t}»`, 'd', [28, y - 1, 294, l.length * F * 1.2 + 3]]; y += l.length * F * 1.2 + 9; }
       c += P(`M22 ${y1 + 2}h-8V${f1(y - 8)}h8`, 'none', K(3), 3);
       const nome = ['monóstico', 'dístico', 'terceto', 'quadra', 'quintilha', 'sextilha'][e.length - 1];
-      partes['e' + (i + 1)] = [14, y1 + 2, nome ? `estrofe (${nome})` : 'estrofe', `Grupo de ${e.length} versos.`, 'c']; y += 22;
+      partes['e' + (i + 1)] = [14, y1 + 2, nome ? `estrofe (${nome})` : 'estrofe', `Grupo de ${e.length} versos.`, 'c', [5, y1 - 7, 323, y - y1 + 8]]; y += 22;
     });
-    if (rima.length) partes.rima = [340, r1 - 2, 'esquema rimático', rima.join(' '), 'c'];
+    if (rima.length) partes.rima = [340, r1 - 14, 'esquema rimático', rima.join(' '), 'c', [325, r1 - 5, 30, y - 22 - r1]];
     return { w, h: y - 8, max: 560, corpo: lg ? `<g lang="${lg}">${c}</g>` : c, partes, alt: `Poema com ${k} versos em ${est.length} ${est.length === 1 ? 'estrofe' : 'estrofes'}.` };
   },
   /** Alturas à escala: lista [[nome, valor, rótulo?]]; u: unidade; forma: 'pessoa' | 'caixa'. */
@@ -162,7 +171,7 @@ export default {
       c += L(x - 34, topo, x + 34, topo, 'var(--vs)', 2, 'stroke-dasharray="4 5"') + T(x, base + 22, nome, { s: 16, w: 800 }) + T(x, base + 42, `${String(val).replace('.', ',')} ${u}`.trim(), { s: 15, c: 'var(--v2)' });
       partes['o' + (i + 1)] = [x, topo - 2, rot || nome, '', 'c'];
     });
-    return { w, h: base + 52, max: 520, corpo: c, partes, alt: `Comparação de tamanhos: ${lista.map(e => `${e[0]} ${e[1]} ${u}`).join(', ')}.` };
+    return { w, h: base + 52, max: 520, corpo: c, partes, grupos: [] /* «quem é alto?» não tem uma só resposta */, alt: `Comparação de tamanhos: ${lista.map(e => `${e[0]} ${e[1]} ${u}`).join(', ')}.` };
   },
   /** Um gato e uma caixa: pos = in | on | under | behind | infront | nextto | between. */
   preposicoes(v) {
@@ -171,7 +180,7 @@ export default {
     const gato = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` + P('M20 -10q26 -2 18 -34', 'none', '#E8892B', 8) + `<ellipse cx="0" cy="-18" rx="25" ry="20" fill="#F5A03C"/>` + P('M-22 -52l2 -22l14 13zM22 -52l-2 -22l-14 13z', '#E8892B', '#E8892B', 3) + C(0, -48, 21, '#F5A03C') + C(-8, -50, 3, '#222') + C(8, -50, 3, '#222') + P('M-3 -42h6l-3 4z', '#A0452A') + P('M-12 -40l-18 -3M-12 -36l-18 3M12 -40l18 -3M12 -36l18 3', 'none', '#7A4A20', 1.3) + '</g>';
     const cx = (x, aberta) => (aberta ? R(x - 52, chao - 82, 104, 22, 4, '#8A6136') : P(`M${x - 52} ${chao - 70}l16 -16h104l-16 16z`, '#E3BC85')) + P(`M${x + 52} ${chao - 70}l16 -16v70l-16 16z`, '#A87B48') + R(x - 52, chao - 70, 104, 70, 3, '#CC9C62', 'stroke="#8A6136" stroke-width="2"') + R(x - 8, chao - 70, 16, 24, 2, '#E3BC85');
     const mesa = R(96, 58, 148, 12, 5, '#B98A55') + R(108, 70, 10, chao - 70, 3, '#8A6136') + R(222, 70, 10, chao - 70, 3, '#8A6136');
-    const c = { in: () => R(118, chao - 82, 104, 22, 4, '#8A6136') + gato(170, chao - 44) + cx(170, false).replace(/<path[^>]*#E3BC85[^>]*>/, ''), on: () => cx(170) + gato(176, chao - 80), under: () => mesa + gato(170, chao), behind: () => gato(186, chao - 56) + cx(170), infront: () => cx(170) + gato(160, chao + 16), nextto: () => cx(132) + gato(244, chao), between: () => cx(78) + cx(264) + gato(174, chao, .9) }[pos] || (() => cx(170) + gato(170, chao - 80));
+    const c = { in: () => R(118, chao - 82, 104, 22, 4, '#8A6136') + gato(170, chao - 44) + cx(170, false).replace(/<path[^>]*#E3BC85[^>]*>/, ''), on: () => cx(170) + gato(176, chao - 80), under: () => mesa + gato(170, chao), behind: () => gato(208, chao - 16) + cx(136), infront: () => cx(170) + gato(160, chao + 16), nextto: () => cx(132) + gato(244, chao), between: () => cx(78) + cx(264) + gato(174, chao, .9) }[pos] || (() => cx(170) + gato(170, chao - 80));
     return { w, h: h - 6, max: 460, corpo: R(8, chao, 324, 6, 3, 'var(--vg)') + c(), partes: {}, alt: pos === 'between' ? 'Um gato e duas caixas.' : pos === 'under' ? 'Um gato e uma mesa.' : 'Um gato e uma caixa.' };
   },
   /** pessoas {chave: [nome, 'm'|'f']}, chaves: avo, ava (pais do pai), avo2, ava2 (pais da mãe), pai, mae, tio, tia (irmãos do pai), eu, irmao, irma, primo, prima. */
@@ -187,7 +196,7 @@ export default {
       // a tocar, o ponto vai para o canto do retrato, para não tapar o nome
       partes[k] = [...(op?.toca ? [x + 21, y + 12] : [x, y + 48]), PARENTES[lg]?.[i] || k, '', op?.toca ? 'c' : 'b']; }
     const h = 30 + (G.length - 1) * passo + 96;
-    return { w, h, max: 560, corpo: c, partes, alt: `Árvore genealógica com ${Object.keys(pos).length} pessoas.` };
+    return { w, h, max: 560, corpo: c, partes, grupos: [Object.keys(partes).filter(k => k !== 'eu')], alt: `Árvore genealógica com ${Object.keys(pos).length} pessoas.` };
   },
   /** Horário da semana (até 5 colunas): dias, horas e celas[linha][coluna]. */
   semana(v, op) {
@@ -210,12 +219,12 @@ export default {
     return { w, h: y + 2, max: 560, corpo: lg ? `<g lang="${lg}">${c}</g>` : c, partes, alt: `Horário de ${dias[0]} a ${dias.at(-1)}.` };
   },
   /** Banda desenhada em 2 colunas. vinhetas [{fala:[…], tipo:['fala'|'pensa'|'grito'], cena:'parque'|'casa'|'rua'|'praia', legenda, ono}]; fala[0] é de quem está à esquerda. */
-  bd(v) {
+  bd(v, op) {
     const { vinhetas, lg } = v, n = vinhetas.length, w = 360, largo = i => n % 2 === 1 && i === n - 1;
-    let c = '', y = 34; const partes = {}; const alturas = [];
+    let c = '', y = op?.vagas ? 50 : 34; const partes = {}; const alturas = [];
     const med = vinhetas.map((q, i) => { const W = largo(i) ? 352 : 172, cab = q.legenda ? quebra(q.legenda, largo(i) ? 40 : 18) : [], falas = (q.fala || []).map(t => t ? quebra(t, largo(i) ? 17 : 15) : null); return { W, cab, falas, hc: cab.length ? cab.length * 17 + 9 : 0, hb: falas.filter(Boolean).reduce((s, l) => s + l.length * 17 + 24, 0) }; });
     for (let i = 0; i < n; i += 2) { const hs = med.slice(i, i + 2); alturas.push(Math.max(...hs.map(m => m.hc + m.hb)) + (vinhetas.slice(i, i + 2).some(q => q.ono) ? 112 : 92)); }
-    const poe = (k, x, yy, nome, d, l = 'c') => { partes[k] ||= [x, yy, nome, d, l]; };
+    const poe = (k, x, yy, nome, d, l = 'c', r) => { if (partes[k]) partes[k][6].push(r); else partes[k] = [x, yy, nome, d, l, r, []]; };
     vinhetas.forEach((q, i) => {
       const m = med[i], H = alturas[i >> 1], x = largo(i) || i % 2 === 0 ? 4 : 184, W = m.W, chao = y + H - 24, fundo = { parque: ['#DDF1FB', '#BFE3A8'], casa: ['#FCEFD8', '#D9B98C'], rua: ['#E6ECF5', '#B9C2CF'], praia: ['#D6EFFB', '#F5E0A8'] }[q.cena] || ['#EEF2FB', '#D5DCEA'];
       c += R(x, y, W, H, 6, fundo[0]) + R(x + 1, chao - 8, W - 2, H - (chao - y - 8) - 1, 0, fundo[1]);
@@ -223,15 +232,16 @@ export default {
       if (q.cena === 'praia') c += C(x + W - 22, chao - 58, 13, '#FFC93C');
       if (q.cena === 'casa') c += R(x + W - 40, chao - 72, 30, 28, 3, '#BFE0F5', 'stroke="#8A6136" stroke-width="2.5"') + L(x + W - 25, chao - 72, x + W - 25, chao - 44, '#8A6136', 2);
       const e = x + 34, d = x + W - 48; c += pessoa(e, chao + 6, 68, 1) + pessoa(d, chao + 6, 64, 2, '#222', true);
-      if (m.cab.length) { c += R(x, y, W, m.hc, 6, '#FFE9A8', 'stroke="var(--vt)" stroke-width="1.5"') + linhas(x + W / 2, y + 17, m.cab, { s: 14, w: 700 }); poe('legenda', x + W / 2, y + 2, 'legenda', 'O narrador diz onde, quando ou o que aconteceu.'); }
+      if (m.cab.length) { c += R(x, y, W, m.hc, 6, '#FFE9A8', 'stroke="var(--vt)" stroke-width="1.5"') + linhas(x + W / 2, y + 17, m.cab, { s: 14, w: 700 }); poe('legenda', x + 20, y + m.hc / 2, 'legenda', 'Aqui fala o narrador: diz onde, quando ou o que aconteceu.', 'c', [x, y, W, m.hc]); }
       let by = y + m.hc + 7;
       m.falas.forEach((l, j) => { if (!l) return; const tipo = q.tipo?.[j] || 'fala', bw = Math.min(W - 10, Math.max(...l.map(t => larg(t, 14))) + 22), bh = l.length * 17 + 11, bx = j % 2 ? x + W - 5 - bw : x + 5, ultima = !m.falas.slice(j + 1).some(Boolean), px = j % 2 ? d : e;
         c += balao(bx, by, bw, bh, ultima ? px + (j % 2 ? -6 : 6) : px, ultima ? Math.max(by + bh + 12, chao - 66) : by + bh + 9, tipo) + linhas(bx + bw / 2, by + 19, l, { s: 14, w: tipo === 'grito' ? 800 : 600 });
         const [k, nome, d_] = tipo === 'pensa' ? ['pensamento', 'balão de pensamento', 'Em nuvem, com bolinhas: o que a personagem pensa.'] : tipo === 'grito' ? ['grito', 'balão de grito', 'Aos bicos: a personagem grita.'] : ['balao', 'balão de fala', 'Com bico: o que a personagem diz.'];
-        poe(k, bx + bw - 3, by + bh / 2, nome, d_, 'd'); by += bh + 13; });
-      if (q.ono) { const ox = x + W / 2, oy = chao - 34; c += T(ox, oy, q.ono, { s: 21, w: 900, x: ` transform="rotate(-9 ${ox} ${oy})" style="paint-order:stroke;stroke:#fff;stroke-width:5px"` }); poe('onomatopeia', ox, oy + 6, 'onomatopeia', 'Palavra que imita um som.', 'b'); }
-      c += R(x, y, W, H, 6, 'none', 'stroke="var(--vt)" stroke-width="3"');
-      poe('vinheta', x + W / 2, y + H - 3, 'vinheta', 'Cada quadradinho da história.', 'b');
+        poe(k, bx + bw - 3, by + bh / 2, nome, d_, 'd', [bx, by, bw, bh]); by += bh + 13; });
+      if (q.ono) { const ox = x + W / 2, oy = chao - 34; c += T(ox, oy, q.ono, { s: 21, w: 900, x: ` transform="rotate(-9 ${ox} ${oy})" style="paint-order:stroke;stroke:#fff;stroke-width:5px"` }); poe('onomatopeia', ox, oy + 6, 'onomatopeia', 'Palavra que imita um som.', 'b', [ox - larg(q.ono, 21) * .6 - 6, oy - 25, larg(q.ono, 21) * 1.2 + 12, 36]); }
+      const toda = op?.vagas?.includes?.('vinheta') && i === n - 1; // a que se pede leva a moldura a cores
+      c += R(x, y, W, H, 6, 'none', `stroke="${toda ? K(1) : 'var(--vt)'}" stroke-width="${toda ? 6 : 3}"`);
+      if (i === n - 1) poe('vinheta', x + W / 2, y + H - 3, 'vinheta', 'Cada quadradinho da história.', 'b', [x, y, W, H]);
       if (i % 2 || i === n - 1) y += H + 10;
     });
     v.nomes ??= Object.keys(partes).filter(k => ['vinheta', 'balao', 'legenda', 'onomatopeia'].includes(k));

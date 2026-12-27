@@ -1,5 +1,8 @@
 // Exemplos dos desenhos simples (app/ui/visuais.js), sem partes marcadas.
 export default [
+  // triangulo: angulos (null = «?»); externo 0, 1 ou 2 marca o ângulo de fora desse vértice. barras: valores: true escreve o número em cada uma. termo: extremos: true escreve o mês mais quente e o mais frio
+  { v: 'triangulo', angulos: [55, 65, null], externo: 2 }, { v: 'triangulo', angulos: [70, null, 60], externo: 1 }, { v: 'triangulo', angulos: [null, 60, 70], externo: 0 }, { v: 'barras', valores: true, titulo: 'Livros lidos', eixo: 'livros', dados: [['Ana', 7], ['Rui', 12], ['Inês', 9]] },
+  { v: 'termo', extremos: true, local: 'Cidade B', T: [-7, -6, -1, 7, 13, 17, 19, 17, 11, 5, -2, -5], P: [52, 43, 36, 40, 55, 80, 85, 80, 65, 65, 58, 55] }, { v: 'termo', extremos: true, local: 'Lisboa', T: [12, 13, 15, 16, 18, 21, 23, 23, 22, 19, 15, 12], P: [100, 85, 55, 65, 55, 16, 4, 6, 33, 100, 127, 125] },
   // barras: titulo; eixo (nome do eixo); dados [[nome, valor]]
   { v: 'barras', titulo: 'Fruta do lanche', eixo: 'alunos', dados: [['Maçã', 8], ['Banana', 5], ['Pera', 3]] },
   // linha: x e y (nomes dos eixos); pontos [[x, y]]
@@ -14,8 +17,8 @@ export default [
   { v: 'fracoes', forma: 'barra', lista: [[1, 2], [2, 4], [3, 4]] },
   // matriz: l (linhas), c (colunas); por 'colunas'; corte
   { v: 'matriz', l: 3, c: 5 }, { v: 'matriz', l: 3, c: 5, por: 'colunas' }, { v: 'matriz', l: 7, c: 6, corte: 5 },
-  // mab: material de base dez. n
-  { v: 'mab', n: 1234 },
+  // mab: material de base dez. n, ou pecas [cubos, placas, barras, unidades] quando há mais de nove iguais
+  { v: 'mab', n: 1234 }, { v: 'mab', pecas: [4, 12, 0, 3] },
   // reta: min, max, passo; marcas; salto
   { v: 'reta', min: 0, max: 100, passo: 10, marcas: [30, 75] },
   // relogio: h, m

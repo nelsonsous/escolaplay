@@ -1,28 +1,15 @@
 // Resumo de uma ou mais unidades: o essencial das lições numa só página. Com as palavras tapadas, serve para testar a memória.
-import { h, md, mdBlocos, $$, enche, num } from '../nucleo/util.js';
+import { h, md, $$, enche, num } from '../nucleo/util.js';
 import { perfil } from '../nucleo/estado.js';
 import { abre, progresso } from '../nucleo/aprender.js';
 import { daUnidade, objetoDe } from '../nucleo/palavras.js';
 import { marca, cala } from '../nucleo/voz.js';
 import { som } from '../nucleo/som.js';
 import { btn, ic, img, vai, topo, chip, ouve, estrelas, toast } from '../ui/base.js';
-import { visual } from '../ui/visuais.js';
+import { pedaco } from '../ui/pedaco.js';
 import { unidade } from '../../conteudo/plano.js';
 import { capaDe, nomeDisc } from './mapa.js';
 import { cuidadosDe } from './resolve.js';
-
-const ROT = { truque: ['dica', 'Truque'], erro: ['quase', 'Cuidado'], exemplo: ['lapis', 'Exemplo'], compara: ['c_balanca', 'Não confundas'] };
-
-/** Um cartão da lição, encolhido. Devolve nada para os que só fazem sentido na lição (verifica e explora). */
-export function pedaco(c, disc) {
-  if (c.t === 'verifica' || c.t === 'explora') return null;
-  const e = h('article.res.' + c.t, h('div.cab', h('h3', { html: md(c.titulo) }), ouve(() => [e])), ROT[c.t] ? h('span.rot', ic(ROT[c.t][0]), ROT[c.t][1]) : null);
-  if (c.t === 'compara') e.append(h('div.duo', [c.a, c.b].map((x, k) => h('div', { style: { '--c': `var(--k${k + 1})` } }, h('h4', { html: md(x.titulo) }), h('div.corpo', { html: mdBlocos(x.corpo) }), x.visual ? visual(x.visual, { licao: true }) : null))));
-  else if (c.t === 'tabela') e.append(...[c.visual ? visual(c.visual, { licao: true }) : null, h('div', visual({ v: 'tabela', cab: c.cab, linhas: c.linhas }))].filter(Boolean));
-  else if (c.t === 'exemplo') e.append(...[c.visual ? visual(c.visual, { licao: true }) : null, h('ol.passos-p', c.passos.map(x => h('li', { html: mdBlocos(x) })))].filter(Boolean));
-  else e.append(...[h('div.corpo', { html: mdBlocos(c.corpo) }), c.visual ? visual(c.visual, { licao: true }) : null].filter(Boolean));
-  marca(e, disc); return e;
-}
 
 /** Palavras para saber: o glossário da unidade, com a imagem do que cada palavra nomeia quando existe. */
 function palavras(p, chaves, d) {

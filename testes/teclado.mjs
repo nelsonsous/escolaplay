@@ -7,6 +7,7 @@ const ECRAS = ano => [
   ['cartões', `cartoes/${ano === 3 ? 'ing/home' : 'fr/famille'}`, ['Escrever']],
   ['caderno', `u/${ano === 3 ? 'em/digestao' : 'hist/atenas'}/resolve`, ['Responder aqui', 'Escrever com o teclado']],
   ['juntar frases', 'escrita/junta', []], ['plano do texto', 'escrita/novo', []], ['texto', 'escrita/novo?2', ['Começar a escrever']],
+  ['dúvidas', 'duvidas', []], ['dúvida na lição', `u/${ano === 3 ? 'mat/fracoes' : 'mat/equacoes'}/licao`, ['Tenho uma dúvida']],
   ['prémio', 'premios', ['Combinar um prémio']], ['mudar o nome', 'perfil', ['Mudar o nome']], ['nome novo', 'novo', ['Começar']],
 ];
 for (const ano of anos.length ? anos : [3, 7]) await Promise.all([[390, 844], [375, 667], [320, 568], [844, 390], [820, 1180], [1180, 820]].map(async tam => {

@@ -11,7 +11,7 @@ export const TIPOS = {
   toca: ['visual', 'certa'], legenda: ['visual', 'partes'],
 };
 const VISUAIS = {
-  matriz: ['l', 'c'], mab: ['n'], fracao: ['partes', 'pintadas'], fracoes: ['lista'], reta: ['min', 'max', 'passo'], relogio: ['h', 'm'], angulo: ['graus'],
+  matriz: ['l', 'c'], mab: [], fracao: ['partes', 'pintadas'], fracoes: ['lista'], reta: ['min', 'max', 'passo'], relogio: ['h', 'm'], angulo: ['graus'],
   triangulo: ['angulos'], poligono: ['lados'], retangulo: ['c', 'l'], retas: ['graus'], barra: ['partes'], balanca: ['esq', 'dir'], dinheiro: [], solido: ['s'],
   barras: ['dados'], picto: ['valor', 'dados'], caule: ['dados'], circular: ['dados'], linha: ['pontos'], termo: ['T', 'P'], tabela: ['cab', 'linhas'],
   tempo: ['marcos'], frase: ['partes'], cadeia: ['elos'], particulas: ['estado'], camadas: ['nomes'], temperatura: ['t'], ...CAMPOS,
@@ -50,6 +50,7 @@ export function regras({ E, A, lingua }) {
     if (!VISUAIS[v.v]) return E(o, `visual desconhecido «${v.v}»`);
     for (const k of VISUAIS[v.v]) if (v[k] === undefined) E(o, `visual ${v.v} sem «${k}»`);
     if (v.v === 'termo' && (v.T?.length !== 12 || v.P?.length !== 12)) E(o, 'termo precisa de 12 temperaturas e 12 precipitações');
+    if (v.v === 'mab' && v.n === undefined && v.pecas?.length !== 4) E(o, 'visual mab sem «n» nem as quatro «pecas»');
     if (v.v === 'solido' && !SOLIDOS.includes(v.s)) E(o, `sólido desconhecido «${v.s}»`);
     if (v.v === 'fracao' && v.pintadas > v.partes) E(o, 'fração com mais pintadas do que partes');
     if (v.v === 'circular' && Math.abs(v.dados.reduce((t, d) => t + d[1], 0) - 100) > 0.5) E(o, 'gráfico circular não soma 100');
@@ -96,7 +97,7 @@ export function regras({ E, A, lingua }) {
     if (e.tipo === 'relogio' && !/^\d{1,2}:[0-5]\d$/.test(e.certa)) E(o, 'hora inválida');
     if (e.tipo === 'toca' || e.tipo === 'legenda') {
       const b = ehFigura(e.visual) && base(e.visual); if (!b?.partes) return E(o, `${e.tipo} precisa de uma figura com partes`); const N = Object.keys(b.partes).length, tem = k => b.partes[k] || E(o, `a figura não tem a parte «${k}» (tem: ${Object.keys(b.partes).join(', ')})`);
-      if (e.tipo === 'toca') { tem(e.certa); if (N < 3) E(o, 'poucos pontos na figura para escolher'); if (b.partes[e.certa] && plano(e.q).includes(plano(nomeParte(e.visual, e.certa))) && e.n > 1) A(o, 'a pergunta diz o nome da parte: é de nível 1'); }
+      if (e.tipo === 'toca') { tem(e.certa); if (Array.isArray(e.visual.nomes) && e.visual.nomes.includes(e.certa)) E(o, 'a parte certa tem o nome à vista e por isso não se toca'); if (N < (e.visual.so?.length === 2 ? 2 : 3)) E(o, 'poucos pontos na figura para escolher'); if (b.partes[e.certa] && plano(e.q).includes(plano(nomeParte(e.visual, e.certa))) && e.n > 1) A(o, 'a pergunta diz o nome da parte: é de nível 1'); }
       else { e.partes.forEach(tem); if (e.partes.length < 2 || e.partes.length > 7) E(o, 'legenda com 2 a 7 partes'); const ns = [...e.partes.map(k => nomeParte(e.visual, k)), ...(e.banco || [])]; if (new Set(ns.map(plano)).size < ns.length) E(o, 'nomes repetidos na legenda'); (e.banco || []).forEach(s => pt(o, s)); }
     }
     [...(e.itens || []), ...(e.pares || [])].flat().forEach(s => opcao(o, s));

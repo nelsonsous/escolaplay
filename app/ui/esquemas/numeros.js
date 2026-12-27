@@ -184,7 +184,7 @@ export default {
     return { w: W, h: 200, max: 480, corpo: s, partes: p, alt: `Quadro de ordens (${cols.join(', ')})${esconde.length ? ' com uma casa em branco' : ` com o número ${n}`}.` };
   },
   /** Conta em pé. op: '+', '−' ou '×' (b com um algarismo); vao: mostra os transportes; resultado: false deixa por fazer. */
-  conta({ op = '+', a, b, vao, resultado = true }) {
+  conta({ op = '+', a, b, vao, resultado = true }, op_) {
     const menos = op === '−' || op === '-', vezes = op === '×' || op === 'x', r = vezes ? a * b : menos ? a - b : a + b, n = Math.max(...[a, b, r].map(v => String(Math.abs(v)).length)), q = 36, x1 = 196, X = i => x1 - i * q, dig = (v, i) => i < String(v).length ? +String(v).at(-1 - i) : null;
     const linha = (v, y, c) => [...String(v)].reverse().map((d, i) => T(X(i), y, d, { s: 34, w: 800, c })).join(''), peq = (x, y, t) => C(x, y - 5, 10, clara(1, 26)) + T(x, y, t, { s: 14, w: 800 });
     let s = linha(a, 70) + linha(b, 116) + T(X(n - 1) - q, 116, menos ? '−' : vezes ? '×' : '+', { s: 32, w: 800 }) + L(X(n - 1) - q - 16, 144, x1 + 20, 144, 'var(--vt)', 3.5), t = null, vai = 0;
@@ -196,15 +196,16 @@ export default {
     const nomes = menos ? ['aditivo', 'diferença'] : vezes ? ['fatores', 'produto'] : ['parcelas', 'soma'], p = { parcelas: [x1 + 18, 82, nomes[0], '', 'd'], resultado: [x1 + 18, 175, nomes[1], '', 'd'] };
     if (menos) { p.parcelas = [x1 + 18, 58, 'aditivo', 'O número de onde se tira.', 'd']; p.subtrativo = [x1 + 18, 108, 'subtrativo', 'O número que se tira.', 'd']; }
     if (t && !menos) p.transporte = [t[0], t[1], 'transporte', 'O «e vai um»: conta-se na coluna a seguir.', 'c'];
+    if (op_?.toca) { const xe = X(n - 1) - 20, lw = x1 + 20 - xe, ret = { parcelas: menos ? [xe, 40, lw, 40] : [xe, 40, lw, 86], subtrativo: [xe, 86, lw, 40], resultado: [xe, 153, lw, 44], transporte: t && [t[0] - 16, t[1] - 15, 32, 30] }; for (const k in p) if (ret[k]) p[k][5] = ret[k]; }
     return { w: 360, h: 206, max: 420, corpo: s, partes: p, alt: `Conta em pé: ${num(a)} ${menos ? 'menos' : vezes ? 'vezes' : 'mais'} ${num(b)}${resultado ? '' : ', por fazer'}.` };
   },
   /** Problema em barras; um valor «?» (ou em falta) é o que se procura.
-   *  juntar {partes, total} · tirar {total, tirou, resta} · comparar {a, b, dif, quem} · grupos {n, cada, total} · dois-passos {partes, tirou, resta} */
-  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada, maior, de, ate, dura }) {
+   *  juntar {partes, total} · tirar {total, tirou, resta} · comparar {a, b, dif, quem} · grupos {n, cada, total} · dois-passos {partes, tirou, resta} · resto {total, partes: [gasto, gasto, sobra], fracoes: ['1/4', '1/3']}: a segunda fração é do resto */
+  modelo({ tipo = 'juntar', partes = [], total = '?', tirou, resta = '?', a, b, dif = '?', quem = [], n, cada, maior, de, ate, dura, juntos, fracoes = [] }) {
     const W = 360, con = v => typeof v === 'number', txt = v => con(v) ? num(v) : '?';
     const barra = (x, y, w, v, i) => con(v) ? R(x + 1, y, w - 2, 44, 8, escura(i, 90)) + T(x + w / 2, y + 29, num(v), { s: w < 48 ? 14 : 19, w: 800, c: '#fff' }) : R(x + 2, y + 1, w - 4, 42, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(x + w / 2, y + 30, '?', { s: 22, w: 800 });
     const larguras = (vs, tot, L_ = 328) => { const sab = vs.filter(con).reduce((s, v) => s + v, 0), k = vs.filter(v => !con(v)).length, r = k ? Math.max(con(tot) && tot > sab ? (tot - sab) / k : sab / Math.max(1, vs.length - k) * .8, 1) : 0, t = vs.map(v => con(v) ? v : r), S = t.reduce((s, v) => s + v, 0) || 1, m = t.map(v => Math.max(v / S, Math.min(.16, 1 / vs.length))), F = m.reduce((s, v) => s + v, 0); return m.map(v => v / F * L_); };
-    const chave = (x, w, y, v, cima) => { const d = cima ? -1 : 1, m = x + w / 2; return P(`M${f1(x + 2)} ${y}q0 ${8 * d} 8 ${8 * d}H${f1(m - 7)}q7 0 7 ${7 * d}q0 ${-7 * d} 7 ${-7 * d}H${f1(x + w - 10)}q8 0 8 ${-8 * d}`, 'none', 'var(--vs)', 2.2) + T(m, y + (cima ? -21 : 36), txt(v), { s: 20, w: 800 }); };
+    const chave = (x, w, y, v, cima) => { const d = cima ? -1 : 1, m = x + w / 2; return P(`M${f1(x + 2)} ${y}q0 ${8 * d} 8 ${8 * d}H${f1(m - 7)}q7 0 7 ${7 * d}q0 ${-7 * d} 7 ${-7 * d}H${f1(x + w - 10)}q8 0 8 ${-8 * d}`, 'none', 'var(--vs)', 2.2) + T(m, y + (cima ? -21 : 36), /[a-z]/.test(v) ? v : txt(v), { s: 20, w: 800 }); };
     const fila = (vs, ws, y, cor = 0) => { let x = 16; return vs.map((v, i) => { const o = barra(x, y, ws[i], v, cor + i); x += ws[i]; return o; }).join(''); };
     let s, h, alt;
     if (tipo === 'tempo') {
@@ -215,10 +216,11 @@ export default {
       s = chave(16, 328, 46, total, true); for (let i = 0; i < 3; i++) s += barra(16 + i * 66, 52, 66, cada, 0);
       s += R(216, 53, 126, 42, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(279, 80, '…', { s: 24, w: 800 }) + T(180, 122, `? grupos de ${txt(cada)}`, { s: 15, w: 700 }); h = 134; alt = `Uma barra com o todo, cortada em grupos de ${txt(cada)}. Não se sabe quantos são.`;
     } else if (tipo === 'comparar') {
-      const max = Math.max(...[a, b].filter(con), 1), va = con(a) ? a : con(b) && con(dif) ? b + dif : max * 1.4, vb = con(b) ? b : con(a) && con(dif) ? (maior === 'b' ? a + dif : a - dif) : max * (maior === 'b' ? 1.4 : .6), m = Math.max(va, vb), wa = Math.max(60, va / m * 328), wb = Math.max(60, vb / m * 328), cur = Math.min(wa, wb), lon = Math.max(wa, wb), yc = wa < wb ? 30 : 112;
+      const max = Math.max(...[a, b].filter(con), 1), va = con(a) ? a : con(b) && con(dif) ? b + dif : max * 1.4, vb = con(b) ? b : con(a) && con(dif) ? (maior === 'b' ? a + dif : a - dif) : max * (maior === 'b' ? 1.4 : .6), m = Math.max(va, vb), wx = juntos == null ? 328 : 270, wa = Math.max(60, va / m * wx), wb = Math.max(60, vb / m * wx), cur = Math.min(wa, wb), lon = Math.max(wa, wb), yc = wa < wb ? 30 : 112;
       s = T(16, 20, quem[0] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 30, wa, a, 0) + T(16, 102, quem[1] || '', { a: 'start', s: 15, w: 800 }) + barra(16, 112, wb, b, 1);
       if (lon - cur > 8) { const x = 16 + cur, w = lon - cur; s += R(x + 2, yc + 2, w - 4, 40, 8, 'none', 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="5 5"') + (w >= 40 ? T(x + w / 2, yc + 29, txt(dif), { s: 19, w: 800 }) : chave(x, w, yc + 48, dif)); }
-      h = 176; alt = 'Duas barras para comparar duas quantidades.';
+      if (juntos != null) s += P(`M${20 + wx} 32q8 0 8 8V${84}q0 8 8 8q-8 0 -8 8V146q0 8 -8 8`, 'none', 'var(--vs)', 2.2) + (con(juntos) ? T(326, 99, num(juntos), { s: 20, w: 800 }) : R(311, 72, 40, 40, 8, clara(3, 22), `stroke="${escura(3)}" stroke-width="2.5" stroke-dasharray="6 5"`) + T(331, 100, '?', { s: 22, w: 800 }));
+      h = 176; alt = 'Duas barras para comparar duas quantidades' + (juntos != null ? ' e saber quanto são juntas.' : '.');
     } else if (tipo === 'grupos' || tipo === 'agrupar') {
       const q = 328 / n, curto = con(cada) && String(cada).length * 11 > q - 6;
       s = chave(16, 328, 46, total, true); for (let i = 0; i < n; i++) s += i && curto ? R(16 + i * q + 1, 52, q - 2, 44, 6, escura(0, 90)) : barra(16 + i * q, 52, q, cada, 0);
@@ -226,6 +228,10 @@ export default {
     } else if (tipo === 'tirar') {
       const vs = [tirou ?? '?', resta], ws = larguras(vs, total);
       s = chave(16, 328, 46, total, true) + fila(vs, ws, 52, 1); h = 108; alt = 'Uma barra com o todo, dividida no que se tira e no que fica.';
+    } else if (tipo === 'resto') {
+      const ws = larguras(partes); let x = 16;
+      s = chave(16, 328, 46, total, true) + ws.map((w, i) => { const m = x + w / 2, f = fracoes[i]?.split('/'), o = f ? R(x + 1, 52, w - 2, 44, 8, escura(i, 90)) + T(m, 71, f[0], { s: 16, w: 800, c: '#fff' }) + L(m - 9, 75, m + 9, 75, '#fff', 2) + T(m, 91, f[1], { s: 16, w: 800, c: '#fff' }) : barra(x, 52, w, '?', i); x += w; return o; }).join('') + chave(16 + ws[0], 328 - ws[0], 102, 'resto');
+      h = 146; alt = `Uma barra com o todo: primeiro tira-se ${fracoes[0]}; depois tira-se ${fracoes[1]} do resto.`;
     } else if (tipo === 'dois-passos') {
       const soma = partes.every(con) ? partes.reduce((s, v) => s + v, 0) : '?', ws = larguras(partes), vs = [tirou, resta], w2 = larguras(vs, soma);
       s = chave(16, 328, 46, '?', true) + fila(partes, ws, 52) + L(16, 108, 344, 108, 'var(--vg)', 2) + fila(vs, w2, 120, 4) + T(16, 184, 'sai', { a: 'start', s: 14, c: 'var(--v2)' }) + T(344, 184, 'fica', { a: 'end', s: 14, c: 'var(--v2)' }); h = 194; alt = 'Problema de dois passos em duas barras: primeiro junta-se, depois tira-se.';

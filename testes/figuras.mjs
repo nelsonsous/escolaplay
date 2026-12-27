@@ -1,13 +1,13 @@
 // Desenha as figuras e confere que os rótulos cabem e não se tapam.
 //   node testes/figuras.mjs [filtro…]                 catálogo (imagens 3D, exemplos de esquemas e documentos): com nomes, com letras e com lugares por preencher
-//   node testes/figuras.mjs --conteudo [7/cn/…]        todas as figuras usadas nas unidades, tal como aparecem na teoria, nos exercícios e no caderno
+//   node testes/figuras.mjs --conteudo [7/cn/…]        todas as figuras usadas nas unidades, tal como aparecem na teoria, nos exercícios, no caderno e nas dúvidas (duvidas/7/cn)
 //   node testes/figuras.mjs --geradores 7/mat/equacoes [--vezes 2]   perguntas do treino infinito, com enunciado, figura, resposta e explicação (para rever nas folhas)
 //   opções: --fotos pasta (folhas .jpg) · --so nomes|letras|vagas · --largura 354 (326 = iPhone dentro do cartão)
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { abre } from './navegador.mjs';
 const arg = process.argv.slice(2), tira = n => { const i = arg.indexOf(n); return i < 0 ? null : arg.splice(i, 2)[1]; }, tem = n => { const i = arg.indexOf(n); if (i >= 0) arg.splice(i, 1); return i >= 0; };
 const conteudo = tem('--conteudo'), ger = tem('--geradores'), vezes = +(tira('--vezes') || 2), pasta = tira('--fotos'), so = tira('--so'), larg = +(tira('--largura') || 354), filtro = arg;
-const ficheiros = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? ficheiros(p) : /^conteudo\/[37]\/[a-z]+\/[^/]+\.js$/.test(p) ? [p] : []; });
+const ficheiros = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? ficheiros(p) : /^conteudo\/([37]\/[a-z]+\/[^/]+|duvidas\/[37]\/[a-z]+)\.js$/.test(p) ? [p] : []; });
 const unidades = conteudo ? ficheiros('conteudo').filter(f => !filtro.length || filtro.some(x => f.includes(x))) : [];
 const { p, erros, fecha } = await abre({ ano: 7, tam: [1180, 1000], escala: pasta ? 1.5 : 1 });
 const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades, ger, vezes }) => {
@@ -20,7 +20,7 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades, ger, veze
     const { proprios } = await import('/app/nucleo/infinito.js'), { dado } = await import('/app/nucleo/dado.js'), { todasUnidades } = await import('/conteudo/plano.js');
     for (const ano of [3, 7]) for (const u of todasUnidades(ano, true)) { const c = `${ano}/${u.disc}/${u.id}`; if (filtro.length && !filtro.some(f => c.includes(f))) continue; (await proprios(ano, `${u.disc}/${u.id}`)).forEach((g, i) => { for (let k = 0; k < vezes; k++) { const e = g.g(dado(k * 7919 + 13)); T.push([`${c} gerador ${i} (nível ${g.n})`, e.visual, e.tipo === 'toca' ? { toca: true } : e.tipo === 'legenda' ? { vagas: e.partes } : {}, e.tipo === 'legenda' ? e.partes : null, { ...e, disc: u.disc }]); } }); }
   } else if (unidades.length) for (const u of unidades) {
-    const U = (await import('/' + u)).default, id = u.slice(9, -3), poe = (o, v, op = {}, vagas) => { if (v) T.push([`${id} ${o}`, v, op, vagas]); };
+    const U = (await import('/' + u)).default, id = u.slice(9, -3); if (id.startsWith('duvidas')) { for (const [k, L] of Object.entries(U)) L.forEach((x, i) => (x.visual || fotos) && T.push([`${id}/${k}[${i}]`, x.visual, { licao: true }, null, { duvida: x }])); continue; } const poe = (o, v, op = {}, vagas) => { if (v) T.push([`${id} ${o}`, v, op, vagas]); };
     (U.licao || []).forEach((c, i) => { poe(`licao[${i}]`, c.visual, { licao: true }); poe(`licao[${i}].a`, c.a?.visual, { licao: true }); poe(`licao[${i}].b`, c.b?.visual, { licao: true }); });
     (U.exercicios || []).forEach((e, i) => poe(`exercicios[${i}]`, e.visual, e.tipo === 'toca' ? { toca: true } : e.tipo === 'legenda' ? { vagas: e.partes } : {}, e.tipo === 'legenda' ? e.partes : null));
     (U.caderno || []).forEach((g, i) => { poe(`caderno[${i}]`, g.visual); g.itens.forEach((x, j) => { poe(`caderno[${i}].${j + 1}`, x.visual); poe(`caderno[${i}].${j + 1} resolução`, x.rv, { licao: true }); }); });
@@ -32,9 +32,9 @@ const R = await p.evaluate(async ({ filtro, larg, so, fotos, unidades, ger, veze
   const { md, mdBlocos, num } = await import('/app/nucleo/util.js'), { certaEmTexto } = await import('/app/nucleo/corrigir.js'), { lgDe } = await import('/app/nucleo/voz.js');
   for (const [id, v, op, vagas, ex] of T) {
     n++; let e; try { e = v ? visual(v, op) : document.createElement('div'); } catch (x) { falhas.push(`${id}: ${v?.v} ${v?.id || ''} dá erro: ${x.message}`); continue; }
-    const cx = document.createElement('div'); cx.style.width = larg + 'px'; cx.append(e); quadro.append(cx); if (ex) { cx.insertAdjacentHTML('afterbegin', `<div style="font-weight:700;margin-bottom:8px">${md(ex.q)}${ex.ouvir ? ` <small>[ouve: ${ex.ouvir}]</small>` : ''}${ex.frase ? '<br>' + md(ex.frase) : ''}</div>`); cx.insertAdjacentHTML('beforeend', `<div style="font-size:14px;margin-top:8px">${ex.ops ? `<p>${ex.ops.map(md).join(' · ')}</p>` : ''}<p style="color:#117A49;font-weight:700">${md(certaEmTexto(ex, num, lgDe(ex.disc))).replace(/\n/g, '<br>')}</p><div class="pq">${mdBlocos(ex.porque)}</div></div>`); }
+    const cx = document.createElement('div'); cx.style.width = larg + 'px'; cx.append(e); quadro.append(cx); if (ex?.duvida) { const x = ex.duvida; cx.insertAdjacentHTML('afterbegin', `<div style="font-weight:800;color:#2B4ACB">${md(x.q)}</div><div style="margin:6px 0 8px">${md(x.r)}</div>`); cx.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;color:#556">${md(x.mais)}</div>`); } else if (ex) { cx.insertAdjacentHTML('afterbegin', `<div style="font-weight:700;margin-bottom:8px">${md(ex.q)}${ex.ouvir ? ` <small>[ouve: ${ex.ouvir}]</small>` : ''}${ex.frase ? '<br>' + md(ex.frase) : ''}</div>`); cx.insertAdjacentHTML('beforeend', `<div style="font-size:14px;margin-top:8px">${ex.ops ? `<p>${ex.ops.map(md).join(' · ')}</p>` : ''}<p style="color:#117A49;font-weight:700">${md(certaEmTexto(ex, num, lgDe(ex.disc))).replace(/\n/g, '<br>')}</p><div class="pq">${mdBlocos(ex.porque)}</div></div>`); }
     if (vagas) e.fig.vagas.forEach((x, i) => { x.textContent = e.fig.base.partes[vagas[i]].n; x.classList.add('cheia'); });
-    for (const im of e.querySelectorAll('img')) await im.decode().catch(() => falhas.push(`${id}: imagem não abre (${im.getAttribute('src')})`));
+    for (const im of e.querySelectorAll('img')) { im.loading = 'eager'; await im.decode().catch(() => falhas.push(`${id}: imagem não abre (${im.getAttribute('src')})`)); }
     await pausa(); if (vagas) e.fig.arruma();
     if (/NaN|undefined/.test(e.innerHTML)) falhas.push(id + ': NaN ou undefined no desenho');
     for (const t of e.matches('.tab-rola') ? [e] : e.querySelectorAll('.tab-rola')) if (t.scrollWidth > t.clientWidth + 3) falhas.push(`${id}: tabela ${t.scrollWidth - t.clientWidth} px mais larga do que o cartão («${t.textContent.slice(0, 40)}»)`);

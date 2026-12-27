@@ -4,7 +4,7 @@ export default [
   { v: 'friso', de: -800, ate: 200, passo: 100, marcos: [[-753, 'Fundação de Roma'], [-509, 'República'], [-27, 'Augusto imperador'], [117, 'Máxima extensão']] },
   { v: 'friso', de: -600, ate: -300, passo: 50, marcos: [[-508, 'Clístenes: democracia'], [-480, 'Salamina'], [-461, 'Péricles'], [-447, 'Pártenon'], [-429, 'Morre Péricles']], epocas: [[-500, -400, 'séc. V a.C.']], esconde: ['m3'] },
   { v: 'friso', de: 0, ate: 500, passo: 100, marcos: [[313, 'Édito de Milão'], [380, 'Religião oficial'], [395, 'Divisão do império'], [476, 'Queda do Ocidente']] },
-  // seculos: régua para converter anos em séculos. anos [..], esconde: true tira os números romanos
+  // seculos: régua para converter anos em séculos. anos [..], esconde: true tira os números romanos; numa legenda põem-se nos lugares ao lado dos anos
   { v: 'seculos', anos: [753, -27, 476] }, { v: 'seculos', anos: [-508, -429], esconde: true }, { v: 'seculos', anos: [1143, 1500, 1974] },
   // linhaVida (3.º ano): de, ate, hoje, marcos [[ano, texto]]
   { v: 'linhaVida', de: 1950, ate: 2040, hoje: 2026, marcos: [[1958, 'nasceu a avó'], [1985, 'nasceu o pai'], [2018, 'nasceu o Gil']] },

@@ -516,7 +516,7 @@ G['texto-narrativo'] = [
   } },
   { n: 1, g(s) {
     const e = epi(s), k = s.int(0, 3), ch = ['inicial', 'problema', 'peripecias', 'desenlace'], frases = [`${e.quando}, ${e.n} estava ${e.lugar}.`, `De repente, ${e.p}.`, `Então, ${e.a}.`, `No fim, ${e.d}.`];
-    return { tipo: 'toca', q: `Toca no momento da ação a que pertence: «${frases[k]}»`, visual: { v: 'narrativa' }, certa: ch[k], porque: ['Apresenta quem, onde e quando: é a situação inicial.', 'Algo vem mudar a situação: é o problema.', 'São as ações para resolver o problema: as peripécias.', 'Resolve a história: é o desenlace.'][k] };
+    return { tipo: 'toca', q: `Toca no momento da ação a que pertence: «${frases[k]}»`, visual: { v: 'narrativa', mostra: true }, certa: ch[k], porque: ['Apresenta quem, onde e quando: é a situação inicial.', 'Algo vem mudar a situação: é o problema.', 'São as ações para resolver o problema: as peripécias.', 'Resolve a história: é o desenlace.'][k] };
   } },
   { n: 2, g(s) {
     const l = ESPACOS.map(x => s.varios(x, 2));
@@ -574,7 +574,7 @@ const REC = {
   'personificação': ['O vento resmunga à janela.', 'As árvores segredam histórias.', 'A lua espreita o jardim.', 'O relógio boceja na sala.', 'O mar abraça a areia.', 'A chaleira canta de manhã.'],
   'hipérbole': ['Chorei rios de saudade.', 'Esperei mil anos por ti.', 'Tenho um milhão de perguntas.', 'O saco pesa toneladas.', 'Já te chamei um milhão de vezes.', 'Morro de fome antes do almoço.'],
   'enumeração': ['Trouxe pão, figos, queijo e nozes.', 'Vi barcos, redes, conchas e gaivotas.', 'Levo lápis, mapas, livros e sonhos.', 'Há rosas, cravos, lírios e malmequeres.', 'Ouço risos, passos, vozes e sinos.', 'Guardo botões, selos, fitas e pedras.'],
-  'aliteração': ['O rato roeu a rolha.', 'Fofas folhas fogem ao frio.', 'O vento varre a vasta várzea.', 'Tique-taque, toca o tempo.', 'Sopra o sul, sussurra a sombra.', 'Pingos pequenos pintam o pátio.'],
+  'aliteração': ['O rato roeu a rolha.', 'A faca fina fez fatias finas.', 'A vaca viu a várzea verde.', 'Tantas tábuas tortas no telhado.', 'Sapos sem sono saltam na sombra.', 'O Pedro pôs o prato preto na pia.'],
 };
 const PORQ = { 'comparação': 'Liga duas realidades com «como» ou «parece».', 'metáfora': 'Identifica duas realidades sem palavra comparativa.', 'personificação': 'Atribui uma ação humana a algo que não é uma pessoa.', 'hipérbole': 'Exagera de propósito para dar força à ideia.', 'enumeração': 'Faz uma lista de elementos.', 'aliteração': 'Repete o mesmo som de consoante.' };
 const LITERAL = ['Há um banco no jardim.', 'O gato está no tapete.', 'A porta é azul.', 'O lápis caiu no chão.', 'Hoje é sábado.', 'A avó rega as flores.', 'O livro está na estante.', 'A mesa tem quatro pernas.', 'O Rui abriu a mochila.', 'Começou a chover.'];
@@ -675,7 +675,7 @@ G['texto-dramatico'] = [
   } },
   { n: 2, g(s) {
     const [p, q] = s.varios(MOMENTOS, 1)[0], ap = s.um(APRES), k = s.int(0, 2), f = [`${ap}, apresentam-se as personagens.`, `De repente, ${p}.`, `No fim, ${q}.`];
-    return { tipo: 'toca', q: `Toca no momento da ação a que pertence: «${f[k]}»`, visual: { v: 'narrativa', simples: true }, certa: ['principio', 'meio', 'fim'][k], porque: ['Apresenta quem, onde e quando: é a exposição, no princípio.', 'É o problema que preocupa ou opõe as personagens: o conflito.', 'É a forma como o problema se resolve: o desenlace.'][k] };
+    return { tipo: 'toca', q: `Toca no momento da ação a que pertence: «${f[k]}»`, visual: { v: 'narrativa', simples: true, mostra: true }, certa: ['principio', 'meio', 'fim'][k], porque: ['Apresenta quem, onde e quando: é a exposição, no princípio.', 'É o problema que preocupa ou opõe as personagens: o conflito.', 'É a forma como o problema se resolve: o desenlace.'][k] };
   } },
   { n: 3, g(s) {
     const [a, b] = s.varios(NOMESC, 2), f = s.varios(FALAS, 6), d = s.varios(Object.values(PROF).flat(), 3), nf = s.int(2, 5), nd = s.int(1, 3), quer = s.sim();
@@ -704,7 +704,7 @@ G['escrita'] = [
   } },
   { n: 2, g(s) {
     const r = s.int(3, 25) * 10, n = r * 3;
-    return { tipo: 'num', q: `A barra é um texto de ${n} palavras, em três partes iguais. Pela regra da lição, quantas palavras deve ter o resumo?`, visual: { v: 'barra', total: n, partes: [['?', null], ['?', null], ['?', null]] }, certa: r, porque: `O resumo tem cerca de um terço do texto original.\n${passos(`${n} : 3 = ${r}`)}` };
+    return { tipo: 'num', q: `A barra é um texto de ${n} palavras, em três partes iguais. O resumo deve ter **um terço** do texto. **Quantas palavras** são?`, visual: { v: 'barra', total: n, partes: [['?', null], ['?', null], ['?', null]] }, certa: r, porque: `O resumo tem cerca de um terço do texto original.\n${passos(`${n} : 3 = ${r}`)}` };
   } },
   { n: 2, g(s) {
     const o = s.um(OPIN), ordem = s.baralha([0, 1, 2]), N = ['tese', 'argumento', 'exemplo'];

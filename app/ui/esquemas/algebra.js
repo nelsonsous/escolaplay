@@ -71,7 +71,7 @@ export default {
     let s = ''; [[de, 70, 0], [para, 290, 1]].forEach(([l, x, k]) => { s += R(x - 46, 58, 92, n * a + 12, 44, clara(k ? 2 : 0, 14), `stroke="${escura(k ? 2 : 0, 85)}" stroke-width="2.5"`) + l.map((v, i) => T(x, y(l, i) + 7, typeof v === 'number' ? MENOS(v) : v, { s: 20, w: 800 })).join(''); });
     for (const [i, j] of liga) s += seta(96, y(de, i), 262, y(para, j), 'var(--vt)', 2.2);
     if (f) s += T(180, 44, f, { s: 22, w: 800, x: ' font-style="italic"' });
-    return { w: W, h, max: 460, corpo: s, partes: { de: [70, 58, 'conjunto de partida', 'Os objetos.', 'c'], para: [290, 58, 'conjunto de chegada', 'Aqui estão as imagens.', 'c'], ...(liga.length ? { setas: [180, (y(de, liga.at(-1)[0]) + y(para, liga.at(-1)[1])) / 2, 'setas', 'Cada seta liga um objeto à sua imagem.', 'b'] } : {}) }, alt: `Dois conjuntos ligados por setas: partida {${de.join(', ')}} e chegada {${para.join(', ')}}.` };
+    return { w: W, h, max: 460, corpo: s, partes: { de: [70, 58, 'conjunto de partida', 'Aqui estão os objetos.', 'c'], para: [290, 58, 'conjunto de chegada', 'Aqui estão as imagens.', 'c'], ...(liga.length ? { setas: [180, (y(de, liga.at(-1)[0]) + y(para, liga.at(-1)[1])) / 2, 'setas', 'Cada seta liga um objeto à sua imagem.', 'b'] } : {}) }, alt: `Dois conjuntos ligados por setas: partida {${de.join(', ')}} e chegada {${para.join(', ')}}.` };
   },
   /** Máquina de funções. ent, sai: valores (null mostra «?»); passos: operações por ordem. */
   maquina({ ent = null, passos = ['× 3', '+ 2'], sai = null }) {
@@ -144,7 +144,7 @@ export default {
       [[t, g], [g, 180 + t], [180 + t, 180 + g], [180 + g, 360 + t]].forEach(([a, b], i) => {
         const n = j * 4 + i + 1, meio = (a + b) / 2;
         if (n in marca) { const q = pol(x, y, b - a < 70 ? 50 : 42, meio); s += P(`M${f1(x)} ${y}L${pol(x, y, 24, a).map(f1).join(' ')}A24 24 0 0 0 ${pol(x, y, 24, b).map(f1).join(' ')}Z`, clara(i % 2 ? 3 : 1, 55), escura(i % 2 ? 3 : 1), 2) + T(q[0], q[1] + 6, marca[n] ?? Math.round(b - a) + '°', { s: 16, w: 800, x: HALO }); }
-        p['a' + n] = [...pol(x, y, 17, meio), `∠${n}`, '', Math.cos(meio * Math.PI / 180) > 0 ? 'd' : 'e'];
+        p['a' + n] = [...pol(x, y, b - a < 60 ? 34 : 29, meio), `∠${n}`, '', Math.cos(meio * Math.PI / 180) > 0 ? 'd' : 'e'];
       });
       const d = pol(0, 0, 1, t); s += L(24, y - d[1] / d[0] * (x - 24), 336, y + d[1] / d[0] * (336 - x), K(0), 4) + T(28, y - d[1] / d[0] * (x - 28) - 10, 'rs'[j], { s: 17, x: ' font-style="italic"' });
     });
@@ -197,19 +197,19 @@ export default {
   /** Base e altura. forma: 'paralelogramo', 'triangulo', 'trapezio' (B: base maior) ou 'losango' (b: diagonal menor, h: diagonal maior). Números desenham à escala; textos escrevem-se. */
   areaFig({ forma = 'paralelogramo', b = 6, h = 4, B, u = 'cm' }) {
     const n = (v, d) => typeof v === 'number' ? v : d, t = v => typeof v === 'number' ? `${num(v)} ${u}` : v, trap = forma === 'trapezio', los = forma === 'losango', bb = n(b, 6), hh = n(h, 4), BB = n(B, bb * 1.6), desvio = forma === 'paralelogramo' ? hh * .45 : 0, larg = trap ? Math.max(bb, BB) : bb + desvio, k = Math.min(230 / larg, 170 / hh), W = 380, w = larg * k, H = hh * k, x0 = (W - w) / 2, y0 = 36, y1 = y0 + H; let v, s, p;
-    if (los) { const mx = W / 2, my = y0 + H / 2, a = bb * k / 2; v = [[mx, y0], [mx + a, my], [mx, y1], [mx - a, my]]; }
+    if (los) { const mx = W / 2 - 20, my = y0 + H / 2, a = bb * k / 2; v = [[mx, y0], [mx + a, my], [mx, y1], [mx - a, my]]; }
     else if (trap) v = [[W / 2 - bb * k / 2 - 10, y0], [W / 2 + bb * k / 2 - 10, y0], [W / 2 + BB * k / 2, y1], [W / 2 - BB * k / 2, y1]];
     else if (forma === 'triangulo') v = [[x0 + w * .32, y0], [x0 + w, y1], [x0, y1]];
     else v = [[x0 + desvio * k, y0], [x0 + w, y0], [x0 + bb * k, y1], [x0, y1]];
     s = P('M' + v.map(q => q.map(f1).join(' ')).join('L') + 'Z', clara(0, 22), K(0), 4);
-    const cota = (x, y, txt, a = 'middle') => T(x, y, txt, { s: 16, w: 800, a, x: HALO }), tr = 'stroke-dasharray="7 5"';
-    if (los) { const [a, d, c, e] = v; s += L(...a, ...c, K(1), 3, tr) + L(...e, ...d, K(1), 3, tr) + P(`M${f1(a[0] + 11)} ${f1(d[1])}v-11h-11`, 'none', 'var(--vt)', 2) + cota(a[0] + (d[0] - a[0]) * .42, d[1] + 21, t(b)) + cota(a[0] + 9, y0 + H * .27, t(h), 'start'); p = { base: [(a[0] + d[0]) / 2 - (d[0] - a[0]) * .1, e[1], 'diagonal menor', '', 'd'], altura: [a[0], y0 + H * .76, 'diagonal maior', '', 'd'] }; p.base = [e[0] + (a[0] - e[0]) * .35, e[1], 'diagonal menor', '', 'b']; }
+    const cota = (x, y, txt, a = 'middle') => T(x, y, txt, { s: 16, w: 800, a, x: HALO }), tr = 'stroke-dasharray="7 5"', medida = (x, y, X, Y) => { const dx = x === X ? 6 : 0, dy = x === X ? 0 : 6; return L(x, y, X, Y, 'var(--vs)', 2) + L(x - dx, y - dy, x + dx, y + dy, 'var(--vs)', 2) + L(X - dx, Y - dy, X + dx, Y + dy, 'var(--vs)', 2); };
+    if (los) { const [a, d, c, e] = v; s += L(...a, ...c, K(1), 3, tr) + L(...e, ...d, K(1), 3, tr) + P(`M${f1(a[0] + 11)} ${f1(d[1])}v-11h-11`, 'none', 'var(--vt)', 2) + medida(e[0], y1 + 20, d[0], y1 + 20) + cota(a[0], y1 + 40, t(b)) + medida(d[0] + 20, a[1], d[0] + 20, c[1]) + cota(d[0] + 30, a[1] + H / 2 + 6, t(h), 'start'); p = { base: [(a[0] + d[0]) / 2 - (d[0] - a[0]) * .1, e[1], 'diagonal menor', '', 'd'], altura: [a[0], y0 + H * .76, 'diagonal maior', '', 'd'] }; p.base = [e[0] + (a[0] - e[0]) * .35, e[1], 'diagonal menor', '', 'b']; }
     else {
       const xh = forma === 'triangulo' ? v[0][0] : trap ? v[0][0] : v[0][0], yb = y1; s += L(xh, y0, xh, yb, K(1), 3, tr) + P(`M${f1(xh + 11)} ${yb}v-11h-11`, 'none', 'var(--vt)', 2) + cota(xh + 8, y0 + H / 2 + 6, t(h), 'start');
       const bx0 = trap ? v[3][0] : forma === 'triangulo' ? v[2][0] : v[3][0], bx1 = trap ? v[2][0] : forma === 'triangulo' ? v[1][0] : v[2][0], mb = (bx0 + bx1) / 2;
       s += cota(mb, y1 + 24, t(trap ? B ?? BB : b));
       if (trap) s += cota((v[0][0] + v[1][0]) / 2, y0 - 12, t(b));
-      p = { base: [bx0 + (bx1 - bx0) * (trap ? .9 : .82), y1, trap ? 'base maior' : 'base', 'Um lado da figura.', trap ? 'd' : 'b'], altura: [xh, y0 + H * .25, 'altura', 'Faz um ângulo reto com a base.', 'e'] };
+      p = { base: [bx0 + (bx1 - bx0) * (trap ? .9 : .82), y1, trap ? 'base maior' : 'base', trap ? 'O maior dos dois lados paralelos.' : 'O lado a partir do qual se mede a altura.', trap ? 'd' : 'b'], altura: [xh, y0 + H * .25, 'altura', 'Faz um ângulo reto com a base.', 'e'] };
       if (trap) p.baseMenor = [v[0][0] + (v[1][0] - v[0][0]) * .8, y0, 'base menor', '', 'd'];
     }
     return { w: W, h: y1 + 62, max: 520, corpo: s, partes: p, alt: `Um ${forma === 'triangulo' ? 'triângulo' : forma === 'trapezio' ? 'trapézio' : forma} com as medidas para calcular a área.` };
@@ -255,16 +255,17 @@ export default {
     return { w: 380, h: 160 + D, max: 540, corpo: s, partes: p, alt: `Escala da probabilidade de 0 a 1${Object.keys(pontos).length ? ` com os pontos ${Object.keys(pontos).join(', ')}` : ''}.` };
   },
   /** Valores por ordem em cartões, com o do meio (ou os dois do meio) assinalado; mostra: false não assinala (para perguntar a mediana). */
-  mediana({ valores = [3, 5, 5, 8, 20], mostra = true }) {
-    const o = [...valores].sort((a, b) => a - b), n = o.length, col = n > 9 ? Math.ceil(n / 2) : n, q = Math.min(58, 340 / col), meio = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2]; let s = ''; const pos = i => [190 + (i % col - (Math.min(col, n - Math.floor(i / col) * col) - 1) / 2) * q, 42 + Math.floor(i / col) * 76];
+  mediana({ valores = [3, 5, 5, 8, 20], mostra = true }, op) {
+    const o = [...valores].sort((a, b) => a - b), n = o.length, iguais = new Set([o[0], (o[n - 1 >> 1] + o[n >> 1]) / 2, o[n - 1]]).size < 3, col = n > 9 ? Math.ceil(n / 2) : n, q = Math.min(58, 340 / col), meio = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2]; let s = ''; const pos = i => [190 + (i % col - (Math.min(col, n - Math.floor(i / col) * col) - 1) / 2) * q, 42 + Math.floor(i / col) * 76];
     o.forEach((x, i) => { const [cx, y] = pos(i), m = mostra && meio.includes(i), t = MENOS(x); s += R(cx - q / 2 + 3, y, q - 6, 54, 9, m ? clara(3, 45) : '#fff', `stroke="${m ? escura(3) : 'var(--vs)'}" stroke-width="${m ? 3.5 : 2}"`) + T(cx, y + 34, t, { s: t.length > 3 && q < 46 ? 14 : 20, w: m ? 900 : 700 }); if (m) s += P(`M${f1(cx)} ${y + 58}l7 10h-14Z`, escura(3)); });
     const [mx, my] = meio.length > 1 ? [(pos(meio[0])[0] + pos(meio[1])[0]) / 2, pos(meio[0])[1]] : pos(meio[0]);
-    return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: { minimo: [pos(0)[0], pos(0)[1], 'mínimo', 'O menor valor.', 'c'], ...(mostra && { mediana: [mx, my + 68, 'mediana', meio.length > 1 ? 'É a média dos dois valores do meio.' : 'O valor do meio, depois de ordenar.', 'b'] }), maximo: [pos(n - 1)[0], pos(n - 1)[1] + (n > col ? 58 : 0), 'máximo', 'O maior valor.', n > col ? 'b' : 'c'] }, alt: `${n} valores ordenados em cartões: ${o.map(MENOS).join('; ')}.` };
+    if (op?.toca) { const p = {}, chave = i => i === 0 ? 'minimo' : i === n - 1 ? 'maximo' : meio.includes(i) ? 'mediana' : 'c' + (i + 1), NOMES = { minimo: 'mínimo', maximo: 'máximo', mediana: 'mediana' }; o.forEach((x, i) => { const [cx, y] = pos(i), k = chave(i), r = [cx - q / 2 + 3, y, q - 6, 54]; if (p[k]) p[k][6].push(r); else p[k] = [cx, y + 54, NOMES[k] || MENOS(x), '', 'b', r, []]; }); return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: p, alt: `${n} valores ordenados em caixas: ${o.map(MENOS).join('; ')}.` }; }
+    return { w: 380, h: 42 + Math.ceil(n / col) * 76 + 30, max: 540, corpo: s, partes: { minimo: [pos(0)[0], pos(0)[1], 'mínimo', 'O menor valor.', 'c'], ...(mostra && { mediana: [mx, my + 68, 'mediana', meio.length > 1 ? 'É a média dos dois valores do meio.' : 'O valor do meio, depois de ordenar.', 'b'] }), maximo: [pos(n - 1)[0], pos(n - 1)[1] + (n > col ? 58 : 0), 'máximo', 'O maior valor.', n > col ? 'b' : 'c'] }, alt: `${n} valores ordenados em cartões: ${o.map(MENOS).join('; ')}.`, ...(iguais && { grupos: [] }) }; // com o mínimo igual à mediana não se pergunta «onde está o mínimo?»
   },
   /** Notação científica: n × 10^e, com a vírgula a saltar e casas. completa: true escreve os zeros. */
   potencias(v, op) {
-    const { n = '4,5', e = 6, completa } = v, puxa = rotulada(v, op) ? 50 : 0;
-    const [int, dec = ''] = String(n).replace('.', ',').split(','), dig = int + dec, total = Math.max(dig.length, int.length + e), W = 380, q = Math.min(40, 348 / total), x0 = (W - total * q) / 2, y = 176, E = String(e);
+    const { e = 6, completa } = v, n = String(v.n ?? '4,5').replace('.', ','), puxa = rotulada(v, op) ? 50 : 0;
+    const [int, dec = ''] = n.split(','), dig = int + dec, total = Math.max(dig.length, int.length + e), W = 380, q = Math.min(40, 348 / total), x0 = (W - total * q) / 2, y = 176, E = String(e);
     const bx = 190 - puxa - (String(n).length * 22 + 130) / 2, cw = String(n).length * 22;
     let s = T(bx + cw / 2, 92, n, { s: 40, w: 800 }) + T(bx + cw + 26, 90, '×', { s: 30, w: 700 }) + T(bx + cw + 70, 92, '10', { s: 40, w: 800 }) + T(bx + cw + 96 + E.length * 7, 68, E, { s: 24, w: 900 });
     for (let i = 0; i < total; i++) { const x = x0 + i * q, d = dig[i] ?? (completa ? '0' : ''); s += R(x + 1.5, y, q - 3, 44, 7, d === '' ? 'var(--vf)' : clara(i < dig.length ? 0 : 3, 24), d === '' ? 'stroke="var(--vs)" stroke-width="2" stroke-dasharray="4 4"' : '') + T(x + q / 2, y + 30, d, { s: Math.min(26, q), w: 800 }); }

@@ -99,7 +99,7 @@ const voc = ids => ({ v: 'vocab', ids, lg: 'en' });
 const quemE = s => s.sim() ? [s.um(RAPAZ), 'he', 'o menino'] : [s.um(RAPARIGA), 'she', 'a menina'];
 /** Tabela de ações com pelo menos um yes e um no. */
 function saber(s, k = 4) { const a = s.varios(ACT, k), v = s.baralha([true, false, ...a.slice(2).map(() => s.sim())]); return a.map((x, i) => ({ id: x[0], pt: x[1], sim: v[i] })); }
-const tabSaber = (nome, l) => tab(['Action', nome], l.map(x => [en(x.id), x.sim ? 'yes' : 'no']));
+const tabSaber = (nome, l) => tab(['Can…?', nome], l.map(x => [en(x.id), x.sim ? 'yes' : 'no']));
 
 const canDo = [
   G(1, s => { const [a, b] = s.varios(ACT, 2), sabe = s.sim(), alvo = sabe ? a : b, [, , quem] = quemE(s);
@@ -117,7 +117,7 @@ const canDo = [
     return EN({ tipo: 'lacunas', q: `És ${oa(nome)}. Completa com o que diz a tabela.`, visual: tabSaber(nome, l), frase: 'I can ___, but I ___ ___.', certas: [en(a.id), "can't", en(b.id)], banco: [en(a.id), "can't", en(b.id), 'to', en(s.um(ACT.filter(x => !l.some(y => y.id === x[0])))[0])], porque: `Primeiro um **yes**: **${en(a.id)}**. Depois um **no**, com **can't**: **${en(b.id)}**.` }); }),
   G(3, s => { const [a, b] = [s.um(RAPAZ), s.um(RAPARIGA)], [x, y] = s.varios(ACT, 2), v = s.baralha([true, false]), w = s.baralha([true, false]), l = [[x, v[0], v[1]], [y, w[0], w[1]]];
     const fr = (nome, i, ac) => `${nome} can ${en(ac[0])}.`, todas = l.flatMap(([ac, p, q]) => [[fr(a, 0, ac), p], [fr(b, 1, ac), q]]), certa = s.um(todas.filter(t => t[1]));
-    return EN({ ...s.mc(certa[0], todas.filter(t => !t[1]).map(t => t[0]), 3), q: s.um(['Olha para a tabela. Qual é a frase verdadeira?', 'Qual frase está de acordo com a tabela?']), visual: tab(['Action', a, b], l.map(([ac, p, q]) => [en(ac[0]), p ? 'yes' : 'no', q ? 'yes' : 'no'])), porque: 'Procura a coluna do nome e depois a linha da ação. Só há verdade onde está **yes**.' }); }),
+    return EN({ ...s.mc(certa[0], todas.filter(t => !t[1]).map(t => t[0]), 3), q: s.um(['Olha para a tabela. Qual é a frase verdadeira?', 'Qual frase está de acordo com a tabela?']), visual: tab(['Can…?', a, b], l.map(([ac, p, q]) => [en(ac[0]), p ? 'yes' : 'no', q ? 'yes' : 'no'])), porque: 'Procura a coluna do nome e depois a linha da ação. Só há verdade onde está **yes**.' }); }),
   G(3, s => { const [id] = s.um(ACT), v = en(id), [nome, he] = quemE(s), H = maius(he), q = s.sim(), [f, certa, porque] = s.um([
       [`${H} can ${v}.`, true, `Depois de **can** vem logo o verbo, sem **to** e sem **s**.`], [`${H} can't ${v}.`, true, "**Can't** é a forma negativa e o verbo fica igual."], [`Can ${he} ${v}?`, true, 'Na pergunta, **Can** vai para o início.'],
       [`${H} can to ${v}.`, false, `Depois de **can** não se põe **to**: **${H} can ${v}.**`], [`${H} cans ${v}.`, false, `**Can** nunca ganha **s**: **${H} can ${v}.**`], [`${H} can ${v.replace(/^(\w+)/, '$1s')}.`, false, `O verbo a seguir a **can** não leva **s**: **${H} can ${v}.**`], [`Do ${he} can ${v}?`, false, `Com **can** não se usa **do**: **Can ${he} ${v}?**`]]);

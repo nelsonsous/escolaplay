@@ -14,10 +14,10 @@ Função pura no `export default { … }` do módulo. Recebe o visual (`{v:'prov
 { w: 360, h: 220, max: 520,            // caixa do desenho (viewBox) e largura máxima no iPad
   corpo: '<path …/>…',                 // SVG em texto
   alt: 'Proveta com líquido.',         // descrição sem a resposta
-  partes: { nivel: [210, 96, 'nível do líquido', 'Lê-se na base da curva.', 'd'] } }  // chave: [x, y, nome, explicação, lado]
+  partes: { nivel: [210, 96, 'nível do líquido', 'Lê-se na base da curva.', 'd'] } }  // chave: [x, y, nome, explicação, lado, retângulo, mais retângulos]
 ```
 
-- `partes` são os sítios que podem levar nome (na lição), letra (`letras:['nivel','base']`), «?» (`alvo:'nivel'`), ponto para tocar ou lugar para arrastar o nome. Quem os desenha é `figura.js`: **nunca escrevas no desenho o nome de uma parte**.
+- `partes` são os sítios que podem levar nome (na lição), letra (`letras:['nivel','base']`), «?» (`alvo:'nivel'`), ponto para tocar ou lugar para arrastar o nome. Quem os desenha é `figura.js`: **nunca escrevas no desenho o nome de uma parte**. Quando a parte é uma peça inteira (uma sílaba, um grupo da frase, um quadrado), dá também o `retângulo` `[x, y, largura, altura]`: nos exercícios `toca` toca-se na peça toda e não num ponto.
 - `lado` (`'c'` cima, `'b'` baixo, `'e'` esquerda, `'d'` direita) diz onde o nome fica melhor. Deixa espaço vazio desse lado: um nome mede cerca de 8 px por letra e 26 px de altura, num desenho com 330 px de largura.
 - Os números que se leem numa escala (eixos, réguas, provetas) fazem parte do desenho. O valor que se pergunta não.
 - Um esquema sem partes também é válido (`partes: {}`).
@@ -58,6 +58,8 @@ Tem de dar **0 falhas** e, sobretudo, tem de ficar bonito: vê as folhas.
 Pormenores que não se adivinham:
 
 - `modelo` (barras dos problemas) também faz `tipo: 'tempo'` (começa, dura, acaba) e `tipo: 'agrupar'` (quantos grupos cabem). O que se procura escreve-se `'?'`.
+- `modelo` com `tipo: 'resto'`: `partes: [12, 12, 24], fracoes: ['1/4', '1/3']` mostra que a segunda fração é do que sobrou. `tipo: 'comparar'` com `juntos: '?'` põe a chaveta que junta as duas barras.
+- Num exercício de tocar (`op.toca`) toca-se na peça inteira: dá a cada parte `[x, y, nome, frase, lado, [x, y, largura, altura]]`. As peças tocáveis não se podem sobrepor.
 - `saltos`: `horas: true` lê os números como minutos do dia (590 → 9:50); `baixo: true` faz a reta mais baixa, para caber por cima do teclado.
 - `cem` desenha só as filas precisas (pelo menos 50); `ate` obriga a ir até um número.
 - `sequencia`: `ate` mostra as figuras que faltam com «?»; `pede: 8` salta com «…» para a figura que se pergunta.

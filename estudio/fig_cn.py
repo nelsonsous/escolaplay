@@ -32,8 +32,8 @@ def _():
     lv = dict(emis=.32, rug=.5, coat=0, sss=0); y = -.2
     esfera(0, y + .14, -1.32, .62, '#F2410E', esc=(1.75, .42, .74), **lv); esfera(-.15, y - .02, -1.24, .4, '#FFA62B', esc=(1.8, .3, .55), emis=.5, coat=0, sss=0)
     tubo([(0, y, -1.1), (.05, y, -.5), (-.04, y, .3), (.02, y, 1.3), (0, y, 2.36)], .15, '#F2410E', raios=[1.6, 1.05, .95, 1, 1.5], **lv)
-    tubo([(0, y, .05), (.42, y, .42), (.86, y, .62), (1.2, y, .98)], .075, '#F2410E', raios=[1.3, 1, 1, 1.3], **lv)
-    with grupo(1.24, .1, .86): torno([(.36, 0), (.2, .2), (.12, .32), (.07, .3), (0, .28)], cor='#7B5A4A', suave=False, rug=.85, coat=0, sss=0); esfera(0, -.02, .32, .09, '#F2410E', **lv)
+    tubo([(0, y, .05), (.42, y, .42), (.88, y, .66), (1.3, y, 1.2)], .085, '#F2410E', raios=[1.3, 1, 1, 1.3], **lv)
+    with grupo(1.42, .06, .56): torno([(.74, 0), (.5, .22), (.3, .5), (.21, .72), (.13, .68), (0, .64)], cor='#A5603F', suave=False, rug=.85, coat=0, sss=0); esfera(0, -.02, .7, .15, '#F2410E', **lv); tubo([(.14, -.1, .74), (.3, -.22, .5), (.46, -.32, .22)], .055, '#F2410E', raios=[1.3, 1, 1.2], **lv)
     cilindro(0, .12, 2.28, .33, .09, 'lava', emis=3, coat=0, sss=0)
     # escoada de lava pela encosta da esquerda, por cima do corte
     q = [(-(2.25 * (1 - t) ** 1.45 + .36 * t) * 1.0 - .01, 2.35 * t + .03) for t in (1, .88, .74, .58, .42, .27, .13)]; tubo([(x, -.02 + .1 * math.sin(i * 1.3), z) for i, (x, z) in enumerate(q)], .12, '#F2410E', raios=[1.2, .9, 1, 1.1, 1.2, 1.35, 1.6], **lv)
@@ -45,7 +45,7 @@ def _():
     parte('cone', 'cone vulcânico', (.62, -.2, 1.15), 'Monte formado pela lava e pelas cinzas acumuladas.')
     parte('escoada', 'escoada de lava', (-1.18, -.16, 1.1), 'Lava que escorre pela encosta e arrefece.')
     parte('chamine', 'chaminé principal', (0, -.4, .72), 'Canal por onde o magma sobe até à cratera.')
-    parte('secundario', 'cone secundário', (1.4, -.1, 1.0), 'Cone mais pequeno, alimentado por uma chaminé lateral.')
+    parte('secundario', 'cone secundário', (1.42, -.36, .95), 'Cone mais pequeno, alimentado por uma chaminé lateral.')
     parte('camara', 'câmara magmática', (.45, -.5, -1.32), 'Reservatório de magma, em profundidade.')
 
 

@@ -10,7 +10,7 @@ await Promise.all((anos.length ? anos : [3, 7]).map(async ano => {
     const ve = (F, raiz) => { const rol = raiz.querySelector('.palco-ex') || raiz.querySelector('.rola'); if (rol.scrollWidth > rol.clientWidth + 1) F('anda para o lado');
       for (const e of rol.querySelectorAll('*')) { if (e.closest('.tab-rola') || (e.closest('svg') && e.tagName !== 'svg')) continue; const r = e.getBoundingClientRect(); if (r.width && (r.right > w + 1 || r.left < -1)) { F('sai do ecrã: ' + e.className + ' «' + e.textContent.slice(0, 40) + '»'); break; } }
       if (/NaN|undefined|\*\*|\[object/.test(rol.innerText)) F('texto estranho: ' + /.{0,20}(NaN|undefined|\*\*|\[object).{0,20}/.exec(rol.innerText)[0]);
-      for (const e of rol.querySelectorAll('.calc')) if (e.scrollWidth > e.clientWidth + 2) F('cálculo não cabe: ' + e.textContent.slice(0, 40)); };
+      for (const e of rol.querySelectorAll('.calc')) if (e.scrollWidth > e.clientWidth + 2) F(`cálculo não cabe (${e.scrollWidth} em ${e.clientWidth}): ` + e.textContent.slice(0, 40)); };
     const principal = () => tela.querySelector('.rodape .principal'), janela = re => [...document.querySelectorAll('dialog[open]')].find(d => re.test(d.textContent)); // uma medalha nova pode abrir por cima: fecha-se como a criança a fecha
     const medalhas = async () => { for (let d; (d = janela(/^Medalha nova/)); await espera(2)) [...d.querySelectorAll('.btn')].at(-1).click(); };
     for (const u of todasUnidades(ano, true)) { const c = u.disc + '/' + u.id, U = await carrega(ano, c); if (!U.caderno || (so.length && !so.includes(c))) continue; poe(await RS.resolve(u.disc, u.id));

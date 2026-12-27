@@ -1,5 +1,5 @@
 // Geografia e Ciências: mapas, coordenadas, rumos, relevo, placas, interior da Terra, sismos, rochas, rios e climas.
-import { C, L, P, R, T, TT, f1, pol, seta, clara, K, rotulada } from '../traco.js';
+import { C, L, P, R, T, TT, f1, pol, seta, clara, K, rotulada, rotuladas } from '../traco.js';
 import { MAPAS, CONTINENTE, projeta } from './mapas-dados.js';
 
 const MAR = '#CDEAF8', TERRA = '#EBDFB6', COSTA = '#7D8A5C', FRONT = '#B3A577';
@@ -117,7 +117,7 @@ const REGIOES = {
     creta: [24.9, 35.25, 'Creta', 'A maior ilha grega.', 'c'], 'asia-menor': [28.7, 38.7, 'Ásia Menor', 'Atual Turquia: os gregos fundaram cidades na costa.'] } },
   'atlantico-1755': { nomes: ['epicentro', 'lisboa', 'lagos', 'cadis', 'marrocos'], alt: 'Mapa do sudoeste da Península Ibérica, de Marrocos e do oceano Atlântico.', partes: {
     epicentro: [-10.6, 36.2, 'zona provável do epicentro', 'No mar, a sudoeste do cabo de São Vicente.', 'b'], lisboa: [-9.14, 38.72, 'Lisboa', 'Destruída pelo sismo, pelo tsunami e pelo incêndio.', 'd', 1],
-    lagos: [-8.67, 37.1, 'Lagos', 'Cidade algarvia muito atingida pelo tsunami.', 'c', 1], cadis: [-6.29, 36.53, 'Cádis', 'Também atingida pelo tsunami.', 'd', 1], marrocos: [-6.4, 33.6, 'Marrocos', 'O sismo e o tsunami também causaram estragos aqui.'] } },
+    lagos: [-8.67, 37.1, 'Lagos', 'Cidade algarvia muito atingida pelo tsunami.', 'c', 1], cadis: [-6.29, 36.53, 'Cádis', 'Cidade espanhola atingida pelo tsunami.', 'd', 1], marrocos: [-6.4, 33.6, 'Marrocos', 'O sismo e o tsunami também causaram estragos aqui.'] } },
 };
 
 const RELEVO = { montanha: 'montanha', colina: 'colina', planalto: 'planalto', planicie: 'planície', vale: 'vale', serra: 'serra' };
@@ -161,7 +161,9 @@ export default {
     return { w: 360, h: y0 + H + 24 + (filas > 1 ? 17 : 0), max: 640, corpo: c, partes, alt: `Mapa com meridianos e paralelos de ${p} em ${p} graus e pontos marcados.` };
   },
   /** Rosa dos ventos com 4, 8 ou 16 rumos. */
-  rosa({ n = 8 }) {
+  /** Fora da teoria, um N marca o norte (a não ser que seja isso que se pergunta: alvo, letra ou lugar no norte, ou semN: true). */
+  rosa(v, op) {
+    const { n = 8, semN } = v, r = rotuladas(v, op), comN = !semN && !!op && (op.toca || r !== true && !r.includes('norte'));
     const w = n > 8 ? 360 : 380, h = n > 8 ? 330 : 320, cx = w / 2, cy = h / 2, partes = {};
     const RUMOS = [['norte', 'Norte'], ['nornordeste', 'Nor-nordeste'], ['nordeste', 'Nordeste'], ['estenordeste', 'És-nordeste'], ['este', 'Este'], ['estesudeste', 'És-sudeste'], ['sudeste', 'Sudeste'], ['susudeste', 'Su-sudeste'], ['sul', 'Sul'], ['susudoeste', 'Su-sudoeste'], ['sudoeste', 'Sudoeste'], ['oestesudoeste', 'Oés-sudoeste'], ['oeste', 'Oeste'], ['oestenoroeste', 'Oés-noroeste'], ['noroeste', 'Noroeste'], ['nornoroeste', 'Nor-noroeste']];
     let c = C(cx, cy, 70, 'none', 'stroke="var(--vg)" stroke-width="2"') + C(cx, cy, 52, clara(0, 10));
@@ -171,7 +173,7 @@ export default {
     if (n >= 16) for (let i = 0; i < 8; i++) c += L(cx, cy, ...pol(cx, cy, R1, 67.5 - i * 45), '#8C9AB5', 1.5) + C(...pol(cx, cy, R1, 67.5 - i * 45), 3, '#8C9AB5') + bico(67.5 - i * 45, 66, 12, '#C9D3E3', '#fff');
     if (n >= 8) for (let i = 0; i < 4; i++) c += bico(45 - i * 90, R16 ? 84 : 98, 20, '#F2A93B', '#FFE3AC');
     for (let i = 0; i < 4; i++) c += bico(90 - i * 90, R0, 25, i ? '#33415C' : '#D63B3B', i ? '#E8EDF5' : '#FFD9D6');
-    c += C(cx, cy, 9, '#fff', 'stroke="#33415C" stroke-width="2"') + C(cx, cy, 3, '#33415C');
+    c += C(cx, cy, 9, '#fff', 'stroke="#33415C" stroke-width="2"') + C(cx, cy, 3, '#33415C') + (comN ? T(cx, cy - R0 - 16, 'N', { s: 20, w: 900, c: '#C22F2F' }) : '');
     const cada = n >= 16 ? 1 : n >= 8 ? 2 : 4, SIGLAS = 'N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
     for (let i = 0; i < 16; i += cada) { const g = 90 - i * 22.5, r = i % 4 === 0 ? R0 : R16 ? R1 : 98, [x, y] = pol(cx, cy, r, g); partes[RUMOS[i][0]] = [x, y, R16 ? SIGLAS[i] : RUMOS[i][1], R16 ? RUMOS[i][1] + '.' : '', i === 0 ? 'c' : i === 8 ? 'b' : i < 8 ? 'd' : 'e']; }
     return { w, h, max: 520, corpo: c, partes, alt: `Rosa dos ventos com ${n} rumos; o bico vermelho aponta para cima.` };
@@ -242,14 +244,14 @@ export default {
     return { w, h: leg.length ? h : h - 20, max: 660, corpo: c, partes, alt: 'Mapa do mundo com os limites das placas tectónicas.' };
   },
   /** Camadas da Terra à escala das profundidades. modelo: 'quimico', 'fisico' ou 'ambos'. */
-  estrutura({ modelo = 'ambos' }) {
+  estrutura({ modelo = 'ambos' }, op) {
     const w = 400, h = 440, y0 = 22, H = 400, Y = km => y0 + km / 6371 * H, partes = {}, lc = modelo === 'ambos' ? 56 : 76; let c = '';
     const Q = [['crosta', 0, 50, '#8A5A3B', 'crosta', 'Camada fina de rochas: granito nos continentes, basalto nos oceanos.'], ['manto', 50, 2900, '#E8833A', 'manto', 'Rochas ricas em ferro e magnésio.'], ['nucleo', 2900, 6371, '#F5C84B', 'núcleo', 'Sobretudo ferro e níquel.']];
-    const F = [['litosfera', 0, 100, '#8A5A3B', 'litosfera', 'Sólida e rígida: a crosta e o topo do manto.'], ['astenosfera', 100, 350, '#D9482B', 'astenosfera', 'Quase toda sólida, mas deforma-se lentamente.'], ['mesosfera', 350, 2900, '#E8833A', 'mesosfera', 'Sólida e mais rígida que a astenosfera.'], ['nucleoExterno', 2900, 5150, '#F5B32F', 'núcleo externo', 'Líquido.'], ['nucleoInterno', 5150, 6371, '#FBE07A', 'núcleo interno', 'Sólido.']];
-    const coluna = (lista, x, lado) => { for (const [k, a, b, cor, nome, d] of lista) { const ya = Y(a), yb = Math.max(Y(b), ya + 4); c += R(x, ya, lc, yb - ya, 0, cor) + L(x, yb, x + lc, yb, '#fff', 1.5); partes[k] = [lado === 'e' ? x + 14 : x + lc - 14, (ya + yb) / 2, nome, d, lado]; } c += R(x, y0, lc, H, 4, 'none', 'stroke="#5B3A1A" stroke-width="1.5"'); };
+    const F = [['litosfera', 0, 100, '#8A5A3B', 'litosfera', 'Sólida e rígida: a crosta e o topo do manto.'], ['astenosfera', 100, 350, '#D9482B', 'astenosfera', 'Quase toda sólida, mas deforma-se lentamente.'], ['mesosfera', 350, 2900, '#E8833A', 'mesosfera', 'Por baixo da astenosfera: sólida e mais rígida do que ela.'], ['nucleoExterno', 2900, 5150, '#F5B32F', 'núcleo externo', 'Líquido.'], ['nucleoInterno', 5150, 6371, '#FBE07A', 'núcleo interno', 'Sólido.']];
+    const coluna = (lista, x, lado) => { for (const [i, [k, a, b, cor, nome, d]] of lista.entries()) { const ya = Y(a), yb = Math.max(Y(b), ya + 4); c += R(x, ya, lc, yb - ya, 0, cor) + L(x, yb, x + lc, yb, '#fff', 1.5); const longe = op?.toca && i % 2; /* as camadas finas ficam coladas: a tocar, os pontos vão alternando de lado */ partes[k] = [(lado === 'e') !== !!longe ? x + 14 : x + lc - 14, (ya + yb) / 2, nome, d, lado]; } c += R(x, y0, lc, H, 4, 'none', 'stroke="#5B3A1A" stroke-width="1.5"'); };
     const marcas = (lista, x, dir) => { for (const [km, dy] of lista) { const y = Y(km), ty = y + dy, a = dir ? 'start' : 'end'; c += P(`M${x} ${f1(y)}h${dir ? 4 : -4}L${x + (dir ? 12 : -12)} ${f1(ty)}`, 'none', 'var(--v2)', 1.2) + T(x + (dir ? 15 : -15), ty + 4.5, `${km} km`, { a, s: 13 }); } };
     const q = modelo !== 'fisico', f = modelo !== 'quimico', dois = q && f, xq = dois ? 106 : 162, xf = dois ? 232 : 162;
-    if (q) { coluna(Q, xq, dois ? 'e' : 'e'); partes.moho = [xq + 8, Y(50) + 1, 'Mohorovičić', 'A descontinuidade de Mohorovičić (Moho) separa a crosta do manto.', 'e']; partes.gutenberg = [xq + 8, Y(2900), 'Gutenberg', 'A descontinuidade de Gutenberg, a cerca de 2900 km, separa o manto do núcleo.', 'e']; }
+    if (q) { coluna(Q, xq, dois ? 'e' : 'e'); partes.moho = [op?.toca ? xq + lc - 12 : xq + 8, Y(50) + 1, 'Mohorovičić', 'A descontinuidade de Mohorovičić (Moho) separa a crosta do manto.', 'e']; partes.gutenberg = [xq + 8, Y(2900), 'Gutenberg', 'A descontinuidade de Gutenberg, a cerca de 2900 km, separa o manto do núcleo.', 'e']; }
     if (f) coluna(F, xf, 'd');
     if (dois) { marcas([[0, 0], [2900, 0], [6371, 0]], xq + lc, true); marcas([[100, 4], [350, 14], [5150, 0]], xf, false); c += T(xq + lc / 2, 14, 'químico', { s: 14, w: 800 }) + T(xf + lc / 2, 14, 'físico', { s: 14, w: 800 }); }
     else if (q) marcas([[0, 0], [2900, 0], [6371, 0]], xq + lc, true); else marcas([[0, 0], [100, 4], [350, 14], [2900, 0], [5150, 0], [6371, 0]], xf, false);

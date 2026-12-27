@@ -136,12 +136,13 @@ function continua(u, t, lg, p) {
 export function palavrasDe(els) {
   const W = [];
   for (const el of [els].flat().filter(Boolean)) {
-    prepara(el); const casas = new Map(); let bloco = null, T = [];
+    prepara(el); const casas = new Map(); let bloco = null, T = [], corte = false;
     const fecha = () => { let novo = true; ditos(T).forEach((d, i) => { if (d) { W.push({ d, lg: T[i].lg, novo, e: T[i].e }); novo = false; } }); T = []; };
     // .vaga: um espaço por preencher também se diz
     for (const p of el.matches('.pal, .frac') ? [el] : el.querySelectorAll('.pal, .frac, .vaga')) {
-      const vaga = p.matches('.vaga'); if (p.closest('.nao-ler, [hidden]') || vaga && p.textContent) continue; const l = p.closest('[lang]')?.lang.slice(0, 2), lg = COD[l] ? l : 'pt', frac = p.classList.contains('frac') && [p.firstChild.textContent, p.lastChild.textContent], pai = p.parentElement, t = frac ? '' : vaga ? '___' : pai.dataset.dito || p.textContent;
+      const vaga = p.matches('.vaga'); if (p.closest('.nao-ler, [hidden]') || vaga && p.textContent) continue; const l = p.closest('[lang]')?.lang.slice(0, 2), lg = COD[l] ? l : 'pt', frac = p.classList.contains('frac') && [p.firstChild.textContent, p.lastChild.textContent], pai = p.parentElement; let t = frac ? '' : vaga ? '___' : pai.dataset.dito || p.textContent;
       if (!casas.has(pai)) { let b = pai; while (b && b !== el && corrido(b)) b = b.parentElement; casas.set(pai, b); } const b = casas.get(pai), u = T[T.length - 1];
+      if (pai.matches('.risco')) { if (u) u.t = u.t.replace(/-?$/, ','); corte = true; continue; } if (corte) { t = t.replace(/^-/, ''); corte = false; } // «sapa-|to» lê-se «sapa, to»
       if (b !== bloco) { fecha(); bloco = b; } else if (u && !frac && continua(u, t, lg, p)) { u.t += t; u.e.push(p); continue; }
       T.push({ t, lg, frac, vaga, e: [p] });
     }

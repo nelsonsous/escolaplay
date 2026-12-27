@@ -1,5 +1,5 @@
 // Física e Química: instrumentos de medida, gráficos, partículas, forças, misturas, perigos, sombras e órbitas.
-import { C, K, L, P, R, T, TT, clara, f1, pol, quebra, seta } from '../traco.js';
+import { C, K, L, P, R, T, TT, clara, f1, pol, quebra, rotulada, seta } from '../traco.js';
 
 const TINTA = '#2B3A55';
 const n2 = x => Math.round(x * 100) / 100, pt = x => String(n2(x)).replace('.', ',').replace('-', '−');
@@ -74,14 +74,19 @@ export default {
     return { w: 360, h: 320, max: 520, corpo: a.s + b0.s + T(104, 310, 'antes', { s: 15 }) + T(264, 310, 'depois', { s: 15 }), alt: 'Duas provetas: antes e depois de mergulhar um objeto.', partes: { antes: [104 + a.a, a.yn, 'V inicial', 'Volume só do líquido.', 'd'], depois: [264 + b0.a, b0.yn, 'V final', 'Volume do líquido mais o do objeto.', 'd'], objeto: [272, 248, 'objeto', 'O seu volume é a diferença entre os dois.', 'b'] } };
   },
   /** Dinamómetro vertical: max e div (menor divisão) em newtons. */
-  dinamometro({ max = 10, valor = 4.2, div = .2 }) {
-    const w = 360, h = 370, x = 180, y0 = 72, y1 = 262, Y = v => y0 + v / max * (y1 - y0), n = Math.round(max / div);
+  dinamometro(v, op) {
+    const { max = 10, valor = 4.2, div = .2 } = v, w = 360, h = 370, x = 180, y0 = 72, y1 = 262, Y = v => y0 + v / max * (y1 - y0), n = Math.round(max / div);
     let cada = [1, 2, 4, 5, 10, 20, 25, 50].find(k => (y1 - y0) / n * k >= 18 && Math.abs(max / (div * k) - Math.round(max / (div * k))) < 1e-6) || Math.ceil(n / 5);
     const yv = Y(Math.min(max, Math.max(0, valor)));
     let c = C(x, 18, 10, 'none', 'stroke="#6B7A90" stroke-width="5"') + L(x, 28, x, 42, '#6B7A90', 5) + R(x - 36, 40, 72, 244, 16, '#F2F6FB', 'stroke="#6B7A90" stroke-width="2.5"');
     let mola = `M${x} 44L${x} 50`; const dy = (yv - 56) / 14; for (let i = 0; i < 14; i++) mola += `L${x + (i % 2 ? -11 : 11)} ${f1(50 + dy * (i + .5))}`; c += P(mola + `L${x} ${f1(yv - 4)}L${x} ${f1(yv)}`, 'none', '#8894A8', 2.5);
     for (let i = 0; i <= n; i++) { const y = Y(i * div), m = i % cada === 0, meio = cada % 2 === 0 && i % (cada / 2) === 0; c += L(x + 36 - (m ? 20 : meio ? 15 : 10), y, x + 36, y, TINTA, m ? 1.8 : 1); if (m) c += T(x + 43, y + 4.5, pt(i * div), { a: 'start', s: 14 }); }
     c += T(x + 43, y0 - 20, 'N', { a: 'start', s: 15, w: 800 }) + L(x, yv, x, 298, '#6B7A90', 4) + R(x - 30, yv - 2.5, 66, 5, 2.5, '#E5383B') + P(`M${x} 296v8a8 8 0 1 1-8 8`, 'none', '#6B7A90', 4) + R(x - 30, 320, 60, 44, 8, K(0)) + R(x - 24, 326, 48, 6, 3, '#fff', 'opacity=".4"');
+    if (n > 30 && !rotulada(v, op)) { // riscos muito juntos: uma lupa mostra a escala perto do ponteiro
+      const r = 62, cx = 70, cy = Math.min(236, Math.max(82, yv)), z = 13 * n / (y1 - y0), xe = cx + 12; c += P(`M${x - 38} ${f1(yv - 5)}L${cx + 40} ${f1(cy - 48)}M${x - 38} ${f1(yv + 5)}L${cx + 40} ${f1(cy + 48)}`, 'none', '#B4C0CF', 2) + C(cx, cy, r, '#fff', 'stroke="#6B7A90" stroke-width="4"') + L(xe, cy - 58, xe, cy + 58, '#6B7A90', 2.5);
+      for (let i = 0; i <= n; i++) { const y = cy + (Y(i * div) - yv) * z, m = i % cada === 0; if (Math.abs(y - cy) > 50) continue; c += L(xe - (m ? 34 : cada % 2 === 0 && i % (cada / 2) === 0 ? 26 : 18), y, xe, y, TINTA, m ? 2.6 : 1.6); if (m) c += T(xe + 6, y + 6, pt(i * div), { a: 'start', s: 17, w: 800 }); }
+      c += L(cx - 56, cy, xe + 2, cy, '#E5383B', 3.5);
+    }
     return { w, h, max: 440, corpo: c, alt: 'Dinamómetro com um objeto pendurado e o ponteiro sobre a escala em newtons.', partes: { escala: [x + 30, y1 + 14, 'escala', `Graduada em newtons; cada divisão vale ${pt(div)} N.`, 'b'], mola: [x - 8, (50 + yv) / 2, 'mola', 'Estica tanto mais quanto maior for a força.', 'e'], objeto: [x - 24, 344, 'objeto', 'O seu peso puxa a mola.', 'e'] } };
   },
   /** Balança digital. g: o que o visor mostra; obj: maca, pedra, bloco, copo, moedas. */
@@ -185,8 +190,9 @@ export default {
   /** Equação de palavras: r (reagentes) em cima, p (produtos) em baixo. */
   equacaoPalavras({ r = ['ferro', 'oxigénio'], p = ['óxido de ferro'] }) {
     const w = 360, linha = (lista, y, cor) => { const lw = Math.min(160, (330 - (lista.length - 1) * 26) / lista.length), tot = lista.length * lw + (lista.length - 1) * 26, x0 = (w - tot) / 2; return lista.map((t, i) => { const x = x0 + i * (lw + 26); return R(x, y, lw, 60, 14, clara(cor, 18), `stroke="${K(cor)}" stroke-width="2.5"`) + TT(x + lw / 2, y + 30, t, Math.floor(lw / 8.5), { s: lista.length > 2 ? 14 : 16, w: 700 }) + (i ? T(x - 13, y + 38, '+', { s: 26, w: 800 }) : ''); }).join(''); };
+    const lado = (l, y) => { const lw = Math.min(160, (330 - (l.length - 1) * 26) / l.length), tot = l.length * lw + (l.length - 1) * 26; return [(w - tot) / 2 - 7, y - 7, tot + 14, 74]; };
     const c = linha(r, 36, 0) + seta(w / 2, 108, w / 2, 160, 'var(--vt)', 6) + linha(p, 172, 1);
-    return { w, h: 268, max: 520, corpo: c, alt: 'Equação de palavras: cartões em cima ligados por uma seta a cartões em baixo.', partes: { reagentes: [w / 2, 36, 'reagentes', 'As substâncias que existem no início.', 'c'], seta: [w / 2 + 6, 132, 'origina', 'A seta lê-se «origina».', 'd'], produtos: [w / 2, 232, 'produtos', 'As substâncias que se formam.', 'b'] } };
+    return { w, h: 268, max: 520, corpo: c, alt: 'Equação de palavras: cartões em cima ligados por uma seta a cartões em baixo.', partes: { reagentes: [w / 2, 36, 'reagentes', 'As substâncias que existem no início.', 'c', lado(r, 36)], seta: [w / 2 + 6, 132, 'origina', 'A seta lê-se «origina».', 'd', [w / 2 - 30, 111, 60, 48]], produtos: [w / 2, 232, 'produtos', 'As substâncias que se formam.', 'b', lado(p, 172)] } };
   },
   /** Sombra de uma vara de 1 m em Portugal (41° N), em hora solar. datas: '21 de junho', '21 de dezembro', '20 de março'… */
   graficoSombra({ datas = ['21 de junho', '21 de dezembro'], horas = [9, 15] }) {
