@@ -1,0 +1,7 @@
+# Pastas que ficam no GitHub mas não vão para o site, para poupar espaço. Para voltar a publicar uma, tira-a desta lista.
+exclude:
+  - arquivo      # EscolaPlay antigo
+  - estudio      # como se fazem as imagens 3D e os vídeos
+  - ferramentas  # validar, gravar a voz, listar os ficheiros
+  - piano        # app nativa para iPhone
+  - testes       # robôs
