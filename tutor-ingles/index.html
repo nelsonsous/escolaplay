@@ -1,10 +1,18 @@
-<title>Inglês com o Claude</title>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
 <meta charset="utf-8">
+<title>Inglês com o Claude</title>
+<meta name="claude:search" content="Tutor de inglês falado para quem trabalha em projetos de informática. Fazes conversas de reunião com um tutor, e no fim cada erro aparece separado por tema. Cada tema tem a regra, um esquema e exercícios, e um gráfico mostra se estás a falhar menos. Também tem um caderno de frases. English speaking coach, grammar trainer, progress tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--
-  Inglês com o Claude — tutor de conversação em inglês, por voz.
+  Inglês com o Claude — tutor de inglês falado: conversas por voz, os erros de
+  cada conversa separados por tema, a teoria e os exercícios desses temas, e a
+  evolução medida em erros por palavras ditas.
 
-  App à parte da EscolaPlay. O mesmo ficheiro corre em dois sítios:
+  App à parte da EscolaPlay. A lógica das contas e dos exercícios está em
+  motor.js e o conteúdo da teoria em temas.js, ao lado desta página. Os mesmos
+  ficheiros correm em dois sítios:
   - No claude.ai (artifact): o tutor é o Claude da conta de quem abre a página
     (capacidade `sample`, quota do plano Max, sem API nem chaves). A página não
     pode chamar outros sites: a voz é a do dispositivo ou a do Mistral pelo
@@ -12,8 +20,8 @@
   - Fora do claude.ai (GitHub Pages, /escolaplay/tutor-ingles/): como na
     EscolaPlay, basta a chave Mistral, guardada só no dispositivo — o tutor,
     a voz (Voxtral TTS) e o microfone (Voxtral) são do Mistral.
-  - Caderno e sessões: no claude.ai, na base de dados da página (`db`, só do
-    dono); fora dele, no dispositivo.
+  - Caderno, conversas, medições e treino: no claude.ai, na base de dados da
+    página (`db`, só do dono); fora dele, no dispositivo.
   Ver README.md nesta pasta.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,9 +40,9 @@
   --marker:#FFD23F;
   --marker-hl:rgba(255,210,63,.6);
   --on-marker:#131C33;
-  --red:#BF2F39;
+  --red:#B62A34;
   --red-soft:rgba(191,47,57,.09);
-  --teal:#08775F;
+  --teal:#066D57;
   --teal-soft:rgba(8,119,95,.11);
   --focus:#2D64E0;
   --scrim:rgba(11,17,30,.46);
@@ -94,7 +102,7 @@
 }
 
 html{box-sizing:border-box;height:100%}
-*,*::before,*::after{box-sizing:inherit}
+*,*::before,*::after{box-sizing:border-box}
 body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -106,8 +114,8 @@ p{margin:0}
 .ic svg{display:block}
 
 /* ---------- estrutura ---------- */
-.app{height:100%;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding-inline:16px}
-.top{flex:none;padding-block:14px 0}
+.app{height:100%;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top{flex:none;padding-block:calc(14px + env(safe-area-inset-top,0px)) 0}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:42px;height:42px;border-radius:12px;background:var(--logo-bg);color:var(--logo-fg);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;flex:none}
 .brand h1{margin:0;font:600 23px/1.1 var(--serif);letter-spacing:-.01em;text-wrap:balance}
@@ -116,9 +124,11 @@ p{margin:0}
 .tabs{display:flex;gap:2px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tab{appearance:none;border:0;background:none;padding:10px 12px 9px;font-weight:600;font-size:14.5px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--marker)}
-.count{font-size:12px;font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--muted);border-radius:999px;padding:1px 7px}
-.main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:16px 28px;-webkit-overflow-scrolling:touch}
-.composer{flex:none;padding-block:10px 12px;border-top:1px solid var(--line);background:var(--paper)}
+.tab .count:empty{display:none}
+@media (max-width:350px){.tab{padding-inline:7px;font-size:14px;gap:4px}.tab .count{padding-inline:5px}}
+.count{font-size:13px;font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--muted);border-radius:999px;padding:1px 7px}
+.main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:16px calc(28px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.composer{flex:none;padding-block:10px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper)}
 
 /* ---------- elementos comuns ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap}
@@ -202,7 +212,7 @@ p{margin:0}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 .fix{display:grid;gap:5px;max-width:100%;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left}
-.fix-label{font:600 11px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--red)}
+.fix-label{font:600 13px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
 .fix-line{font:400 17.5px/1.5 var(--serif)}
 .fix-said{font-size:13.5px;color:var(--muted)}
 .fix-why{font-size:13.5px;color:var(--muted)}
@@ -211,7 +221,7 @@ ins{color:var(--teal);background:var(--teal-soft);text-decoration:none;border-ra
 .inline-err{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px dashed var(--red);background:var(--red-soft);font-size:14px}
 .report{display:grid;gap:12px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .report h3{margin:0;font:600 21px/1.25 var(--serif);text-wrap:balance}
-.report h4{margin:4px 0 0;font:600 11.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.report h4{margin:4px 0 0;font:600 13px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .report ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .report .fix{box-shadow:none}
 .report .phrases li{font-size:17px}
@@ -246,7 +256,7 @@ ins{color:var(--teal);background:var(--teal-soft);text-decoration:none;border-ra
 .note-pt{font-size:14px;color:var(--muted)}
 .note-meta{font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .note-tools{grid-column:2;grid-row:1 / span 3;display:flex;gap:6px;align-items:flex-start}
-.tag{display:inline-block;font:600 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:var(--sunken);color:var(--muted)}
+.tag{display:inline-block;font:600 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:var(--sunken);color:var(--muted)}
 .tag.fix-tag{color:var(--red);background:var(--red-soft)}
 .tag.ex{color:var(--on-marker);background:var(--marker)}
 .panel{display:grid;gap:10px;margin-top:20px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
@@ -255,7 +265,7 @@ ins{color:var(--teal);background:var(--teal-soft);text-decoration:none;border-ra
 .panel textarea{min-height:110px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sess{display:grid;grid-template-columns:62px 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.sess-date{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+.sess-date{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
 .sess-date b{display:block;font:500 17px/1.2 var(--serif);color:var(--ink)}
 .sess-title{font:600 17px/1.3 var(--serif)}
 .sess-head{font-size:14px;color:var(--muted)}
@@ -264,6 +274,162 @@ ins{color:var(--teal);background:var(--teal-soft);text-decoration:none;border-ra
 .transcript-mini{display:grid;gap:6px;font-size:14px;padding:12px;border-radius:12px;background:var(--sunken)}
 .transcript-mini b{font-weight:600}
 .empty{display:grid;gap:10px;padding:18px 0;color:var(--muted);max-width:60ch}
+
+/* ---------- próximo passo, teoria, treino e evolução ---------- */
+.kicker{font-weight:600;font-size:13.5px;color:var(--muted)}
+.step{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.step-title{margin:0;font:600 22px/1.2 var(--serif);letter-spacing:-.005em;text-wrap:balance}
+.step p{max-width:62ch}
+.sec{margin:0;font:600 19px/1.25 var(--serif)}
+.stack{display:grid;gap:10px}
+.gap-l{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.btn.tall{min-height:46px}
+.scene-head.flat{grid-template-columns:minmax(0,1fr) auto}
+.slot b.warn{color:var(--red)}
+.topic-state{font-size:13px;color:var(--muted)}
+.topic-state.todo{color:var(--red);font-weight:600}
+.topic-state.good{color:var(--teal);font-weight:600}
+.big-rule{margin:0;font:500 clamp(25px,6.6vw,33px)/1.2 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+.rules{margin:0;padding-left:18px;display:grid;gap:9px;font-size:15.5px;max-width:66ch}
+.rules li::marker{color:var(--faint)}
+.eg{font:400 1.1em/1.4 var(--serif)}
+.trap{padding:14px 16px;border-radius:14px;background:var(--red-soft);display:grid;gap:4px;font-size:15px;max-width:70ch}
+.pairs{list-style:none;margin:0;padding:0}
+.pairs>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pairs>li>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.pairs>li.off>div{opacity:.5}
+.pairs .round{width:44px;height:44px}
+.pairs .chip{min-height:44px}
+.fig{margin:0;padding:18px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:20px}
+.fig-row{display:grid;gap:3px;min-width:0}
+.fig-en{font:400 18.5px/1.35 var(--serif)}
+.fig-note{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.lane{position:relative;height:68px;margin-top:4px}
+.lane::before{content:"";position:absolute;inset:31px 0 auto;height:2px;border-radius:1px;background:var(--line)}
+.lane i{position:absolute;box-sizing:border-box}
+.lane .now{top:19px;height:26px;border-left:2px solid var(--ink)}
+.lane .dot{top:24px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--marker);border:2px solid var(--ink)}
+.lane .bar{top:24px;height:16px;border-radius:8px;background:var(--marker);border:2px solid var(--ink)}
+.lane .win{top:24px;height:16px;border-radius:8px;border:2px dashed var(--muted);background:var(--sunken)}
+.lane .flag{top:17px;height:30px;border-left:3px solid var(--red)}
+.lane .lb{position:absolute;top:47px;font-size:13px;line-height:1.3;white-space:nowrap}
+.lane .lb.up{top:0;color:var(--muted)}
+.wbs{display:flex;flex-wrap:wrap;gap:8px 5px;align-items:flex-start;margin-top:4px}
+.wb{display:grid;gap:3px;justify-items:center}
+.wb b{display:grid;place-items:center;min-height:36px;padding:4px 10px;border-radius:9px;border:1.5px solid transparent;font:400 18px/1.2 var(--serif);white-space:nowrap}
+.wb small{font-size:13px;line-height:1.2;color:var(--muted);text-align:center;max-width:120px}
+.wb.k b{padding-inline:2px}
+.wb.a b,.wb.t b{background:var(--marker);color:var(--on-marker)}
+.wb.v b,.wb.p b{background:var(--tutor)}
+.wb.s b{border-color:var(--ink)}
+.wb.o b{background:var(--sunken)}
+.wb.q b{border-color:var(--line)}
+.wb.gap b{min-width:44px;border:1.5px dashed var(--red);background:var(--red-soft)}
+.wb.gap small{color:var(--red);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:20px 14px}
+.col{display:grid;gap:3px;align-content:start}
+.col svg{display:block;margin-bottom:4px}
+.col h4{margin:0;font:600 20px/1.15 var(--serif)}
+.col ul{list-style:none;margin:6px 0 0;padding:8px 0 0;border-top:2px solid var(--marker);display:grid;gap:6px;font:400 16.5px/1.3 var(--serif)}
+.path{list-style:none;margin:0;padding:0;display:grid}
+.path li{display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);gap:0 10px;align-items:center}
+.path .yes{font-size:13px;color:var(--muted)}
+.path .no{grid-column:1 / -1;padding:6px 0 6px 14px;font-size:13px;color:var(--muted)}
+.path .q{padding:10px 12px;border-radius:12px;background:var(--sunken);font-size:15px;line-height:1.35}
+.path .a b{display:block;font:600 21px/1.15 var(--serif)}
+.path .a span{font-size:13.5px;line-height:1.3;color:var(--muted);display:block}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:7px;justify-items:start}
+.ladder li{padding:8px 13px;border-radius:12px;background:var(--sunken);font:400 17.5px/1.3 var(--serif)}
+.ladder li.ok{background:var(--marker);color:var(--on-marker)}
+.ladder li.mark{padding:4px 0 0;background:none;font:600 13px/1.3 var(--sans);color:var(--muted)}
+.duo{width:100%;border-collapse:collapse;font-size:15px;line-height:1.3}
+.duo th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);padding:0 8px 6px 0;vertical-align:bottom}
+.duo td{padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+.duo td:nth-child(2){font:600 17px/1.25 var(--serif)}
+.duo td:last-child{padding-right:0}
+.duo small{display:block;font-size:13px;color:var(--muted)}
+@media (max-width:380px){.fig{padding-inline:12px}.duo{font-size:14.5px}.duo td{padding-right:6px}.duo td:nth-child(2){font-size:16px}}
+@media (max-width:350px){.duo{font-size:14px}.duo th{padding-right:5px}.duo td{padding-right:5px}.duo td:nth-child(2){font-size:15px}}
+
+.run{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.run .scene-bar{margin-bottom:0}
+.run .scene-bar .s{font-size:13px}
+.run-bar{display:flex;gap:4px}
+.run-bar i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.run-bar i.cur{background:var(--marker)}
+.run-bar i.ok{background:var(--teal)}
+.run-bar i.no{background:var(--red)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ex-q{font:400 22px/1.42 var(--serif);overflow-wrap:anywhere}
+.ex-q.pt{font:500 19px/1.4 var(--sans)}
+.ex-q.wrong{padding:10px 14px;border-radius:12px;background:var(--red-soft)}
+.hole{display:inline-block;min-width:74px;padding:0 6px;border-bottom:2px solid var(--ink);text-align:center;line-height:1.2}
+.hole.full{border-color:var(--teal);color:var(--teal);font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;font:400 18px/1.35 var(--serif)}
+.opt.ok{border-color:var(--teal);background:var(--teal-soft)}
+.opt.no{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{cursor:default}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{min-height:46px;min-width:46px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 18px/1.1 var(--serif)}
+.tile.used{visibility:hidden}
+.built{min-height:62px;padding:8px 0;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 18px/1.3 var(--serif)}
+.built .tile{background:var(--tutor);border-color:transparent}
+.say{display:flex;gap:8px;align-items:flex-end}
+.say textarea{flex:1;min-width:0;min-height:52px;max-height:180px;resize:none;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--paper);font-size:16.5px;line-height:1.4}
+.say textarea::placeholder{color:var(--muted)}
+.verdict{display:grid;gap:8px;padding:14px;border-radius:14px}
+.verdict.ok{background:var(--teal-soft)}
+.verdict.no{background:var(--red-soft)}
+.verdict-t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.verdict.ok .verdict-t{color:var(--teal)}
+.verdict.no .verdict-t{color:var(--red)}
+.score{font:500 27px/1.2 var(--serif)}
+.score b{font-weight:500;font-size:62px;line-height:1;letter-spacing:-.02em}
+
+.find{margin:0;font:500 clamp(23px,6vw,30px)/1.24 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.chart{margin:0;display:grid;gap:6px}
+.chart figcaption{font-weight:600;font-size:14.5px}
+.plot{position:relative;touch-action:pan-y;cursor:crosshair;border-radius:8px}
+.plot svg{display:block;overflow:visible}
+.plot .g{stroke:var(--line);stroke-width:1}
+.plot .l{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.plot .p{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+.plot .p.on{fill:var(--marker);stroke:var(--ink)}
+.plot text{font:400 13px var(--sans);fill:var(--muted);font-variant-numeric:tabular-nums}
+.plot text.v{font-weight:600;font-size:16px;fill:var(--ink)}
+.chart-read{font-size:14px;min-height:3em;font-variant-numeric:tabular-nums}
+.chart-read b{display:block;font-weight:600}
+.map{display:grid;gap:3px}
+.map-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),30px);gap:3px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;text-align:left;font-size:15px;line-height:1.25}
+button.map-row span:first-child{text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.map-row.head{min-height:0;color:var(--muted);font-size:13px}
+.map-row.head .days{grid-column:2 / -1;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.cell{height:38px;border-radius:6px;display:grid;place-items:center;background:var(--sunken);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.cell.c1{background:rgba(196,62,70,.17);background:color-mix(in srgb,var(--red) 17%,var(--surface))}
+.cell.c2{background:rgba(196,62,70,.34);background:color-mix(in srgb,var(--red) 34%,var(--surface))}
+.cell.c3{background:rgba(196,62,70,.52);background:color-mix(in srgb,var(--red) 52%,var(--surface))}
+.map-t{margin:12px 0 2px;font-weight:600;font-size:14px;color:var(--muted)}
+.first{display:grid;gap:10px;justify-items:start}
+.slot.plain{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}
+.sess .chip{min-height:44px;min-width:44px;justify-content:center}
+.dock{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:8px;margin-bottom:calc(-28px - env(safe-area-inset-bottom,0px));padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line)}
+.dock .btn{flex:1;padding-inline:12px}
+@media (max-width:350px){.dock .btn{padding-inline:8px;font-size:14.5px;line-height:1.15;white-space:normal}}
+.glyph{display:block}
+.verdict .chip{min-height:44px}
+.panel.flat{margin-top:4px}
+.wide{display:none}
+@media (max-width:560px){.map-row{grid-template-columns:minmax(0,1fr) repeat(var(--m),30px)}.cell.old{display:none}}
+@media (min-width:561px){.wide{display:inline}.narrow{display:none}}
+.measure{font-size:15.5px}
+.measure b{font-weight:600}
+.sess-measure{font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.more>summary{cursor:pointer;font-weight:600;font-size:14.5px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary .ic{color:var(--faint);transition:transform .2s}
+.more[open]>summary .ic{transform:rotate(90deg)}
+.more ul.plain,.howto .plain{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;max-width:66ch}
 
 /* ---------- definições ---------- */
 .overlay{position:fixed;inset:0;z-index:20;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -298,6 +464,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .cmd{display:block;margin-top:6px;padding:8px 10px;white-space:pre-wrap;line-height:1.6}
 
 @media (max-width:480px){
+  .tab{padding-inline:8px}
   .brand h1{font-size:21px}
   .scene-head{grid-template-columns:48px 1fr auto;gap:12px;padding:12px}
   .slot{padding-right:10px}
@@ -309,7 +476,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 @media (min-width:700px){.overlay{align-items:center}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-
+</head>
+<body>
 <div class="app" id="app">
   <header class="top">
     <div class="brand">
@@ -322,8 +490,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     </div>
     <nav class="tabs" role="tablist" aria-label="Secções">
       <button class="tab" role="tab" type="button" id="tab-practice" data-view="practice" aria-controls="view-practice" aria-selected="true">Praticar</button>
-      <button class="tab" role="tab" type="button" id="tab-notebook" data-view="notebook" aria-controls="view-notebook" aria-selected="false">Caderno <span class="count" id="nb-count">0</span></button>
-      <button class="tab" role="tab" type="button" id="tab-history" data-view="history" aria-controls="view-history" aria-selected="false">Sessões</button>
+      <button class="tab" role="tab" type="button" id="tab-theory" data-view="theory" aria-controls="view-theory" aria-selected="false">Teoria</button>
+      <button class="tab" role="tab" type="button" id="tab-progress" data-view="progress" aria-controls="view-progress" aria-selected="false">Evolução</button>
+      <button class="tab" role="tab" type="button" id="tab-notebook" data-view="notebook" aria-controls="view-notebook" aria-selected="false">Caderno <span class="count" id="nb-count"></span></button>
     </nav>
   </header>
 
@@ -335,8 +504,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
         <div class="transcript" id="transcript" aria-live="polite"></div>
       </div>
     </section>
+    <section id="view-theory" role="tabpanel" aria-labelledby="tab-theory" hidden></section>
+    <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden></section>
     <section id="view-notebook" role="tabpanel" aria-labelledby="tab-notebook" hidden></section>
-    <section id="view-history" role="tabpanel" aria-labelledby="tab-history" hidden></section>
   </main>
 
   <footer class="composer" id="composer" hidden>
@@ -360,10 +530,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <div class="sheet" id="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title"></div>
 </div>
 
+<script src="motor.js"></script>
+<script src="temas.js"></script>
 <script>
 (() => {
 'use strict';
-document.documentElement.lang = 'pt-PT';
 
 /* ================================================================
    Utilidades
@@ -426,8 +597,16 @@ function copyText(text) {
 }
 
 /* ================================================================
-   Conteúdo: níveis e cenas
+   Conteúdo: temas, níveis e cenas
    ================================================================ */
+const VERSION = 2; // igual a v em motor.js e em temas.js
+const M = window.Motor, LEARN = !!(M && window.Temas && M.v === VERSION && window.Temas.v === VERSION);
+const TOPICS = LEARN ? window.Temas.lista : [];
+const IDS = TOPICS.map(t => t.id);
+const topicOf = id => TOPICS.find(t => t.id === id) || null;
+const topicShort = id => (topicOf(id) || { short: 'Outros' }).short;
+const nextStep = () => M.next(data.stats, data.training, IDS);
+
 const LEVELS = {
   A2: { name: 'Elementar', rate: 0.85, guide: 'Use very simple, short sentences and everyday words, and speak slowly and clearly. Only correct mistakes that make the meaning unclear.' },
   B1: { name: 'Intermédio', rate: 0.92, guide: 'Use clear, simple professional English and short sentences. Avoid idioms unless you explain them. Correct the most important mistake.' },
@@ -495,6 +674,27 @@ const REVIEW_META = {
   review: true,
 };
 
+// Perguntas que obrigam a passar pelos pontos onde quem fala português mais falha.
+const DIAG = {
+  id: 'diag', mins: 8, title: 'Conversa de diagnóstico', titleEn: 'Diagnostic interview',
+  who: 'Grace · treinadora de inglês',
+  goal: 'Responder a oito perguntas com frases completas, como numa reunião. Não há correções a meio: no fim vês cada erro, separado por tema.',
+  role: 'Grace, a friendly English coach who is interviewing the learner about their work',
+  aim: 'answer eight questions about their work in full sentences',
+  phrases: [],
+  diag: true,
+};
+const DIAG_QUESTIONS = [
+  'What project are you working on now, how long have you been on it, and what has the team done so far?',
+  'Tell me about a problem you had last month. What happened, and what did you do?',
+  'What is going to happen in the next few weeks, and what are the deadlines?',
+  'If you had two more months and a bigger budget, what would you change in the project?',
+  'Let us switch for a moment: ask me three questions about my work.',
+  'How is your team organised? How many people are there, and who is responsible for what?',
+  'What do you want your client to do differently, and what would you suggest to them?',
+  'Now I am your client. I need a new report before go-live, and it is outside the scope. What do you say to me?',
+];
+
 /* ================================================================
    Definições (por dispositivo — as vozes mudam de aparelho para aparelho)
    ================================================================ */
@@ -542,9 +742,10 @@ const ERR = {
   invalid_json: 'A resposta veio num formato inesperado. Tenta outra vez.',
   prompt_too_large: 'A conversa ficou longa demais. Termina esta sessão e começa outra.',
   cancelled: 'Resposta cancelada.',
+  old_files: 'Falta carregar uma parte da app. Recarrega a página.',
   upstream_error: 'A ligação a ' + TUTOR_NAME + ' falhou. Tenta outra vez.',
 };
-const FATAL = new Set(['no_claude', 'not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'no_key', 'bad_key']);
+const FATAL = new Set(['no_claude', 'not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'no_key', 'bad_key', 'old_files']);
 const errCode = e => (e && typeof e.code === 'string' ? e.code : 'upstream_error');
 const errText = e => ERR[errCode(e)] || ERR.upstream_error;
 async function getSample() {
@@ -557,14 +758,14 @@ async function getSample() {
 const SYS_JSON = 'Respond ONLY with valid JSON, with no markdown and no text outside the JSON. When writing in Portuguese, always use European Portuguese (Portugal), never Brazilian Portuguese.';
 const MISTRAL_CHAT = { quick: 'mistral-small-latest', default: 'mistral-medium-latest' };
 function brainReady() { return MODE === 'claude' ? !(sampleResolved && !sampleFn) : !!mistralKey(); }
-async function brainJSON(input, { tier = 'quick', signal, cache } = {}) {
+async function brainJSON(input, { tier = 'quick', signal, cache, max = 1400, temperature = 0.6 } = {}) {
   if (MODE === 'claude') {
     const sample = await getSample();
     const opts = { modelTier: tier, signal };
     if (cache !== undefined) opts.cache = cache;
     return sample.json(input, opts);
   }
-  return mistralChatJSON(input, tier, signal);
+  return mistralChatJSON(input, { tier, signal, max, temperature });
 }
 // As instruções (1.ª mensagem) passam a system; o Mistral quer a conversa a
 // começar e a acabar numa mensagem do utilizador, sem papéis repetidos seguidos.
@@ -593,7 +794,7 @@ function httpError(status, detail) {
   const code = status === 401 || status === 403 ? 'bad_key' : status === 429 ? 'rate_limited' : 'upstream_error';
   return { code, status, message: '[' + status + '] ' + str(detail).slice(0, 200) };
 }
-async function mistralChatJSON(input, tier, signal) {
+async function mistralChatJSON(input, { tier, signal, max, temperature }) {
   const key = mistralKey();
   if (!key) throw { code: 'no_key' };
   const messages = toMistralMessages(input);
@@ -605,7 +806,7 @@ async function mistralChatJSON(input, tier, signal) {
         method: 'POST',
         signal,
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages, response_format: { type: 'json_object' }, temperature: 0.6, max_tokens: 1400 }),
+        body: JSON.stringify({ model, messages, response_format: { type: 'json_object' }, temperature, max_tokens: max }),
       });
     } catch (e) { throw netError(e); }
     if (!res.ok) {
@@ -629,7 +830,7 @@ async function mistralChatJSON(input, tier, signal) {
    ================================================================ */
 const OPENING = 'Start now: open the scene in your role with a short, natural greeting and your first question. "fix" must be null.';
 
-function convoRules(scene, level) {
+function convoRules(scene, level, focusId) {
   const L = LEVELS[level] || LEVELS.B1;
   const why = settings.ptHelp
     ? 'a short reason in European Portuguese (Portugal, never Brazilian Portuguese), at most 15 words'
@@ -642,9 +843,18 @@ function convoRules(scene, level) {
     'Scene: ' + scene.titleEn,
     'Your role: ' + scene.role,
     'The learner wants to: ' + scene.aim,
-    'Expressions to encourage (weave them in naturally, never force them): ' + scene.phrases.join(' | '),
+    scene.phrases.length ? 'Expressions to encourage (weave them in naturally, never force them): ' + scene.phrases.join(' | ') : '',
     'Learner level: ' + level + ' (CEFR). ' + L.guide,
   ];
+  const focus = topicOf(focusId);
+  if (focus) {
+    lines.push('Focus of this session: ' + focus.en + '. Choose questions and situations that the learner cannot answer well without it, and come back to it in different ways. When they make a mistake on this point, that is the one to show in "fix".');
+  }
+  if (scene.diag) {
+    lines.push('This is a diagnostic interview: you want to hear how the learner really speaks. Ask these eight questions, one at a time and in this order, adapting the words to what they have just told you:',
+      ...DIAG_QUESTIONS.map((q, i) => (i + 1) + '. ' + q),
+      'React to each answer in a few words before the next question. If an answer is only a few words long, ask them once to tell you more. After the last answer, thank them, say that the interview is over and ask them to press the button to finish.');
+  }
   if (scene.review) {
     lines.push('This is a review session. Work through the target expressions one at a time: set up a short, realistic situation from a project manager\'s day where the expression fits, ask the learner to respond, react briefly, then move on to the next one. If they do not use the expression, show it in "fix" as the better version.');
   }
@@ -652,8 +862,8 @@ function convoRules(scene, level) {
     '',
     'For every reply:',
     '- "say": stay in your role and keep the scene moving. One to three short spoken sentences, then one clear question or prompt for the learner. Plain spoken English only: no lists, no markdown, no emoji, no stage directions, no translations.',
-    '- "fix": look only at the learner\'s last message. If it contains a mistake that matters (grammar, wrong word, unnatural or Portuguese-sounding phrasing), return {"you": the words they used, "better": the natural way to say it, "why": ' + why + '}. Pick only the single most useful correction. If the message is fine, "fix" is null.',
-    '- If the learner writes in Portuguese or asks how to say something, reply in role in English and use "fix" to give them the English version ("why": ' + (settings.ptHelp ? '"Em inglês diz-se assim."' : '"This is how you say it in English."') + ').',
+    scene.diag ? '- "fix": always null. Never correct the learner and never mention mistakes: the evaluation comes at the end.' : '- "fix": look only at the learner\'s last message. If it contains a mistake that matters (grammar, wrong word, unnatural or Portuguese-sounding phrasing), return {"you": the words they used, "better": the natural way to say it, "why": ' + why + '}. Pick only the single most useful correction. If the message is fine, "fix" is null.',
+    scene.diag ? '- If they use Portuguese or ask how to say something, tell them the English words and go on.' : '- If the learner writes in Portuguese or asks how to say something, reply in role in English and use "fix" to give them the English version ("why": ' + (settings.ptHelp ? '"Em inglês diz-se assim."' : '"This is how you say it in English."') + ').',
     '- If the learner drifts off topic, follow briefly, then steer back to the scene. If they want to stop, close the scene warmly in role.',
     '',
     'Reply with only one JSON object and nothing else, in this shape:',
@@ -666,7 +876,7 @@ function convoRules(scene, level) {
 
 const MAX_CONTEXT_TURNS = 30;
 function buildTurns(sess, opening) {
-  const out = [{ role: 'user', content: convoRules(sess.scene, sess.level) + (opening ? '\n\n' + OPENING : '') }];
+  const out = [{ role: 'user', content: convoRules(sess.scene, sess.level, sess.focus) + (opening ? '\n\n' + OPENING : '') }];
   const all = sess.turns;
   const from = Math.max(0, all.length - MAX_CONTEXT_TURNS);
   for (let i = from; i < all.length; i++) {
@@ -688,44 +898,26 @@ function hintPrompt(sess, lastSay) {
     'A Portuguese learner of English (CEFR ' + sess.level + '), who works as an SAP project manager, is stuck in a spoken role-play and needs ideas for what to say next.',
     'Scene: ' + s.titleEn + '. They want to: ' + s.aim + '.',
     'The other person just said: "' + lastSay + '"',
-    'Suggest 3 different, natural replies they could say out loud next, at most 22 words each, at their level. Where it fits, use expressions like: ' + s.phrases.join(' | ') + '.',
+    'Suggest 3 different, natural replies they could say out loud next, at most 22 words each, at their level.' + (s.phrases.length ? ' Where it fits, use expressions like: ' + s.phrases.join(' | ') + '.' : ''),
     'Reply with only JSON: {"options": [{"en": "...", "pt": "tradução em português de Portugal"}]}',
   ].join('\n');
 }
 
-function reportPrompt(sess) {
-  const s = sess.scene;
-  const lines = sess.turns.map(t => (t.r === 't' ? 'COACH: ' : 'LEARNER: ') + t.x);
-  let transcript = lines.join('\n');
-  if (transcript.length > 40000) transcript = transcript.slice(-40000);
-  const shown = sess.turns.filter(t => t.r === 'm' && t.f).map(t => '- ' + t.f.you + ' -> ' + t.f.better).join('\n');
-  return [
-    'You are an English speaking coach. Below is the transcript of a spoken role-play practice. The learner used voice dictation, so ignore punctuation, capitalisation and obvious dictation slips.',
-    'Learner: Portuguese SAP project manager, CEFR ' + sess.level + '. Scene: ' + s.titleEn + '. Goal: ' + s.aim + '.',
-    '',
-    'Transcript:',
-    transcript,
-    '',
-    shown ? 'Corrections already shown during the session:\n' + shown + '\n' : '',
-    'Write the feedback in European Portuguese (Portugal, never Brazilian Portuguese); English examples stay in English.',
-    'Give 3 to 5 fixes (the most useful across the whole session; prefer repeated patterns) and 5 phrases at their level that fit this scene and that they did not use.',
-    'Reply with only this JSON:',
-    '{"headline": "one sentence on how it went", "went_well": ["2 or 3 specific things they did well"], "fixes": [{"you": "their words", "better": "natural English", "why": "reason, max 15 words"}], "phrases": [{"en": "useful expression", "pt": "tradução"}], "focus": "one thing to practise next time, max 25 words"}',
-  ].join('\n');
-}
-
-function voicePrompt(scene, level) {
-  const L = LEVELS[level] || LEVELS.B1;
+const TALK_PROMPT = 'Reply with only one code block: everything I said in this conversation, one line per turn, exactly as you received it and without correcting anything, each line starting with "ME: ".';
+function voicePrompt(scene, level, focusId) {
+  const L = LEVELS[level] || LEVELS.B1, focus = topicOf(focusId);
   return [
     "Let's practise my spoken English in voice mode. You are my English coach and my role-play partner.",
     "About me: I'm Portuguese and I work as an SAP project manager. My level is " + level + ' (CEFR).',
     'Scene: ' + scene.titleEn + '. You play ' + scene.role + '.',
     'My goal: ' + scene.aim + '.',
     'Help me use these expressions: ' + scene.phrases.join(' | ') + '.',
+    focus ? 'Make me practise this point, which I often get wrong: ' + focus.en + '.' : '',
     'Rules: stay in role, keep your turns short (one to three sentences) and ask one question at a time. ' + L.guide + ' When I make an important mistake, repeat my sentence the right way, naturally, and carry on. If I get stuck or speak Portuguese, tell me how to say it in English.',
     'When I say "feedback", step out of the role and give me my three most important corrections and three useful expressions, with short explanations in European Portuguese.',
+    'When I type "transcript", do only this: ' + TALK_PROMPT,
     'Start now, in role, with a short greeting and your first question.',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 /* ================================================================
@@ -1147,74 +1339,153 @@ function diffNode(you, better) {
 }
 
 /* ================================================================
-   Dados: caderno e sessões.
+   Dados: caderno, conversas, medições e treino.
    Na app publicada no claude.ai vão para a base de dados da página
    (só o dono lê e escreve, sincroniza entre dispositivos). Sem isso,
    ficam neste dispositivo.
    ================================================================ */
 const MAX_SESSIONS = 60;
+const plainCopy = o => JSON.parse(JSON.stringify(o));
+const newestFirst = l => l.sort((a, b) => (b.updatedAt || b.at || 0) - (a.updatedAt || a.at || 0));
 const data = {
   db: null,
   notebook: [],
   sessions: [],
-  queue: new Map(),
+  stats: [],         // uma medição por conversa; fica mesmo quando a conversa sai do histórico
+  training: {},      // por tema: o que já se treinou e quando
+  ready: !hasClaude, // falso enquanto a base de dados não responde
+  jobs: new Map(),
+  gone: new Set(),
+  heard: new Set(),  // coleções de que a base de dados já respondeu
+  warned: false,
   migrated: false,
   get synced() { return !!this.db; },
   loadLocal() {
-    const nb = store.get('notebook', []);
-    const ss = store.get('sessions', []);
-    this.notebook = Array.isArray(nb) ? nb : [];
-    this.sessions = Array.isArray(ss) ? ss : [];
+    const list = k => { const v = store.get(k, []); return Array.isArray(v) ? v : []; };
+    const tr = store.get('training', {});
+    this.notebook = list('notebook');
+    this.sessions = list('sessions');
+    this.stats = list('stats');
+    this.training = tr && typeof tr === 'object' && !Array.isArray(tr) ? tr : {};
   },
   saveLocal() {
     store.set('notebook', this.notebook);
     store.set('sessions', this.sessions.slice(0, 40));
+    store.set('stats', this.stats.slice(0, 200));
+    store.set('training', this.training);
   },
   attach(db) {
     this.db = db;
-    let gotNotes = false, gotSessions = false;
-    const localNotes = this.notebook.slice(), localSessions = this.sessions.slice();
-    const maybeMigrate = () => { if (gotNotes && gotSessions) this.migrate(localNotes, localSessions); };
+    const local = { notebook: this.notebook, sessions: this.sessions, stats: this.stats, training: this.training };
+    const waiting = new Set(Object.keys(local));
+    const listen = (name, query, take) => query.onSnapshot(snap => {
+      take(snap.docs);
+      if ((!snap.metadata || !snap.metadata.fromCache) && waiting.delete(name)) {
+        this.heard.add(name);
+        this.flush(name);
+        if (!waiting.size) { this.ready = true; this.migrate(local); }
+      }
+      dataChanged();
+    }, e => { console.warn('[' + name + ']', e); this.heard.add(name); this.ready = true; dataChanged(); });
+    // Enquanto uma escrita não acaba, vale o que está aqui e não o que ainda vem da base de dados.
+    const rows = name => docs => {
+      const mine = this[name].filter(x => this.jobs.has(name + '/' + x.id)), ids = new Set(mine.map(x => x.id));
+      this[name] = newestFirst(mine.concat(docs.filter(d => !ids.has(d.id) && !this.gone.has(d.id)).map(d => Object.assign({}, d.data(), { id: d.id }))));
+    };
     try {
-      db.collection('notebook').orderBy('createdAt', 'desc').limit(1000).onSnapshot(snap => {
-        this.notebook = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
-        if (!snap.metadata || !snap.metadata.fromCache) { gotNotes = true; maybeMigrate(); }
-        dataChanged();
-      }, e => { console.warn('[caderno]', e); });
-      db.collection('sessions').orderBy('updatedAt', 'desc').limit(MAX_SESSIONS + 20).onSnapshot(snap => {
-        this.sessions = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
-        if (!snap.metadata || !snap.metadata.fromCache) { gotSessions = true; maybeMigrate(); }
-        dataChanged();
-      }, e => { console.warn('[sessões]', e); });
+      listen('notebook', db.collection('notebook').orderBy('createdAt', 'desc').limit(1000), docs => { this.notebook = docs.map(d => Object.assign({}, d.data(), { id: d.id })); });
+      listen('sessions', db.collection('sessions').orderBy('updatedAt', 'desc').limit(MAX_SESSIONS + 20), rows('sessions'));
+      listen('stats', db.collection('stats').orderBy('at', 'desc').limit(200), rows('stats'));
+      listen('training', db.collection('training').limit(60), docs => {
+        const now = Object.assign({}, this.training);
+        for (const d of docs) now[d.id] = LEARN ? M.mergeTraining(d.data(), now[d.id]) : d.data();
+        this.training = now;
+      });
     } catch (e) {
       console.warn('[db]', e);
       this.db = null;
+      this.ready = true;
     }
     dataChanged();
   },
   // O que ficou guardado localmente antes de a base de dados responder passa para lá.
-  async migrate(notes, sessions) {
-    if (this.migrated || !this.db) return;
+  async migrate(local) {
+    if (this.migrated || !this.db || !LEARN) return;
     this.migrated = true;
     const haveN = new Set(this.notebook.map(n => normKey(n.en)));
-    for (const n of notes) {
+    for (const n of local.notebook) {
       if (haveN.has(normKey(n.en))) continue;
       try { const { id, ...body } = n; await this.db.doc('notebook/' + (id || uid())).set(body); } catch (e) { this.fail(e); return; }
     }
-    const haveS = new Set(this.sessions.map(s => s.id));
-    for (const s of sessions) {
-      if (haveS.has(s.id)) continue;
-      try { const { id, ...body } = s; await this.db.doc('sessions/' + id).set(body); } catch (e) { this.fail(e); return; }
+    for (const name of ['sessions', 'stats']) {
+      const have = new Set(this[name].map(x => x.id));
+      for (const x of local[name]) { const { id, ...body } = x; if (id && !have.has(id) && !await this.put(name + '/' + id, body)) return; }
     }
-    store.del('notebook');
-    store.del('sessions');
+    for (const [id, tr] of Object.entries(local.training)) if (!await this.put('training/' + id, M.mergeTraining(this.training[id], tr))) return;
+    for (const k of ['notebook', 'sessions', 'stats', 'training']) store.del(k);
   },
-  // Uma escrita recusada (ex.: quem abre não é o dono) volta ao modo local.
+  // Diário: cada escrita fica primeiro neste dispositivo e só sai daqui quando a base de dados a confirma.
+  // Fechar a página a meio, ou uma falha da base de dados, não perde uma medição.
+  late(path, body) {
+    const l = store.get('late', {});
+    if (body) l[path] = body; else if (l[path]) delete l[path]; else return;
+    if (Object.keys(l).length) store.set('late', l); else store.del('late');
+  },
+  flush(only) {
+    if (!this.db || !LEARN) return;
+    for (const [path, body] of Object.entries(store.get('late', {}))) {
+      const [name, id] = path.split('/');
+      if ((only && name !== only) || !this.heard.has(name) || this.jobs.has(path)) continue;
+      if (name === 'training') {
+        this.training = Object.assign({}, this.training, { [id]: M.mergeTraining(this.training[id], body) });
+        this.put(path, this.training[id]);
+        continue;
+      }
+      const now = this[name].find(x => x.id === id), when = x => x.u || x.updatedAt || 0;
+      const later = now && when(now) - when(body); // a avaliação não muda a data da conversa: com datas iguais, ganha a que a tem
+      if (now && (later > 0 || (!later && now.report && !body.report))) { this.late(path, null); continue; } // outro aparelho já escreveu depois
+      this[name] = newestFirst([Object.assign({}, body, { id })].concat(this[name].filter(x => x.id !== id)));
+      this.put(path, body);
+    }
+  },
+  // Uma escrita de cada vez por documento. Se entretanto chegar outra, segue só a mais recente.
+  put(path, body) {
+    body = plainCopy(body);
+    this.late(path, body);
+    if (!this.heard.has(path.split('/')[0])) return Promise.resolve(false); // segue no flush, depois de se saber o que lá está
+    const busy = this.jobs.get(path);
+    if (busy) { busy.body = body; return busy.done; }
+    const job = { body }, db = this.db;
+    this.jobs.set(path, job);
+    job.done = (async () => {
+      let tries = 0;
+      while (job.body) {
+        const b = job.body;
+        job.body = null;
+        try { await db.doc(path).set(b); tries = 0; if (!job.body) this.late(path, null); }
+        catch (e) {
+          job.body = job.body || b;
+          this.fail(e);
+          if (!this.db || ++tries > 3) {
+            this.jobs.delete(path);
+            if (this.db && !this.warned) { this.warned = true; toast('Não consegui gravar na base de dados. Ficou neste dispositivo e volto a tentar.'); }
+            return false;
+          }
+          await new Promise(r => setTimeout(r, 1500 * tries));
+        }
+      }
+      this.jobs.delete(path);
+      this.flush(); // o que ficou para trás aproveita a boleia
+      return true;
+    })();
+    return job.done;
+  },
+  // Uma escrita recusada (ex.: quem abre não é o dono) passa a guardar neste dispositivo.
   fail(e) {
     console.warn('[db] escrita recusada', e);
-    if (errCode(e) === 'invalid_argument' || errCode(e) === 'revoked' || errCode(e) === 'not_granted') {
+    if (this.db && ['invalid_argument', 'revoked', 'not_granted'].includes(errCode(e))) {
       this.db = null;
-      this.loadLocal();
+      this.saveLocal();
       dataChanged();
       toast('Sem acesso à base de dados — a guardar só neste dispositivo');
     }
@@ -1258,24 +1529,17 @@ const data = {
   },
   sessionBody(s) {
     return {
-      scene: s.scene, level: s.level, startedAt: s.startedAt, updatedAt: s.updatedAt,
+      scene: s.scene, level: s.level, focus: s.focus || '', startedAt: s.startedAt, updatedAt: s.updatedAt,
       ended: !!s.ended, report: s.report || null, turns: s.turns.slice(-120),
     };
   },
   saveSession(s) {
-    const body = this.sessionBody(s);
-    if (this.db) {
-      const db = this.db;
-      const prev = this.queue.get(s.id) || Promise.resolve();
-      const next = prev.then(() => db.doc('sessions/' + s.id).set(body)).catch(e => this.fail(e));
-      this.queue.set(s.id, next);
-      next.then(() => { if (this.queue.get(s.id) === next) this.queue.delete(s.id); this.prune(); });
-    } else {
-      this.sessions = [Object.assign({}, body, { id: s.id })].concat(this.sessions.filter(x => x.id !== s.id))
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 40);
-      this.saveLocal();
-      dataChanged();
-    }
+    if (this.gone.has(s.id)) return;
+    const body = plainCopy(this.sessionBody(s));
+    this.sessions = newestFirst([Object.assign({}, body, { id: s.id })].concat(this.sessions.filter(x => x.id !== s.id)));
+    if (this.db) this.put('sessions/' + s.id, body).then(ok => { if (ok) this.prune(); else if (!this.db) this.saveLocal(); });
+    else { this.sessions = this.sessions.slice(0, 40); this.saveLocal(); }
+    dataChanged();
   },
   async prune() {
     if (!this.db || this.sessions.length <= MAX_SESSIONS) return;
@@ -1283,27 +1547,50 @@ const data = {
     for (const s of old) { try { await this.db.doc('sessions/' + s.id).delete(); } catch { return; } }
   },
   async removeSession(id) {
+    this.gone.add(id);
+    this.sessions = this.sessions.filter(s => s.id !== id);
+    this.stats = this.stats.filter(s => s.id !== id);
     if (this.db) {
-      try { await this.db.doc('sessions/' + id).delete(); } catch (e) { this.fail(e); }
-    } else {
-      this.sessions = this.sessions.filter(s => s.id !== id);
-      this.saveLocal();
-      dataChanged();
-    }
+      for (const path of ['sessions/' + id, 'stats/' + id]) {
+        const job = this.jobs.get(path);
+        this.late(path, null);
+        if (job) { job.body = null; await job.done; }
+        try { await this.db.doc(path).delete(); } catch (e) { this.fail(e); }
+      }
+    } else this.saveLocal();
+    dataChanged();
+  },
+  /* ---------- medições e treino ---------- */
+  statOf(id) { return this.stats.find(s => s.id === id) || null; },
+  saveStat(id, stat) {
+    if (this.gone.has(id)) return;
+    const body = Object.assign(plainCopy(stat), { u: Date.now() });
+    delete body.id;
+    this.stats = newestFirst([Object.assign({}, body, { id })].concat(this.stats.filter(s => s.id !== id)));
+    if (this.db) this.put('stats/' + id, body).then(ok => { if (!ok && !this.db) this.saveLocal(); });
+    else this.saveLocal();
+    dataChanged();
+  },
+  saveTraining(id, tr) {
+    this.training = Object.assign({}, this.training, { [id]: tr });
+    if (this.db) this.put('training/' + id, tr).then(ok => { if (!ok && !this.db) this.saveLocal(); });
+    else this.saveLocal();
   },
 };
 data.loadLocal();
+window.addEventListener('online', () => data.flush());
 
 if (hasClaude) {
   (async () => {
+    const ready = () => { if (!data.ready) { data.ready = true; dataChanged(); } };
+    setTimeout(ready, 8000);
     const [db, user] = await Promise.all([
       window.claude.use('db').catch(() => null),
       window.claude.use('user').catch(() => null),
     ]);
-    if (!db) return;
-    let owner = true;
-    if (user) { try { owner = await user.isOwner(); } catch { owner = true; } }
-    if (owner) data.attach(db);
+    let owner = !!db;
+    if (db && user) { try { owner = await user.isOwner(); } catch { owner = true; } }
+    if (owner) data.attach(db); else ready();
   })();
 }
 
@@ -1316,29 +1603,42 @@ const S = {
   session: null,
   busy: false,
   ctl: null,
-  blocked: null,
+  blocked: LEARN ? null : 'old_files',
   openScene: null,
+  focus: null,     // tema a puxar na próxima conversa: { id, on }
+  lesson: null,    // tema aberto em Teoria
+  run: null,       // série de exercícios a decorrer
+  draft: '',       // o que está escrito no exercício
+  hintTexts: [],
+  errOpen: null,
   reviewPick: null,
   nbFilter: 'all',
   nbIoOpen: false,
   histOpen: null,
+  paste: '',       // texto de uma conversa por voz, por avaliar
+  pasteOpen: false,
+  howOpen: false,
+  drill: false,    // a pedir frases novas ao tutor
+  waits: null,     // caixa de texto que está a ser usada: o ecrã não se redesenha enquanto lá se escreve
   confirmDel: null,
   hintCtl: null,
   wake: null,
 };
 const E = {
   main: $('#main'), start: $('#start'), convo: $('#convo'), sceneBar: $('#scene-bar'), transcript: $('#transcript'),
-  notebook: $('#view-notebook'), history: $('#view-history'), composer: $('#composer'), form: $('#form'),
+  notebook: $('#view-notebook'), theory: $('#view-theory'), progress: $('#view-progress'), composer: $('#composer'), form: $('#form'),
   input: $('#input'), send: $('#btn-send'), hints: $('#hints'), tip: $('#dictate-tip'), dictate: $('#btn-dictate'),
   qRepeat: $('#q-repeat'), qSlow: $('#q-slow'), qHint: $('#q-hint'), nbCount: $('#nb-count'), sub: $('#sub'),
   settings: $('#settings'), sheet: $('#settings-sheet'),
 };
 
 function dataChanged() {
-  E.nbCount.textContent = String(data.notebook.length);
+  E.nbCount.textContent = data.notebook.length ? String(data.notebook.length) : '';
   if (S.view === 'practice' && S.mode === 'start') renderStart();
+  if (S.mode === 'convo') { const old = E.transcript.querySelector('.step'), now = old && stepNode(); if (now) old.replaceWith(now); }
+  if (S.view === 'theory' && !S.run) renderTheory();
+  if (S.view === 'progress') renderProgress();
   if (S.view === 'notebook') renderNotebook();
-  if (S.view === 'history') renderHistory();
 }
 function renderStartIfVisible() { if (S.view === 'practice' && S.mode === 'start') renderStart(); }
 
@@ -1371,19 +1671,27 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
    Navegação
    ================================================================ */
 function setView(v) {
+  if (v !== S.view) mic.stop(true);
   S.view = v;
   for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.view === v));
   $('#view-practice').hidden = v !== 'practice';
+  E.theory.hidden = v !== 'theory';
+  E.progress.hidden = v !== 'progress';
   E.notebook.hidden = v !== 'notebook';
-  E.history.hidden = v !== 'history';
   if (v !== 'practice') tts.stop();
   if (v === 'practice') { if (S.mode === 'start') renderStart(); }
+  if (v === 'theory') renderTheory();
+  if (v === 'progress') renderProgress();
   if (v === 'notebook') renderNotebook();
-  if (v === 'history') renderHistory();
   updateComposer();
   E.main.scrollTop = v === 'practice' && S.mode === 'convo' ? E.main.scrollHeight : 0;
 }
-for (const t of document.querySelectorAll('.tab')) t.addEventListener('click', () => setView(t.dataset.view));
+for (const t of document.querySelectorAll('.tab')) {
+  t.addEventListener('click', () => {
+    if (t.dataset.view === 'theory' && S.view === 'theory') { S.run = null; S.lesson = null; } // tocar outra vez volta à lista
+    setView(t.dataset.view);
+  });
+}
 
 function renderSub() {
   const lvl = settings.level;
@@ -1393,7 +1701,68 @@ function renderSub() {
 }
 
 /* ================================================================
-   Ecrã inicial: nível, resumo e agenda de conversas
+   Próximo passo: o que fazer agora, com a prova à vista
+   ================================================================ */
+const dots = () => h('span', { class: 'dots' }, h('i'), h('i'), h('i'));
+const btn = (cls, label, onclick, disabled) => h('button', { class: 'btn ' + cls, type: 'button', disabled: !!disabled, onclick }, label);
+const canTalk = () => brainReady() && !S.blocked;
+
+function stepNode() {
+  if (!LEARN) return null;
+  const box = h('section', { class: 'step', 'aria-label': 'O teu próximo passo' }, h('span', { class: 'kicker' }, 'O teu próximo passo'));
+  const put = (title, ...rest) => { box.append(h('h3', { class: 'step-title' }, title), ...rest.filter(Boolean)); return box; };
+  if (!data.ready) { box.append(h('p', { class: 'muted' }, dots(), ' A abrir o teu progresso…')); return box; }
+  const n = nextStep(), t = topicOf(n.id), set = t && M.lastSet(data.training[t.id]);
+  if (n.step === 'diag') {
+    return put('Descobre onde falhas a falar',
+      h('p', null, 'Oito perguntas sobre o teu trabalho, escolhidas para passar pelos pontos onde quem fala português mais falha. No fim vês os teus erros por tema e o que treinar primeiro.'),
+      h('div', { class: 'row' }, btn('primary', 'Começar o diagnóstico', () => startSession(DIAG), !canTalk()), btn('', 'Ver a teoria', () => setView('theory'))));
+  }
+  if (n.step === 'train') {
+    const r = n.row, runs = Math.min(5, r.n);
+    return put('Treina: ' + t.title,
+      h('p', null, plural(r.recent || r.total, 'erro', 'erros') + ' deste tema ' + (!r.recent ? 'até agora' : runs === 1 ? 'na última conversa' : 'nas últimas ' + runs + ' conversas') + '. O mais recente:'),
+      h('p', null, diffNode(r.last.s, r.last.b)),
+      set ? h('p', { class: 'muted' }, 'No último treino acertaste ' + set.ok + ' em ' + set.n + (set.ok / set.n >= M.PASS ? ', mas voltou a aparecer a falar.' : '.')) : null,
+      h('div', { class: 'row' }, btn('primary', 'Teoria e exercícios', () => openLesson(t.id)), btn('', 'Falar com este foco', () => talkWith(t.id))));
+  }
+  if (n.step === 'talk') {
+    return put('Prova-o a falar: ' + t.title,
+      h('p', null, 'No último treino acertaste ' + set.ok + ' em ' + set.n + '. Falta ver se também sai certo numa conversa.'),
+      h('div', { class: 'row' }, btn('primary', 'Conversa com este foco', () => talkWith(t.id)), btn('', 'Treinar mais', () => openLesson(t.id))));
+  }
+  const levels = Object.keys(LEVELS), up = levels[levels.indexOf(settings.level) + 1];
+  return put('Sobe a fasquia',
+    h('p', null, 'Nas conversas medidas não ficou nenhum tema por treinar.' + (up ? ' Experimenta o nível seguinte, ou uma cena mais exigente.' : ' Experimenta uma cena mais exigente.')),
+    h('div', { class: 'row' },
+      up ? btn('primary', 'Passar para ' + up, () => { settings.level = up; saveSettings(); toast('Nível ' + up + ': ' + LEVELS[up].name); renderSub(); dataChanged(); }) : null,
+      btn(up ? '' : 'primary', 'Entrevista de emprego', () => openScene('interview'))));
+}
+
+// Abre a cena na agenda, com o guião à vista.
+function openScene(id) {
+  if (S.mode === 'convo') { if (S.session && S.session.ended) closeSession(); leaveConvo(); }
+  S.openScene = id;
+  setView('practice');
+  const open = E.start.querySelector('.scene.open');
+  if (open) open.scrollIntoView({ block: 'start' });
+}
+// Das cenas boas para o tema, a que não se faz há mais tempo.
+function talkWith(id) {
+  const last = sc => { const s = data.sessions.find(x => x.scene && x.scene.id === sc); return s ? s.startedAt || 0 : 0; };
+  const pick = topicOf(id).scenes.slice().sort((a, b) => last(a) - last(b))[0];
+  S.focus = { id, on: true };
+  openScene(pick);
+}
+function focusChoice() {
+  if (!LEARN || !data.ready) return null;
+  if (S.focus && topicOf(S.focus.id)) return S.focus;
+  const n = nextStep();
+  return n.id ? { id: n.id, on: n.step === 'talk' } : null;
+}
+
+/* ================================================================
+   Ecrã inicial: nível, resumo, próximo passo e agenda de conversas
    ================================================================ */
 function levelSeg(onChange) {
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Nível de inglês' });
@@ -1406,6 +1775,11 @@ function levelSeg(onChange) {
   return seg;
 }
 
+// Os três ficheiros têm de ser da mesma versão. Se o browser guardou um antigo, vai buscá-los de novo.
+async function freshReload() {
+  await Promise.all(['motor.js', 'temas.js'].map(f => fetch(f, { cache: 'reload' }).catch(() => {})));
+  location.reload();
+}
 function statusNotice() {
   if (MODE === 'mistral' && !mistralKey()) {
     return h('div', { class: 'notice', role: 'note' },
@@ -1415,7 +1789,10 @@ function statusNotice() {
         h('a', { href: ARTIFACT_URL, target: '_blank', rel: 'noopener' }, 'Abre a app no claude.ai'), '.'),
       h('button', { class: 'btn small dark', type: 'button', onclick: openSettings }, 'Colar a chave'));
   }
-  if (S.blocked) return h('div', { class: 'notice warn', role: 'alert' }, h('span', null, errText({ code: S.blocked })));
+  if (S.blocked) {
+    return h('div', { class: 'notice warn', role: 'alert' }, h('span', null, errText({ code: S.blocked })),
+      S.blocked === 'old_files' ? h('button', { class: 'btn small', type: 'button', onclick: freshReload }, 'Recarregar') : null);
+  }
   if (sampleResolved && !sampleFn) return h('div', { class: 'notice warn', role: 'note' }, h('span', null, ERR.capability_disabled));
   return null;
 }
@@ -1438,7 +1815,7 @@ function renderStart() {
     h('div', { class: 'level-row' }, h('span', { class: 'lbl' }, 'Nível'), levelSeg(renderStart),
       h('span', { class: 'level-name' }, LEVELS[settings.level].name)),
     h('p', { class: 'stats' },
-      h('span', null, h('b', null, String(sessions.length)), sessions.length === 1 ? ' sessão' : ' sessões'),
+      h('span', null, h('b', null, String(sessions.length)), sessions.length === 1 ? ' conversa' : ' conversas'),
       h('span', null, h('b', null, String(data.notebook.length)), data.notebook.length === 1 ? ' frase no caderno' : ' frases no caderno'),
       h('span', null, h('b', null, String(streak())), ' dias seguidos'),
       h('span', null, data.synced ? 'sincronizado entre dispositivos' : 'guardado neste dispositivo')));
@@ -1455,9 +1832,12 @@ function renderStart() {
         h('button', { class: 'btn small', type: 'button', onclick: () => { closeSession(); renderStart(); } }, 'Descartar'))));
   }
 
+  const step = stepNode();
+  if (step) root.append(step);
+
   root.append(h('span', { class: 'eyebrow' }, 'Agenda de conversas'));
   const list = h('ol', { class: 'agenda' });
-  const scenes = SCENES.slice();
+  const scenes = SCENES.concat(DIAG);
   if (data.notebook.length >= 3) scenes.push(REVIEW_META);
   for (const sc of scenes) list.append(sceneItem(sc));
   root.append(list);
@@ -1519,18 +1899,25 @@ function sceneBrief(sc) {
       h('button', { class: 'round', type: 'button', 'aria-label': 'Ouvir: ' + it.en, onclick: () => sayPhrase(it.en) }, icon('play')),
       h('span', { lang: 'en' }, h('span', { class: 'hl' }, it.en), it.pt ? h('span', { class: 'pt', lang: 'pt-PT' }, it.pt) : null)));
   }
+  const start = h('button', { class: 'btn primary', type: 'button', disabled: !canTalk(), onclick: () => startSession(scene) }, 'Começar conversa');
+  if (sc.diag) {
+    box.append(h('p', { class: 'voice-note' }, 'Fala à vontade e com frases completas. Se te faltar uma palavra, dá a volta: também é treino.'), h('div', { class: 'row' }, start));
+    return box;
+  }
   box.append(h('div', null, h('span', { class: 'eyebrow' }, sc.review ? 'Do teu caderno' : 'Frases a usar'), ul));
 
-  const canStart = brainReady() && !S.blocked;
-  const prompt = voicePrompt(scene, settings.level);
-  box.append(h('div', { class: 'row' },
-    h('button', { class: 'btn primary', type: 'button', disabled: !canStart, onclick: () => startSession(scene) }, 'Começar conversa'),
-    h('a', {
-      class: 'btn', href: 'https://claude.ai/new?q=' + encodeURIComponent(prompt), target: '_blank', rel: 'noopener',
-      onclick: () => copyText(prompt),
-    }, icon('ext'), 'Com a voz do Claude')));
+  const focus = sc.review ? null : focusChoice();
+  let prompt = '';
+  const link = h('a', { class: 'btn', target: '_blank', rel: 'noopener', onclick: () => copyText(prompt) }, icon('ext'), 'Com a voz do Claude');
+  const guide = () => { prompt = voicePrompt(scene, settings.level, focus && focus.on ? focus.id : ''); link.setAttribute('href', 'https://claude.ai/new?q=' + encodeURIComponent(prompt)); };
+  guide();
+  if (focus) {
+    box.append(switchRow('sw-focus', 'Puxar por: ' + topicOf(focus.id).title, 'O tutor faz perguntas que te obrigam a usar este ponto, e no fim conto as vezes em que saiu certo.', focus.on,
+      v => { S.focus = focus; focus.on = v; guide(); }));
+  }
+  box.append(h('div', { class: 'row' }, start, link));
   box.append(h('p', { class: 'voice-note' },
-    '«Com a voz do Claude» copia o guião desta cena e abre uma conversa nova no Claude. Se o texto não aparecer, cola-o e envia; depois toca no botão de voz. Assim falas com a voz real do Claude e com o microfone, também sem custos extra no plano Max.'));
+    '«Com a voz do Claude» copia o guião desta cena e abre uma conversa nova no Claude. Se o texto não aparecer, cola-o e envia; depois toca no botão de voz. Assim falas com a voz real do Claude e com o microfone, também sem custos extra no plano Max. Para essa conversa contar na tua evolução, sai no fim do modo de voz e escreve «transcript»: o Claude devolve as tuas frases, e tu cola-las em Evolução, em «Juntar uma conversa por voz».'));
   return box;
 }
 
@@ -1544,13 +1931,16 @@ function startSession(scene) {
   if (S.session && !S.session.ended && learnerCount(S.session) >= 1) data.saveSession(S.session);
   const snap = {
     id: scene.id, title: scene.title, titleEn: scene.titleEn, who: scene.who, role: scene.role,
-    aim: scene.aim, goal: scene.goal, phrases: scene.phrases.slice(0, 8), review: !!scene.review,
+    aim: scene.aim, goal: scene.goal, phrases: scene.phrases.slice(0, 8), review: !!scene.review, diag: !!scene.diag,
   };
-  S.session = { id: uid(), scene: snap, level: settings.level, startedAt: Date.now(), updatedAt: Date.now(), turns: [], report: null, ended: false };
+  const focus = scene.review || scene.diag ? null : focusChoice();
+  S.focus = null;
+  S.hintTexts = [];
+  if (S.ctl) { S.ctl.abort(); S.ctl = null; S.busy = false; } // a conversa anterior ainda esperava pelo tutor
+  S.session = { id: uid(), scene: snap, level: settings.level, focus: focus && focus.on ? focus.id : '', startedAt: Date.now(), updatedAt: Date.now(), turns: [], report: null, ended: false };
   S.openScene = null;
   saveCurrent();
   openConvo();
-  askTutor(true);
 }
 
 function openConvo() {
@@ -1561,8 +1951,11 @@ function openConvo() {
   if (S.view !== 'practice') setView('practice');
   renderSceneBar();
   renderTranscript();
+  const s = S.session, last = s.turns[s.turns.length - 1];
+  if (!s.ended && !S.busy && last && last.r === 'm') showInlineError({ code: 'cancelled' }, () => askTutor(false)); // ficou por responder
   updateComposer();
-  wakeOn();
+  if (!s.ended) wakeOn();
+  if (!s.turns.length) askTutor(true); // conversa nova, ou reaberta antes da primeira fala do tutor
 }
 
 function leaveConvo() {
@@ -1599,7 +1992,7 @@ function renderSceneBar() {
   E.sceneBar.textContent = '';
   E.sceneBar.append(
     h('button', { class: 'round', type: 'button', 'aria-label': 'Voltar à agenda', onclick: leaveConvo }, icon('back')),
-    h('div', null, h('div', { class: 't' }, s.scene.title), h('div', { class: 's' }, s.scene.who + ' · ' + s.level)),
+    h('div', null, h('div', { class: 't' }, s.scene.title), h('div', { class: 's' }, s.scene.who + ' · ' + s.level + (s.focus && topicOf(s.focus) ? ' · foco: ' + topicShort(s.focus) : ''))),
     s.ended ? h('span') : h('button', { class: 'btn small', type: 'button', onclick: endSession }, 'Terminar'));
 }
 
@@ -1607,9 +2000,19 @@ function renderTranscript() {
   const s = S.session;
   E.transcript.textContent = '';
   s.turns.forEach((t, i) => E.transcript.append(turnNode(t, i)));
-  if (s.report) E.transcript.append(reportNode(s.report, s, null));
+  diagDone();
+  if (s.report || evals.has(s.id)) E.transcript.append(evalNode(s));
   if (s.ended) E.transcript.append(endActions(s));
   scrollBottom(true);
+}
+
+// No diagnóstico, oito respostas chegam: diz que já se pode ver o resultado.
+function diagDone() {
+  const s = S.session, old = $('#diag-done');
+  if (old) old.remove();
+  if (!s || !s.scene.diag || s.ended || learnerCount(s) < DIAG_QUESTIONS.length) return;
+  E.transcript.append(h('div', { class: 'notice', id: 'diag-done' }, h('span', null, 'Já tenho o que preciso. Podes continuar a falar ou ver já onde falhas.'),
+    h('button', { class: 'btn small dark', type: 'button', onclick: endSession }, 'Ver onde falho')));
 }
 
 function turnNode(t, i) {
@@ -1735,14 +2138,14 @@ async function askTutor(opening) {
   try {
     const out = await brainJSON(buildTurns(sess, opening), { tier: settings.tier, cache: false, signal: ctl.signal });
     reply = normalizeReply(out);
+    if (reply && sess.scene.diag) reply.fix = null;
     if (!reply) err = { code: 'invalid_json' };
   } catch (e) {
     if (errCode(e) === 'invalid_json') reply = salvage(e && e.text);
     if (!reply) err = e;
   } finally {
     typing.remove();
-    S.busy = false;
-    if (S.ctl === ctl) S.ctl = null;
+    if (S.ctl === ctl) { S.ctl = null; S.busy = false; }
   }
   if (S.session !== sess) return;
   if (reply) {
@@ -1755,6 +2158,7 @@ async function askTutor(opening) {
     sess.turns.push({ r: 't', x: reply.say });
     const idx = sess.turns.length - 1;
     E.transcript.append(turnNode(sess.turns[idx], idx));
+    diagDone();
     persist();
     scrollBottom(true);
     if (settings.autoSpeak && S.view === 'practice' && S.mode === 'convo' && document.visibilityState === 'visible') speakTurn(idx, 1, true);
@@ -1774,7 +2178,11 @@ function sendLearner(text) {
   tts.unlock();
   hideHints();
   clearInlineError();
-  sess.turns.push({ r: 'm', x: text.slice(0, 2000) });
+  const turn = { r: 'm', x: text.slice(0, 2000) };
+  // Uma resposta lida das «Ideias» não é tua: não entra na medição.
+  if (LEARN && S.hintTexts.some(x => { const c = M.check(text, [x]); return c.ok || c.close; })) turn.h = 1;
+  S.hintTexts = [];
+  sess.turns.push(turn);
   const idx = sess.turns.length - 1;
   E.transcript.append(turnNode(sess.turns[idx], idx));
   E.input.value = '';
@@ -1798,76 +2206,140 @@ async function endSession() {
   updateComposer();
   wakeOff();
   if (learnerCount(sess) >= 2) {
-    const mount = h('div');
-    E.transcript.append(mount);
+    const done = $('#diag-done');
+    if (done) done.remove();
+    const box = evalNode(sess);
+    E.transcript.append(box);
+    const run = runReport(sess);
     scrollBottom(true);
-    await runReport(sess, mount);
-  } else {
-    E.transcript.append(h('p', { class: 'notice' }, 'Conversa terminada. Com pelo menos duas respostas tuas, o Claude faz uma avaliação no fim.'));
+    await run;
+    if (S.session !== sess) return;
+    E.transcript.append(endActions(sess));
+    if (sess.report) box.scrollIntoView({ block: 'start' }); else scrollBottom(true);
+    return;
   }
-  if (S.session === sess) { E.transcript.append(endActions(sess)); scrollBottom(true); }
+  E.transcript.append(h('p', { class: 'notice' }, 'Conversa terminada. Com pelo menos duas respostas tuas, faço uma avaliação no fim.'), endActions(sess));
+  scrollBottom(true);
 }
 
 function endActions(sess) {
   const scene = sess.scene;
-  return h('div', { class: 'end-actions' },
+  return h('div', { class: 'gap-l' }, sess.report ? stepNode() : null, h('div', { class: 'end-actions' },
     h('button', { class: 'btn dark', type: 'button', onclick: () => { closeSession(); leaveConvo(); } }, 'Voltar à agenda'),
-    scene.review ? null : h('button', { class: 'btn', type: 'button', onclick: () => { const sc = SCENES.find(x => x.id === scene.id); if (sc) startSession(sc); } }, 'Repetir esta cena'));
+    scene.review || scene.diag ? null : h('button', { class: 'btn', type: 'button', onclick: () => { const sc = SCENES.find(x => x.id === scene.id); if (sc) startSession(sc); } }, 'Repetir esta cena')));
 }
 
-function normalizeReport(o) {
-  if (!o || typeof o !== 'object') return null;
-  const arr = v => (Array.isArray(v) ? v : []);
-  const rep = {
-    headline: str(o.headline),
-    went_well: arr(o.went_well).map(str).filter(Boolean).slice(0, 4),
-    fixes: arr(o.fixes).map(f => ({ you: str(f && f.you), better: str(f && f.better), why: str(f && f.why) })).filter(f => f.better).slice(0, 6),
-    phrases: arr(o.phrases).map(p => ({ en: str(p && p.en), pt: str(p && p.pt) })).filter(p => p.en).slice(0, 6),
-    focus: str(o.focus),
-  };
-  return rep.headline || rep.fixes.length || rep.phrases.length ? rep : null;
-}
-
-async function runReport(sess, mount) {
-  const ctl = new AbortController();
-  const pending = h('div', { class: 'report' },
-    h('span', { class: 'eyebrow' }, 'Avaliação da sessão'),
-    h('p', null, h('span', { class: 'dots' }, h('i'), h('i'), h('i')), ' O Claude está a rever a conversa. Pode demorar até um minuto.'),
-    h('div', null, h('button', { class: 'btn small', type: 'button', onclick: () => ctl.abort() }, 'Cancelar')));
-  mount.textContent = '';
-  mount.append(pending);
+/* ---------- avaliação: mede, guarda e mostra ----------
+   O modelo aponta os erros; o motor confirma que cada um foi mesmo dito, conta-os
+   e escolhe os que se mostram primeiro. */
+const evals = new Map(); // avaliações a decorrer ou acabadas agora: id da conversa → { ctl } ou { err } ou { saved }
+async function evaluate(sess, signal) {
+  const again = !!sess.report; // já tinha avaliação: só faltava medir
+  let raw, cut = false;
   try {
-    const out = await brainJSON(reportPrompt(sess), { tier: 'default', signal: ctl.signal });
-    const rep = normalizeReport(out);
-    if (!rep) throw { code: 'invalid_json' };
-    sess.report = rep;
-    if (S.session === sess) persist(); else data.saveSession(sess);
-    let saved = 0;
-    try {
-      saved = await data.addNotes([
-        ...rep.fixes.map(f => ({ kind: 'fix', en: f.better, you: f.you, why: f.why, scene: sess.scene.title })),
-        ...rep.phrases.map(p => ({ kind: 'phrase', en: p.en, pt: p.pt, scene: sess.scene.title })),
-      ]);
-    } catch { saved = -1; }
-    mount.textContent = '';
-    mount.append(reportNode(rep, sess, saved));
-    return true;
+    raw = await brainJSON(M.evaluationPrompt(sess, TOPICS), { tier: 'default', signal, cache: false, max: 4000, temperature: 0.2 });
   } catch (e) {
-    mount.textContent = '';
-    mount.append(h('div', { class: 'inline-err', role: 'alert' },
-      h('span', null, errCode(e) === 'cancelled' ? 'Avaliação cancelada.' : errText(e)),
-      FATAL.has(errCode(e)) ? null : h('button', { class: 'btn small', type: 'button', onclick: () => runReport(sess, mount) }, 'Avaliar agora')));
-    return false;
+    raw = errCode(e) === 'invalid_json' ? M.salvage(e && e.text) : null;
+    if (!raw) throw e;
+    cut = true;
   }
+  const ev = M.readEvaluation(raw, sess, IDS);
+  if (!ev) throw { code: 'invalid_json' };
+  if (data.gone.has(sess.id)) return null; // apagada enquanto se avaliava
+  const old = data.statOf(sess.id), stat = M.statOf(sess, ev);
+  if (cut) stat.cut = 1;
+  if (old) for (const e of stat.errors) if (old.errors.some(o => o.x && o.n === e.n && M.same(o.s, e.s))) e.x = 1;
+  data.saveStat(sess.id, stat);
+  const fixes = M.topFixes(M.live(stat)).map(e => ({ you: e.s, better: e.b, why: e.y }));
+  sess.report = { headline: ev.headline, went_well: ev.went_well, fixes, phrases: ev.phrases, focus: '' };
+  if (S.session === sess) persist(); else data.saveSession(sess);
+  if (again) return null;
+  try {
+    return await data.addNotes([
+      ...fixes.map(f => ({ kind: 'fix', en: f.better, you: f.you, why: f.why, scene: sess.scene.title })),
+      ...ev.phrases.map(p => ({ kind: 'phrase', en: p.en, pt: p.pt, scene: sess.scene.title })),
+    ]);
+  } catch { return -1; }
+}
+async function runReport(sess) {
+  const now = evals.get(sess.id);
+  if (now && now.ctl) return;
+  const ctl = new AbortController();
+  evals.set(sess.id, { ctl });
+  drawEval(sess);
+  try { evals.set(sess.id, { saved: await evaluate(sess, ctl.signal) }); }
+  catch (e) { console.warn('[avaliação]', e); evals.set(sess.id, { err: errCode(e) }); }
+  drawEval(sess);
+}
+function evalNode(sess) { const box = h('div', { class: 'eval', 'data-eval': sess.id }); fillEval(box, sess); return box; }
+function drawEval(sess) { for (const n of document.querySelectorAll('[data-eval="' + CSS.escape(sess.id) + '"]')) { const key = focusKey(n); fillEval(n, sess); refocus(n, key); } }
+function fillEval(box, sess) {
+  const st = evals.get(sess.id) || {};
+  box.textContent = '';
+  if (st.ctl) {
+    box.append(h('div', { class: 'report' }, h('span', { class: 'kicker' }, 'Avaliação da conversa'),
+      h('p', null, dots(), ' ' + (MODE === 'claude' ? 'O Claude' : 'O Mistral') + ' está a rever as tuas frases, uma a uma. Pode demorar até um minuto.'),
+      h('div', null, btn('small', 'Cancelar', () => st.ctl.abort()))));
+  } else if (st.err) {
+    box.append(h('div', { class: 'inline-err', role: 'alert' }, h('span', null, st.err === 'cancelled' ? 'Avaliação cancelada.' : ERR[st.err] || ERR.upstream_error),
+      FATAL.has(st.err) ? null : btn('small', 'Avaliar agora', () => runReport(sess))));
+  }
+  if (sess.report && !st.ctl) box.append(reportNode(sess.report, sess, st.saved == null ? null : st.saved));
+}
+
+const every = (e, w) => (e ? 'um erro a cada ' + plural(Math.max(1, Math.round(w / e)), 'palavra', 'palavras') : 'nenhum erro em ' + w + ' palavras');
+function measureNode(st) {
+  const n = M.live(st).length, box = h('div', { class: 'stack' }), counts = {};
+  if (st.words < M.MIN_WORDS) {
+    box.append(h('p', { class: 'measure' }, 'Disseste ' + plural(st.words, 'palavra tua', 'palavras tuas') + '. É pouco para medir: esta conversa fica fora da evolução.'));
+  } else {
+    const before = M.counted(data.stats).filter(s => s.at < st.at).pop();
+    box.append(h('p', { class: 'measure' }, h('b', null, plural(n, 'erro', 'erros') + ' em ' + st.words + ' palavras tuas'),
+      n ? ': um a cada ' + Math.max(1, Math.round(st.words / n)) + '.' : '.',
+      before ? ' Na conversa anterior, ' + every(M.live(before).length, before.words) + '.' : ''));
+  }
+  if (st.focus && topicOf(st.focus)) {
+    const bad = M.live(st).filter(e => e.t === st.focus).length;
+    box.append(h('p', { class: 'measure' }, 'No foco, «' + topicOf(st.focus).title + '»: ' + plural(st.right || 0, 'uso certo', 'usos certos') + ' e ' + plural(bad, 'erro', 'erros') + '.'));
+  }
+  if (st.cut) box.append(h('p', { class: 'muted' }, 'A avaliação chegou cortada: contei só os erros que vieram inteiros.'));
+  for (const e of M.live(st)) counts[e.t] = (counts[e.t] || 0) + 1;
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (list.length) {
+    box.append(h('div', { class: 'row' }, list.map(([id, k]) => (topicOf(id)
+      ? h('button', { class: 'chip', type: 'button', 'aria-label': topicOf(id).title + ', ' + plural(k, 'erro', 'erros') + ': abrir a teoria', onclick: () => openLesson(id) }, topicShort(id), h('span', { class: 'count' }, String(k)))
+      : h('span', { class: 'chip' }, 'Outros', h('span', { class: 'count' }, String(k)))))));
+  }
+  return box;
+}
+function allErrors(sess, st) {
+  const box = h('details', { class: 'more', open: S.errOpen === sess.id }, h('summary', null, icon('chev'), 'Todos os erros, por tema (' + st.errors.length + ')'));
+  box.addEventListener('toggle', () => { if (box.open) S.errOpen = sess.id; else if (S.errOpen === sess.id) S.errOpen = null; });
+  box.append(h('p', { class: 'muted' }, 'Não era erro, ou o ditado ouviu mal? Toca em «Não contar» e sai das contas.'));
+  for (const id of [...IDS, 'other']) {
+    const rows = st.errors.map((e, i) => [e, i]).filter(([e]) => e.t === id);
+    if (!rows.length) continue;
+    box.append(h('p', { class: 'map-t' }, id === 'other' ? 'Outros' : topicOf(id).title), h('ul', { class: 'pairs' }, rows.map(([e, i]) => h('li', { class: e.x ? 'off' : '' },
+      h('div', null, diffNode(e.s, e.b), e.y ? h('span', { class: 'fix-why' }, e.y) : null),
+      h('button', { class: 'chip', type: 'button', 'data-key': 'x' + i + '-' + sess.id, 'aria-pressed': String(!!e.x), onclick: () => {
+        data.saveStat(sess.id, Object.assign({}, st, { errors: st.errors.map((o, k) => (k === i ? Object.assign({}, o, { x: o.x ? 0 : 1 }) : o)) }));
+        drawEval(sess);
+      } }, e.x ? 'Contar' : 'Não contar')))));
+  }
+  return box;
 }
 
 function reportNode(rep, sess, saved) {
-  const box = h('section', { class: 'report', 'aria-label': 'Avaliação da sessão' },
-    h('span', { class: 'eyebrow' }, 'Avaliação da sessão'),
-    h('h3', null, rep.headline || 'Sessão terminada'));
-  if (rep.went_well.length) box.append(h('h4', null, 'Correu bem'), h('ul', null, rep.went_well.map(x => h('li', null, x))));
-  if (rep.fixes.length) box.append(h('h4', null, 'A corrigir'), rep.fixes.map(f => fixNode(f, sess.scene.title)));
-  if (rep.phrases.length) {
+  const st = LEARN ? data.statOf(sess.id) : null, live = st ? M.live(st) : [];
+  const fixes = st ? M.topFixes(live).map(e => ({ you: e.s, better: e.b, why: e.y })) : rep.fixes || [];
+  const box = h('section', { class: 'report', 'aria-label': 'Avaliação da conversa' },
+    h('span', { class: 'kicker' }, 'Avaliação da conversa'),
+    h('h3', null, rep.headline || 'Conversa terminada'));
+  if (st) box.append(measureNode(st));
+  if ((rep.went_well || []).length) box.append(h('h4', null, 'Correu bem'), h('ul', null, rep.went_well.map(x => h('li', null, x))));
+  if (fixes.length) box.append(h('h4', null, live.length > fixes.length ? 'A corrigir primeiro' : 'A corrigir'), ...fixes.map(f => fixNode(f, sess.scene.title)));
+  if (st && st.errors.length) box.append(allErrors(sess, st));
+  if ((rep.phrases || []).length) {
     box.append(h('h4', null, 'Frases para a próxima'), h('ul', { class: 'phrases' }, rep.phrases.map(p => h('li', null,
       h('button', { class: 'round', type: 'button', 'aria-label': 'Ouvir: ' + p.en, onclick: () => sayPhrase(p.en) }, icon('play')),
       h('span', { lang: 'en' }, h('span', { class: 'hl' }, p.en), p.pt ? h('span', { class: 'pt', lang: 'pt-PT' }, p.pt) : null)))));
@@ -1904,6 +2376,7 @@ async function showHints() {
     const opts = (out && Array.isArray(out.options) ? out.options : []).map(o => ({ en: str(o && o.en), pt: str(o && o.pt) })).filter(o => o.en).slice(0, 3);
     if (!opts.length) throw { code: 'invalid_json' };
     if (S.hintCtl !== ctl) return;
+    S.hintTexts = opts.map(o => o.en);
     E.hints.textContent = '';
     E.hints.append(head);
     for (const o of opts) {
@@ -1914,7 +2387,7 @@ async function showHints() {
           h('button', { class: 'round', type: 'button', 'aria-label': 'Ouvir: ' + o.en, onclick: () => sayPhrase(o.en) }, icon('play')),
           h('button', { class: 'chip', type: 'button', onclick: () => { E.input.value = o.en; autosize(); hideHints(); E.input.focus(); } }, 'Usar'))));
     }
-    E.hints.append(h('p', { class: 'hint-pt' }, 'Dica: ouve, repete em voz alta e só depois dita a tua versão.'));
+    E.hints.append(h('p', { class: 'hint-pt' }, 'Dica: ouve, repete em voz alta e só depois dita a tua versão. Se leres a frase tal como está, não conta para a medição.'));
   } catch (e) {
     if (S.hintCtl !== ctl || errCode(e) === 'cancelled') return;
     E.hints.textContent = '';
@@ -1983,6 +2456,7 @@ const mic = {
   state: 'idle', // idle | recording | transcribing
   rec: null, stream: null, chunks: [], timer: 0, src: null, an: null,
   abort: false, spoke: false, analysed: false, started: 0, lastLoud: 0, hands: false,
+  dest: null, // para onde vai o texto: null é a conversa; num exercício, { text(t), ui(state) }
   can() {
     return MODE === 'mistral' && !!mistralKey() && typeof MediaRecorder !== 'undefined'
       && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -1992,19 +2466,21 @@ const mic = {
     E.dictate.classList.toggle('rec', on);
     E.dictate.setAttribute('aria-label', on ? 'Parar de gravar' : this.can() ? 'Falar (gravar a resposta)' : 'Como ditar em vez de escrever');
     E.dictate.setAttribute('aria-pressed', String(on));
-    if (this.state === 'idle') { E.tip.hidden = true; return; }
-    E.tip.hidden = false;
-    E.tip.textContent = on ? 'A ouvir… faz uma pausa quando acabares, ou toca no micro.' : 'A transcrever…';
+    const msg = this.state === 'idle' ? '' : on ? 'A ouvir… faz uma pausa quando acabares, ou toca no micro.' : 'A transcrever…';
+    if (this.dest) this.dest.ui(on, msg);
+    E.tip.hidden = !msg || !!this.dest;
+    E.tip.textContent = msg;
   },
-  toggle() {
+  toggle(dest = null) {
     if (this.state === 'recording') { this.hands = false; this.stop(false); return; }
-    if (this.state === 'idle') this.start(false);
+    if (this.state === 'idle') { this.dest = dest; this.start(false); }
   },
   // Depois de o tutor falar, com «mãos-livres» ligado, volta a ouvir sozinho.
   afterTutor() {
     if (!settings.handsFree || !this.can() || this.state !== 'idle') return;
     const sess = S.session;
     if (!sess || sess.ended || S.busy || S.blocked || S.view !== 'practice' || S.mode !== 'convo' || document.visibilityState !== 'visible') return;
+    this.dest = null;
     this.start(true);
   },
   async start(hands) {
@@ -2090,6 +2566,7 @@ const mic = {
   },
   async transcribe(blob) {
     this.state = 'transcribing'; this.ui();
+    const dest = this.dest;
     const t = blob.type || '';
     const ext = /mp4|aac|m4a/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : 'webm';
     const fd = new FormData();
@@ -2106,6 +2583,7 @@ const mic = {
       const j = await res.json().catch(() => null);
       const text = str(j && j.text);
       if (!text) { toast('Não percebi — toca no micro e tenta outra vez'); return; }
+      if (dest) { dest.text(text); return; }
       if (S.busy || !S.session || S.session.ended || S.blocked) { E.input.value = text; autosize(); return; }
       sendLearner(text);
     } catch (e) {
@@ -2325,60 +2803,542 @@ function parseImport(text) {
 }
 
 /* ================================================================
-   Sessões
+   Teoria: primeiro a regra, depois os exercícios
    ================================================================ */
-function renderHistory() {
-  const root = E.history;
-  root.textContent = '';
-  const list = data.sessions;
-  root.append(h('div', { class: 'list-head' }, h('h2', null, 'Sessões'),
-    h('span', { class: 'muted' }, list.length ? plural(list.length, 'sessão', 'sessões') + ' · ' + streak() + ' dias seguidos' : '')));
-  if (!list.length) {
-    root.append(h('div', { class: 'empty' },
-      h('p', null, 'Ainda não há sessões. Cada conversa fica aqui com a transcrição e, se a terminares, com a avaliação do Claude: o que correu bem, o que corrigir e as frases para a próxima.'),
-      h('div', null, h('button', { class: 'btn primary small', type: 'button', onclick: () => setView('practice') }, 'Ir para a agenda'))));
-    return;
+const STATE_CLS = { train: ' todo', talk: '', gone: ' good', clean: ' good', none: '' };
+const topicRows = () => M.table(data.stats, IDS).map(r => Object.assign(r, { t: topicOf(r.id), st: M.state(r, data.training[r.id]) }));
+function stateLine(r) {
+  const set = M.lastSet(data.training[r.id]), runs = Math.min(5, r.n);
+  if (r.st === 'train') {
+    return plural(r.recent || r.total, 'erro', 'erros') + (!r.recent ? ' até agora' : runs === 1 ? ' na última conversa' : ' nas últimas ' + runs + ' conversas')
+      + (set ? '. Último treino: ' + set.ok + ' em ' + set.n : '');
   }
-  const ul = h('div', null);
-  for (const s of list) ul.append(sessionRow(s));
-  root.append(ul);
+  if (r.st === 'talk') return 'Último treino: ' + set.ok + ' em ' + set.n + '. Falta provar a falar';
+  if (r.st === 'gone') return 'Já não falhas: ' + r.cleanRuns + ' conversas seguidas sem este erro';
+  if (r.st === 'clean') return 'Sem erros nas conversas medidas';
+  return '';
+}
+const hear = en => h('button', { class: 'round', type: 'button', 'aria-label': 'Ouvir: ' + en, onclick: () => sayPhrase(en) }, icon('play'));
+// Nos textos, os exemplos em inglês vêm entre «…»: passam para a letra dos exemplos.
+const rich = text => str(text).split(/(«[^»]+»)/).filter(Boolean).map(p => (p[0] === '«' ? h('span', { class: 'eg', lang: 'en' }, p.slice(1, -1)) : p));
+const part = (title, ...kids) => h('section', { class: 'stack' }, h('h3', { class: 'sec' }, title), kids);
+
+function openLesson(id) {
+  if (!topicOf(id)) return;
+  S.run = null;
+  S.lesson = id;
+  setView('theory');
+}
+function renderTheory() {
+  const root = E.theory;
+  root.textContent = '';
+  if (!LEARN) { root.append(statusNotice()); return; }
+  if (S.run) { root.append(runNode()); return; }
+  if (topicOf(S.lesson)) { root.append(lessonNode(topicOf(S.lesson))); return; }
+  const rows = topicRows(), now = rows.filter(r => r.st === 'train' || r.st === 'talk'), rest = IDS.map(id => rows.find(r => r.id === id)).filter(r => !now.includes(r));
+  const list = (title, note, l) => part(title, h('p', { class: 'muted' }, note), h('ul', { class: 'agenda' }, l.map(topicItem)));
+  root.append(h('div', { class: 'gap-l' },
+    now.length ? list('Para treinar agora', 'O que mais te faz falhar a falar vem primeiro.', now) : null,
+    rest.length ? list(now.length ? 'Os outros temas' : 'Os ' + TOPICS.length + ' temas', now.length ? 'Uma regra por tema. Toca para veres a teoria e os exercícios.'
+      : 'Os pontos onde quem fala português mais falha em inglês. Depois da primeira conversa avaliada, os teus aparecem à cabeça.', rest) : null));
+}
+function topicItem(r) {
+  const on = r.st === 'train' || r.st === 'talk', n = r.recent || r.total, line = stateLine(r);
+  return h('li', { class: 'scene' }, h('button', { class: 'scene-head' + (on ? '' : ' flat'), type: 'button', onclick: () => openLesson(r.id) },
+    on ? h('span', { class: 'slot plain' }, h('b', { class: r.st === 'train' ? 'warn' : '' }, String(n)), n === 1 ? 'erro' : 'erros') : null,
+    h('span', { class: 'scene-main' }, h('span', { class: 'scene-title' }, r.t.title), h('span', { class: 'scene-who' }, r.t.big),
+      line ? h('span', { class: 'topic-state' + STATE_CLS[r.st] }, line) : null),
+    h('span', { class: 'chev' }, icon('chev'))));
+}
+function lessonNode(t) {
+  const r = topicRows().find(x => x.id === t.id), line = stateLine(r), own = M.ownItems(data.stats, t.id, 6);
+  const pair = (bad, good, why) => h('li', null, h('div', null, diffNode(bad, good), why ? h('span', { class: 'fix-why' }, why) : null), hear(good));
+  return h('article', { class: 'gap-l' },
+    h('header', { class: 'stack' },
+      h('div', null, h('button', { class: 'btn small', type: 'button', onclick: () => { S.lesson = null; setView('theory'); } }, icon('back'), 'Todos os temas')),
+      h('span', { class: 'kicker' }, t.title),
+      h('h2', { class: 'big-rule' }, h('span', { class: 'hl' }, t.big)),
+      line ? h('p', { class: 'topic-state' + STATE_CLS[r.st] }, line) : null),
+    h('figure', { class: 'fig' }, FIG[t.visual.k](t.visual)),
+    part('A regra', h('ul', { class: 'rules' }, t.rules.map(x => h('li', null, rich(x))))),
+    h('div', { class: 'trap' }, h('b', null, 'Porque te engana'), h('p', null, t.trap)),
+    own.length ? part('O que já disseste mal', h('ul', { class: 'pairs' }, own.map(x => pair(x.q, M.shown(x.a), x.w)))) : null,
+    part('Errado e certo', h('ul', { class: 'pairs' }, t.pairs.map(p => pair(...p)))),
+    h('div', { class: 'dock' }, btn('primary tall', 'Fazer exercícios', () => startRun(t.id)), btn('tall', 'Falar com este foco', () => talkWith(t.id))));
 }
 
+/* ---------- figuras ---------- */
+const FIG = {
+  // Linha do tempo: o que já foi, o agora e o que falta.
+  time: v => v.rows.map(r => h('div', { class: 'fig-row' }, h('span', { class: 'fig-en', lang: 'en' }, r.en), h('span', { class: 'fig-note' }, r.note), lane(v.now, r.marks))),
+  // A frase em blocos, com a função de cada um por baixo.
+  blocks: v => v.rows.map(r => h('div', { class: 'fig-row' }, h('span', { class: 'fig-note' }, r.note),
+    h('div', { class: 'wbs', lang: /português/.test(r.note) ? 'pt-PT' : 'en' }, r.parts.map(([text, role, label]) => {
+      const l = label != null ? label : (v.key || {})[role];
+      return h('span', { class: 'wb ' + role }, h('b', null, text), l ? h('small', { lang: 'pt-PT' }, l) : null);
+    })))),
+  cols: v => h('div', { class: 'cols' }, v.cols.map(c => h('div', { class: 'col' }, c.ic ? glyph(c.ic) : null, h('h4', null, c.h),
+    c.sub ? h('span', { class: 'fig-note' }, c.sub) : null, h('ul', { lang: 'en' }, c.items.map(x => h('li', null, x)))))),
+  steps: v => h('ol', { class: 'path' }, v.steps.map((s, i) => h('li', null, h('span', { class: 'q' }, s.q), h('span', { class: 'yes' }, 'sim →'),
+    h('span', { class: 'a' }, h('b', null, s.a), h('span', { lang: 'en' }, s.ex)), i < v.steps.length - 1 ? h('span', { class: 'no' }, 'não ↓') : null))),
+  scale: v => h('ol', { class: 'ladder' }, h('li', { class: 'mark' }, v.from), v.rows.map((x, i) => [
+    i === v.client ? h('li', { class: 'mark' }, 'Com o cliente, daqui para baixo') : null, h('li', { class: i >= v.client ? 'ok' : '', lang: 'en' }, x)]), h('li', { class: 'mark' }, v.to)),
+  words: v => h('table', { class: 'duo' }, h('thead', null, h('tr', null, v.head.map(x => h('th', null, x)))), h('tbody', null, v.rows.map(([pt, en, no]) => {
+    const m = /^(.*?)(?: \((.*)\))?$/.exec(no);
+    return h('tr', null, h('td', null, pt), h('td', { lang: 'en' }, en), h('td', null, h('span', { lang: 'en' }, m[1]), m[2] ? h('small', null, m[2]) : null));
+  }))),
+};
+function lane(now, marks) {
+  const box = h('div', { class: 'lane', 'aria-hidden': 'true' });
+  const put = (cls, x, w, text) => { const n = h(text ? 'span' : 'i', { class: cls }, text); n.style.left = x + '%'; if (w) n.style.width = w + '%'; box.append(n); return n; };
+  const label = (x, text, up) => { if (text) put('lb' + (up ? ' up' : ''), x, 0, text).style.transform = 'translateX(' + (x < 18 ? '0' : x > 82 ? '-100%' : '-50%') + ')'; };
+  put('now', now); label(now, 'agora', true);
+  for (const [k, a, b, c] of marks) {
+    if (k === 'bar' || k === 'window') { put(k === 'bar' ? 'bar' : 'win', a, b - a); label((a + b) / 2, c); }
+    else if (k === 'dots') { for (const x of a) put('dot', x); label((a[0] + a[a.length - 1]) / 2, b); }
+    else { put(k, a); label(a, b); }
+  }
+  return box;
+}
+// at: um ponto certo; on: pousado em cima; in: dentro.
+const GLYPHS = {
+  at: '<path d="M6 34h52" stroke="var(--line)"/><path d="M32 12v18" stroke="currentColor"/><path d="M27 25l5 6 5-6" stroke="currentColor"/><circle cx="32" cy="34" r="4" fill="var(--marker)" stroke="currentColor"/>',
+  on: '<path d="M6 34h52" stroke="currentColor"/><rect x="22" y="14" width="20" height="19" rx="4" fill="var(--marker)" stroke="currentColor"/>',
+  in: '<path d="M14 8v26h36V8" stroke="currentColor"/><rect x="23" y="15" width="18" height="15" rx="4" fill="var(--marker)" stroke="currentColor"/>',
+};
+function glyph(k) { const s = h('span', { class: 'glyph', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 64 40" width="64" height="40" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + GLYPHS[k] + '</svg>'; return s; }
+
+/* ================================================================
+   Exercícios de um tema: oito de cada vez, com os teus erros pelo meio
+   ================================================================ */
+const shuffle = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const trainingOf = id => { const t = data.training[id] || {}; return { items: Object.assign({}, t.items), sets: (t.sets || []).slice() }; };
+const ASK = { pick: 'Escolhe o que falta', order: 'Põe as palavras por ordem', fix: 'Corrige a frase', own: 'Disseste isto numa conversa. Como devia ser?', say: 'Diz em inglês' };
+
+// extra: frases feitas na hora pelo tutor, em vez das do banco.
+function startRun(id, extra) {
+  const list = extra || M.buildSet({ bank: topicOf(id).ex, own: M.ownItems(data.stats, id), items: trainingOf(id).items, now: Date.now() });
+  S.lesson = id;
+  S.run = { id, list, n: list.length, i: 0, marks: [], wrong: [] };
+  openEx();
+  setView('theory');
+}
+function openEx() {
+  const r = S.run, x = r.list[r.i];
+  mic.stop(true);
+  tts.stop();
+  S.draft = '';
+  Object.assign(r, { ans: null, prev: null, put: [], tiles: null, mix: null });
+  if (x && x.k === 'pick') r.mix = shuffle(x.o.map((_, i) => i));
+  if (x && x.k === 'order') {
+    r.tiles = M.pieces(x);
+    do r.mix = shuffle(r.tiles.map((_, i) => i)); while (r.mix[0] === 0 && r.mix[1] === 1);
+  }
+}
+// Fecha a resposta. how: { given, best, close } · { pick } · { shown } quando pediu para ver.
+function settle(ok, how) {
+  const r = S.run;
+  mic.stop(true);
+  r.ans = Object.assign({ ok }, how);
+  keepMark(ok, false);
+  renderTheory();
+  const next = $('#ex-next');
+  if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' }); }
+}
+function keepMark(ok, again) {
+  const r = S.run, x = r.list[r.i];
+  if (r.i >= r.n) return; // a segunda volta das que falhaste não conta
+  r.marks[r.i] = ok ? 1 : 0;
+  if (x.id.startsWith('new-')) return;
+  const tr = trainingOf(r.id);
+  if (!again) r.prev = tr.items[x.id] || null;
+  tr.items[x.id] = M.grade(r.prev, ok, Date.now());
+  data.saveTraining(r.id, tr);
+}
+function nextEx() {
+  const r = S.run;
+  if (!r || !r.ans || r.ans.asking) return;
+  if (!r.ans.ok && r.i < r.n) r.wrong.push(r.list[r.i]);
+  r.i++;
+  if (r.i === r.n) {
+    const tr = trainingOf(r.id);
+    tr.sets = tr.sets.concat({ at: Date.now(), n: r.n, ok: r.marks.filter(Boolean).length }).slice(-30);
+    data.saveTraining(r.id, tr);
+    r.list = r.list.concat(r.wrong);
+  }
+  openEx();
+  renderTheory();
+  E.main.scrollTop = 0;
+  const area = $('#ex-text');
+  if (area && !isTouch) area.focus({ preventScroll: true });
+}
+function checkText() {
+  const r = S.run, given = str(S.draft);
+  if (!r || r.ans) return;
+  if (!M.words(given).length) { const a = $('#ex-text'); if (a) a.focus(); return; }
+  const c = M.check(given, r.list[r.i].a);
+  settle(c.ok, { given, best: c.best, close: c.close });
+}
+
+function runNode() {
+  const r = S.run, t = topicOf(r.id), x = r.list[r.i];
+  const bar = h('div', { class: 'run-bar', 'aria-hidden': 'true' }, Array.from({ length: r.n }, (_, i) => h('i', { class: r.marks[i] === 1 ? 'ok' : r.marks[i] === 0 ? 'no' : i === r.i ? 'cur' : '' })));
+  const where = !x ? 'Resultado' : r.i >= r.n ? 'Outra vez, as que falhaste: ' + (r.i - r.n + 1) + ' de ' + r.wrong.length : 'Exercício ' + (r.i + 1) + ' de ' + r.n;
+  return h('div', { class: 'run' },
+    h('div', { class: 'scene-bar' }, h('button', { class: 'round', type: 'button', 'aria-label': 'Voltar à teoria', onclick: () => openLesson(r.id) }, icon('back')),
+      h('div', null, h('div', { class: 't' }, t.title), h('div', { class: 's' }, where))),
+    bar, x ? exNode(x, r) : doneNode(r, t));
+}
+function exNode(x, r) {
+  const a = r.ans, box = h('section', { class: 'ex' }, h('span', { class: 'kicker' }, x.sit ? 'O que dizes?' : ASK[x.k]));
+  const dunno = () => btn('tall', 'Não sei', () => settle(false, { shown: true }));
+  const go = (label, fn, off) => h('button', { class: 'btn primary tall', type: 'button', disabled: !!off, onclick: fn }, label);
+  if (x.k === 'pick') {
+    const [pre, post] = x.q.split('___');
+    box.append(x.sit ? h('p', { class: 'ex-q pt' }, x.q)
+      : h('p', { class: 'ex-q', lang: 'en' }, pre, h('span', { class: 'hole' + (a ? ' full' : ''), 'aria-label': a ? null : 'lacuna' }, a ? x.o[x.a] : '\u00a0'), post));
+    if (x.pt) box.append(h('p', { class: 'muted' }, x.pt));
+    box.append(h('div', { class: 'opts', lang: 'en' }, r.mix.map(i => h('button', {
+      class: 'opt' + (!a ? '' : i === x.a ? ' ok' : i === a.pick ? ' no' : ''), type: 'button', disabled: !!a, onclick: () => settle(i === x.a, { pick: i }),
+    }, x.o[i], a && i === x.a ? icon('check') : a && i === a.pick ? icon('close') : null))));
+    if (!a) box.append(h('div', { class: 'row' }, dunno()));
+  } else if (x.k === 'order') {
+    const tile = (i, off, fn) => h('button', { class: 'tile' + (off ? ' used' : ''), type: 'button', id: 'tile-' + i, disabled: !!a || off, onclick: () => { fn(); redrawTiles(i); } }, r.tiles[i]);
+    box.append(h('p', { class: 'ex-q pt' }, x.pt),
+      h('div', { class: 'built', lang: 'en', role: 'group', 'aria-label': 'A tua frase' }, r.put.length ? r.put.map((i, k) => tile(i, false, () => { r.put.splice(k, 1); }))
+        : h('span', { class: 'muted', lang: 'pt-PT' }, a ? '' : 'Toca nas palavras, pela ordem certa.')));
+    if (!a) {
+      box.append(h('div', { class: 'tiles', lang: 'en', role: 'group', 'aria-label': 'Palavras' }, r.mix.map(i => {
+        const used = r.put.includes(i), n = tile(i, used, () => { r.put.push(i); });
+        if (used) n.removeAttribute('id');
+        return n;
+      })));
+      if ((x.x || []).length) box.append(h('p', { class: 'muted' }, x.x.length === 1 ? 'Há uma palavra a mais.' : 'Há ' + x.x.length + ' palavras a mais.'));
+      box.append(h('div', { class: 'row' }, go('Verificar', () => {
+        const given = r.put.map(i => r.tiles[i]).join(' '), c = M.check(given, x.a);
+        settle(c.ok, { given, best: c.best, close: c.close });
+      }, !r.put.length), dunno()));
+    }
+  } else {
+    box.append(x.k === 'say' ? h('p', { class: 'ex-q pt' }, x.pt) : h('p', { class: 'ex-q wrong', lang: 'en' }, x.q));
+    if (x.hint) box.append(h('p', { class: 'muted' }, x.hint));
+    if (x.k === 'own' && x.at) box.append(h('p', { class: 'muted' }, (x.scene ? x.scene + ', ' : '') + ago(x.at)));
+    if (!a) box.append(textAnswer(), h('div', { class: 'row' }, go('Verificar', checkText), dunno()));
+  }
+  if (a) box.append(verdictNode(x, a), h('div', { class: 'row' }, h('button', { class: 'btn primary tall', type: 'button', id: 'ex-next', disabled: !!a.asking, onclick: nextEx }, 'Continuar')));
+  return box;
+}
+// Depois de mexer numa peça, o foco do teclado fica onde faz falta.
+function redrawTiles(i) {
+  const top = E.main.scrollTop;
+  renderTheory();
+  E.main.scrollTop = top;
+  const n = E.theory.querySelector('.tiles .tile:not(:disabled)') || document.getElementById('tile-' + i);
+  if (n) n.focus({ preventScroll: true });
+}
+function textAnswer() {
+  const area = h('textarea', { id: 'ex-text', rows: '2', lang: 'en', placeholder: 'Em inglês, a falar ou a escrever…', 'aria-label': 'A tua resposta em inglês', enterkeyhint: 'done', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'sentences' });
+  area.value = S.draft;
+  area.addEventListener('input', () => { S.draft = area.value; if (tts.end) tts.stop(); });
+  area.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); checkText(); } });
+  const tip = h('p', { class: 'dictate-tip', id: 'ex-tip', hidden: true });
+  const mb = h('button', { class: 'mic', type: 'button', id: 'ex-mic', 'aria-label': mic.can() ? 'Falar (gravar a resposta)' : 'Como ditar em vez de escrever', onclick: () => {
+    if (mic.can()) { if (mic.state === 'idle') EX_MIC.at = [S.run, S.run.i]; mic.toggle(EX_MIC); return; }
+    tip.hidden = !tip.hidden;
+    tip.textContent = MODE === 'mistral' && !mistralKey() ? 'Cola a chave Mistral nas definições para falares com o microfone.' : dictationTip();
+    area.focus();
+  } }, icon('mic'));
+  return h('div', null, h('div', { class: 'say' }, mb, area), tip);
+}
+const EX_MIC = {
+  ui(on, msg) {
+    const b = $('#ex-mic'), tip = $('#ex-tip');
+    if (b) { b.classList.toggle('rec', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Parar de gravar' : 'Falar (gravar a resposta)'); }
+    if (tip) { tip.hidden = !msg; tip.textContent = msg; }
+  },
+  at: null, // o exercício em que se começou a gravar: a transcrição pode chegar já noutro
+  text(t) {
+    const area = $('#ex-text'), [run, i] = this.at || [];
+    if (area && run === S.run && i === run.i) { S.draft = area.value = t; area.focus(); }
+  },
+};
+function verdictNode(x, a) {
+  const right = M.answer(x), best = a.best || right;
+  const box = h('div', { class: 'verdict ' + (a.ok ? 'ok' : 'no'), role: 'status' },
+    h('div', { class: 'verdict-t' }, a.ok || !a.shown ? icon(a.ok ? 'check' : 'close') : null, a.ok ? 'Certo' : a.shown ? 'Diz-se assim' : a.close ? 'Quase' : 'Ainda não'),
+    !a.ok && a.given ? h('p', null, diffNode(a.given, best)) : h('p', { class: 'fix-line', lang: 'en' }, best),
+    h('p', null, a.why || x.w));
+  if (a.asked && !M.same(best, right)) box.append(h('p', { class: 'muted' }, a.ok ? 'Também podes dizer: ' : 'Ou então: ', h('span', { class: 'eg', lang: 'en' }, right)));
+  if (a.asking) box.append(h('p', { class: 'muted' }, dots(), ' ' + (MODE === 'claude' ? 'O Claude' : 'O Mistral') + ' está a ver a tua frase…'));
+  if (a.err) box.append(h('p', { class: 'muted' }, a.err));
+  box.append(h('div', { class: 'row' }, h('button', { class: 'chip', type: 'button', onclick: () => sayPhrase(best) }, icon('play'), 'Ouvir'),
+    !a.ok && a.given && !a.asking && !a.asked && x.k !== 'order' && canTalk() ? h('button', { class: 'chip', type: 'button', onclick: secondOpinion }, 'A minha também serve?') : null));
+  return box;
+}
+// A resposta pode estar certa por outras palavras: pergunta ao modelo antes de a dar por errada.
+async function secondOpinion() {
+  const r = S.run, x = r.list[r.i], a = r.ans, still = () => S.run === r && r.ans === a;
+  a.asking = true; a.err = '';
+  renderTheory();
+  try {
+    const j = M.readJudge(await brainJSON(M.judgePrompt(x, a.given, topicOf(r.id)), { tier: MODE === 'claude' ? 'quick' : 'default', cache: false, max: 400, temperature: 0 }));
+    if (!j) throw { code: 'invalid_json' };
+    if (!still()) return;
+    a.asked = true;
+    a.why = j.why;
+    if (j.ok) { a.ok = true; a.best = a.given; keepMark(true, true); }
+    else if (j.better && !M.same(j.better, a.given)) a.best = j.better;
+  } catch (e) { a.err = errText(e); }
+  finally { a.asking = false; if (still() && S.view === 'theory') { renderTheory(); const n = $('#ex-next'); if (n) n.focus({ preventScroll: true }); } }
+}
+function doneNode(r, t) {
+  const ok = r.marks.filter(Boolean).length, good = ok / r.n >= M.PASS, again = () => startRun(r.id);
+  const own = M.ownItems(data.stats, r.id, 8);
+  return h('div', { class: 'gap-l' },
+    h('section', { class: 'step' }, h('span', { class: 'kicker' }, 'Acertaste à primeira'), h('p', { class: 'score' }, h('b', null, String(ok)), ' em ' + r.n),
+      h('p', null, good ? 'A regra já a sabes. Falta sair certa a falar, e é isso que conta na evolução.' : 'Ainda não está firme. Relê a regra e faz outra série: as que falhaste voltam primeiro.'),
+      h('div', { class: 'row' }, good ? [btn('primary', 'Conversa com este foco', () => talkWith(r.id)), btn('', 'Outra série', again)]
+        : [btn('primary', 'Outra série', again), btn('', 'Reler a regra', () => openLesson(r.id))])),
+    r.wrong.length ? part('Diz estas em voz alta', h('p', { class: 'muted' }, 'Foram as que falhaste. Ouve, repete e só depois segue.'),
+      h('ul', { class: 'pairs' }, r.wrong.map(x => h('li', null, h('div', null, h('span', { class: 'fix-line', lang: 'en' }, M.answer(x)), h('span', { class: 'fix-why' }, x.w)), hear(M.answer(x)))))) : null,
+    canTalk() ? part('Mais frases deste tema', h('p', { class: 'muted' }, own.length ? 'Seis frases novas, escritas a partir dos erros que fizeste a falar.' : 'Seis frases novas sobre projetos, para dizeres em inglês.'),
+      h('div', null, S.drill ? h('p', { class: 'muted' }, dots(), ' A escrever as frases…') : btn('', 'Fazer frases novas', () => moreDrills(r.id)))) : null);
+}
+async function moreDrills(id) {
+  if (S.drill) return;
+  const run = S.run;
+  S.drill = true;
+  renderTheory();
+  let items = [], err = null;
+  try {
+    items = M.readDrills(await brainJSON(M.drillPrompt(topicOf(id), M.ownItems(data.stats, id, 8), settings.level), { tier: 'default', cache: false, max: 1600 }));
+    if (items.length < 3) err = { code: 'invalid_json' };
+  } catch (e) { err = e; }
+  S.drill = false;
+  if (S.run !== run) return;
+  if (!err) { if (S.view === 'theory') startRun(id, items); return; }
+  if (S.view === 'theory') renderTheory();
+  toast(errText(err));
+}
+
+/* ================================================================
+   Evolução: estou a falhar menos? em quê? e o que se mediu em cada conversa
+   ================================================================ */
+// Ao refazer um bocado do ecrã, o foco volta ao mesmo botão: quem usa teclado ou VoiceOver não perde o sítio.
+function focusKey(root) { const a = document.activeElement; return a && root.contains(a) ? a.id || a.dataset.key || '' : ''; }
+function refocus(root, key) {
+  const n = key && [...root.querySelectorAll('[id],[data-key]')].find(x => x.id === key || x.dataset.key === key);
+  if (n) n.focus({ preventScroll: true });
+}
+function renderProgress() {
+  const root = E.progress, keep = E.main.scrollTop, act = document.activeElement, key = focusKey(root);
+  if (key === 'talk-text') { // está a escrever ou a ditar: espera que acabe
+    if (S.waits !== act) { S.waits = act; act.addEventListener('blur', () => { S.waits = null; setTimeout(renderProgress); }, { once: true }); }
+    return;
+  }
+  root.textContent = '';
+  const box = h('div', { class: 'gap-l' });
+  root.append(box);
+  if (!LEARN) box.append(statusNotice());
+  else if (!data.ready) box.append(h('p', { class: 'muted' }, dots(), ' A abrir o teu progresso…'));
+  else {
+    const n = M.counted(data.stats).length;
+    box.append(findNode());
+    if (n > 1) box.append(chartNode());
+    if (n) box.append(mapNode());
+    box.append(h('div', null, pasteNode(), howNode()));
+  }
+  box.append(sessionsNode());
+  E.main.scrollTop = keep;
+  refocus(root, key);
+}
+
+const rateText = x => (x.e ? 'um erro a cada ' + plural(Math.max(1, Math.round(x.w / x.e)), 'palavra', 'palavras') : 'nenhum erro');
+function findNode() {
+  const p = M.progress(data.stats), c = p.all, box = h('section', { class: 'stack' }), say = (big, ...rest) => { box.append(h('h2', { class: 'find' }, big), ...rest.filter(Boolean).map(x => h('p', null, x))); return box; };
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  if (!p.n) {
+    say('Ainda não há conversas medidas', 'No fim de cada conversa conto os teus erros por tema e divido-os pelas palavras que disseste. É assim que vês se estás a falhar menos, e em quê.');
+    box.append(h('div', { class: 'row' }, btn('primary', 'Começar o diagnóstico', () => startSession(DIAG), !canTalk())));
+    return box;
+  }
+  if (!c) return say('Primeira medição: ' + rateText(p.last), 'A partir da segunda conversa digo-te se estás a falhar menos.');
+  const first = p.k === 1 ? 'na primeira conversa' : 'nas ' + p.k + ' primeiras conversas', last = p.k === 1 ? 'na última' : 'nas ' + p.k + ' últimas';
+  if (c.dir === 'better') say('Estás a falhar menos: ' + rateText(c.after) + ' ' + last + ', contra ' + rateText(c.before) + ' ' + first + '.');
+  else if (c.dir === 'worse') say('Estás a falhar mais: ' + rateText(c.after) + ' ' + last + ', contra ' + rateText(c.before) + ' ' + first + '.', 'Pode ser das cenas serem mais difíceis. Vê em baixo que temas subiram.');
+  else say('Ainda sem diferença clara: ' + rateText(c.after) + ' ' + last + ', ' + rateText(c.before) + ' ' + first + '.', p.n < 6 ? 'Com mais conversas a conta fica mais segura.' : 'A diferença é pequena e pode ser acaso.');
+  if (p.now) box.append(h('p', { class: 'muted' }, cap(p.now.dir === 'better' ? 'e continuas a melhorar' : p.now.dir === 'worse' ? 'atenção: pioraste' : 'estás estável') + ' face às ' + p.k + ' conversas anteriores: ' + rateText(p.now.after) + ', contra ' + rateText(p.now.before) + '.'));
+  return box;
+}
+
+/* ---------- gráfico: erros por 100 palavras, conversa a conversa ---------- */
+const svgEl = (tag, attrs, text) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); if (text != null) n.textContent = text; return n; };
+const dec1 = x => x.toFixed(1).replace('.', ',');
+let chartWatch = null;
+function chartNode() {
+  const plot = h('div', { class: 'plot', tabindex: '0', role: 'group' }), read = h('p', { class: 'chart-read' });
+  const list = M.counted(data.stats).slice(-30).map(s => ({ s, n: M.live(s).length, v: M.live(s).length / s.words * 100 }));
+  let on = list.length - 1, drawn = 0;
+  const show = i => {
+    on = Math.max(0, Math.min(list.length - 1, i));
+    const { s, n } = list[on];
+    read.textContent = '';
+    read.append(h('b', null, (s.scene || 'Conversa') + ', ' + fmtShort.format(new Date(s.at))), plural(n, 'erro', 'erros') + ' em ' + s.words + ' palavras' + (n ? ': um a cada ' + Math.max(1, Math.round(s.words / n)) : ''));
+    plot.querySelectorAll('.p').forEach((c, k) => { c.classList.toggle('on', k === on); c.setAttribute('r', k === on ? 7 : list.length > 16 ? 3.5 : 5); });
+    const g = plot.querySelector('.cross');
+    if (g) { g.setAttribute('x1', X(on)); g.setAttribute('x2', X(on)); }
+  };
+  let X = () => 0;
+  const draw = () => {
+    const W = Math.floor(plot.clientWidth), H = 196, L = 28, R = 44, T = 14, B = 26;
+    if (!W || W === drawn) return;
+    drawn = W;
+    const max = Math.max(1, ...list.map(p => p.v)), top = [2, 4, 6, 8, 10, 12, 16, 20, 30, 40, 60, 80].find(t => t >= max) || 100;
+    const Y = v => T + (H - T - B) * (1 - v / top);
+    X = i => L + 8 + (W - L - R - 8) * (list.length > 1 ? i / (list.length - 1) : 0);
+    const svg = svgEl('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
+    for (const t of [0, top / 2, top]) svg.append(svgEl('line', { class: 'g', x1: L, x2: W, y1: Y(t), y2: Y(t) }), svgEl('text', { x: L - 8, y: Y(t) + 4.5, 'text-anchor': 'end' }, String(t)));
+    svg.append(svgEl('line', { class: 'g cross', y1: T, y2: H - B }), svgEl('path', { class: 'l', d: list.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('') }));
+    list.forEach((p, i) => svg.append(svgEl('circle', { class: 'p', cx: X(i), cy: Y(p.v), r: 5 })));
+    const z = list.length - 1, day = i => fmtShort.format(new Date(list[i].s.at));
+    svg.append(svgEl('text', { class: 'v', x: X(z) + 12, y: Y(list[z].v) + 5.5 }, dec1(list[z].v)), svgEl('text', { x: X(z), y: H - 6, 'text-anchor': 'middle' }, day(z)));
+    if (day(0) !== day(z)) svg.append(svgEl('text', { x: X(0), y: H - 6, 'text-anchor': 'start' }, day(0)));
+    plot.textContent = '';
+    plot.append(svg);
+    show(on);
+  };
+  const near = e => { const x = e.clientX - plot.getBoundingClientRect().left; let b = 0; list.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(b) - x)) b = i; }); show(b); };
+  plot.addEventListener('pointermove', near);
+  plot.addEventListener('pointerdown', near);
+  plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(list.length - 1); });
+  plot.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(on + d); } });
+  plot.setAttribute('aria-label', 'Gráfico de linha com ' + list.length + ' conversas: de ' + dec1(list[0].v) + ' para ' + dec1(list[list.length - 1].v) + ' erros por 100 palavras. Usa as setas para ver cada conversa.');
+  if (chartWatch) chartWatch.disconnect();
+  chartWatch = new ResizeObserver(draw);
+  chartWatch.observe(plot);
+  return h('figure', { class: 'chart' }, h('figcaption', null, 'Erros por cada 100 palavras tuas, conversa a conversa'), plot, read);
+}
+
+/* ---------- mapa: temas por conversa ---------- */
+/** A resposta curta: o que melhorar primeiro, e o botão que leva lá. */
+function firstNode(rows) {
+  const n = nextStep(), t = topicOf(n.id);
+  if (!t) return h('p', null, 'Nada por treinar agora: os temas em que falhavas já não aparecem nas últimas conversas.');
+  if (n.step === 'talk') {
+    const set = M.lastSet(data.training[t.id]);
+    return h('div', { class: 'first' }, h('p', null, 'Primeiro, ', h('b', null, t.title), ': no último treino acertaste ' + set.ok + ' em ' + set.n + '. Falta provar a falar.'), btn('primary', 'Conversa com este foco', () => talkWith(t.id)));
+  }
+  return h('div', { class: 'first' }, h('p', null, 'Primeiro, ', h('b', null, t.title), ': ' + stateLine(rows.find(r => r.id === t.id)) + '.'), btn('primary', 'Treinar este tema', () => openLesson(t.id)));
+}
+function mapNode() {
+  const cols = M.counted(data.stats).slice(-8), n = cols.length, m = Math.min(5, n), rows = topicRows();
+  const day = i => fmtShort.format(new Date(cols[i].at)), map = h('div', { class: 'map' });
+  map.style.setProperty('--n', n);
+  map.style.setProperty('--m', m);
+  map.append(h('div', { class: 'map-row head', 'aria-hidden': 'true' }, h('span', null), h('span', { class: 'days' }, n > 2 ? h('span', null, h('span', { class: 'wide' }, day(0)), h('span', { class: 'narrow' }, day(n - m))) : null, h('span', null, day(n - 1)))));
+  const row = r => {
+    const by = r.by.slice(-8);
+    return h('button', { class: 'map-row', type: 'button', onclick: () => openLesson(r.id), 'aria-label': r.t.title + '. Erros nas últimas ' + n + ' conversas: ' + by.join(', ') + '. Abrir a teoria.' },
+      h('span', null, r.t.short), by.map((k, i) => h('span', { class: 'cell' + (k ? ' c' + Math.min(3, k) : '') + (i < n - 5 ? ' old' : '') }, k ? String(k) : '')));
+  };
+  for (const [st, title] of [['train', 'Por treinar'], ['talk', 'Treinados: falta provar a falar'], ['gone', 'Já não falhas']]) {
+    const l = rows.filter(r => r.st === st);
+    if (l.length) map.append(h('p', { class: 'map-t' }, title), ...l.map(row));
+  }
+  const clean = rows.filter(r => r.st === 'clean'), other = M.counted(data.stats).reduce((t, s) => t + M.live(s).filter(e => !topicOf(e.t)).length, 0), some = clean.length < rows.length;
+  return part(some ? 'Onde deves melhorar' : 'Nenhum erro por tema', some ? firstNode(rows) : null, some ? h('p', { class: 'muted' }, 'Erros de cada tema em cada conversa, com a mais recente à direita. Toca num tema para o treinar.') : null, some ? map : null,
+    other ? h('p', { class: 'muted' }, 'E mais ' + plural(other, 'erro que não é de nenhum destes temas.', 'erros que não são de nenhum destes temas.')) : null,
+    clean.length && some ? h('p', { class: 'muted' }, h('b', null, 'Sem erros até agora: '), clean.map(r => r.t.short).join(', ') + '.') : null);
+}
+
+/* ---------- conversa por voz feita noutro lado ---------- */
+function pasteNode() {
+  const area = h('textarea', { id: 'talk-text', placeholder: 'ME: Good morning, everyone…\nME: Yesterday we finished the tests…', 'aria-label': 'As tuas frases da conversa por voz' });
+  area.value = S.paste;
+  area.addEventListener('input', () => { S.paste = area.value; });
+  const box = h('details', { class: 'more', open: S.pasteOpen }, h('summary', null, icon('chev'), 'Juntar uma conversa por voz'),
+    h('div', { class: 'panel flat' },
+      h('p', { class: 'muted' }, 'As conversas em modo de voz no Claude também contam para a evolução. No fim sai do modo de voz, envia este pedido na mesma conversa e cola aqui a resposta.'),
+      h('div', null, btn('small', 'Copiar o pedido', () => copyText(TALK_PROMPT))),
+      area,
+      h('div', null, btn('primary', 'Avaliar esta conversa', addTalk, !canTalk()))));
+  box.addEventListener('toggle', () => { S.pasteOpen = box.open; });
+  return box;
+}
+function addTalk() {
+  const lines = M.readTalk(S.paste);
+  if (M.countWords(lines.join(' ')) < M.MIN_WORDS) {
+    toast(lines.length ? 'É pouco texto para medir: preciso de pelo menos ' + M.MIN_WORDS + ' palavras tuas' : 'Não encontrei as tuas frases: cada uma começa por «ME:»');
+    return;
+  }
+  document.activeElement.blur();
+  const now = Date.now(), sess = {
+    id: uid(), level: settings.level, focus: '', startedAt: now, updatedAt: now, ended: true, report: null,
+    scene: { id: 'voice', title: 'Conversa por voz', titleEn: 'Voice conversation', who: 'Claude · por voz', role: '', aim: '', goal: '', phrases: [] },
+    turns: lines.map(x => ({ r: 'm', x })),
+  };
+  S.paste = '';
+  S.pasteOpen = false;
+  S.histOpen = sess.id;
+  data.saveSession(sess);
+  runReport(sess);
+  const row = document.getElementById('sess-' + sess.id);
+  if (row) row.scrollIntoView({ block: 'start' });
+}
+function howNode() {
+  const box = h('details', { class: 'more', open: S.howOpen }, h('summary', null, icon('chev'), 'Como se mede'), h('ul', { class: 'plain' }, [
+    'No fim de cada conversa ' + TUTOR_NAME + ' aponta os erros, e a app confirma que cada um está mesmo no que disseste. O que não se confirma não conta.',
+    'Conto erros por palavras ditas, para uma conversa longa não parecer pior do que uma curta. Com menos de ' + M.MIN_WORDS + ' palavras tuas, a conversa fica de fora.',
+    'O que leres tal como está nas «Ideias» não é teu, por isso não conta.',
+    'A avaliação também se engana. Se um «erro» não o era, abre a conversa e toca em «Não contar».',
+    'Só digo que melhoraste ou pioraste quando a diferença é maior do que o acaso costuma dar.',
+    'Um tema passa a «Já não falhas» ao fim de 3 conversas e 300 palavras seguidas sem esse erro.',
+    'A app lê o texto do ditado e não ouve a tua voz: não avalia a pronúncia.',
+  ].map(x => h('li', null, x))));
+  box.addEventListener('toggle', () => { S.howOpen = box.open; });
+  return box;
+}
+
+/* ---------- conversas ---------- */
+function sessionsNode() {
+  const list = data.sessions, days = streak(), box = part('Conversas', list.length ? h('p', { class: 'muted' }, plural(list.length, 'conversa', 'conversas') + (days > 1 ? ', ' + days + ' dias seguidos a praticar' : '')) : null);
+  if (list.length) box.append(h('div', null, list.map(sessionRow)));
+  else box.append(h('p', { class: 'muted' }, 'Cada conversa fica aqui com a transcrição e, se a terminares, com a avaliação: o que correu bem, o que corrigir e as frases para a próxima.'));
+  return box;
+}
 function sessionRow(s) {
-  const open = S.histOpen === s.id;
-  const d = new Date(s.startedAt || s.updatedAt || Date.now());
-  const scene = s.scene || {};
-  const row = h('div', { class: 'sess' },
+  const open = S.histOpen === s.id, scene = s.scene || {}, d = new Date(s.startedAt || s.updatedAt || Date.now());
+  const going = S.session && S.session.id === s.id && !S.session.ended, st = LEARN ? data.statOf(s.id) : null, n = st ? M.live(st).length : 0;
+  const redraw = () => renderProgress(), busy = !!(evals.get(s.id) || {}).ctl;
+  const row = h('div', { class: 'sess', id: 'sess-' + s.id },
     h('div', { class: 'sess-date' }, h('b', null, fmtShort.format(d)), fmtTime.format(d)),
     h('div', null,
       h('div', { class: 'sess-title' }, (scene.title || 'Conversa') + ' · ' + (s.level || '')),
-      h('div', { class: 'sess-head' }, s.report && s.report.headline ? s.report.headline
-        : plural(learnerCount(s), 'resposta tua', 'respostas tuas') + (s.ended ? ' · sem avaliação' : ' · a meio')),
+      st ? h('div', { class: 'sess-measure' }, plural(n, 'erro', 'erros') + ' em ' + plural(st.words, 'palavra', 'palavras') + (st.words < M.MIN_WORDS ? ' (curta demais para contar)' : '')) : null,
+      h('div', { class: 'sess-head' }, s.report && s.report.headline ? s.report.headline : plural(learnerCount(s), 'resposta tua', 'respostas tuas') + (s.ended ? ', sem avaliação' : ', a meio')),
       h('div', { class: 'row' },
-        h('button', { class: 'chip', type: 'button', 'aria-expanded': String(open), onclick: () => { S.histOpen = open ? null : s.id; renderHistory(); } }, open ? 'Fechar' : 'Ver'),
-        S.session && S.session.id === s.id && !S.session.ended
-          ? h('button', { class: 'chip', type: 'button', onclick: () => openConvo() }, 'Continuar')
-          : !s.report && learnerCount(s) >= 2 && brainReady() ? h('button', { class: 'chip', type: 'button', onclick: () => { S.histOpen = s.id; renderHistory(); const m = $('#rep-' + s.id); if (m) runReport(asSession(s), m); } }, 'Avaliar') : null,
+        h('button', { class: 'chip', type: 'button', 'data-key': 'ver-' + s.id, 'aria-expanded': String(open), onclick: () => { S.histOpen = open ? null : s.id; redraw(); } }, open ? 'Fechar' : 'Ver'),
+        going ? h('button', { class: 'chip', type: 'button', onclick: () => openConvo() }, 'Continuar')
+          : LEARN && !st && !busy && learnerCount(s) >= 2 && canTalk() ? h('button', { class: 'chip', type: 'button', onclick: () => { S.histOpen = s.id; redraw(); runReport(asSession(s)); } }, s.report ? 'Medir os erros' : 'Avaliar') : null,
         S.confirmDel === s.id
-          ? h('button', { class: 'chip danger', type: 'button', onclick: () => { S.confirmDel = null; if (S.session && S.session.id === s.id) closeSession(); data.removeSession(s.id); } }, 'Apagar?')
-          : h('button', { class: 'chip', type: 'button', 'aria-label': 'Apagar sessão', onclick: () => { S.confirmDel = s.id; renderHistory(); } }, icon('trash')))));
+          ? h('button', { class: 'chip danger', type: 'button', 'data-key': 'del-' + s.id, onclick: () => { S.confirmDel = null; if (S.session && S.session.id === s.id) closeSession(); data.removeSession(s.id); } }, 'Apagar a conversa e a medição?')
+          : h('button', { class: 'chip', type: 'button', 'data-key': 'del-' + s.id, 'aria-label': 'Apagar conversa', onclick: () => { S.confirmDel = s.id; redraw(); } }, icon('trash')))));
   if (open) {
-    const body = h('div', { class: 'sess-body' });
-    const repMount = h('div', { id: 'rep-' + s.id });
-    if (s.report) repMount.append(reportNode(s.report, asSession(s), null));
-    body.append(repMount);
-    const mini = h('div', { class: 'transcript-mini' });
-    for (const t of (s.turns || [])) {
-      mini.append(h('p', { lang: 'en' }, h('b', null, t.r === 't' ? whoShort(asSession(s)) + ': ' : 'Tu: '), t.x));
-      if (t.r === 'm' && t.f) mini.append(h('p', { class: 'fix-why' }, '→ ', h('span', { lang: 'en' }, t.f.better), t.f.why ? ' — ' + t.f.why : ''));
+    const body = h('div', { class: 'sess-body' }), sess = asSession(s), mini = h('div', { class: 'transcript-mini' });
+    for (const t of sess.turns) {
+      mini.append(h('p', { lang: 'en' }, h('b', { lang: 'pt-PT' }, t.r === 't' ? whoShort(sess) + ': ' : t.h ? 'Tu, a ler uma ideia: ' : 'Tu: '), t.x));
+      if (t.r === 'm' && t.f) mini.append(h('p', { class: 'fix-why' }, '→ ', h('span', { lang: 'en' }, t.f.better), t.f.why ? ' (' + t.f.why + ')' : ''));
     }
-    body.append(mini);
+    body.append(evalNode(sess), mini);
     row.append(body);
   }
   return row;
 }
 function asSession(s) {
-  return { id: s.id, scene: s.scene || { title: 'Conversa', titleEn: 'Conversation', who: 'Tutor', aim: '', phrases: [] }, level: s.level || 'B1', turns: Array.isArray(s.turns) ? s.turns : [], startedAt: s.startedAt, updatedAt: s.updatedAt, ended: true, report: s.report || null };
+  return {
+    id: s.id, scene: Object.assign({ title: 'Conversa', titleEn: 'Conversation', who: 'Tutor', aim: '', phrases: [] }, s.scene), level: s.level || 'B1', focus: s.focus || '',
+    turns: Array.isArray(s.turns) ? s.turns : [], startedAt: s.startedAt, updatedAt: s.updatedAt, ended: true, report: s.report || null,
+  };
 }
 
 /* ================================================================
@@ -2499,11 +3459,11 @@ function renderSettings() {
       ? 'a app usa o Claude da tua conta e gasta a quota do teu plano, como uma conversa normal. Não usa a API nem chaves, por isso não há custos extra. A voz Mistral passa pelo teu conector (um Worker grátis na Cloudflare) e usa o plano grátis do Mistral.'
       : 'esta versão usa a tua chave Mistral no plano grátis, para o tutor, a voz e o microfone. Não há custos extra. Para teres o Claude como tutor, abre a app no claude.ai.'),
     h('p', null, h('b', null, 'Dados: '), data.synced
-      ? 'o caderno e as sessões ficam guardados nesta app do claude.ai, só para ti, e aparecem em todos os teus dispositivos.'
-      : 'o caderno e as sessões estão guardados só neste dispositivo.'),
+      ? 'o caderno, as conversas, as medições e o treino ficam guardados nesta app do claude.ai, só para ti, e aparecem em todos os teus dispositivos.'
+      : 'o caderno, as conversas, as medições e o treino estão guardados só neste dispositivo.'),
     h('p', null, h('b', null, 'Avaliação: '), MODE === 'claude'
-      ? 'no fim de cada sessão o Claude usa o modelo normal (mais cuidadoso) para rever a conversa inteira.'
-      : 'no fim de cada sessão o Mistral usa o modelo maior (mistral-medium) para rever a conversa inteira.')));
+      ? 'no fim de cada conversa o Claude usa o modelo normal (mais cuidadoso) para apontar os erros por tema. A app confirma cada um no que disseste e só depois o conta.'
+      : 'no fim de cada conversa o Mistral usa o modelo maior (mistral-medium) para apontar os erros por tema. A app confirma cada um no que disseste e só depois o conta.')));
   sh.scrollTop = keepScroll;
 }
 const SAMPLE_LINE = "Good morning, everyone. Let's walk through the standard process first, and then we'll look at the gaps.";
@@ -2587,17 +3547,35 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !E.setting
 /* ================================================================
    Arranque
    ================================================================ */
-(function boot() {
+// Quando se publica uma versão nova, a página recarrega-se sozinha: guarda onde ias e o que tinhas escrito.
+const hotState = () => plainCopy({
+  view: S.view, convo: S.mode === 'convo', lesson: S.lesson, run: S.run, draft: S.draft, focus: S.focus, openScene: S.openScene, histOpen: S.histOpen,
+  paste: S.paste, pasteOpen: S.pasteOpen, input: E.input.value,
+});
+function boot(was) {
+  was = was && typeof was === 'object' ? was : {};
   const cur = store.get('current', null);
   if (cur && typeof cur === 'object' && cur.id && cur.scene && Array.isArray(cur.turns) && !cur.ended && Date.now() - (cur.updatedAt || 0) < 3 * 864e5) {
     S.session = cur;
   } else if (cur) {
     store.del('current');
   }
-  E.nbCount.textContent = String(data.notebook.length);
+  for (const k of ['lesson', 'draft', 'focus', 'openScene', 'histOpen', 'paste', 'pasteOpen']) if (was[k]) S[k] = was[k];
+  if (LEARN && was.run && topicOf(was.run.id) && Array.isArray(was.run.list)) { S.run = was.run; if (S.run.ans) S.run.ans.asking = false; }
+  if (typeof was.input === 'string') E.input.value = was.input;
+  E.nbCount.textContent = data.notebook.length ? String(data.notebook.length) : '';
   renderSub();
-  renderStart();
-  updateComposer();
-})();
+  if (was.convo && S.session) openConvo();
+  setView(['practice', 'theory', 'progress', 'notebook'].includes(was.view) ? was.view : 'practice');
+}
+let started = false;
+const start = was => { if (!started) { started = true; boot(was); } };
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(hotState);
+if (hot && hot.ready) { hot.ready(start); setTimeout(start, 3000); } else start(hot && hot.data);
+// Fora do claude.ai, um ficheiro antigo guardado pelo browser resolve-se sozinho, uma vez por sessão.
+try { if (!LEARN && MODE === 'mistral' && !sessionStorage.getItem('icc:fresh')) { sessionStorage.setItem('icc:fresh', '1'); freshReload(); } } catch {}
 })();
 </script>
+</body>
+</html>

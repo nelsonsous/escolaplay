@@ -17,6 +17,7 @@
     "teste:labs": "node testes/labs.mjs",
     "teste:offline": "node testes/offline.mjs",
     "teste:teclado": "node testes/teclado.mjs",
+    "teste:ingles": "node testes/ingles.mjs",
     "teste:tudo": "node testes/tudo.mjs",
     "figuras": "node ferramentas/figuras.mjs"
   },
